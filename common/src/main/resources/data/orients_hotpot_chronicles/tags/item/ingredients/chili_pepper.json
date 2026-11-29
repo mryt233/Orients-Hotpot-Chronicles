@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:chili_pepper",
+    {
+      "id": "#c:crops/chilipepper",
+      "required": false
+    },
+    {
+      "id": "#c:crops/chili",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/chilipepper",
+      "required": false
+    },
+    {
+      "id": "#c:crops/chile_pepper",
+      "required": false
+    },
+    {
+      "id": "#c:chile_peppers",
+      "required": false
+    }
+  ]
+}

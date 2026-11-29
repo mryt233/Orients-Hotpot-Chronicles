@@ -1,7 +1,8 @@
 {
+  "_说明": "作者：mryt233",
   "type": "minecraft:stonecutting",
   "ingredient": {
-    "item": "orients_hotpot_chronicles:zhe_er_gen"
+    "tag": "orients_hotpot_chronicles:ingredients/zhe_er_gen"
   },
   "result": {
     "id": "orients_hotpot_chronicles:zhe_er_gen_slice",

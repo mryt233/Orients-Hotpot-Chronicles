@@ -1,10 +1,15 @@
 // mryt233 改：26.2 原版 API；第三批 3G 存读档适配。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
+// mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+
+// mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名与结构不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.api.HotpotScreens;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class StoveBlockEntity extends HotPotBlockEntity {
     public static final int FUEL_SLOTS = 1;
+    static final TagKey<Block> EXTERNAL_COOKWARE = TagKey.create(Registries.BLOCK, HotPot.id("external_cookware"));
 
     private final SimpleContainer fuel = new SimpleContainer(FUEL_SLOTS) {
         @Override
@@ -41,6 +47,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
     private int burnTicks = 0;
     private int burnTotal = 0;
     private int fuelType = -1;
+    /** 汤锅空烧或空灶支撑外部厨具时，只要有燃料就点火，不消耗燃料。 */
     private boolean idleFlame = false;
     private boolean attachedPotDropped = false;
 
@@ -70,7 +77,10 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (burnTicks <= 0 && potHasRaw && consumeFuel()) {
             changed = true;
         }
-        boolean idle = burnTicks <= 0 && soupIdle && HotPotFuel.burnTicksOf(level, fuel.getItem(0), this) > 0;
+        // mryt233 改：无本模组锅时，外部厨具也能借用空烧；高灶的直接支撑格是上半截上方。
+        boolean idle = burnTicks <= 0 && HotPotFuel.burnTicksOf(level, fuel.getItem(0), this) > 0
+            && (soupIdle || pot == null && state.getBlock() instanceof StoveBlock stove
+                && level.getBlockState(worldPosition.above(stove.lift() > 0 ? 2 : 1)).is(EXTERNAL_COOKWARE));
         if (idle != idleFlame) {
             idleFlame = idle;
             changed = true;
@@ -78,6 +88,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         boolean lit = burnTicks > 0 || idleFlame;
         if (StoveBlock.isStove(state) && state.getValue(StoveBlock.LIT) != lit) {
             world.setBlock(worldPosition, state.setValue(StoveBlock.LIT, lit), Block.UPDATE_CLIENTS);
+            syncTallTop(state);
         }
         if (changed) {
             markDirtyAndSync();

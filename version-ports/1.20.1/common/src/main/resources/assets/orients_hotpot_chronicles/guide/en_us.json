@@ -13,7 +13,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "This guide covers packaged 0.3.2-alpha, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). This update highlights universal item placement on prep racks, per-item shelf stacking, and five display modes (3-layer data separation with prep_rack_rules/*.json datapack hot-reload, configurable visual draw cap, main/off-hand & sneak interaction routing, and flush ceiling hooks), alongside the 1.20.1 Jade 11.x compatibility fix and drop / model-cache safety hardening across all five version lines; it also carries forward 0.3.1-alpha's Full/Simple Mode switching, chicken feet & standalone orange trees, 9 crops, Stone Mill & Wooden Vat tofu, material-swappable universal hotpot tables, real-time minigames, and LabPBR 1.3 shader maps."
+        "This guide covers 0.4.0-beta, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). This release highlights aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework and zero-hard-dependency third-party ecosystem compatibility (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters beta."
        ],
        "s": "tip"
       },
@@ -120,7 +120,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:hotpot_guide",
-       "t": "Supported versions and downloads　0.3.2-alpha simultaneously support…",
+       "t": "Supported versions and downloads　0.4.0-beta simultaneously supports…",
        "go": [
         0,
         3
@@ -198,13 +198,13 @@
      "blocks": [
       {
        "k": "p",
-       "t": "0.3.2-alpha simultaneously supports Minecraft 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 26.1.x (Fabric, NeoForge), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge); this guide demonstrates 1.21.1 Fabric. See Downloads, Installation & Feedback for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group)."
+       "t": "0.4.0-beta simultaneously supports Minecraft 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 26.1.x (Fabric, NeoForge), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge); this guide demonstrates 1.21.1 Fabric. See Downloads, Installation & Feedback for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group)."
       },
       {
        "k": "note",
        "t": "Note",
        "b": [
-        "This mod is still in alpha. Upgrading from 0.3.1-alpha / 0.3.0-alpha / 0.2.2-alpha to 0.3.2-alpha smoothly preserves existing prep rack inventories, automatically migrates legacy preset tables, and silently cleans up deprecated config keys; however, if upgrading from very early builds such as 0.1.0-alpha.1, always back up your world first."
+        "This mod has entered beta, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from 0.3.2-alpha / 0.3.1-alpha / 0.3.0-alpha / 0.2.2-alpha to 0.4.0-beta fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, while smoothly migrating legacy preset tables and deprecated config keys; however, if upgrading from very early builds such as 0.1.0-alpha.1, always back up your world first."
        ],
        "s": "warn"
       },
@@ -503,6 +503,15 @@
         1,
         8
        ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:brick_stove",
+       "t": "Optional stove compatibility　With Farmer's Delight or Kaleidosc…",
+       "go": [
+        1,
+        9
+       ]
       }
      ]
     },
@@ -695,6 +704,10 @@
       {
        "k": "p",
        "t": "Hotpot bases: Tomato Hotpot Base uses tomatoes and Three Delicacies Hotpot Base uses Three Delicacies ingredients (see Recipe Collection). Dropping a base into Clear Broth converts the pot directly, just like pouring a crafted broth bucket."
+      },
+      {
+       "k": "p",
+       "t": "Farmer's Delight integration: right-click an empty pot with tomato sauce to pour Tomato Broth directly and return the empty bowl (likewise, bone broth pours Rich Stock and returns the empty bowl) without needing Clear Broth first. Regular Tomato Hotpot Base still requires Clear Broth."
       },
       {
        "k": "bul",
@@ -1182,6 +1195,40 @@
        "d": 0
       }
      ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:brick_stove",
+     "title": "Optional stove compatibility",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "With Farmer's Delight or Kaleidoscope Cookery installed, lit stoves on both sides work interchangeably. Brick Stove Fuel an empty stove with coal or wood first, then place external cookware on top (above the upper block on a tall stove). Removing the fuel or cookware extinguishes the fire, while idle simmering drains no fuel. Sneak + right-click to place a Farmer's Delight Skillet; Farmer's Delight Cooking Pots automatically show their original support tray on both short and tall stoves, keeping the tray intact even after fuel is removed."
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "Iron Nine-Grid Hotpot Create: place a standalone hotpot above a burning Blaze Burner to heat it (fading / kindled / seething all work; an unfueled smoldering blaze or empty burner does not heat)."
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "All integrations above are optional with zero hard dependencies and never affect standalone play when absent. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; 26.x is verified only for the base mod and vanilla stand-in boundaries, and Create Blaze Burners are verified via property-contract unit tests."
+       ],
+       "s": "tip"
+      }
+     ]
     }
    ]
   },
@@ -1392,6 +1439,24 @@
        "go": [
         2,
         18
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato",
+       "t": "Common ingredient tags & wild plant toggles　This mod's ingredients and Iron Ki…",
+       "go": [
+        2,
+        19
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato_soup_bowl",
+       "t": "Optional cutting, broth & nutrition compatibility　With Farmer's Delight or Kaleidosc…",
+       "go": [
+        2,
+        20
        ]
       }
      ]
@@ -2540,6 +2605,71 @@
        "s": "tip"
       }
      ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tomato",
+     "title": "Common ingredient tags & wild plant toggles",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:tomato",
+        "orients_hotpot_chronicles:soybean"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "This mod's ingredients and Iron Kitchen Knife expose common tags and automatically recognize equivalent items from other mods (such as Tomato, Soybean, scallions/onions, cilantro, garlic, peanuts, oranges, leafy greens, plain cold tofu, lotus root, raw shrimp, and kitchen knives). Hot tofu still slices only into hot tofu cubes and is never treated as cold tofu, and soymilk is never treated as milk. Server admins can use the worldgen server config group (master switch plus 9 individual wild plant switches, all enabled by default) to control whether specific wild plants generate naturally in new chunks; changes take effect immediately for newly generated chunks after /orientshotpot reload (without affecting existing chunks, farmland crops, orange trees, or grass drops)."
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tomato_soup_bowl",
+     "title": "Optional cutting, broth & nutrition compatibility",
+     "blocks": [
+      {
+       "k": "p",
+       "t": "With Farmer's Delight or Kaleidoscope Cookery installed, external knives work on this mod's cutting board and hang on the two-hook rack, while the Iron Kitchen Knife can also slice 10 signature hotpot ingredients on their cutting boards; raw tomatoes can still craft hotpot base or simmer in the pot. On the Kaleidoscope Cookery board, ingredients show staged cutting models step by step — after completing the required cuts, right-click once more to take out the finished result."
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:tomato_soup_bowl"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "Bowl of Tomato Broth With Farmer's Delight installed, tomato sauce pours directly into an empty hotpot to yield Tomato Broth and return the empty bowl (likewise, bone broth pours Rich Stock and returns the empty bowl) without needing Clear Broth first. Regular Tomato Hotpot Base still requires Clear Broth."
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:tomato"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "Tomato Modpack ingredients & chili filtering: tomatoes, scallions/onions, soybeans, peanuts, oranges, leafy greens, plain tofu, and raw shrimp carrying matching common tags work in their corresponding hotpot recipes (without blindly matching generic tags mixed with seeds). True hot chilies from other mods work on the cutting board or Stone Mill; the vanilla stonecutter recipe for Chopped Millet Chili still accepts only this mod's Chili Pepper, while mislabeled bell peppers and black pepper neither adjust red broth spice nor cut/mill into millet chili."
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:egg_fried_rice"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "Egg Fried Rice Diet nutrition groups: edible items provide optional tags across five nutrition groups — proteins, grains, vegetables, fruits, and sugars (for example, Egg Fried Rice counts toward both grains and proteins); eating works identically when no nutrition mod is installed."
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts."
+       ],
+       "s": "tip"
+      }
+     ]
     }
    ]
   },
@@ -2616,6 +2746,15 @@
        "go": [
         3,
         5
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_sauce_station",
+       "t": "Compatible scallions & cilantro restocking　If a datapack or compatible mod ad…",
+       "go": [
+        3,
+        6
        ]
       }
      ]
@@ -3002,6 +3141,16 @@
        "t": "Each dip spends 1 charge out of 9 before returning an empty bowl."
       }
      ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:oak_sauce_station",
+     "title": "Compatible scallions & cilantro restocking",
+     "blocks": [
+      {
+       "k": "p",
+       "t": "If a datapack or compatible mod adds equivalent scallions/onions or cilantro to the common tags, they can be loaded into restocking slots just like native Scallions and Cilantro. Exact ingredient matches still take priority — for example, wheat still refills MSG."
+      }
+     ]
     }
    ]
   },
@@ -3070,6 +3219,15 @@
        "go": [
         4,
         5
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:glass_cup",
+       "t": "Optional Tavern tap & hydration compatibility　With Kaleidoscope Tavern installed…",
+       "go": [
+        4,
+        6
        ]
       }
      ]
@@ -3721,6 +3879,43 @@
        "s": "tip"
       }
      ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:glass_cup",
+     "title": "Optional Tavern tap & hydration compatibility",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:glass_cup",
+        "orients_hotpot_chronicles:orange_drink",
+        "orients_hotpot_chronicles:plant_protein_drink",
+        "orients_hotpot_chronicles:orient_cola"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "With Kaleidoscope Tavern installed, place a tap with its back facing a drink-filled cauldron and right-click the tap with an empty glass cup, vanilla glass bottle, or matching empty bottle to draw a drink 1-for-1 without reducing the cauldron's remaining sips; scooping directly from the cauldron still consumes servings as normal, and breaking the cauldron drops an empty cauldron. Glass Cup、Orange Drink、Plant Protein Drink、Orient Cola"
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:water_cup"
+       ]
+      },
+      {
+       "k": "p",
+       "t": "Cup of Water Tough As Nails hydration: water cups, milk cups, soymilk, and filled cups/bottles carry optional hydration category tags (milk & soymilk use tier 2, water & Orient Cola use tier 3, and Orange Drink uses tier 6); soymilk does not clear status effects like milk, and actual thirst restoration is handled by your installed version of the thirst mod."
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "All integrations above are optional with zero hard dependencies. Kaleidoscope Tavern tap behavior has been playtested on both sides on 1.21.1 and 1.20.1; Tough As Nails is verified against optional tag contracts."
+       ],
+       "s": "tip"
+      }
+     ]
     }
    ]
   },
@@ -4067,19 +4262,19 @@
       },
       {
        "k": "bul",
-       "t": "Multi-Tier Prep Rack (6-slot floor rack): 3-tier iron-and-wood floor frame with 2 slots per shelf (6 slots total). Ingredients stack up to 16 per slot by default (arranged compactly front-to-back), plates/bowls stack upward (default 4), drinks and seasoning bottles stand upright side-by-side (default 4), and blocks/large items display singly facing forward.",
+       "t": "Multi-Tier Prep Rack (6-slot floor rack): 3 evenly spaced iron-and-wood shelves (5.5 px shelf gap) with 2 slots per tier (6 slots total). Ingredients stack up to 16 per slot by default (arranged compactly front-to-back), plates/bowls stack upward (default 4), drinks and seasoning bottles stand upright side-by-side (default 4), and blocks/large items display singly facing forward; identical items at the same count stay the same scale across every shelf.",
        "d": 0,
        "icon": "orients_hotpot_chronicles:multi_tier_prep_rack"
       },
       {
        "k": "bul",
-       "t": "Desktop Prep Rack (4-slot desktop rack): two-step tabletop organizer (2 lower front slots + 2 upper rear slots, 4 slots total). Tagged under table_decorations, so placing it on a low or tall hotpot table automatically raises or lowers it flush with the tabletop; ingredients stack up to 12 per slot by default.",
+       "t": "Desktop Prep Rack (4-slot desktop rack): two-tier stepped tabletop organizer (2 lower front slots + 2 upper rear slots with equal clearance, 4 slots total). When placed on a low or tall hotpot table, its frame, displayed items, selection outline, and entity collision sink or rise together flush with the tabletop; ingredients stack up to 12 per slot by default.",
        "d": 0,
        "icon": "orients_hotpot_chronicles:desktop_prep_rack"
       },
       {
        "k": "bul",
-       "t": "Hanging Prep Rack (4-slot dual-mode hanging rack): 4 iron hooks that place as wall (wall-mounted) on block sides or ceiling (ceiling-mounted) under ceilings. #rack_hangables kitchenware (iron kitchen knife, rolling pin, bamboo chopsticks, wooden press lid, shears, buckets) and all 3 cloth aprons (Linen Cloth Apron, Blue Print Cloth Apron, Brown Trim Cloth Apron) still hang vertically tucked against the hooks, while all other items scale down and display upright as single items (large blocks won't hang upside down).",
+       "t": "Hanging Prep Rack (2-slot dual-hook hanging rack): 2 left/right iron hooks that place as wall (wall-mounted) on block sides or ceiling (ceiling-mounted) under ceilings. #rack_hangables kitchenware (mod & compatible knives, rolling pin, bamboo chopsticks, wooden press lid, shears, buckets) and all 3 cloth aprons (Linen Cloth Apron, Blue Print Cloth Apron, Brown Trim Cloth Apron) hang naturally flush against the hook along their real opaque texture edges (aprons facing forward; knives and rolling pins hanging by their handles), while all other items scale down and display upright as single items. When upgrading from 0.3.2-alpha or earlier saves, items in extra slots fill empty hooks first as full stacks and any overflow drops safely beneath the rack — remember to pick them up.",
        "d": 0,
        "icon": "orients_hotpot_chronicles:hanging_prep_rack"
       },
@@ -5150,12 +5345,12 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:garlic",
-       "t": "Garlic Paste ×2 (pound 3× on board)"
+       "t": "Any Garlic → Garlic Paste ×2 (pound 3× on board)"
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peanut",
-       "t": "Crushed Peanuts ×2 (pound 3× on board)"
+       "t": "Any Peanut → Crushed Peanuts ×2 (pound 3× on board)"
       },
       {
        "k": "tr",
@@ -5165,7 +5360,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:zhe_er_gen",
-       "t": "Minced Houttuynia ×2 (pound 3× on board)"
+       "t": "Any Whole Fish Mint → Minced Houttuynia ×2 (pound 3× on board)"
       }
      ]
     },
@@ -5181,22 +5376,22 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:chili_pepper",
-       "t": "Chopped Millet Chili ×2（×1 · dry · 2 turns）"
+       "t": "Any Chili Pepper ×1 · dry · 2 turns → Chopped Millet Chili ×2"
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:garlic",
-       "t": "Garlic Paste ×2（×1 · dry · 3 turns）"
+       "t": "Any Garlic ×1 · dry · 3 turns → Garlic Paste ×2"
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peanut",
-       "t": "Crushed Peanuts ×2（×1 · dry · 3 turns）"
+       "t": "Any Peanut ×1 · dry · 3 turns → Crushed Peanuts ×2"
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:soybean",
-       "t": "Soymilk Bucket ×1（×2 · water · 4 turns）"
+       "t": "Any Soybean ×2 · water · 4 turns → Soymilk Bucket ×1"
       },
       {
        "k": "note",
@@ -5354,7 +5549,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:greens",
-       "t": "Cooked Bok Choy　Furnace 10 s　Smoker 5 s　Campfire 30 s"
+       "t": "Any Leafy Green → Cooked Bok Choy　Furnace 10 s　Smoker 5 s　Campfire 30 s"
       },
       {
        "k": "tr",
@@ -5404,7 +5599,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:shrimp",
-       "t": "Cooked Shrimp　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
+       "t": "Any Raw Shrimp → Cooked Shrimp　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
       },
       {
        "k": "tr",

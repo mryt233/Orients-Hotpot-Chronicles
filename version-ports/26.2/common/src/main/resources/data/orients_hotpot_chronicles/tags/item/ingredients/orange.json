@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:orange",
+    {
+      "id": "#c:fruits/orange",
+      "required": false
+    },
+    {
+      "id": "#c:crops/orange",
+      "required": false
+    },
+    {
+      "id": "#c:oranges",
+      "required": false
+    }
+  ]
+}

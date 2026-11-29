@@ -95,7 +95,7 @@ public final class HotPotReiClientPlugin implements REIClientPlugin {
         for (HotPotRecipeViewerData.CookingEntry recipe : HotPotRecipeViewerData.cookingRecipes(level)) {
             registry.add(new CookingDisplay(recipe));
         }
-        for (HotPotRecipeViewerData.CuttingEntry recipe : HotPotRecipeViewerData.cuttingRecipes()) {
+        for (HotPotRecipeViewerData.CuttingEntry recipe : HotPotRecipeViewerData.cuttingRecipes(level)) {
             registry.add(new CuttingDisplay(recipe));
         }
         for (HotPotRecipeViewerData.PoundingEntry recipe : HotPotRecipeViewerData.poundingRecipes(level)) {
@@ -190,7 +190,7 @@ public final class HotPotReiClientPlugin implements REIClientPlugin {
     public record CuttingDisplay(HotPotRecipeViewerData.CuttingEntry recipe) implements Display {
         @Override
         public List<EntryIngredient> getInputEntries() {
-            return List.of(EntryIngredients.of(recipe.input()), EntryIngredients.of(recipe.tool()));
+            return List.of(EntryIngredients.of(recipe.input()), EntryIngredients.ofItemStacks(HotPotRecipeViewerData.cuttingTools()));
         }
 
         @Override
@@ -230,7 +230,7 @@ public final class HotPotReiClientPlugin implements REIClientPlugin {
                 .entries(EntryIngredients.of(recipe.input()))
                 .markInput());
             widgets.add(Widgets.createSlot(new Point(bounds.getX() + 32, bounds.getY() + 22))
-                .entries(EntryIngredients.of(recipe.tool()))
+                .entries(EntryIngredients.ofItemStacks(HotPotRecipeViewerData.cuttingTools()))
                 .markInput());
             widgets.add(Widgets.createArrow(new Point(bounds.getX() + 57, bounds.getY() + 23)));
             widgets.add(Widgets.createSlot(new Point(bounds.getX() + 85, bounds.getY() + 22))

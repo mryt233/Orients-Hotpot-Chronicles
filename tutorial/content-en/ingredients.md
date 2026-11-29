@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-22）：按 0.3.1-alpha 正式版整理英文食材、切配、石磨木桶与果树作物章节，并接入指南模式折叠。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 正式版更新英文通用原料标签、野生植株开关与切配营养联动章节。 -->
 # Ingredients & Cutting
 
 Food is the heart of hotpot. This page explains **where ingredients come from**, **how to prepare them**, and **how much hunger they restore**.
@@ -329,4 +329,22 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 
 :::tip
 Unsure how long something cooks? Remember four tiers: **beef loin slices, tripe, enoki, greens** finish fastest; **rolls, potato slices, tofu cubes, sausage slices, peeled shrimp, lotus slices, squid rolls, tofu skin, sweet potato skin, boneless chicken feet** cook quickly; **dried tofu, wide noodles, meatballs, crispy pork, chicken feet** are medium; and **whole beef loin and houttuynia slices** take longest. Exact seconds are in [Recipe Collection](recipes.html) under "Cooking" and "Pot-Only Boiling".
+:::
+
+## Common ingredient tags & wild plant toggles {#l1-ingredients}{{since:0.4.0-beta}}
+
+This mod's ingredients and Iron Kitchen Knife expose common tags and automatically recognize equivalent items from other mods (such as {{i:tomato}}, {{i:soybean}}, scallions/onions, cilantro, garlic, peanuts, oranges, leafy greens, plain cold tofu, lotus root, raw shrimp, and kitchen knives). Hot tofu still slices only into hot tofu cubes and is never treated as cold tofu, and soymilk is never treated as milk. Server admins can use the `worldgen` server config group (master switch plus 9 individual wild plant switches, all enabled by default) to control whether specific wild plants generate naturally in new chunks; changes take effect immediately for newly generated chunks after `/orientshotpot reload` (without affecting existing chunks, farmland crops, orange trees, or grass drops).
+
+## Optional cutting, broth & nutrition compatibility {#compat-cut}{{since:0.4.0-beta}}
+
+With Farmer's Delight or Kaleidoscope Cookery installed, external knives work on this mod's cutting board and hang on the two-hook rack, while the Iron Kitchen Knife can also slice 10 signature hotpot ingredients on their cutting boards; raw tomatoes can still craft hotpot base or simmer in the pot. On the Kaleidoscope Cookery board, ingredients show staged cutting models step by step — after completing the required cuts, right-click once more to take out the finished result.
+
+{{i:tomato_soup_bowl}} With Farmer's Delight installed, tomato sauce pours directly into an empty hotpot to yield Tomato Broth and return the empty bowl (likewise, bone broth pours Rich Stock and returns the empty bowl) without needing Clear Broth first. Regular Tomato Hotpot Base still requires Clear Broth.
+
+{{i:tomato}} **Modpack ingredients & chili filtering**: tomatoes, scallions/onions, soybeans, peanuts, oranges, leafy greens, plain tofu, and raw shrimp carrying matching common tags work in their corresponding hotpot recipes (without blindly matching generic tags mixed with seeds). True hot chilies from other mods work on the cutting board or Stone Mill; the vanilla stonecutter recipe for Chopped Millet Chili still accepts only this mod's Chili Pepper, while mislabeled bell peppers and black pepper neither adjust red broth spice nor cut/mill into millet chili.
+
+{{i:egg_fried_rice}} **Diet nutrition groups**: edible items provide optional tags across five nutrition groups — proteins, grains, vegetables, fruits, and sugars (for example, Egg Fried Rice counts toward both grains and proteins); eating works identically when no nutrition mod is installed.
+
+:::tip
+All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts.
 :::

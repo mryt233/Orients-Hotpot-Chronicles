@@ -78,11 +78,75 @@ final class PrepRackRulesTest {
         assertEquals(1,RackRules.capacity(null,new ItemStack(Items.IRON_PICKAXE),PrepRackBlock.Kind.HANGING));
     }
 
-    @Test void ceilingCellMeetsHookWithoutReachingWood() {
-        var cell=PrepRackGeometry.cell(PrepRackBlock.Kind.HANGING,PrepRackBlock.Mount.CEILING,1);
-        assertEquals(7.70,cell.y()*16,1e-8);
-        double top=cell.box().maxY*16;
-        assertTrue(top>=8.8 && top<9.0);
+    @Test void bothHangingMountsHaveTwoSeparateCellsAtTheRealTips() {
+        for (var mount : PrepRackBlock.Mount.values()) {
+            var a = PrepRackGeometry.cell(PrepRackBlock.Kind.HANGING, mount, 0);
+            var b = PrepRackGeometry.cell(PrepRackBlock.Kind.HANGING, mount, 1);
+            assertEquals(7.0, (b.x() - a.x()) * 16, 1e-8);
+            assertEquals(9.0, a.top() * 16, 1e-8);
+            assertEquals(8.0, (a.top() - a.floor()) * 16, 1e-8);
+            assertFalse(a.box().intersects(b.box()));
+            var collision = PrepRackFrames.get(PrepRackBlock.Kind.HANGING, mount, Direction.SOUTH);
+            assertEquals(a.top(), collision.min(Direction.Axis.Y), 1e-8);
+            assertTrue(PrepRackGeometry.shape(a, Direction.SOUTH, 0).min(Direction.Axis.Y) < collision.min(Direction.Axis.Y));
+        }
+    }
+
+    @Test void equalShelfClearancesProduceEqualSizesAndRetainSmallItemSize() {
+        for (var kind : List.of(PrepRackBlock.Kind.MULTI_TIER, PrepRackBlock.Kind.DESKTOP)) {
+            var first = PrepRackGeometry.cell(kind, PrepRackBlock.Mount.WALL, 0);
+            var fit = PrepRackDisplay.shelf(first, RackRuleDef.Layout.ROW_DEPTH, 10, .9, .8, .06, .14, .5, .042);
+            if (kind == PrepRackBlock.Kind.DESKTOP) {
+                assertTrue(fit.count() < 10, "浅桌面架优先保比例而不是挤进更多可视副本");
+            }
+            for (int slot = 0; slot < kind.slots(); slot++) {
+                var cell = PrepRackGeometry.cell(kind, PrepRackBlock.Mount.WALL, slot);
+                assertEquals(first.halfWidth(), cell.halfWidth());
+                assertEquals(first.halfHeight(), cell.halfHeight());
+                assertEquals(first.halfDepth(), cell.halfDepth());
+                assertEquals(fit, PrepRackDisplay.shelf(cell, RackRuleDef.Layout.ROW_DEPTH, 10, .9, .8, .06, .14, .5, .042));
+                assertTrue(fit.height() * fit.scale() + (fit.count() - 1) * fit.stagger() <= 2 * cell.halfHeight());
+            }
+            assertEquals(.5, PrepRackDisplay.shelf(first, RackRuleDef.Layout.SINGLE, 1, .15, .10, .06, 0, .5, .042).scale());
+        }
+    }
+
+    @Test void opaqueHangerBalancesADiagonalToolAndFitsBelowTheHook() {
+        var outline = List.of(new PrepRackDisplay.Point(.1, .1), new PrepRackDisplay.Point(.2, .1),
+            new PrepRackDisplay.Point(.9, .8), new PrepRackDisplay.Point(.9, .9), new PrepRackDisplay.Point(.8, .9));
+        var hanger = PrepRackDisplay.hanger(outline, new PrepRackDisplay.Point(.15, .1), .5, .5, true);
+        for (var mount : PrepRackBlock.Mount.values()) {
+            var cell = PrepRackGeometry.cell(PrepRackBlock.Kind.HANGING, mount, 0);
+            double scale = PrepRackDisplay.hungScale(cell, hanger, .06, .5);
+            assertTrue(scale > .4 && scale <= .5);
+            var a = hanger.anchor();
+            assertTrue(outline.stream().anyMatch(p -> Math.abs(a.x() - p.x()) < 1e-7 && Math.abs(a.y() - p.y()) < 1e-7));
+            for (var p : outline) {
+                double x = (p.x() - a.x()) * Math.cos(hanger.angle()) - (p.y() - a.y()) * Math.sin(hanger.angle());
+                double y = (p.x() - a.x()) * Math.sin(hanger.angle()) + (p.y() - a.y()) * Math.cos(hanger.angle());
+                assertTrue(Math.abs(x * scale) < cell.halfWidth());
+                assertTrue(cell.top() + y * scale >= cell.floor() - 1e-7 && y < 1e-7);
+            }
+        }
+    }
+
+    @Test void legacyHangingSlotsKeepComponentsAndNeverRepeatDrops() {
+        var original = new ItemStack(Items.CARROT, 2);
+        var named = new ItemStack(Items.BREAD, 12);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("旧挂架"));
+        var overflowA = new ItemStack(Items.BUCKET, 3);
+        var overflowB = new ItemStack(Items.APPLE, 5);
+        var items = new ArrayList<>(List.of(ItemStack.EMPTY, original, named, overflowA, ItemStack.EMPTY, overflowB));
+        var excess = PrepRackBlockEntity.moveLegacySlots(items, PrepRackBlock.Kind.HANGING.slots());
+        assertEquals(List.of(overflowA, overflowB), excess);
+        assertSame(original, items.get(1));
+        assertSame(named, items.get(0));
+        assertEquals(12, items.get(0).getCount());
+        assertEquals("旧挂架", items.get(0).getHoverName().getString());
+        assertTrue(items.subList(2, 6).stream().allMatch(ItemStack::isEmpty));
+        assertTrue(PrepRackBlockEntity.moveLegacySlots(items, 2).isEmpty());
+        assertEquals(List.of(named, original), PrepRackBlockEntity.moveLegacySlots(items, 0));
+        assertTrue(items.stream().allMatch(ItemStack::isEmpty));
     }
 
     @Test void facingCellsRetainGeometryAndStableDistance() {

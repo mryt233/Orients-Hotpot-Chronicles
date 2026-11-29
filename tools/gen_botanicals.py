@@ -15,6 +15,7 @@ import math
 import sys
 from pathlib import Path
 from PIL import Image
+from pixkit.manifest import start_session
 
 TOOLS = Path(__file__).resolve().parent
 MOD = TOOLS.parent
@@ -54,7 +55,7 @@ def blank() -> Image.Image:
 
 def write_json(path: Path, obj: dict | list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 # ------------------------------------------------------------------ 橙木与树叶 / 树苗贴图（mryt233 改：写实柑橘果树风格全面重绘）
@@ -1026,6 +1027,20 @@ def wild_crop_loot(crop_id: str) -> dict:
     }
 
 
+def write_wild_placements() -> None:
+    for crop in CROPS:
+        rarity = 18 if crop in TEMPERATE_CROPS else (22 if crop in WARM_CROPS else 16)
+        write_json(DATA / "worldgen/placed_feature" / f"wild_{crop}.json", {
+            "feature": f"{MODID}:wild_{crop}",
+            "placement": [
+                {"type": f"{MODID}:wild_crop_config", "crop": crop},
+                {"type": "minecraft:rarity_filter", "chance": rarity},
+                {"type": "minecraft:in_square"},
+                {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                {"type": "minecraft:biome"},
+            ]})
+
+
 def generate_datapack() -> None:
     # 战利品表
     for b in ("orange_log", "orange_wood", "stripped_orange_log", "stripped_orange_wood", "orange_sapling"):
@@ -1135,7 +1150,6 @@ def generate_datapack() -> None:
 
     # 世界生成：9 种野生植株
     for crop in CROPS:
-        rarity = 18 if crop in TEMPERATE_CROPS else (22 if crop in WARM_CROPS else 16)
         write_json(DATA / "worldgen/configured_feature" / f"wild_{crop}.json", {
             "type": "minecraft:random_patch",
             "config": {
@@ -1170,15 +1184,7 @@ def generate_datapack() -> None:
                 },
             },
         })
-        write_json(DATA / "worldgen/placed_feature" / f"wild_{crop}.json", {
-            "feature": f"{MODID}:wild_{crop}",
-            "placement": [
-                {"type": "minecraft:rarity_filter", "chance": rarity},
-                {"type": "minecraft:in_square"},
-                {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
-                {"type": "minecraft:biome"},
-            ],
-        })
+    write_wild_placements()
 
     # 生物群系标签（Fabric BiomeSelectors.tag 与 NeoForge biome_modifier 共用）
     write_json(DATA / "tags/worldgen/biome/has_orange_tree.json", {
@@ -1282,6 +1288,12 @@ def sheet(style: str = ORANGE_LEAVES_STYLE) -> None:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--wild-placements-only"]:
+        start_session(MOD, RES)
+        write_wild_placements()
+        return 0
+    if "install" in sys.argv:
+        start_session(MOD, RES)
     style = ORANGE_LEAVES_STYLE
     if "--style" in sys.argv:
         idx = sys.argv.index("--style")

@@ -135,7 +135,7 @@ public final class HotPotCooking {
         // 这样常见火锅食材不会因为模组配方注册方式不同而完全放不进去。
         // 0.1.2-alpha 后用户报：对着锅右键什么都能下锅（木头煮成木炭、铁器煮成铁粒）——以前「熔炉能烧」也算。
         // 改成照烟熏炉：只收能吃的东西，或者有烟熏炉 / 营火配方的东西。
-        return HotPotRecipes.boiling(world, stack) != null
+        return stack.is(IngredientTags.TOMATO) || HotPotRecipes.boiling(world, stack) != null
             || stack.has(DataComponents.FOOD)
             || stack.is(ItemTags.MEAT)
             || stack.is(ItemTags.FISHES)

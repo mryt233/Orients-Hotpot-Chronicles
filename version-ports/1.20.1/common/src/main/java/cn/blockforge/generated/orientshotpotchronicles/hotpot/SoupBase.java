@@ -62,15 +62,34 @@ public enum SoupBase {
 
     private static final SoupBase[] BY_ID = values();
 
-    private static final FrozenRegistry<Item, SoupBase> CUSTOM_SOURCES = new FrozenRegistry<>(
+    /**
+     * 第三方物品能倒成哪种汤（兼容层注册进来，核心自己查）。
+     * mryt233 改（2026-11-10，r147）：改成冻结登记表——启动期登记，服务端启动后不再接受新的登记。
+     */
+    private record CustomSource(SoupBase base, Item remainder) { }
+
+    private static final FrozenRegistry<Item, CustomSource> CUSTOM_SOURCES = new FrozenRegistry<>(
         "第三方汤底来源表", "汤底来源要在启动期登记（子模组在自己的兼容模块里调 registerSource），冻结后不再接受登记。");
 
+    /** 原有接口沿用汤底定义的处理和容器规则，保持旧子模组的行为。 */
     public static void registerSource(Item item, SoupBase base) {
-        CUSTOM_SOURCES.put(item, base);
+        registerSource(item, base, null);
+    }
+
+    /** mryt233 改：声明了空容器的兼容原料是可直接倒进空锅的汤源，例如碗装番茄酱。 */
+    public static void registerSource(Item item, SoupBase base, Item remainder) {
+        CUSTOM_SOURCES.put(item, new CustomSource(base, remainder));
     }
 
     public static SoupBase customSource(ItemStack stack) {
-        return stack.isEmpty() ? null : CUSTOM_SOURCES.get(stack.getItem());
+        CustomSource source = stack.isEmpty() ? null : CUSTOM_SOURCES.get(stack.getItem());
+        return source == null ? null : source.base();
+    }
+
+    /** 只有明确登记了空容器的外来汤才走直倒；旧接口仍按汤底原有规则处理。 */
+    static Item directSourceRemainder(ItemStack stack, SoupDef resolved) {
+        CustomSource source = CUSTOM_SOURCES.get(stack.getItem());
+        return source != null && source.base().def().id().equals(resolved.id()) ? source.remainder() : null;
     }
 
     static void freezeSources() {

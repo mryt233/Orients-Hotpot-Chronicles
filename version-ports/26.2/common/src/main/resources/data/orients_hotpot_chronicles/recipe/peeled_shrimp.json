@@ -1,6 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": "orients_hotpot_chronicles:shrimp",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/shrimp",
   "result": {
     "id": "orients_hotpot_chronicles:peeled_shrimp",
     "count": 1

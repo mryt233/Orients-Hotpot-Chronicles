@@ -47,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
 /** 同一方块状态中保存彼此独立的灶台底座与可拆锅体。 */
 // mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
 public class StoveBlock extends Block implements PartOutline, EntityBlock {
-    public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final EnumProperty<StovePot> POT = EnumProperty.create("pot", StovePot.class);
     public static final EnumProperty<SoupVisual> SOUP = EnumProperty.create("soup", SoupVisual.class);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -317,6 +317,11 @@ public class StoveBlock extends Block implements PartOutline, EntityBlock {
         }
 
         if (stack.getItem() instanceof BlockItem blockItem) {
+            // mryt233 改：空灶顶面让位给外部厨具的原版放置，不落入默认的灶膛菜单交互。
+            if (hit.getDirection() == Direction.UP && !state.getValue(POT).hasPot()
+                && blockItem.getBlock().defaultBlockState().is(StoveBlockEntity.EXTERNAL_COOKWARE)) {
+                return Use.blockItem(UseOutcome.SKIPPED, world.isClientSide());
+            }
             HotPotBlock pot = potOf(blockItem);
             if (pot != null) {
                 if (!world.isEmptyBlock(pos.above()) && !world.getBlockState(pos.above()).is(HotPotContent.STOVE_TOP)) {

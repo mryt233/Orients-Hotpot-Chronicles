@@ -12,6 +12,9 @@
 import json
 import math
 import random
+import sys
+
+from ingredient_tags import aggregate_values
 
 
 # mryt233 改（2026-11-10）：共用路径、保留原资源格式。
@@ -502,7 +505,7 @@ def main(boneless_variant=DEFAULT_BONELESS_VARIANT):
     print("ok")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--tags-only" not in sys.argv:
     main()
 
 
@@ -556,18 +559,7 @@ def data_files():
     write(rec / "cutting_board.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["LL"],
                                         "key": {"L": {"tag": "minecraft:logs"}},
                                         "result": {"id": f"{MODID}:cutting_board", "count": 2}})
-    # 能放上砧板切的东西（照切石机配方切出什么）
-    f = DATA / MODID / "tags/item/cuttable.json"
-    tag = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"replace": False, "values": []}
-    # 合并写、不覆盖：土豆 / 豆腐由 gen_ingredients.py 加。r106～r110 这里整份覆盖，跑完把土豆、豆腐挤掉了，
-    # 砧板切不了土豆片、豆腐块（用户报，调整）；这里也列上，两个脚本谁后跑都齐全
-    # mryt233 改（2026-11-04）：豆腐改名分冷热（cold_tofu / hot_tofu），两种都能上砧板，旧 ID 不再写。
-    if f"{MODID}:tofu" in tag["values"]:
-        tag["values"].remove(f"{MODID}:tofu")   # mryt233 改（2026-11-04）：清掉改名前的旧条目
-    for v in ["minecraft:beef", "minecraft:mutton", "minecraft:porkchop", "minecraft:potato", f"{MODID}:cold_tofu", f"{MODID}:hot_tofu", f"{MODID}:beef_loin", f"{MODID}:shrimp", f"{MODID}:chicken_feet"]:   # 虾、猪排、鸡爪由各自加工方案共用此标签
-        if v not in tag["values"]:
-            tag["values"].append(v)
-    write(f, tag)
+    install_cut_tags()
     write(DATA / MODID / "loot_table/blocks/cutting_board.json",
           {"type": "minecraft:block", "pools": [{"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
                                                  "entries": [{"type": "minecraft:item", "name": f"{MODID}:cutting_board"}]}]})
@@ -587,5 +579,21 @@ def data_files():
     write(f, tag)
 
 
+# mryt233 改：集中两份砧板标签；其他生成器需要补全时复用本入口，不再回写精确作物 ID。
+def install_cut_tags():
+    tags = DATA / MODID / "tags/item"
+    for name, exact, groups in (
+        ("cuttable", ["minecraft:beef", "minecraft:mutton", "minecraft:porkchop", "minecraft:potato",
+                      *(f"{MODID}:{item}" for item in ("beef_loin", "ham_sausage", "hot_tofu", "raw_squid", "chicken_feet"))],
+         ("chili_pepper", "lotus_root", "shrimp", "tofu", "zhe_er_gen")),
+        ("cut_piece_by_piece", ["minecraft:potato"], ("lotus_root",)),
+    ):
+        path = tags / f"{name}.json"
+        tag = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"replace": False, "values": []}
+        values = [entry for entry in tag["values"] if entry != f"{MODID}:tofu"]
+        tag["values"] = aggregate_values([*values, *exact], *groups)
+        write(path, tag, newline="\n")
+
+
 if __name__ == "__main__":
-    data_files()
+    install_cut_tags() if "--tags-only" in sys.argv else data_files()

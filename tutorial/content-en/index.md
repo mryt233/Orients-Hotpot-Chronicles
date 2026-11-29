@@ -1,9 +1,9 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-26）：按 0.3.2-alpha 正式版更新首页总览与版本覆盖范围。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 五版本十包正式口径更新英文首页总览与版本覆盖范围。 -->
 # Minecraft [Orient's Hotpot Chronicles] Mod — Gameplay Guide
 
 :::tip
-**This guide covers packaged 0.3.2-alpha, demonstrated on Minecraft 1.21.1 Fabric** (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see [Downloads, Installation & Feedback](install.html)). This update highlights **universal item placement on prep racks, per-item shelf stacking, and five display modes** (3-layer data separation with `prep_rack_rules/*.json` datapack hot-reload, configurable visual draw cap, main/off-hand & sneak interaction routing, and flush ceiling hooks), alongside the **1.20.1 Jade 11.x compatibility fix** and drop / model-cache safety hardening across all five version lines; it also carries forward 0.3.1-alpha's Full/Simple Mode switching, chicken feet & standalone orange trees, 9 crops, Stone Mill & Wooden Vat tofu, material-swappable universal hotpot tables, real-time minigames, and LabPBR 1.3 shader maps.
+**This guide covers 0.4.0-beta, demonstrated on Minecraft 1.21.1 Fabric** (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see [Downloads, Installation & Feedback](install.html)). This release highlights **aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework** and **zero-hard-dependency third-party ecosystem compatibility** (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters **beta**.
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -49,10 +49,10 @@ Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consum
 
 ## Supported versions and downloads
 
-**0.3.2-alpha** simultaneously supports **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
+**0.4.0-beta** simultaneously supports **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
 
 :::warn
-This mod is still in **alpha**. Upgrading from `0.3.1-alpha` / `0.3.0-alpha` / `0.2.2-alpha` to `0.3.2-alpha` smoothly preserves existing prep rack inventories, automatically migrates legacy preset tables, and silently cleans up deprecated config keys; however, if upgrading from very early builds such as `0.1.0-alpha.1`, **always back up your world first**.
+This mod has entered **beta**, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from `0.3.2-alpha` / `0.3.1-alpha` / `0.3.0-alpha` / `0.2.2-alpha` to `0.4.0-beta` fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, while smoothly migrating legacy preset tables and deprecated config keys; however, if upgrading from very early builds such as `0.1.0-alpha.1`, **always back up your world first**.
 :::
 
 **Questions or suggestions?** Join QQ group **248314791** or open an issue on [GitHub](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose).

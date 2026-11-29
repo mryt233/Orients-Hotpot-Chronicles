@@ -1,7 +1,7 @@
 {
   "type": "orients_hotpot_chronicles:stone_mill",
   "ingredient": {
-    "item": "orients_hotpot_chronicles:peanut"
+    "tag": "orients_hotpot_chronicles:ingredients/peanut"
   },
   "ingredient_count": 1,
   "requires_water": false,

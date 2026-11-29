@@ -1,4 +1,4 @@
-<!-- mryt233 改（2026-11-26）：按 0.3.2-alpha 更新备菜架数据包规则、配置分组与 1.20.1 Jade 兼容说明。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 更新挂架旧档迁移、野生植株开关与五线联动兼容说明。 -->
 # 常见问题
 
 ## 锅和灶台
@@ -74,16 +74,18 @@
 
 ## 存档和版本
 
-**Q：旧存档能直接升级到 0.3.2-alpha 吗？**
-- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` 存档与配置可**直接平滑升级**：40 种旧预设桌在区块/背包加载时自动升级为通用火锅桌，旧备菜架槽位存档（`Slot0..Slot5`）原样保留兼容，旧配置 `soaked_*` 等废弃键静默清理零警告；
+**Q：旧存档能直接升级到 0.4.0-beta 吗？**
+- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` / `0.3.2-alpha` 存档与配置可**直接平滑升级**：40 种旧预设桌在区块/背包加载时自动升级为通用火锅桌，落地架与桌面备菜架原样保留；**悬挂备菜架**改为左右 2 钩后，旧档多出槽位的物品会先整堆补入空钩、溢出物品安全掉落在架下（保留附魔与组件不重复掉落），旧配置 `soaked_*` 等废弃键静默清理零警告；
 - 若是从 `0.1.0-alpha.1` 等极早期版本跨越升级，请**务必先备份存档**。
 
 **Q：这个模组留了哪些联动/数据包接口？**
-- 方块标签 `orients_hotpot_chronicles:heat_sources` 里的方块都能当锅的热源；`#not_pot_ingredient` 禁止物品下锅；
+- 方块标签 `orients_hotpot_chronicles:heat_sources` 里的方块都能当锅的热源，`#external_cookware` 可触发空灶有燃料时按需点火，`#not_pot_ingredient` 禁止物品下锅；
+- 内置零硬依赖联动覆盖农夫乐事、森罗物语：厨艺/酒馆、公共食材标签（`#c:*` / 1.20.1 `#forge:*`）、机械动力烈焰人燃烧室、Diet 五类营养标签与 Tough As Nails 饮水标签；
+- 服务端配置新增 `worldgen` 分组（`wild_crops_enabled` 总开关 + 9 种野生植株开关，改后 `/orientshotpot reload` 仅影响新生成区块）；
 - 支持通过数据包自定义/覆盖**汤底**（`recipe/soup/`）、**蘸料**（`recipe/seasoning/`）、**锅内煮法**（`pot_boiling`）、**捣制**（`pounding`）、**石磨/木桶加工**（`stone_mill` / `wooden_vat`）、**音游曲谱**（`hotpot_tracks/*.json`）及**备菜架堆叠与陈列规则**（`prep_rack_rules/*.json`，亦支持子模组启动期调用 `HotPotHooks.registerRackRule`）。
 
 **Q：1.20.1、26.1.x、26.2、26.3 和 1.21.1 有什么区别？**
-0.3.2-alpha 延续五大版本线同步策略，**1.21.1（Fabric / NeoForge）、1.20.1（Fabric / Forge）、26.1.x（Fabric / NeoForge）、26.2（Fabric / NeoForge）与 26.3（Fabric / NeoForge）** 全部同步更新，玩法与内容一致。详见[下载、安装与反馈](install.html#ports)。
+0.4.0-beta 延续五大版本线同步策略，**1.21.1（Fabric / NeoForge）、1.20.1（Fabric / Forge）、26.1.x（Fabric / NeoForge）、26.2（Fabric / NeoForge）与 26.3（Fabric / NeoForge）** 全部同步更新，玩法与内容一致（1.21.1 与 1.20.1 双端已完成农夫乐事与森罗物语实包测试，26.x 验证本体与原版替身边界）。详见[下载、安装与反馈](install.html#ports)。
 
 **Q：发现 bug 去哪里报？**
 去 GitHub：<https://github.com/mryt233/Orients-Hotpot-Chronicles> 提 Issue（也可以进 **QQ 群 248314791**，联系方式见[下载、安装与反馈](install.html#feedback)）。请写清：游戏版本、加载器、模组版本、怎么触发、最好有截图和 `latest.log`。

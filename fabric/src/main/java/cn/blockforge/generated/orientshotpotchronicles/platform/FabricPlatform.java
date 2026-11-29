@@ -2,6 +2,9 @@
 package cn.blockforge.generated.orientshotpotchronicles.platform;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import cn.blockforge.orient.framework.loader.Framework;
 import cn.blockforge.orient.framework.platform.fabric.FabricFrameworkPlatform;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -32,6 +35,8 @@ public final class FabricPlatform {
 
     /** Fabric 的原生 modifyPools 与 BiomeModifications 与 NeoForge 不同，专属适配保留。 */
     public static void afterContentRegistration() {
+        // 内容自己的类型直接登记，不依赖前置版本；开关由公共过滤器逐次读取。
+        Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, WildCropConfigFilter.ID, WildCropConfigFilter.TYPE);
         // mryt233 改（2026-11-19）：Mixin 仅在加载器源码集接线，正式包与开发环境均安装。
         cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveBlockEntity.installDropSpawner(
             cn.blockforge.generated.orientshotpotchronicles.mixin.BlockDropInvoker::hotpot$popResource);

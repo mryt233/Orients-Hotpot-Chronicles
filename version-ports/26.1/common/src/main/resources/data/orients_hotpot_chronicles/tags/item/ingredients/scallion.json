@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:scallion",
+    {
+      "id": "#c:crops/greenonion",
+      "required": false
+    },
+    {
+      "id": "#c:crops/scallion",
+      "required": false
+    },
+    {
+      "id": "#c:crops/onion",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/onion",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/greenonion",
+      "required": false
+    },
+    {
+      "id": "#c:greenonions",
+      "required": false
+    }
+  ]
+}

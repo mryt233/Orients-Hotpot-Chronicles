@@ -314,6 +314,7 @@ def set_lang(lang):
         bt.TAG_ICON["orients_hotpot_chronicles:orange_logs"] = ("orients_hotpot_chronicles:orange_log", "任意橙木原木")
         bt.TAG_ICON["orients_hotpot_chronicles:tofu_coagulants"] = ("orients_hotpot_chronicles:brine_bottle", "滷水瓶（點滷材料）")
         bt.TAG_ICON["orients_hotpot_chronicles:cloth_aprons"] = ("orients_hotpot_chronicles:cloth_apron", "任意一款布圍裙")
+    bt.TAG_ICON.update(bt.recipe_icons("en_us" if lang == "en" else lang))
     bt.BADGE = loc(bt.BADGE)
     for p in bt.POTS:
         p["n"], p["d"], p["r"] = POTS_L[lang][p["k"]]
@@ -433,7 +434,7 @@ def embed_imgs(body):
 
 # ---------------- 合成表大全（同一类的配方合成一张卡，材料自动轮换，点材料看做出来的东西） ----------------
 BASE_RES = bt.RES   # mryt233 改，2026-11-22：0.3.1-alpha 正式版 = 当前主工程
-BASE_VERSION = "0.3.2-alpha"  # mryt233 改：教程跟随本轮五线归档。
+BASE_VERSION = "0.4.0-beta"  # mryt233 改：教程跟随本轮五线归档。
 VARIANT_PREFIXES = sorted(bt.WOODS + ["quartz", "bamboo", "terracotta", "copper", "iron", "cut_copper", "smooth_stone",
                                       "polished_andesite", "polished_blackstone", "polished_deepslate", "polished_diorite", "polished_granite"],
                           key=len, reverse=True)
@@ -473,6 +474,7 @@ def _scan_recipes(root):
 
 def load_recipes_all():
     """配方 = 已发布版的全部配方 + 开发版新加的（标「开发版预览」）；0.2.0-alpha 起已发布版就是主工程。"""
+    bt.check_ingredient_tag_icons()
     out = []
     base_dir = os.path.join(BASE_RES, "data", bt.MOD, "recipe")
     base = _scan_recipes(base_dir)
@@ -873,11 +875,13 @@ def build_lang(lang):
         for e in c["entries"]:
             e["html"] = loc(relink(e["html"], e["slug"]))
             e["title"] = loc(e["title"])
-    # mryt233 改（2026-11-06）：「本章目录」的条目摘要原来在换语言之前就截好了，英文 / 繁体页会漏中文。
-    # 现在按换完语言的正文重新截一遍，嵌回占位符。
-    for ci_, ci_e in enumerate(cats):
-        for ei_, e in enumerate(ci_e["entries"]):
-            if "{{TOC%02d-%02d}}" % (ci_, ei_) not in e["html"]:
+    # mryt233 改：占位符在章首目录里，摘要来自已本地化的对应条目。
+    for ci_, chapter in enumerate(cats):
+        entries = chapter["entries"]
+        overview = entries[0]
+        for ei_, e in enumerate(entries[1:], 1):
+            token = "{{TOC%02d-%02d}}" % (ci_, ei_)
+            if token not in overview["html"]:
                 continue
             body_ = re.sub(r"<header.*?</header>", "", e["html"], count=1, flags=re.S)
             body_ = re.sub(r"<table\b.*?</table>|<div class=\"callout.*?</div>\s*</div>|<div class=\"(?:chips|recipes|rg)\b.*?</div>", "", body_, flags=re.S)
@@ -889,7 +893,7 @@ def build_lang(lang):
             plain = re.sub(r"<[^>]+>", " ", plain)
             plain = re.sub(r"\s+", " ", html.unescape(plain)).strip()
             snip = plain[:34] + ("…" if len(plain) > 34 else "")
-            e["html"] = e["html"].replace("{{TOC%02d-%02d}}" % (ci_, ei_), html.escape(snip))
+            overview["html"] = overview["html"].replace(token, html.escape(snip))
 
     templates, meta, sidx = [], [], []
     for ci, c in enumerate(cats):

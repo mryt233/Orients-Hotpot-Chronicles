@@ -24,6 +24,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.stats.Stats;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -41,7 +45,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
  *   <li>倒进去：拿饮料瓶右键（瓶里剩几口倒几口，倒不下的留在瓶里），或拿装满的杯子右键（一口）。空炼药锅也能倒（{@link #registerEmptyCauldron}）。</li>
  *   <li>舀出来：空玻璃杯舀一口；原版玻璃瓶或这种饮料的空瓶舀一瓶（最多 4 口，不够 4 口就是没装满的瓶）。舀空变回原版空炼药锅。</li>
  * </ul>
- * 拆了掉原版炼药锅，饮料没了（同原版水炼药锅）。森罗物语：酒馆的龙头联动以后再做（用户：龙头接就无限接）。
+ * 拆了掉原版炼药锅，饮料没了（同原版水炼药锅）。mryt233 改：酒馆龙头可持容器无限接，直接舀仍消耗。
  * 外观：原版炼药锅模型，水面换成按饮料上色的原版水面（tools/gen_drink_cauldron.py）。
  * 作者：mryt233 */
 public class DrinkCauldronBlock extends AbstractCauldronBlock {
@@ -151,6 +155,45 @@ public class DrinkCauldronBlock extends AbstractCauldronBlock {
             return Use.blockItem(UseOutcome.SUCCESS_SOFT, world.isClientSide);
         }
         return Use.blockItem(UseOutcome.PASS_TO_EMPTY, world.isClientSide);
+    }
+
+    /** 通过经验证的龙头接饮料：满瓶/一杯，来源的 KIND、SIPS 均不写回。 */
+    public static InteractionResult drawThroughTap(Level world, BlockPos source, BlockPos tap, Player player, InteractionHand hand) {
+        BlockState state = world.getBlockState(source);
+        if (!(state.getBlock() instanceof DrinkCauldronBlock)) return InteractionResult.PASS;
+        DrinkKind kind = state.getValue(KIND);
+        ItemStack stack = player.getItemInHand(hand);
+        ItemStack result = tapFillResult(kind, stack);
+        if (result.isEmpty()) return InteractionResult.PASS;
+        if (!world.isClientSide) {
+            Item used = stack.getItem();
+            replaceHeld(player, hand, stack, result);
+            player.awardStat(Stats.ITEM_USED.get(used));
+            player.awardStat(Stats.USE_CAULDRON);
+            sound(world, tap, SoundEvents.BOTTLE_FILL);
+            world.gameEvent(player, GameEvent.FLUID_PICKUP, tap);
+            if (world instanceof ServerLevel server) {
+                int color = switch (kind) {
+                    case ORANGE_DRINK -> 0xf69330;
+                    case PLANT_PROTEIN_DRINK -> 0xf0e4b8;
+                    case ORIENT_COLA -> 0x834826;
+                    default -> 0xffffff;
+                };
+                var tint = new Vector3f((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F);
+                server.sendParticles(new DustParticleOptions(tint, .6F), tap.getX() + .5 + .25 * (tap.getX() - source.getX()),
+                    tap.getY() + .33, tap.getZ() + .5 + .25 * (tap.getZ() - source.getZ()), 7, .055, .075, .055, 0);
+            }
+        }
+        return InteractionResult.sidedSuccess(world.isClientSide);
+    }
+
+    static ItemStack tapFillResult(DrinkKind kind, ItemStack stack) {
+        if (!kind.hasBottle() || stack.isEmpty()) return ItemStack.EMPTY;
+        if (CupItem.isEmptyCup(stack)) return new ItemStack(HotPotContent.cupFor(kind));
+        if (stack.is(Items.GLASS_BOTTLE) || stack.is(HotPotContent.emptyBottle(kind))) {
+            return new ItemStack(HotPotContent.drinkFor(kind));
+        }
+        return ItemStack.EMPTY;
     }
 
     /** 倒进去。state 为 null 表示原版空炼药锅。 */

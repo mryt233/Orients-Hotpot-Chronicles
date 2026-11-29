@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-22）：按 0.3.1-alpha 正式版整理英文餐具与饮料页，修复围裙表格语法。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 正式版将酒馆龙头与饮水标签联动转正并补充实测边界。 -->
 # Tableware & Drinks
 
 Fill your hotpot table with plates of raw ingredients, bowls of soup, drinks to cool the spice, protective aprons, and chopsticks for picking up food.
@@ -207,4 +207,14 @@ Rim resting vs tabletop resting are separate placements: **bowls/plates** hold c
 
 :::tip
 **Eat even when full**{{since:0.2.0-alpha}}: every mod food item can be eaten on a full hunger bar, topping up saturation up to 20; compatible with Always Eat.
+:::
+
+## Optional Tavern tap & hydration compatibility {#compat-tap}{{since:0.4.0-beta}}
+
+With Kaleidoscope Tavern installed, place a tap with its back facing a drink-filled cauldron and right-click the tap with an empty glass cup, vanilla glass bottle, or matching empty bottle to draw a drink 1-for-1 **without reducing the cauldron's remaining sips**; scooping directly from the cauldron still consumes servings as normal, and breaking the cauldron drops an empty cauldron. {{icons:glass_cup,orange_drink,plant_protein_drink,orient_cola}}
+
+{{i:water_cup}} **Tough As Nails hydration**: water cups, milk cups, soymilk, and filled cups/bottles carry optional hydration category tags (milk & soymilk use tier 2, water & Orient Cola use tier 3, and Orange Drink uses tier 6); soymilk does not clear status effects like milk, and actual thirst restoration is handled by your installed version of the thirst mod.
+
+:::tip
+All integrations above are optional with zero hard dependencies. Kaleidoscope Tavern tap behavior has been playtested on both sides on 1.21.1 and 1.20.1; Tough As Nails is verified against optional tag contracts.
 :::

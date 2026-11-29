@@ -2,7 +2,7 @@
   "type": "minecraft:campfire_cooking",
   "category": "food",
   "ingredient": {
-    "item": "orients_hotpot_chronicles:greens"
+    "tag": "orients_hotpot_chronicles:ingredients/greens"
   },
   "result": {
     "id": "orients_hotpot_chronicles:cooked_greens"

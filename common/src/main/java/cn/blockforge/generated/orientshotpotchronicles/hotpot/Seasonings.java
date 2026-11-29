@@ -64,7 +64,7 @@ public final class Seasonings {
     public static int size() { return active().size(); }
     public static int indexOf(SeasoningDef def) { return active().indexOf(def); }
     public static SeasoningDef byIndex(int index) { return active().byIndex(index); }
-    public static SeasoningDef ofRaw(ItemStack stack) { return stack.isEmpty() ? null : active().raw(stack.getItem()); }
+    public static SeasoningDef ofRaw(ItemStack stack) { return stack.isEmpty() ? null : active().raw(stack); }
     public static SeasoningDef get(String id) { return active().byId(id); }
     static void freeze() { TABLE.freeze(); }
     public static boolean isFrozen() { return TABLE.values.isFrozen(); }
@@ -75,12 +75,14 @@ public final class Seasonings {
             private final List<SeasoningDef> all;
             private final Map<String, SeasoningDef> byId;
             private final Map<String, Integer> indexById;
+            private final List<SeasoningDef> tagged;
             private volatile Map<Item, SeasoningDef> raws;
 
             View(List<SeasoningDef> all, Map<String, SeasoningDef> byId, Map<String, Integer> indexById) {
                 this.all = all;
                 this.byId = byId;
                 this.indexById = indexById;
+                this.tagged = all.stream().filter(entry -> !entry.rawTags().isEmpty()).toList();
             }
 
             List<SeasoningDef> all() { return all; }
@@ -107,6 +109,16 @@ public final class Seasonings {
                     }
                 }
                 return cached.get(item);
+            }
+
+            SeasoningDef raw(ItemStack stack) {
+                SeasoningDef exact = raw(stack.getItem());
+                if (exact != null) return exact;
+                // mryt233 改：表只缓存精确物品，不缓存动态标签成员，重载后立即生效。
+                for (SeasoningDef entry : tagged) {
+                    for (var tag : entry.rawTags()) if (stack.is(tag)) return entry;
+                }
+                return null;
             }
         }
 

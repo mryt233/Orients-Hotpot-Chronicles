@@ -6,13 +6,13 @@
       "item": "minecraft:glass_bottle"
     },
     {
-      "item": "orients_hotpot_chronicles:soybean"
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
     },
     {
-      "item": "orients_hotpot_chronicles:soybean"
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
     },
     {
-      "item": "orients_hotpot_chronicles:soybean"
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
     },
     {
       "item": "minecraft:sugar"

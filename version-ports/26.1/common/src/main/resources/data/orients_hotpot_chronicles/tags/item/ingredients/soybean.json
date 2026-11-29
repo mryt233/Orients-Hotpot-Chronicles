@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:soybean",
+    {
+      "id": "#c:crops/soybean",
+      "required": false
+    },
+    {
+      "id": "#c:crops/soy",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/soybean",
+      "required": false
+    },
+    {
+      "id": "#c:soybeans",
+      "required": false
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
 import cn.blockforge.orient.framework.game.PartOutline;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -61,6 +63,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline {
     public static final TagKey<Item> CUTTABLE =
         TagKey.create(Registries.ITEM, HotPot.id("cuttable"));
+    public static final TagKey<Item> KNIVES_TAG = IngredientTags.KNIVES;
     /** 一刀一刀切的东西（用户：土豆切三下，每下掉一份）；不在这个标签里的一刀切完（肉卷）。 */
     public static final TagKey<Item> CUT_PIECE_BY_PIECE =
         TagKey.create(Registries.ITEM, HotPot.id("cut_piece_by_piece"));
@@ -198,10 +201,30 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         private BuiltinCuts() {
         }
 
-        static ItemStack of(Item item) {
-            ItemStack stack = TABLE.get(item);
-            return stack == null ? ItemStack.EMPTY : stack.copy();
+        static ItemStack of(ItemStack input) {
+            ItemStack stack = TABLE.get(input.getItem());
+            return stack == null ? taggedFallback(input) : stack.copy();
         }
+    }
+
+    private record TagCut(TagKey<Item> input, Supplier<Item> output, int count) { }
+
+    private static final List<TagCut> TAG_CUTS = List.of(
+        new TagCut(IngredientTags.CHILI_PEPPER, () -> HotPotContent.MILLET_CHILI, 2),
+        new TagCut(IngredientTags.TOFU, () -> HotPotContent.COLD_TOFU_CUBE, 3),
+        new TagCut(IngredientTags.LOTUS_ROOT, () -> HotPotContent.LOTUS_ROOT_SLICE, 3),
+        new TagCut(IngredientTags.SHRIMP, () -> HotPotContent.PEELED_SHRIMP, 1),
+        new TagCut(IngredientTags.ZHE_ER_GEN, () -> HotPotContent.ZHE_ER_GEN_SLICE, 3)
+    );
+
+    /** mryt233 改：聚合标签兜底只匹配实际原料，不依赖配方或固定第三方 ID。 */
+    static ItemStack taggedFallback(ItemStack stack) {
+        for (TagCut entry : TAG_CUTS) {
+            if (stack.is(entry.input()) && (entry.input() != IngredientTags.CHILI_PEPPER || IngredientTags.isChili(stack))) {
+                return new ItemStack(entry.output().get(), entry.count());
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     // mryt233 改（2026-11-10）：只保留当前配方来源的切配结果，换世界 / 重载不累积旧表。
@@ -213,6 +236,9 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         cachedSource = null;
         CUT_CACHE.clear();
     }
+
+    /** mryt233 改：精确刀 ID 由必选标签条目保留，外来刀无需专门登记。 */
+    public static boolean isKnife(ItemStack stack) { return stack.is(KNIVES_TAG); }
 
     /** 切配结果始终返回独立拷贝；客户端与集成服共用时整次查询持锁。 */
     public static synchronized ItemStack cutResult(Level world, ItemStack stack) {
@@ -230,7 +256,8 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         }
         ItemStack result = RecipeSync.find(world, RecipeType.STONECUTTING, stack)
             .map(entry -> entry.value().assemble(new SingleRecipeInput(stack)).copy())
-            .orElseGet(() -> BuiltinCuts.of(stack.getItem()));
+            .filter(output -> !output.is(HotPotContent.MILLET_CHILI) || IngredientTags.isChili(stack))
+            .orElseGet(() -> BuiltinCuts.of(stack));
         CUT_CACHE.put(stack.getItem(), result.copy());
         return result;
     }
@@ -244,7 +271,7 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         if (stack.is(HotPotContent.ROLLING_PIN)) {
             return pound(stack, world, pos, player, hand, board);
         }
-        if (stack.is(HotPotContent.KITCHEN_KNIFE)) {
+        if (isKnife(stack)) {
             // mryt233 改（2026-11-07）：捣的进度和切的进度分开记账以后，这里看的是「捣了几下」：
             // 敲一下（pounds = 1）只是捶了一下，折耳根这类还能正常切；捣到第二下起已经捶碎 / 成浆，
             // 就不再当食材切了。以前共用 cuts，敲一下就被当成「切过」，菜刀永远切不动，也不给提示。
@@ -285,7 +312,7 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
                     board.setItem(ItemStack.EMPTY);
                 }
                 Containers.dropItemStack(world, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, result);
-                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 world.playSound((Player) null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.7F, 1.5F);
                 ((ServerLevel) world).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(cut.copyWithCount(1))),
                     pos.getX() + 0.5, pos.getY() + TOP + 0.05, pos.getZ() + 0.5, 8, 0.15, 0.05, 0.15, 0.05);

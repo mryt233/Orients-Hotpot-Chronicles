@@ -1,6 +1,6 @@
 {
   "type": "orients_hotpot_chronicles:stone_mill",
-  "ingredient": "orients_hotpot_chronicles:soybean",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/soybean",
   "ingredient_count": 2,
   "requires_water": true,
   "container": "minecraft:bucket",

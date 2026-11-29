@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:wheat",
     "minecraft:egg",
-    "orients_hotpot_chronicles:scallion",
+    "#orients_hotpot_chronicles:ingredients/scallion",
     "minecraft:bowl"
   ],
   "result": {

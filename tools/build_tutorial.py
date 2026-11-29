@@ -27,6 +27,7 @@ import shutil
 import sys
 
 import markdown
+from ingredient_tags import recipe_icons
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TUT = os.path.join(ROOT, "tutorial")
@@ -49,6 +50,7 @@ TAG_ICON = {"minecraft:logs": ("minecraft:oak_log", "任意原木"),
             # mryt233 改（2026-11-09，r146b）：布围裙换款配方的材料是 #cloth_aprons 标签，
             # 代表图标用米白款，提示文字写「任意一款布围裙」
             "orients_hotpot_chronicles:cloth_aprons": ("orients_hotpot_chronicles:cloth_apron", "任意一款布围裙")}
+TAG_ICON.update(recipe_icons("zh_cn"))
 
 PAGES = [  # (文件名, 导航标题, 分组)
     ("index", "欢迎", "开始"),
@@ -615,7 +617,31 @@ def shell(slug, title, body, nav_html, search_index_json):
 <script>window.SEARCH={search_index_json};</script><script src="app.js"></script></body></html>"""
 
 
+def check_ingredient_tag_icons():
+    """始终读取开发配方，避免只校验归档版漏掉新标签。"""
+    def walk(value):
+        if isinstance(value, list):
+            for part in value:
+                yield from walk(part)
+        elif isinstance(value, dict):
+            tag = value.get("tag")
+            if isinstance(tag, str) and (tag.startswith(MOD + ":ingredients/") or tag == MOD + ":tools/knives"):
+                yield tag
+            for part in value.values():
+                yield from walk(part)
+
+    for path in glob.glob(os.path.join(RECIPES, "**", "*.json"), recursive=True):
+        with open(path, encoding="utf-8") as source:
+            tags = set(walk(json.load(source)))
+        for tag in sorted(tags):
+            if tag not in TAG_ICON:
+                warnings.append(f"未知食材标签 #{tag}：{os.path.relpath(path, RECIPES)}")
+            elif not icon_file(TAG_ICON[tag][0]):
+                warnings.append(f"食材标签 #{tag} 缺代表图标：{TAG_ICON[tag][0]}")
+
+
 def main():
+    check_ingredient_tag_icons()
     # mryt233 改（2026-11-09）：普通网页版改为显式启用，默认保留数据读取与覆盖检查。
     legacy_web = "--legacy-web" in sys.argv[1:]
     use_release_recipes()

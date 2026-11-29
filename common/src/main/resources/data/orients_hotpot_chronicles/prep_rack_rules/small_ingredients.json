@@ -4,7 +4,6 @@
   "max_stack": 16,
   "layout": "row_depth",
   "max_visual": 10,
-  "scale": 0.27,
   "overrides": {
     "desktop": {
       "max_stack": 12

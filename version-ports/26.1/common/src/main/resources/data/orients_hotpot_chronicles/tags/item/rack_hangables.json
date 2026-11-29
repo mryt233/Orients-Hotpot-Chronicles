@@ -7,6 +7,14 @@
     "orients_hotpot_chronicles:bamboo_chopsticks",
     "orients_hotpot_chronicles:wooden_press_lid",
     "minecraft:shears",
-    "minecraft:bucket"
+    "minecraft:bucket",
+    {
+      "id": "#farmersdelight:tools/knives",
+      "required": false
+    },
+    {
+      "id": "#kaleidoscope_cookery:kitchen_knife",
+      "required": false
+    }
   ]
 }

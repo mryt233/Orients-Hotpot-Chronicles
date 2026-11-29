@@ -1,7 +1,11 @@
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.ClothApronItem;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.Config;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackDisplay;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackDisplay.Hanger;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackDisplay.Point;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlockEntity;
@@ -33,12 +37,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** mryt233 改：提取阶段测量真实物品层并冻结布局，提交阶段不访问世界。 */
 public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlockEntity> {
-    private static final double GAP = .0035;
     private static final int QUAD_LIMIT = 2048;
     private static final int LAYER_LIMIT = 128, CACHE_LIMIT = 256;
     private final Map<List<Object>, Bounds> geometry = new LinkedHashMap<>(16, .75F, true);
@@ -87,7 +91,7 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         // mryt233 改：每槽只解析一次；测量与所有展示副本使用同一个渲染状态。
         MeasuredItem item = new MeasuredItem();
         try {
-            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item,stack,ItemDisplayContext.NONE,be.getLevel(),null,slot);
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item,stack,ItemDisplayContext.NONE,be.getLevel(),null,0);
         } catch (RuntimeException | StackOverflowError failure) {
             item = new MeasuredItem(); // mryt233 改：损坏模型退回有界代理，不提交半成品状态。
         }
@@ -97,92 +101,87 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         Bounds size = layerKind<0 ? null : special ? (trusted ? CUSTOM : null) : measured(item);
         boolean proxy = size==null;
         if (proxy) size=ICON;
-        if ((layout==Layout.ROW_DEPTH && (size.d>.24 || layerKind==2)) || proxy || special && layout!=Layout.HANGING) layout=Layout.SINGLE;
-        int layoutLimit = switch(layout) {
+        double target = patch.scale() == null ? PrepRackDisplay.BASE_SCALE : patch.scale();
+        TextureAtlasSprite sprite = null;
+        if (proxy) {
+            var material = item.pickParticleMaterial(RandomSource.create(42));
+            sprite = material == null ? RenderSprites.sprite(MissingTextureAtlasSprite.getLocation()) : material.sprite();
+        }
+        if (kind == PrepRackBlock.Kind.HANGING) {
+            renderHanging(stack, item, size, sprite, layout, cell, target, pose, frame, light);
+            return;
+        }
+        if ((layout == Layout.ROW_DEPTH && (size.d > .24 || layerKind == 2)) || proxy || special) layout = Layout.SINGLE;
+        int layoutLimit = switch (layout) {
             case ROW_DEPTH -> 10;
             case FLAT_PILE -> 4;
             case UPRIGHT -> 3;
-            case SINGLE,HANGING -> 1;
+            case SINGLE, HANGING -> 1;
         };
         int n = Math.min(stack.getCount(), Math.min(RackRuleDef.VISUAL_LIMIT,
-            Math.min(Config.rackMaxVisualItems(),layout==Layout.SINGLE || layout==Layout.HANGING ? 1 :
-                patch.maxVisual()==null ? layoutLimit : patch.maxVisual())));
-        if (n<=0) return;
-        float tilt = patch.tilt()!=null ? patch.tilt() : (layout==Layout.ROW_DEPTH ? 8 : 0);
-        if (layout==Layout.FLAT_PILE && size.d<.24) tilt+=90;
-        if (layout==Layout.HANGING) tilt=0;
-        boolean ceiling = kind==PrepRackBlock.Kind.HANGING && mount==PrepRackBlock.Mount.CEILING && n==1;
-        boolean flipped = layout==Layout.HANGING;
-        Rim rim = ceiling && tilt==0 ? size.rim : null;
-        Edge anchor = rim==null ? null : flipped ? rim.bottom : rim.top;
-        double ang = Math.toRadians(tilt);
-        double width=size.w, height=Math.abs(size.h*Math.cos(ang))+Math.abs(size.d*Math.sin(ang));
-        double depth=Math.abs(size.d*Math.cos(ang))+Math.abs(size.h*Math.sin(ang));
-        if (anchor!=null) {
-            width=Math.max(.02,2*Math.max(anchor.x-rim.minX,rim.maxX-anchor.x));
-            height=Math.max(.02,rim.top.y-rim.bottom.y);
-        }
-        double roomW=2*cell.halfWidth()-GAP, roomH=2*cell.halfHeight()-GAP, roomD=2*cell.halfDepth()-GAP;
-        double target = patch.scale()!=null ? patch.scale() : .30;
-        double scale = Math.min(target,Math.min(roomW/width,Math.min(roomH/height,roomD/depth)));
-        double wantGap = patch.spacing()!=null ? patch.spacing() : .042;
-        if (layout==Layout.ROW_DEPTH) scale=Math.min(scale,(roomD-(n-1)*GAP)/(n*depth));
-        if (layout==Layout.FLAT_PILE) scale=Math.min(scale,(roomH-(n-1)*GAP)/(n*height));
-        if (layout==Layout.UPRIGHT) scale=Math.min(scale,(roomW-(n-1)*GAP)/(n*width));
-        if (!Double.isFinite(scale) || scale<.01) return;
-        double step = switch(layout) {
-            case ROW_DEPTH -> step(depth*scale,roomD,wantGap,n);
-            case FLAT_PILE -> step(height*scale,roomH,wantGap,n);
-            case UPRIGHT -> step(width*scale,roomW,wantGap,n);
-            default -> 0;
-        };
-        double x0=cell.x();
-        double y0=kind==PrepRackBlock.Kind.HANGING ? cell.y() : cell.y()-cell.halfHeight()+height*scale*.5+GAP;
-        // 吊顶槽顶为 8.90 px，贴合挤出轮廓而不是透明边框。
-        if (ceiling) {
-            int sign=flipped ? -1 : 1;
-            if (anchor!=null) x0-=sign*(anchor.x-size.x)*scale;
-            y0=cell.y()+cell.halfHeight()-(anchor==null ? height*.5 : sign*(anchor.y-size.y))*scale;
-        }
-        TextureAtlasSprite sprite=null;
-        if (proxy) {
-            var material=item.pickParticleMaterial(RandomSource.create(42));
-            sprite=material==null ? RenderSprites.sprite(MissingTextureAtlasSprite.getLocation()) : material.sprite();
-        }
-        for (int i=0;i<n;i++) {
+            Math.min(Config.rackMaxVisualItems(), patch.maxVisual() == null ? layoutLimit : patch.maxVisual())));
+        if (n <= 0) return;
+        float tilt = patch.tilt() != null ? patch.tilt() : (layout == Layout.ROW_DEPTH ? 8 : 0);
+        if (layout == Layout.FLAT_PILE && size.d < .24) tilt += 90;
+        var fit = PrepRackDisplay.shelf(cell, layout, n, size.w, size.h, size.d, Math.toRadians(tilt), target,
+            patch.spacing() != null ? patch.spacing() : .042);
+        if (!Double.isFinite(fit.scale()) || fit.scale() < .01) return;
+        var rotation = Axis.XP.rotationDegrees(tilt);
+        double y0 = cell.floor() + fit.height() * fit.scale() * .5 + PrepRackDisplay.GAP;
+        for (int i = 0; i < fit.count(); i++) {
             pose.pushPose();
             try {
-                double off=(i-(n-1)*.5)*step;
-                double rise=layout==Layout.ROW_DEPTH ? (n-1-i)*Math.min(.007,Math.max(0,roomH-height*scale-GAP)/Math.max(1,n-1)) : 0;
-                pose.translate(x0+(layout==Layout.UPRIGHT ? off : 0),
-                    y0+rise+(layout==Layout.FLAT_PILE ? i*step : 0),cell.z()+(layout==Layout.ROW_DEPTH ? off : 0));
-                if (flipped) pose.mulPose(Axis.ZP.rotationDegrees(180));
-                if (tilt!=0) pose.mulPose(Axis.XP.rotationDegrees(tilt));
-                pose.scale((float)scale,(float)scale,(float)scale);
-                pose.translate(.5-size.x,.5-size.y,.5-size.z);
-                if (proxy) {
-                    pose.translate(-.5,-.5,-.5);
-                    RendererBoxes.box(pose,frame.getBuffer(RenderTypes.entityCutout(sprite.atlasLocation())),
-                        sprite,light,0,0,7.3F,16,16,8.7F,0xFFFFFFFF);
-                } else {
-                    frame.item(item,light,OverlayTexture.NO_OVERLAY,pose);
-                }
+                double off = (i - (fit.count() - 1) * .5) * fit.step();
+                double rise = (fit.count() - 1 - i) * fit.stagger();
+                pose.translate(cell.x() + (layout == Layout.UPRIGHT ? off : 0),
+                    y0 + rise + (layout == Layout.FLAT_PILE ? i * fit.step() : 0), cell.z() + (layout == Layout.ROW_DEPTH ? off : 0));
+                if (tilt != 0) pose.mulPose(rotation);
+                recordItem(item, sprite, size.x, size.y, size.z, fit.scale(), pose, frame, light);
             } finally { pose.popPose(); }
         }
     }
 
-    private static double step(double thick,double room,double pref,int count) {
-        return count<=1 ? 0 : Math.min((room-thick)/(count-1),Math.max(thick+GAP,pref));
+    private static void renderHanging(ItemStack stack, MeasuredItem item, Bounds size, TextureAtlasSprite sprite,
+                                      Layout layout, PrepRackGeometry.Cell cell, double target, PoseStack pose,
+                                      RenderFrame frame, int light) {
+        Hanger hanger;
+        if (size.rim == null) {
+            hanger = new Hanger(new Point(size.x, size.y + size.h / 2), 0, size.w / 2, size.h);
+        } else if (layout == Layout.HANGING && !(stack.getItem() instanceof ClothApronItem) && !stack.is(Items.BUCKET)) {
+            hanger = size.rim.grip;
+        } else {
+            hanger = size.rim.upright;
+        }
+        double scale = PrepRackDisplay.hungScale(cell, hanger, size.d, target);
+        if (!Double.isFinite(scale) || scale < .01) return;
+        pose.pushPose();
+        try {
+            pose.translate(cell.x(), cell.top(), cell.z());
+            if (hanger.angle() != 0) pose.mulPose(Axis.ZP.rotation((float) hanger.angle()));
+            recordItem(item, sprite, hanger.anchor().x(), hanger.anchor().y(), size.z, scale, pose, frame, light);
+        } finally { pose.popPose(); }
     }
 
-    private record Edge(double x,double y) { }
-    private record Rim(double minX,double maxX,Edge bottom,Edge top) { }
-    private record Bounds(double x,double y,double z,double w,double h,double d,Rim rim) { }
+    private static void recordItem(MeasuredItem item, TextureAtlasSprite sprite, double x, double y, double z,
+                                   double scale, PoseStack pose, RenderFrame frame, int light) {
+        pose.scale((float) scale, (float) scale, (float) scale);
+        pose.translate(.5 - x, .5 - y, .5 - z);
+        if (sprite != null) {
+            pose.translate(-.5, -.5, -.5);
+            RendererBoxes.box(pose, frame.getBuffer(RenderTypes.entityCutout(sprite.atlasLocation())),
+                sprite, light, 0, 0, 7.3F, 16, 16, 8.7F, 0xFFFFFFFF);
+        } else {
+            frame.item(item, light, OverlayTexture.NO_OVERLAY, pose);
+        }
+    }
 
-    private static Edge nearerEdge(Edge current,double left,double right,double y,boolean upper) {
-        double x=(left+right)*.5;
-        if (current==null || (upper ? y>current.y : y<current.y)
-            || y==current.y && Math.abs(x-.5)<Math.abs(current.x-.5)) return new Edge(x,y);
+    private record Rim(Hanger upright, Hanger grip) { }
+    private record Bounds(double x, double y, double z, double w, double h, double d, Rim rim) { }
+
+    private static Point nearerEdge(Point current, double left, double right, double y, boolean upper) {
+        double x = (left + right) * .5;
+        if (current == null || (upper ? y > current.y() : y < current.y())
+            || y == current.y() && Math.abs(x - .5) < Math.abs(current.x() - .5)) return new Point(x, y);
         return current;
     }
 
@@ -218,7 +217,8 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         int count=access.orient$activeLayerCount();
         if (count<0 || count>LAYER_LIMIT || count>access.orient$layers().length) return null;
         double x=20,y=20,z=20,X=-20,Y=-20,Z=-20,minRimX=20,maxRimX=-20;
-        Edge bottom=null,top=null;
+        Point bottom = null, top = null;
+        var outline = new ArrayList<Point>();
         int quads=0;
         Vector3f[] points={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
         for (int layerIndex=0;layerIndex<count;layerIndex++) {
@@ -242,6 +242,7 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                 Vector3f normal=new Vector3f(points[1]).sub(points[0]).cross(new Vector3f(points[2]).sub(points[0]));
                 boolean side=normal.lengthSquared()>1e-12F && Math.abs(normal.z())<1e-5F;
                 if (side) {
+                    for (var point : points) outline.add(new Point(point.x(), point.y()));
                     minRimX=Math.min(minRimX,left); maxRimX=Math.max(maxRimX,right);
                     if (high-low<1e-5 && right-left>1e-5) {
                         bottom=nearerEdge(bottom,left,right,low,false);
@@ -250,9 +251,17 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                 }
             }
         }
-        Rim rim=Z-z<=.24 && bottom!=null && top!=null && top.y>bottom.y && maxRimX>minRimX
-            ? new Rim(minRimX,maxRimX,bottom,top) : null;
-        return quads==0 ? null : new Bounds((x+X)*.5,(y+Y)*.5,(z+Z)*.5,
-            Math.max(.02,X-x),Math.max(.02,Y-y),Math.max(.02,Z-z),rim);
+        if (quads == 0) return null;
+        Rim rim = null;
+        // 挤出侧边给出不透明轮廓，正背面的透明边框不参与挂接。
+        if (Z - z <= .24 && bottom != null && top != null && top.y() > bottom.y() && maxRimX > minRimX) {
+            x = minRimX; X = maxRimX;
+            y = bottom.y(); Y = top.y();
+            double cx = (x + X) / 2, cy = (y + Y) / 2;
+            rim = new Rim(PrepRackDisplay.hanger(outline, top, cx, cy, false),
+                PrepRackDisplay.hanger(outline, bottom, cx, cy, true));
+        }
+        return new Bounds((x + X) / 2, (y + Y) / 2, (z + Z) / 2,
+            Math.max(.02, X - x), Math.max(.02, Y - y), Math.max(.02, Z - z), rim);
     }
 }

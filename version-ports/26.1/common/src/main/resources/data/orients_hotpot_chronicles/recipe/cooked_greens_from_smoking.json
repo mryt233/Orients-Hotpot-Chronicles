@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smoking",
   "category": "food",
-  "ingredient": "orients_hotpot_chronicles:greens",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/greens",
   "result": {
     "id": "orients_hotpot_chronicles:cooked_greens"
   },

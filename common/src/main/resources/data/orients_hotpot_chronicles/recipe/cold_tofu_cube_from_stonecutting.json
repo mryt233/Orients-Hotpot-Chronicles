@@ -1,7 +1,7 @@
 {
   "type": "minecraft:stonecutting",
   "ingredient": {
-    "item": "orients_hotpot_chronicles:cold_tofu"
+    "tag": "orients_hotpot_chronicles:ingredients/tofu"
   },
   "result": {
     "id": "orients_hotpot_chronicles:cold_tofu_cube",

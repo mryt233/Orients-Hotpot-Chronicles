@@ -16,6 +16,7 @@ public class HotPotClient implements ClientModInitializer {
         ItemModels.ID_MAPPER.put(HotPot.id("dynamic"), DynamicItemModel.Unbaked.CODEC);
         RangeSelectItemModelProperties.ID_MAPPER.put(HotPot.id("soup"), SoupItemProperty.CODEC);
         HotpotContentModule.HOST.client(Runnable::run);
+        FabricDesktopRackOffset.install();
         if (Boolean.getBoolean("hotpot.clientProbe")) {
             // 开发探针 tick 是加载器事件，正式包不携带实现。
             ClientTickEvents.END_CLIENT_TICK.register(client ->

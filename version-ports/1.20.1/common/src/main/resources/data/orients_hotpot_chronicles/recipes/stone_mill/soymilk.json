@@ -1,7 +1,7 @@
 {
   "type": "orients_hotpot_chronicles:stone_mill",
   "ingredient": {
-    "item": "orients_hotpot_chronicles:soybean"
+    "tag": "orients_hotpot_chronicles:ingredients/soybean"
   },
   "ingredient_count": 2,
   "requires_water": true,

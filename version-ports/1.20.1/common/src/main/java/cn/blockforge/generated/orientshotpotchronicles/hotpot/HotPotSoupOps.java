@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -219,7 +220,10 @@ final class HotPotSoupOps {
         if (soup == null) {
             return false;
         }
-        if (soup.isAdditive(stack)) {
+        // mryt233 改：明确登记为直倒的碗装汤不能走「往清汤里加锅底料」的分支。
+        Item directRemainder = SoupBase.directSourceRemainder(stack, soup);
+        if (directRemainder == null && soup.isAdditive(stack)) {
+            // 锅底料（番茄 / 三鲜）：只能加进清汤里，把这边的清汤变成这种汤；没汤先倒清汤，别的汤（含已经加过的）不能再加（用户 2026-10-26）
             int current = be.baseOfSide(side);
             if (current < 0) {
                 player.displayClientMessage(Component.translatable(key("msg.base_needs_clear")), true);
@@ -242,8 +246,8 @@ final class HotPotSoupOps {
             return false;
         }
         be.setBaseOfSide(side, Soups.indexOf(soup));
-        be.setSpicyOfSide(side, 0);
-        consumeHand(player, hand, soup.remainder());
+        be.setSpicyOfSide(side, 0);   // mryt233 改（2026-11-05）：倒新汤，辣度回到 0 档（微辣）（r136a）
+        consumeHand(player, hand, directRemainder != null ? directRemainder : soup.remainder());
         be.updateSoupVisual();
         be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.BUCKET_EMPTY,
             SoundSource.BLOCKS, 1.0F, 1.15F);

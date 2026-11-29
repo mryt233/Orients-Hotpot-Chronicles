@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "farmersdelight:cooking_pot",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:skillet",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_cookery:pot",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_cookery:stockpot",
+      "required": false
+    }
+  ]
+}

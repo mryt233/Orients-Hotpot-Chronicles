@@ -3,7 +3,7 @@
   "category": "food",
   "ingredients": [
     {
-      "item": "orients_hotpot_chronicles:peanut"
+      "tag": "orients_hotpot_chronicles:ingredients/peanut"
     },
     {
       "item": "minecraft:wheat_seeds"

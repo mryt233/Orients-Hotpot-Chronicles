@@ -2,7 +2,7 @@
 # Development Preview
 
 :::tip
-**All features and fixes completed prior to `0.3.2-alpha` (checklist `#184–#185`) are now released and integrated into the gameplay chapters and [Changelog · 0.3.2-alpha](changelog.html#v032).**
+**All features and fixes completed prior to `0.4.0-beta` (checklist `#186–#202`) are now officially released and integrated into the gameplay chapters and [Changelog · 0.4.0-beta](changelog.html#v040).**
 :::
 
-Upcoming additions and fixes developed after `0.3.2-alpha` will be recorded here as they land. There are currently no unreleased development entries.
+There are no unreleased development changes at this time; future experimental features and porting plans (such as 1.16.5 support) will be documented here once development begins.

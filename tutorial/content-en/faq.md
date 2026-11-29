@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-26）：按 0.3.2-alpha 更新备菜架数据包规则、配置分组与 1.20.1 Jade 兼容说明。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 更新英文挂架旧档迁移、野生植株开关与五线联动兼容说明。 -->
 # Frequently Asked Questions
 
 ## Pots and stoves
@@ -75,16 +75,18 @@ Fully supported: JEI and **REI 16** (Fabric & NeoForge) show all 5 categories (h
 
 ## Saves & versions
 
-**Q: Can old saves upgrade cleanly to 0.3.2-alpha?**
-- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` worlds and configs **upgrade seamlessly**: all 40 legacy preset tables migrate cleanly to universal hotpot tables while retaining their appearance, existing prep rack slot saves (`Slot0..Slot5`) remain compatible intact, and removed `soaked_*` config keys are silently pruned with zero warnings;
+**Q: Can old saves upgrade cleanly to 0.4.0-beta?**
+- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` / `0.3.2-alpha` worlds and configs **upgrade seamlessly**: all 40 legacy preset tables migrate cleanly to universal hotpot tables on chunk/inventory load, floor and desktop prep racks stay intact, and after **Hanging Prep Racks** switch to 2 left/right hooks, stacks from extra slots in older saves fill empty hooks first while overflow drops safely beneath the rack (keeping enchantments and components without duplicate drops); deprecated `soaked_*` config keys prune silently with zero warnings;
 - Still back up before leaping from ultra-early `0.1.0-alpha.1` worlds.
 
 **Q: What integration & datapack hooks exist?**
-- Blocks in `#orients_hotpot_chronicles:heat_sources` heat pots; `#not_pot_ingredient` blocks pot insertion;
+- Blocks in `orients_hotpot_chronicles:heat_sources` heat pots; `#external_cookware` triggers on-demand ignition when an empty stove has fuel; `#not_pot_ingredient` blocks pot insertion;
+- Built-in zero-hard-dependency compatibility covers Farmer's Delight, Kaleidoscope Cookery / Tavern, common ingredient tags (`#c:*` / `#forge:*` on 1.20.1), Create Blaze Burners, Diet's five nutrition tags, and Tough As Nails hydration tags;
+- Server config adds a `worldgen` group (`wild_crops_enabled` master switch + 9 per-crop wild plant switches; `/orientshotpot reload` affects newly generated chunks only);
 - Datapacks can add or override **broths** (`recipe/soup/`), **seasonings** (`recipe/seasoning/`), **pot boiling** (`pot_boiling`), **pounding** (`pounding`), **Stone Mill / Wooden Vat** (`stone_mill` / `wooden_vat`), **rhythm tracks** (`hotpot_tracks/*.json`), and **prep rack stacking & display rules** (`prep_rack_rules/*.json`; add-on mods can also call `HotPotHooks.registerRackRule` during startup).
 
 **Q: How do 1.20.1, 26.1.x, 26.2, and 26.3 compare with 1.21.1?**
-`0.3.2-alpha` continues the five-version sync strategy — **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 26.1.x (Fabric / NeoForge), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)** all update together with identical gameplay and content. See [Downloads, Installation & Feedback](install.html#ports).
+`0.4.0-beta` continues the five-version sync strategy — **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 26.1.x (Fabric / NeoForge), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)** all update together with identical gameplay and content (1.21.1 and 1.20.1 both have two-side Farmer's Delight & Kaleidoscope playtests; 26.x verifies the base mod and vanilla stand-in boundaries). See [Downloads, Installation & Feedback](install.html#ports).
 
 **Q: Where do I report bugs?**
 Open an Issue on GitHub <https://github.com/mryt233/Orients-Hotpot-Chronicles> (or join **QQ group 248314791**; see [install details](install.html#feedback)). Include Minecraft version, loader, mod version, reproduction steps, screenshots, and `latest.log`.

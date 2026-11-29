@@ -1,8 +1,8 @@
-<!-- mryt233 改（2026-11-26）：按 0.3.2-alpha 正式版更新首页总览与版本覆盖范围。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 五版本十包正式口径更新首页总览与版本覆盖范围。 -->
 # 我的世界[之晗的火锅物语]模组-游玩教程
 
 :::tip
-**本教程对应已发布的 0.3.2-alpha，用 Minecraft 1.21.1 Fabric 演示**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge 玩法相同，见[下载、安装与反馈](install.html)）。本版重点升级**备菜架任意物品摆放、分物品货架堆叠与五种陈列形态**（三层数据分离，支持数据包 `prep_rack_rules/*.json` 热重载、配置调节绘制上限、主副手与潜行交互分流、吊顶贴钩），并同步修复 **1.20.1 Jade 11.x 插件兼容**与全五线掉落/模型缓存防护；同时完整延续 0.3.1-alpha 的完整/精简模式切换、鸡爪与独立橙子树、9 种作物、石磨木桶豆腐、通用换材质火锅桌、即时小游戏及 LabPBR 1.3 光影副图。
+**本教程对应 0.4.0-beta，用 Minecraft 1.21.1 Fabric 演示**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge 玩法相同，见[下载、安装与反馈](install.html)）。本版重点带来**备菜架高矮桌对齐与左右双钩挂架重构**、**零硬依赖第三方生态兼容**（农夫乐事与森罗物语：厨艺/酒馆双向热源、切配阶段模型、番茄酱/大骨汤直倒、龙头无限接饮，以及公共食材标签、野生植株生成开关、机械动力烈焰人燃烧室供热、Diet 与 Tough As Nails 可选标签），并正式冻结方块、物品、组件与数据包接口契约进入 **beta** 阶段。
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -48,10 +48,10 @@
 
 ## 支持哪些版本、去哪下载
 
-**0.3.2-alpha** 同步支持 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 与 **26.3（Fabric、NeoForge）**；**本教程用 1.21.1 Fabric 演示**；下载地址（CurseForge、Modrinth、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 [下载、安装与反馈](install.html)。
+**0.4.0-beta** 同步支持 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 与 **26.3（Fabric、NeoForge）**；**本教程用 1.21.1 Fabric 演示**；下载地址（CurseForge、Modrinth、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 [下载、安装与反馈](install.html)。
 
 :::warn
-模组还在 **alpha** 阶段。从 `0.3.1-alpha` / `0.3.0-alpha` / `0.2.2-alpha` 升级至 `0.3.2-alpha` 会平滑保留旧备菜架库存、自动迁移旧预设火锅桌并静默清理旧配置废弃键；但若从 `0.1.0-alpha.1` 等极早期版本升级，**升级前仍请务必先备份存档**。
+模组已进入 **beta** 阶段，注册 ID、数据组件与数据包接口契约趋于稳定。从 `0.3.2-alpha` / `0.3.1-alpha` / `0.3.0-alpha` / `0.2.2-alpha` 升级至 `0.4.0-beta` 时，旧挂架多出的槽位会自动补入空钩并将溢出物品安全掉落在架下，旧预设火锅桌与旧配置废弃键也会自动平滑迁移；但若从 `0.1.0-alpha.1` 等极早期版本升级，**升级前仍请务必先备份存档**。
 :::
 
 **有问题、有建议？** QQ 群 **248314791**，或去 [GitHub 提交反馈](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose)。

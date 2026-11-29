@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "kaleidoscope_cookery"
+      ]
+    }
+  ],
+  "type": "kaleidoscope_cookery:chopping_board",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:shrimp"
+  },
+  "cut_count": 1,
+  "model_id": "kaleidoscope_cookery:orients_hotpot_chronicles/shrimp",
+  "result": {
+    "item": "orients_hotpot_chronicles:peeled_shrimp",
+    "count": 1
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

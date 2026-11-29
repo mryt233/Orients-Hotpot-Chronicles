@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:tomato",
+    {
+      "id": "#c:crops/tomato",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/tomato",
+      "required": false
+    },
+    {
+      "id": "#c:tomatoes",
+      "required": false
+    }
+  ]
+}

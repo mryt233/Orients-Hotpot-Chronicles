@@ -12,6 +12,9 @@ import random
 import sys
 from pathlib import Path
 
+from ingredient_tags import ingredient
+from pixkit.paths import RES
+
 from PIL import Image
 
 MOD = Path(__file__).resolve().parent.parent
@@ -254,12 +257,12 @@ def sheet():
     print("sheet:", OUT / "sheet.png")
 
 
-DATA = MOD / "common/src/main/resources/data"
+DATA = RES / "data"
 
 
 def write_json(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def install():
@@ -270,25 +273,29 @@ def install():
             fn().save(p)
             write_json(root / "models/item" / (name + ".json"),
                        {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
+    install_recipes()
+    print("installed")
+
+
+def install_recipes():
     rec = DATA / MODID / "recipe"
     # 剥虾：切石机一只出一个虾仁；砧板上菜刀切照切石机配方（CuttingBoardBlock.cutResult），所以虾要进可切标签
-    write_json(rec / "peeled_shrimp.json", {"type": "minecraft:stonecutting", "ingredient": {"item": f"{MODID}:shrimp"},
+    write_json(rec / "peeled_shrimp.json", {"type": "minecraft:stonecutting", "ingredient": ingredient("shrimp"),
                                             "result": {"id": f"{MODID}:peeled_shrimp", "count": 1}})
     # 烤熟：时间同丸子（小件，熔炉 5 秒、烟熏炉 2.5 秒、营火 15 秒）；锅里按烟熏炉的时间涮
     for raw in ("shrimp", "peeled_shrimp", "shrimp_paste"):
         for kind, suffix, time in (("smelting", "", 100), ("smoking", "_from_smoking", 50), ("campfire_cooking", "_from_campfire_cooking", 300)):
             write_json(rec / f"cooked_{raw}{suffix}.json", {"type": f"minecraft:{kind}", "category": "food",
-                       "ingredient": {"item": f"{MODID}:{raw}"}, "result": {"id": f"{MODID}:cooked_{raw}"},
+                       "ingredient": ingredient("shrimp") if raw == "shrimp" else {"item": f"{MODID}:{raw}"}, "result": {"id": f"{MODID}:cooked_{raw}"},
                        "experience": 0.35, "cookingtime": time})
-    f = DATA / MODID / "tags/item/cuttable.json"
-    tag = json.loads(f.read_text(encoding="utf-8"))
-    if f"{MODID}:shrimp" not in tag["values"]:
-        tag["values"].append(f"{MODID}:shrimp")
-    write_json(f, tag)
-    print("installed")
+    from gen_cutting import install_cut_tags
+    install_cut_tags()
 
 
 if __name__ == "__main__":
-    sheet()
-    if "install" in sys.argv:
-        install()
+    if sys.argv[1:] == ["--recipes-only"]:
+        install_recipes()
+    else:
+        sheet()
+        if "install" in sys.argv:
+            install()

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smelting",
   "category": "food",
-  "ingredient": "orients_hotpot_chronicles:shrimp",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/shrimp",
   "result": {
     "id": "orients_hotpot_chronicles:cooked_shrimp"
   },

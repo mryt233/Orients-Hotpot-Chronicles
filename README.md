@@ -8,7 +8,7 @@
 
 Have a hotpot dinner in Minecraft: build a stove, seat a pot on it, pour in a broth, light the fire, prep your ingredients, cook them and eat them with chopsticks and dipping sauce.
 
-0.3.2-alpha：Minecraft 26.3 · 26.2 · 26.1.x · 1.21.1 · 1.20.1（Fabric / NeoForge / Forge）· 作者 / Author：蘧白川 / Orient（GitHub：[@mryt233](https://github.com/mryt233)）
+0.4.0-beta：Minecraft 26.3 · 26.2 · 26.1.x · 1.21.1 · 1.20.1（Fabric / NeoForge / Forge）· 作者 / Author：蘧白川 / Orient（GitHub：[@mryt233](https://github.com/mryt233)）
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-2ea44f?style=flat-square" alt="Source code license: MIT"></a>
@@ -17,22 +17,20 @@ Have a hotpot dinner in Minecraft: build a stove, seat a pot on it, pour in a br
 
 <p><sub>源代码 / Source code：<a href="LICENSE">MIT</a> · 原创贴图、模型、音效等 / Original creative assets：<a href="ASSETS_LICENSE">CC BY-NC-SA 4.0</a></sub></p>
 
-[简中书本教程](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-cn/?lang=zh_cn&v=book-20261126-1d150fd1) / [繁中書本教學](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-tw/?lang=zh_tw&v=book-20261126-1d150fd1) / [English Book Guide](https://mryt233.github.io/Orients-Hotpot-Chronicles/en/?lang=en&v=book-20261126-1d150fd1) · [下载测试版 · Download Alpha](#downloads) · [更新日志 · Changelog](https://github.com/mryt233/Orients-Hotpot-Chronicles/releases) · [反馈问题 · Report an Issue](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose)
+[简中书本教程](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-cn/?lang=zh_cn&v=book-20261129-60dab0d3) / [繁中書本教學](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-tw/?lang=zh_tw&v=book-20261129-60dab0d3) / [English Book Guide](https://mryt233.github.io/Orients-Hotpot-Chronicles/en/?lang=en&v=book-20261129-60dab0d3) · [下载测试版 · Download Beta](#downloads) · [更新日志 · Changelog](https://github.com/mryt233/Orients-Hotpot-Chronicles/releases) · [反馈问题 · Report an Issue](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose)
 
 </div>
 
 ![一桌火锅 · A full hotpot table](docs/images/full-table.jpg)
 
 > [!WARNING]
-> **测试版（alpha）**：升级前请先备份存档。旧预设火锅桌会迁移并保留原材质，旧泡发配置键会自动清理。**联机时客户端和服务端必须都用 `0.3.2-alpha`，不要和旧版混连。**
+> **测试版（Beta）**：模组现已进入 Beta 阶段，核心注册 ID、数据组件与数据包接口趋于稳定，升级前仍建议先备份存档。从旧版升级时，悬挂备菜架多出的旧槽位会先整堆补入左右两个空钩、装不下的物品安全掉落在架下（保留附魔与组件不重复掉落），旧预设火锅桌与旧泡发配置键继续自动平滑迁移。**联机时客户端和服务端必须都用 `0.4.0-beta`，不要和旧版混连。**
 >
-> **Alpha**: back up your saves before updating. Legacy hotpot tables migrate with their materials intact, and obsolete soaking options are removed from the config. **Use `0.3.2-alpha` on both client and server; do not mix mod versions.**
+> **Beta**: The mod has entered Beta with stabilized registry IDs, data components, and datapack paths; backing up saves before updating is still recommended. When upgrading from earlier versions, extra legacy hanging-rack slots first fill the two new hooks and any overflow drops safely beneath the rack (preserving enchantments and components without duplication); legacy hotpot tables and obsolete soaking options continue migrating automatically. **Use `0.4.0-beta` on both client and server; do not mix mod versions.**
 
 <a id="downloads"></a>
 
 ## 下载 · Downloads
-
-**0.3.2-alpha 已完成本地归档，尚未公开发布。 / Archived locally; not published yet.**
 
 请选择对应 Minecraft 版本和加载器的单个 JAR，客户端和服务端均须安装同版本。每包内嵌 `orient_framework 0.2.2`；Fabric 仍需匹配 Minecraft 小版本的 [Fabric API](https://modrinth.com/mod/fabric-api)。
 
@@ -40,18 +38,20 @@ Install the matching single JAR on both client and server. Each bundles `orient_
 
 | Minecraft | 最低要求 / Minimums | 文件名 / Filename | 字节 / Bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
-| 1.21.1（主版本 / main） | Fabric Loader 0.15.11+、同版 Fabric API（旧版最低实测 0.101.2+1.21.1 / previous low test）、Java 21+ | `orients_hotpot_chronicles-1.21.1-fabric-0.3.2-alpha.jar` | 3,051,557 | `8c2981c0a18c8c52fdbea195eefe7bc8d9b7fc3ab3fc9a17eab31ad7bc3b6fbc` |
-| 1.21.1（主版本 / main） | NeoForge 21.1.186+、Java 21+ | `orients_hotpot_chronicles-1.21.1-neoforge-0.3.2-alpha.jar` | 3,071,589 | `73635a687d88ddee060cc027a2698501ab00ff9e5c66f0eb5b0c2e756e950d51` |
-| 1.20.1 | Fabric Loader 0.14.21+、同版 Fabric API 0.89.0+、Java 17+ | `orients_hotpot_chronicles-1.20.1-fabric-0.3.2-alpha.jar` | 3,274,012 | `84e31a9b6d735828736fd305487fc737ca4014ca67618503aef32e447879fb96` |
-| 1.20.1 | Forge 47.0.0+、Java 17+ | `orients_hotpot_chronicles-1.20.1-forge-0.3.2-alpha.jar` | 3,363,570 | `448c0e6678de201c1f20e60a16130f71441cd9a9157362811cef6b2479dce160` |
-| 26.1 / 26.1.1 / 26.1.2 | Fabric Loader 0.19.5+、对应小版本的 Fabric API 0.145.0+、Java 25+ | `orients_hotpot_chronicles-26.1-fabric-0.3.2-alpha.jar` | 3,474,363 | `cd3c03fa04d45a4c64712a2a4c2ccf56729b53927588dc7a44bae2bd936b8b01` |
-| 26.1.2（仅 / only） | NeoForge 26.1.2.71+、Java 25+ | `orients_hotpot_chronicles-26.1-neoforge-0.3.2-alpha.jar` | 3,348,535 | `3ce7bf1c87c76f43b827ae6ca9568b16d2b042f114c81f0965eaa478cba678cc` |
-| 26.2 | Fabric Loader 0.19.5+、同版 Fabric API 0.152.0+、Java 25+ | `orients_hotpot_chronicles-26.2-fabric-0.3.2-alpha.jar` | 3,463,799 | `793f1338de8a1945bfa6a9c4f35e9e0c77a83f9437198fb17090b1b92253db23` |
-| 26.2 | NeoForge 26.2.0.57+、Java 25+ | `orients_hotpot_chronicles-26.2-neoforge-0.3.2-alpha.jar` | 3,337,852 | `0c353ef371b2fd04d1d4a3d8b2b4e08a40cf790b5f64d8781120e5a526f35199` |
-| 26.3 | Fabric Loader 0.19.5+、同版 Fabric API 0.160.3+、Java 25+ | `orients_hotpot_chronicles-26.3-fabric-0.3.2-alpha.jar` | 3,464,960 | `7d63222574e60e732855d2ed9ecedbfd9d63380577ff53711a429d5959ee93a8` |
-| 26.3 | NeoForge 26.3.0.76+、Java 25+ | `orients_hotpot_chronicles-26.3-neoforge-0.3.2-alpha.jar` | 3,339,410 | `a4e64bfdfd475e6c6f0e989edcac2d0c09d1c601653b5d4642a44bec375d3aa5` |
+| 1.21.1（主版本 / main） | Fabric Loader 0.15.11+、同版 Fabric API（旧版最低实测 0.101.2+1.21.1 / previous low test）、Java 21+ | `orients_hotpot_chronicles-1.21.1-fabric-0.4.0-beta.jar` | 3,135,670 | `b41ce6d9c3065b7260c5346b81401ec05fc5d13def1ee12ae46fa24134a608a9` |
+| 1.21.1（主版本 / main） | NeoForge 21.1.186+、Java 21+ | `orients_hotpot_chronicles-1.21.1-neoforge-0.4.0-beta.jar` | 3,156,045 | `204f38ca96079695b1cc61ad020f1e00e7c2f288714e0046cbcd90eab362b5dd` |
+| 1.20.1 | Fabric Loader 0.14.21+、同版 Fabric API 0.89.0+、Java 17+ | `orients_hotpot_chronicles-1.20.1-fabric-0.4.0-beta.jar` | 3,383,475 | `3c32f92bb8c4a5465119bec22aa70b3e63a3c1bb1183c21218a7fa91edc4373e` |
+| 1.20.1 | Forge 47.0.0+、Java 17+ | `orients_hotpot_chronicles-1.20.1-forge-0.4.0-beta.jar` | 3,473,983 | `6493a58795d70cd3cce994a0c0be79977bad2c9828ffd329f4c6c60ce2a94cde` |
+| 26.1 / 26.1.1 / 26.1.2 | Fabric Loader 0.19.5+、对应小版本的 Fabric API 0.145.0+、Java 25+ | `orients_hotpot_chronicles-26.1-fabric-0.4.0-beta.jar` | 3,579,919 | `168458e2d9eaf82f126312addd70b7b3f6b7272aaa0cb2a61522e2c146860e3c` |
+| 26.1.2（仅 / only） | NeoForge 26.1.2.71+、Java 25+ | `orients_hotpot_chronicles-26.1-neoforge-0.4.0-beta.jar` | 3,443,631 | `151f5f7db3b427a65fdbda828762615591d581d7252814d3d600b5b328cb2566` |
+| 26.2 | Fabric Loader 0.19.5+、同版 Fabric API 0.152.0+、Java 25+ | `orients_hotpot_chronicles-26.2-fabric-0.4.0-beta.jar` | 3,569,360 | `e39e35154afaefdee95a7f77a5ba167976ea8bf965482a8974bac4430ab0eae4` |
+| 26.2 | NeoForge 26.2.0.57+、Java 25+ | `orients_hotpot_chronicles-26.2-neoforge-0.4.0-beta.jar` | 3,432,955 | `78b612f1a14e45317fdf82294a121318b79e09f8b28b7816ab14ade7e87e902c` |
+| 26.3 | Fabric Loader 0.19.5+、同版 Fabric API 0.160.3+、Java 25+ | `orients_hotpot_chronicles-26.3-fabric-0.4.0-beta.jar` | 3,570,383 | `4090d091fced32795ae38b61e96695848dde016e9beb05580bff24688da9357b` |
+| 26.3 | NeoForge 26.3.0.76+、Java 25+ | `orients_hotpot_chronicles-26.3-neoforge-0.4.0-beta.jar` | 3,434,377 | `3ec003349c86c93088ea2fe6629c5ed109e3b67431eba06d082b8ea4cdc17f1d` |
 
-[发布页总览 / Releases](https://github.com/mryt233/Orients-Hotpot-Chronicles/releases) · [0.3.1-alpha 历史页 / Previous version][release-031]
+[发布页总览 / Releases](https://github.com/mryt233/Orients-Hotpot-Chronicles/releases) · [0.3.2-alpha 历史页 / Previous version][release-032]
+
+[release-032]: https://github.com/mryt233/Orients-Hotpot-Chronicles/releases/tag/v0.3.2-alpha
 
 [release-031]: https://github.com/mryt233/Orients-Hotpot-Chronicles/releases/tag/v0.3.1-alpha
 
@@ -59,11 +59,22 @@ Install the matching single JAR on both client and server. Each bundles `orient_
 
 **Discontinued**: [1.20.4 Fabric 0.1.1-alpha](https://github.com/mryt233/Orients-Hotpot-Chronicles/releases/tag/v0.1.1-alpha-mc1.20.4-fabric) and the old standalone 1.20.1 / 1.21.1 NeoForge ports (`0.1.4-alpha`). Legacy downloads remain available but no longer receive updates.
 
-> **本版终包验证：**五线 1,572 项单测通过；十包隔离独立服确认规则、配置加载与正常保存退出。1.20.1 Forge 另与真实 Jade 11.13.3 核对实际提示和破坏拾取。表中为包内声明及既有兼容下限，不将上版最低档实测冒充本版终包实测。本轮未复跑其他客户端、光影或真实多人长时联动。
+> **本版终包验证：**五版 1,653 项离线单测和十套隔离独立服冒烟通过。服务器用落盘原包；只装本体，Fabric 另加同版 Fabric API。表中安装下限沿用包内声明与历史验证，不表示本轮重跑最低档。
+> 前序 1.21.1、1.20.1 双端实装农夫乐事、森罗厨艺与森罗酒馆；本轮终包没有同装验证。26.x 的兼容只做过本体、原版替身与数据加载；生态标签、机械动力、Diet、Tough As Nails 未装实包验证。未重跑终包客户端、光影或长时间多人联机。
 >
-> **Final JAR verification:** 1,572 unit tests and ten dedicated-server smoke runs passed. Forge 1.20.1 was also tested with Jade 11.13.3 for the actual tooltip, mining, and pickup. The minimum requirements carry forward package metadata and earlier compatibility checks. Other clients, shaders, and long multiplayer sessions were not rerun on these JARs.
+> **Final JAR verification:** 1,653 offline unit tests passed, and all ten archived JARs passed fresh dedicated-server smoke tests. Fabric API was the only additional mod on Fabric. Listed minimums were carried forward, not retested. Earlier 1.21.1 and 1.20.1 development builds were tested with actual Farmers Delight, Kaleidoscope Cookery and Kaleidoscope Tavern JARs. The 26.x integration checks used vanilla stand-ins. Community tags and the Create, Diet and Tough As Nails links were not tested against installed mods. Final clients, shaders and long multiplayer sessions were not rerun.
 
 [移植版源码与说明 · Port sources and notes](version-ports/README.md)
+
+## 0.4.0-beta 更新 · What's new
+
+- 桌面备菜架贴合高矮桌，落地架三层等距；挂架改为左右双钩，旧栈优先整组填空钩，放不下的安全掉落。
+- 公共食材标签接入同类配方；冷热豆腐不混用，甜椒和黑胡椒误标时也不会被用来加辣或做小米辣。野生植株可一键开关，也可单独关某一种。
+- 可选联动：农夫乐事、森罗厨艺双向热源和切配，番茄酱与大骨汤倒入后退碗，森罗酒馆龙头可接本体饮料。增加机械动力燃烧室供热、Diet 五类营养与 Tough As Nails 三档饮水标签。
+
+- Desktop racks now sit flush on low and tall tables, floor shelves are evenly spaced, and hanging racks use two hooks. Old stacks fill free hooks first; overflow drops safely.
+- Shared ingredient tags connect matching recipes without mixing cold and hot tofu. Mislabeled bell peppers and black pepper cannot add heat or make chopped millet chili. Wild plants can be disabled together or individually.
+- Optional links cover Farmers Delight and Kaleidoscope Cookery heating and cutting, bowl returns for tomato sauce and bone broth, and drinks on Kaleidoscope Tavern taps. Create burners, five Diet food groups and three Tough As Nails hydration tiers are also supported by optional data or rules.
 
 ## 0.3.2-alpha 更新 · What's new
 
@@ -374,7 +385,7 @@ Use **Java 25+ for Minecraft 26.x**, **Java 21+ for 1.21.1**, or **Java 17+ for 
 
 ## 怎么玩 · How to play
 
-更详细的图文说明见[简中书本教程](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-cn/?lang=zh_cn&v=book-20261126-1d150fd1)。 / See the [online book guide](https://mryt233.github.io/Orients-Hotpot-Chronicles/en/?lang=en&v=book-20261126-1d150fd1) for more pictures and details.
+更详细的图文说明见[简中书本教程](https://mryt233.github.io/Orients-Hotpot-Chronicles/zh-cn/?lang=zh_cn&v=book-20261129-60dab0d3)。 / See the [online book guide](https://mryt233.github.io/Orients-Hotpot-Chronicles/en/?lang=en&v=book-20261129-60dab0d3) for more pictures and details.
 
 <details>
 <summary><b>展开中文玩法</b></summary>

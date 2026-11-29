@@ -963,130 +963,179 @@ async function buildSwappedModel(ctx, modelId, overrides) {
   return ctx.buildElements({ ...base, textures: { ...base.textures, ...overrides } });
 }
 
-// mryt233 改：与 PrepRackGeometry 一样，以层板内部的像素净空排布，不按库存次数无限复制。
-const RACK_DESK = [ [-3.15,3.5,2.7,2.85,1.75,2.30], [3.15,3.5,2.7,2.85,1.75,2.30],
-  [-3.15,8.1,-2.1,2.85,1.75,2.35], [3.15,8.1,-2.1,2.85,1.75,2.35] ];
+// mryt233 改：对应 PrepRackGeometry 与 PrepRackDisplay；单位为模型像素，y 从本格底面算起。
+const RACK_DESK = Array.from({length:4}, (_, i) => [i % 2 ? 3.15 : -3.15,
+  (i < 2 ? 1.5 : 6.2) + 1.75, i < 2 ? 2.3 : -2.3, 2.85, 1.75, 2.3]);
+const RACK_MULTI = Array.from({length:6}, (_, i) => [i % 2 ? 3.15 : -3.15,
+  1.5 + 5.5 * Math.floor(i / 2) + 2.25, .2, 2.85, 2.25, 4.85]);
+const RACK_GAP = .0035;
+const RACK_FACINGS = ['south', 'west', 'north', 'east'];
 
-// mryt233 改：与游戏一致，用薄模型挤出侧面的真边缘求挂点，不拿透明贴图框当挂点。
-function rackRim(item, centerX) {
-  let minX=Infinity, maxX=-Infinity, bottom, top;
+// 由挤出侧面还原烘焙模型的轮廓。按行合并横向边缘，与游戏的模型烘焙跨度一致。
+function rackRim(item) {
+  let minX = Infinity, maxX = -Infinity;
+  const horizontal = new Map(), points = [];
   item.traverse(mesh => {
-    const pos=mesh.geometry?.attributes.position;
-    if (!pos || pos.count%4 !== 0) return;
-    const v=new THREE.Vector3();
-    for (let i=0;i<pos.count;i+=4) {
-      let loX=Infinity,loY=Infinity,loZ=Infinity,hiX=-Infinity,hiY=-Infinity,hiZ=-Infinity;
-      for (let j=i;j<i+4;j++) {
-        v.fromBufferAttribute(pos,j).applyMatrix4(mesh.matrixWorld);
-        loX=Math.min(loX,v.x); loY=Math.min(loY,v.y); loZ=Math.min(loZ,v.z);
-        hiX=Math.max(hiX,v.x); hiY=Math.max(hiY,v.y); hiZ=Math.max(hiZ,v.z);
+    const pos = mesh.geometry?.attributes.position;
+    if (!pos || pos.count % 4 !== 0) return;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i += 4) {
+      let loX = Infinity, loY = Infinity, loZ = Infinity, hiX = -Infinity, hiY = -Infinity, hiZ = -Infinity;
+      for (let j = i; j < i + 4; j++) {
+        v.fromBufferAttribute(pos, j).applyMatrix4(mesh.matrixWorld);
+        loX = Math.min(loX, v.x); loY = Math.min(loY, v.y); loZ = Math.min(loZ, v.z);
+        hiX = Math.max(hiX, v.x); hiY = Math.max(hiY, v.y); hiZ = Math.max(hiZ, v.z);
       }
-      if (hiZ-loZ<=1e-5 || (hiY-loY>1e-5 && hiX-loX>1e-5)) continue;
-      minX=Math.min(minX,loX); maxX=Math.max(maxX,hiX);
-      if (hiY-loY>1e-5 || hiX-loX<=1e-5) continue;
-      const edge={x:(loX+hiX)*.5,y:loY};
-      if (!bottom || edge.y<bottom.y || edge.y===bottom.y && Math.abs(edge.x-centerX)<Math.abs(bottom.x-centerX)) bottom=edge;
-      if (!top || edge.y>top.y || edge.y===top.y && Math.abs(edge.x-centerX)<Math.abs(top.x-centerX)) top=edge;
+      if (hiZ - loZ <= 1e-5 || (hiY - loY > 1e-5 && hiX - loX > 1e-5)) continue;
+      minX = Math.min(minX, loX); maxX = Math.max(maxX, hiX);
+      points.push([loX, loY], [hiX, hiY]);
+      if (hiY - loY > 1e-5 || hiX - loX <= 1e-5) continue;
+      const [left, right] = horizontal.get(loY) || [loX, hiX];
+      horizontal.set(loY, [Math.min(left, loX), Math.max(right, hiX)]);
     }
   });
-  return bottom && top && bottom.y<top.y && minX<maxX ? {minX,maxX,bottom,top} : null;
+  const ys = [...horizontal.keys()].sort((a, b) => a - b);
+  if (ys.length < 2 || minX >= maxX) return null;
+  const edge = y => [(horizontal.get(y)[0] + horizontal.get(y)[1]) / 2, y];
+  return {minX, maxX, bottom:edge(ys[0]), top:edge(ys.at(-1)), points};
+}
+
+function rackHanger(rim, center, grip) {
+  const edge = grip ? rim.bottom : rim.top;
+  const angle = grip ? Math.atan2(edge[0] - center.x, edge[1] - center.y) : 0;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const turn = ([x,y]) => [x*c-y*s, x*s+y*c];
+  const points = rim.points.map(turn);
+  const loX = Math.min(...points.map(p => p[0])), hiX = Math.max(...points.map(p => p[0]));
+  const loY = Math.min(...points.map(p => p[1])), hiY = Math.max(...points.map(p => p[1]));
+  let [ax, ay] = turn(edge);
+  if (hiY - ay > 1e-7) {
+    let distance = Infinity;
+    const target = ax;
+    for (const [x,y] of points) {
+      if (hiY-y <= 1e-7 && Math.abs(x-target) < distance) {
+        distance = Math.abs(x-target); ax = x;
+      }
+    }
+    ay = hiY;
+  }
+  return {x:ax*c+ay*s, y:-ax*s+ay*c, angle, w:Math.max(ax-loX, hiX-ax), h:ay-loY};
 }
 
 async function addRackStack(ctx, parent, id, cell, count, layout, cap = 8, mount = null) {
-  const item = await ctx.buildItem(`${ctx.modid}:${id}`);
+  const item = await ctx.buildItem(id.includes(':') ? id : `${ctx.modid}:${id}`);
   item.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(item), dims = box.getSize(new THREE.Vector3());
   if (box.isEmpty() || !Number.isFinite(dims.x + dims.y + dims.z)) return;
   const center = box.getCenter(new THREE.Vector3());
-  const [x,y,z,w,h,d] = cell.map(v=>v*PX);
-  const gap = .0035, roomW = 2*w-gap, roomH = 2*h-gap, roomD = 2*d-gap;
-  if (layout === 'row' && dims.z > .24) layout = 'single';
-  const n = Math.min(count,cap,layout==='row'?10:layout==='pile'?4:layout==='up'?3:1);
-  const tilt = layout==='row'?8*Math.PI/180:layout==='pile'&&dims.z<.24?Math.PI/2:0;
-  const rim = mount==='ceiling' && n===1 && tilt===0 && dims.z<=.24 ? rackRim(item,center.x) : null;
-  const anchor = !rim ? null : layout==='hang' ? rim.bottom : rim.top;
-  const height = rim ? Math.max(.02,rim.top.y-rim.bottom.y) : Math.max(.02, Math.abs(dims.y*Math.cos(tilt))+Math.abs(dims.z*Math.sin(tilt)));
-  const depth = Math.max(.02, Math.abs(dims.z*Math.cos(tilt))+Math.abs(dims.y*Math.sin(tilt)));
-  const width = anchor ? Math.max(.02,2*Math.max(anchor.x-rim.minX,rim.maxX-anchor.x)) : Math.max(.02,dims.x);
-  let scale = Math.min(layout==='row'?.27:.30,roomW/width,roomH/height,roomD/depth);
-  const along = layout==='row'?[roomD,depth]:layout==='pile'?[roomH,height]:layout==='up'?[roomW,width]:null;
-  if (along) scale=Math.min(scale,(along[0]-(n-1)*gap)/(n*along[1]));
-  const step = along&&n>1?Math.min((along[0]-along[1]*scale)/(n-1),Math.max(along[1]*scale+gap,.042)):0;
-  for (let i=0;i<n;i++) {
-    const off=(i-(n-1)*.5)*step;
-    const rise=layout==='row'?(n-1-i)*Math.min(.007,Math.max(0,roomH-height*scale-gap)/Math.max(1,n-1)):0;
-    const pose=new THREE.Group(), copy=item.clone(true);
+  const flat = item.userData.model?.generated;
+  const rim = flat && dims.z <= .24 ? rackRim(item) : null;
+  if (rim) {
+    center.x = (rim.minX + rim.maxX) / 2; center.y = (rim.bottom[1] + rim.top[1]) / 2;
+    dims.x = rim.maxX-rim.minX; dims.y = rim.top[1]-rim.bottom[1];
+  }
+  dims.max(new THREE.Vector3(.02,.02,.02));
+  const [x,y,z,w,h,d] = cell.map(v => v * PX);
+  const gap = RACK_GAP, roomW = 2*(w-gap), roomH = 2*(h-gap), roomD = 2*(d-gap);
+  if (mount) {
+    const grip = layout === 'hang' && !id.endsWith('cloth_apron') && id !== 'minecraft:bucket';
+    const a = rim ? rackHanger(rim, center, grip) : {x:center.x,y:center.y+dims.y/2,angle:0,w:dims.x/2,h:dims.y};
+    const scale = Math.min(.5, (w-gap)/Math.max(.01,a.w), (2*h-gap)/Math.max(.02,a.h), roomD/dims.z);
+    const pose = new THREE.Group();
+    item.position.sub(new THREE.Vector3(a.x,a.y,center.z));
+    pose.add(item);
+    pose.position.set(x, mc(y+h), z); pose.rotation.z = a.angle; pose.scale.setScalar(scale);
+    parent.add(pose);
+    return;
+  }
+  if (layout === 'row' && (!flat || dims.z > .24)) layout = 'single';
+  const tilt = layout === 'row' ? 8*Math.PI/180 : layout === 'pile' && dims.z < .24 ? Math.PI/2 : 0;
+  const height = Math.abs(dims.y*Math.cos(tilt)) + Math.abs(dims.z*Math.sin(tilt));
+  const depth = Math.abs(dims.z*Math.cos(tilt)) + Math.abs(dims.y*Math.sin(tilt));
+  const single = Math.min(.5, roomW/dims.x, roomH/height, roomD/depth);
+  const fitting = layout === 'row' ? [roomD,depth,10] : layout === 'pile' ? [roomH,height,4] : layout === 'up' ? [roomW,dims.x,3] : null;
+  let n = 1, scale = single, step = 0;
+  if (fitting) {
+    const [room, extent, limit] = fitting;
+    n = Math.max(1, Math.min(count, cap, limit, Math.floor((room+gap)/(extent*single*.7+gap))));
+    scale = Math.min(single, (room-(n-1)*gap)/(n*extent));
+    if (n > 1) step = Math.min((room-extent*scale)/(n-1), Math.max(extent*scale+gap,.042));
+  }
+  const stagger = n > 1 && layout === 'row' ? Math.min(.007, Math.max(0,roomH-height*scale)/(n-1)) : 0;
+  for (let i = 0; i < n; i++) {
+    const off = (i-(n-1)*.5)*step;
+    const pose = new THREE.Group(), copy = item.clone(true);
     copy.position.sub(center);
     pose.add(copy);
-    pose.position.set(x+(layout==='up'?off:0),mc(y-h+height*scale*.5+gap+rise+(layout==='pile'?i*step:0)),z+(layout==='row'?off:0));
-    if (mount === 'ceiling' && n === 1) {
-      const sign=layout==='hang' ? -1 : 1;
-      if (anchor) pose.position.x-=sign*(anchor.x-center.x)*scale;
-      pose.position.y=mc(y+h-(anchor ? sign*(anchor.y-center.y) : height*.5)*scale);
-    } else if (mount === 'wall') pose.position.y = mc(y);
-    pose.rotation.x=tilt;
-    if (layout==='hang') pose.rotation.z=Math.PI;
-    pose.scale.setScalar(scale);
+    pose.position.set(x+(layout === 'up' ? off : 0),
+      mc(y-h+height*scale*.5+gap+(n-1-i)*stagger+(layout === 'pile' ? i*step : 0)), z+(layout === 'row' ? off : 0));
+    pose.rotation.x = tilt; pose.scale.setScalar(scale);
     parent.add(pose);
   }
 }
 
-async function populateDesktopRack(ctx, parent, cap = 8) {
-  const samples=[['quartz_small_dish',4,'pile'],['orient_cola',3,'up'],['chicken_feet',12,'row'],['lotus_root_slice',12,'row']];
-  for (let i=0;i<samples.length;i++) {
-    const [id,n,layout]=samples[i];
-    await addRackStack(ctx,parent,id,RACK_DESK[i],n,layout,cap);
+async function populateDesktopRack(ctx, parent, cap = 8, compare = false) {
+  const samples = compare
+    ? [['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up'],['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up']]
+    : [['quartz_small_dish',4,'pile'],['orient_cola',3,'up'],['chicken_feet',12,'row'],['lotus_root_slice',12,'row']];
+  for (let i = 0; i < samples.length; i++) {
+    const [id,n,layout] = samples[i];
+    await addRackStack(ctx, parent, id, RACK_DESK[i], n, layout, cap);
   }
 }
 
 async function buildPrepRacks(ctx, s) {
-  const ns = ctx.modid;
   const root = new THREE.Group();
+  const angle = -Math.max(0, RACK_FACINGS.indexOf(s.facing)) * Math.PI / 2;
+  const cap = Math.max(1, Math.min(16, Number(s.visual) || 8));
+  const rack = async (model, mount = 'wall') => {
+    const group = new THREE.Group();
+    group.rotation.y = angle;
+    const suffix = model === 'hanging_prep_rack' ? `_${mount}` : '';
+    const tex = s.material === 'spruce' ? 'minecraft:block/spruce_planks' : s.material === 'stone' ? 'minecraft:block/stone_bricks' : null;
+    const frame = tex ? await buildSwappedModel(ctx, `${ctx.modid}:block/${model}${suffix}`, {top_cap:tex,top_side:tex,particle:tex})
+      : await ctx.buildBlock(model, {facing:'south',mount});
+    group.add(frame);
+    root.add(group);
+    return group;
+  };
 
-  // 1. 多层落地菜架（6 格：底层放小碟，中上两层放备菜食材）
-  const multi = new THREE.Group();
-  multi.position.set(-1.25, 0, 0);
-  multi.add(await ctx.buildBlock("multi_tier_prep_rack", { facing: "south", mount: "wall" }));
-  const cap=Math.max(1,Math.min(16,Number(s.visual)||8));
-  const samples=[['quartz_two_slot_plate',4,'pile'],['empty_orange_drink_bottle',3,'up'],['chicken_feet',16,'row'],
-    ['beef_loin_slice',16,'row'],['wooden_vat',1,'single'],['iron_kitchen_knife',1,'single']];
-  const levels=[[1.65,6.3],[7.65,11.85],[13.15,15.9]];
-  for (let i=0;i<samples.length;i++) {
-    const [lo,hi]=levels[Math.floor(i/2)], [id,n,layout]=samples[i];
-    await addRackStack(ctx,multi,id,[i%2?3.15:-3.15,(lo+hi)/2,.2,2.85,(hi-lo)/2,4.85],n,layout,cap);
+  const multi = await rack('multi_tier_prep_rack');
+  multi.position.x = -1.25;
+  const pair = [['quartz_small_dish',1,'pile'],['empty_orange_drink_bottle',1,'up']];
+  const samples = s.samples === 'same' ? [...pair,...pair,...pair] :
+    [['quartz_two_slot_plate',4,'pile'],['empty_orange_drink_bottle',3,'up'],['chicken_feet',16,'row'],
+      ['beef_loin_slice',16,'row'],['wooden_vat',1,'single'],['iron_kitchen_knife',1,'single']];
+  for (let i = 0; i < samples.length; i++) {
+    const [id,n,layout] = samples[i];
+    await addRackStack(ctx, multi, id, RACK_MULTI[i], n, layout, cap);
   }
-  root.add(multi);
 
-  // 2. 桌面备菜架（4 格：支持贴面抬高/下沉贴合矮桌与高桌）
-  const desktopLift = s.table === "low" ? -5 * PX : s.table === "tall" ? 7 * PX : 0;
-  if (s.table === "low") {
-    const t = await ctx.buildBlock("hotpot_table", { north: "false", east: "false", south: "false", west: "false" });
-    t.position.set(0, -1, 0);
-    root.add(t);
-  } else if (s.table === "tall") {
-    const t = await ctx.buildBlock("tall_hotpot_table", { north: "false", east: "false", south: "false", west: "false", open: "false" });
-    t.position.set(0, -1, 0);
-    root.add(t);
+  const desktopLift = s.table === 'low' ? -5*PX : s.table === 'tall' ? 7*PX : 0;
+  const supportId = s.table === 'low' ? 'hotpot_table' : s.table === 'tall' ? 'tall_hotpot_table' : 'minecraft:stone';
+  const tableProps = {north:'false',east:'false',south:'false',west:'false'};
+  const table = await ctx.buildBlock(supportId, s.table === 'ground' ? {} : s.table === 'tall' ? {...tableProps,open:'false'} : tableProps);
+  table.position.y = -1;
+  root.add(table);
+  const desktop = await rack('desktop_prep_rack');
+  desktop.position.y = desktopLift;
+  await populateDesktopRack(ctx, desktop, cap, s.samples === 'same');
+
+  const ceiling = s.mount === 'ceiling';
+  const hanging = await rack('hanging_prep_rack', s.mount);
+  hanging.position.x = 1.25;
+  const support = await ctx.buildBlock('minecraft:smooth_stone', {});
+  support.position.set(0, ceiling ? 1 : 0, ceiling ? 0 : -1);
+  hanging.add(support);
+  const hangItems = s.hooks === 'foods' ? [['chicken_feet','single'],['lotus_root_slice','single']]
+    : s.hooks === 'tools' ? [['rolling_pin','hang'],['minecraft:bucket','hang']]
+    : [['cloth_apron','hang'],['iron_kitchen_knife','hang']];
+  for (let i = 0; i < 2; i++) {
+    const [id,layout] = hangItems[i];
+    const cell = [i ? 3.5 : -3.5, 5, ceiling ? .8 : -4, 3.5, 4, ceiling ? 4 : 3.8];
+    await addRackStack(ctx, hanging, id, cell, 1, layout, cap, s.mount);
   }
-  const desktop = new THREE.Group();
-  desktop.position.set(0, desktopLift, 0);
-  desktop.add(await ctx.buildBlock("desktop_prep_rack", { facing: "south", mount: "wall" }));
-  await populateDesktopRack(ctx, desktop, cap);
-  root.add(desktop);
-
-  // 3. 挂架（4 格双态：wall 靠墙 / ceiling 吸顶，挂布围裙与厨具）
-  const ceiling = s.mount === "ceiling";
-  const hanging = new THREE.Group();
-  hanging.position.set(1.25, 0, 0);
-  hanging.add(await ctx.buildBlock("hanging_prep_rack", { facing: "south", mount: s.mount }));
-  const hangItems=['cloth_apron','iron_kitchen_knife','orange_drink','wooden_vat'];
-  for (let i=0;i<hangItems.length;i++) {
-    const cell=[-4.5+i*3,ceiling?7.70:7.9,ceiling?0:-4.55,1.35,ceiling?1.20:1.62,ceiling?1.65:1.35];
-    await addRackStack(ctx,hanging,hangItems[i],cell,1,i<2?'hang':'single',cap,s.mount);
-  }
-  root.add(hanging);
-
-  return { object: root, tick() {}, frame() {} };
+  return { object:root, tick() {}, frame() {} };
 }
 
 async function buildTableMaterials(ctx, s) {
@@ -1155,14 +1204,21 @@ async function buildPotBreakFrame(ctx, s) {
   return { object: root, tick() {}, frame() { particles.draw(0); } };
 }
 
-// mryt233 改（2026-11-21）：新版小石磨仍限查看器；整像素模型和静态预览共用同一份尺寸。
+// mryt233 改：高过 16 px 的侧面沿用游戏模型的折叠 UV，不重新从裸几何生成。
+function buildStoneMillModels(ctx) {
+  return Promise.all([
+    ctx.buildModel(`${ctx.modid}:block/stone_mill_base`),
+    ctx.buildModel(`${ctx.modid}:block/stone_mill_top`),
+  ]);
+}
+
 async function buildStoneMillPreview(ctx, s) {
   const faces = (tex) => ({ north: { texture: tex }, south: { texture: tex }, west: { texture: tex }, east: { texture: tex }, up: { texture: tex }, down: { texture: tex } });
   const el = (from, to, tex) => ({ from, to, faces: faces(tex) });
-  let textures = { stone: "minecraft:block/cobblestone", top: "minecraft:block/cobblestone", wood: `${NS}:block/stone_mill_wood` };
+  const textures = { stone: "minecraft:block/cobblestone", top: "minecraft:block/cobblestone", wood: `${NS}:block/stone_mill_wood` };
   let slot = { ring: [2.4, 3.4, 12.6, 13.6], floor: 5.8, seam: 9, mouth: [6, 10, 16] };
 
-  let baseElements = [
+  const baseElements = [
     el([2.5, 0, 2.5], [4.5, 4, 4.5], "#wood"),
     el([11.5, 0, 2.5], [13.5, 4, 4.5], "#wood"),
     el([2.5, 0, 11.5], [4.5, 4, 13.5], "#wood"),
@@ -1181,7 +1237,7 @@ async function buildStoneMillPreview(ctx, s) {
   ];
   const rim = [2.8, 3.5, 4.2, 11.8, 12.5, 13.2];
   const inset = [1.4, 0.7, 0.0, 0.7, 1.4];
-  let topElements = [
+  const topElements = [
     el([3.6, 9.0, 3.6], [12.4, 9.25, 12.4], "#top"),
     ...inset.map((d, i) => el([2.8 + d, 9.25, rim[i]], [13.2 - d, 12.8, rim[i + 1]], "#top")),
     el([5.2, 12.8, 5.2], [10.8, 13.6, 6.4], "#top"),
@@ -1198,11 +1254,7 @@ async function buildStoneMillPreview(ctx, s) {
       if (!r.ok) throw new Error(`无法读取小石磨整像素预览：${r.status}`);
       return r.json();
     });
-    const fromRow = row => el(row.slice(0, 3), row.slice(3, 6), `#${row[6]}`);
-    textures = data.textures;
     slot = data.slot;
-    baseElements = data.base.map(fromRow);
-    topElements = data.top.map(fromRow);
   }
   const { floor, seam } = slot;
   const [outerL, innerL, innerR, outerR] = slot.ring;
@@ -1217,7 +1269,7 @@ async function buildStoneMillPreview(ctx, s) {
   mill.rotation.y = Math.PI;
   root.add(mill);
 
-  const [base, top] = await Promise.all([
+  const [base, top] = aligned ? await buildStoneMillModels(ctx) : await Promise.all([
     ctx.buildElements({ textures, elements: baseElements }),
     ctx.buildElements({ textures, elements: topElements }),
   ]);
@@ -1556,9 +1608,8 @@ async function buildStoneMillGame(ctx, s) {
   const root = new THREE.Group();
   root.rotation.y = Math.PI;
   const intoVat = s.kind === "vat";
-  const [base, top, geometry, vatModel] = await Promise.all([
-    ctx.buildModel(`${ns}:block/stone_mill_base`),
-    ctx.buildModel(`${ns}:block/stone_mill_top`),
+  const [[base, top], geometry, vatModel] = await Promise.all([
+    buildStoneMillModels(ctx),
     fetch(`/api/file?p=${encodeURIComponent(ctx.projectId)}&f=viewer/stone_mill_pixel_preview.json`, { cache: "no-store" }).then(r => r.json()),
     intoVat ? ctx.buildModel(`${ns}:block/wooden_vat`) : Promise.resolve(null),
   ]);
@@ -1989,12 +2040,16 @@ export default [
   },
   {
     id: "prep_racks",
-    name: "备菜架：纵深堆叠与混摆",
-    desc: "对照三种架体的净空：鸡爪和肉片沿纵深排队，盘子叠放，瓶子正立，大件和工具单件展示。挂架兼有垂挂和正向展示。",
+    name: "备菜架：桌面对齐、等距层板与双钩",
+    desc: "切换支撑、朝向和材质核对贴面；用同物对照等高层板。两种挂法都用真实轮廓贴合双钩。",
     params: [
+      { key: "samples", label: "陈列样例", options: [["mixed","混摆与堆叠"],["same","同物跨层对照"]], default: "mixed" },
       { key: "visual", label: "每格视觉上限", options: [["4","4 件"],["8","8 件（默认）"],["16","16 件"]], default: "8" },
-      { key: "mount", label: "挂架形态", options: [["wall", "靠墙 wall"], ["ceiling", "吸顶 ceiling"]], default: "wall" },
-      { key: "table", label: "桌面架摆在", options: [["low", "矮火锅桌上"], ["tall", "高火锅桌上"], ["ground", "地上"]], default: "low" },
+      { key: "mount", label: "挂架形态", options: [["wall", "靠墙"], ["ceiling", "吊顶"]], default: "wall" },
+      { key: "hooks", label: "挂钩陈列", options: [["apron", "围裙与铁菜刀"], ["tools", "擀面杖与桶"], ["foods", "鸡爪与藕片"]], default: "apron" },
+      { key: "table", label: "桌面架摆在", options: [["low", "矮火锅桌上"], ["tall", "高火锅桌上"], ["ground", "实心地面"]], default: "low" },
+      { key: "facing", label: "备菜架朝向", options: [["south", "南"],["west", "西"],["north", "北"],["east", "东"]], default: "south" },
+      { key: "material", label: "架体材质", options: [["default", "默认木板"],["spruce", "云杉木板"],["stone", "石砖"]], default: "default" },
     ],
     build: buildPrepRacks,
   },

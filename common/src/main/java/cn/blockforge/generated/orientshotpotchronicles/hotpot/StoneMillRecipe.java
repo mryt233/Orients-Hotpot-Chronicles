@@ -65,7 +65,13 @@ public record StoneMillRecipe(
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
-        return ingredient.test(input.item());
+        return matchesItem(input.item());
+    }
+
+    /** mryt233 改：实际磨制和配方匹配共用校验，误标的甜椒或黑胡椒不能磨出小米辣。 */
+    boolean matchesItem(ItemStack input) {
+        return ingredient.test(input)
+            && (!result.is(HotPotContent.MILLET_CHILI) || IngredientTags.isChili(input));
     }
 
     @Override

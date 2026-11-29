@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw
 
 from pixkit.io import save_png, write_json
 from pixkit.paths import ASSETS, DATA, MOD, MODID
+from render_preview import draw_model, load_model
 
 TEX_BLOCK = ASSETS / "textures/block"
 MODELS_BLOCK = ASSETS / "models/block"
@@ -22,6 +24,7 @@ BLOCKSTATES = ASSETS / "blockstates"
 DATA_MOD = DATA
 ICONS_DIR = MOD / "tutorial/img/icons"
 OUT_DIR = MOD / "tools/out/phase4_furniture"
+RACK_COLLISION = (MOD / "common/src/main/java/cn/blockforge/generated/orientshotpotchronicles/hotpot/PrepRackFrames.java")
 
 BITS = [("n", 1), ("e", 2), ("s", 4), ("w", 8)]
 DIRS = ["north", "east", "south", "west"]
@@ -317,27 +320,55 @@ def _rack_blockstate(wall_model: str, ceiling_model: str | None = None) -> dict:
     return {"variants": variants}
 
 
+def _rack_frame_source(frames: dict[str, list[dict]]) -> None:
+    # mryt233 改：架体碰撞与模型共用同一批未旋转的轴对齐部件，材质包不参与服务端形状计算。
+    lines = ["// 作者：mryt233", "// 根据备菜架模型的轴对齐部件生成，请勿手改。",
+             "package cn.blockforge.generated.orientshotpotchronicles.hotpot;", "",
+             "import net.minecraft.core.Direction;", "import net.minecraft.world.phys.shapes.VoxelShape;", "",
+             "final class PrepRackFrames {", "    private PrepRackFrames() { }", ""]
+    for name, elements in frames.items():
+        lines.append(f"    private static final VoxelShape[] {name} = PrepRackGeometry.frames(new double[][] {{")
+        for element in elements:
+            assert "rotation" not in element
+            coords = ", ".join(str(n) for n in (*element["from"], *element["to"]))
+            lines.append(f"        {{ {coords} }},")
+        lines.extend(["    });", ""])
+    lines.extend(["    static VoxelShape get(PrepRackBlock.Kind kind, PrepRackBlock.Mount mount, Direction facing) {",
+                  "        return (switch (kind) {", "            case MULTI_TIER -> MULTI;",
+                  "            case DESKTOP -> DESK;", "            case HANGING -> mount == PrepRackBlock.Mount.CEILING ? CEILING : WALL;",
+                  "        })[facing.get2DDataValue()];", "    }", "}", ""])
+    RACK_COLLISION.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _rack_hooks(stem_z: float, tip_z: float) -> list[dict]:
+    # 两个对称铁钩；最下沿 y=9，向前的小钩尖与物品模型的挂点共用 tip_z。
+    metal = "#metal"
+    elements = []
+    for x in (4.5, 11.5):
+        elements.extend([
+            _solid_box([x - .4, 9.35, stem_z - .35], [x + .4, 10.6, stem_z + .35], metal, metal),
+            _solid_box([x - .4, 9.0, stem_z - .35], [x + .4, 9.35, tip_z + .35], metal, metal),
+            _solid_box([x - .4, 9.35, tip_z - .35], [x + .4, 9.85, tip_z + .35], metal, metal),
+        ])
+    return elements
+
+
 def install_prep_racks() -> None:
     # 1. 多层落地菜架（6 格：3 层每层 2 格，facing=SOUTH 为基准朝向）
     multi_elements = [
-        # 4 根铁质立柱
+        # 4 根铁质立柱与后护栏；顶层从正面敞开。
         _solid_box([1.0, 0.0, 2.0], [2.0, 16.0, 3.0], "#metal", "#metal"),
         _solid_box([14.0, 0.0, 2.0], [15.0, 16.0, 3.0], "#metal", "#metal"),
         _solid_box([1.0, 0.0, 13.0], [2.0, 16.0, 14.0], "#metal", "#metal"),
         _solid_box([14.0, 0.0, 13.0], [15.0, 16.0, 14.0], "#metal", "#metal"),
-        # 两侧纵梁 + 顶部后护栏
-        _solid_box([1.0, 0.5, 3.0], [1.8, 1.5, 13.0], "#metal", "#metal"),
-        _solid_box([14.2, 0.5, 3.0], [15.0, 1.5, 13.0], "#metal", "#metal"),
-        _solid_box([1.0, 6.5, 3.0], [1.8, 7.5, 13.0], "#metal", "#metal"),
-        _solid_box([14.2, 6.5, 3.0], [15.0, 7.5, 13.0], "#metal", "#metal"),
-        _solid_box([1.0, 12.0, 3.0], [1.8, 13.0, 13.0], "#metal", "#metal"),
-        _solid_box([14.2, 12.0, 3.0], [15.0, 13.0, 13.0], "#metal", "#metal"),
         _solid_box([2.0, 14.8, 2.0], [14.0, 15.8, 2.8], "#metal", "#metal"),
-        # 三层可换材质层板（严格落在 PrepRackRenderer y=4.35 / 9.85 / 15.35 之下）
-        _solid_box([1.8, 0.5, 2.5], [14.2, 1.5, 13.5], "#top_cap", "#top_side"),
-        _solid_box([1.8, 6.5, 2.5], [14.2, 7.5, 13.5], "#top_cap", "#top_side"),
-        _solid_box([1.8, 12.0, 2.5], [14.2, 13.0, 13.5], "#top_cap", "#top_side"),
     ]
+    for y in (.5, 6.0, 11.5):
+        multi_elements.extend([
+            _solid_box([1.0, y, 3.0], [1.8, y + 1, 13.0], "#metal", "#metal"),
+            _solid_box([14.2, y, 3.0], [15.0, y + 1, 13.0], "#metal", "#metal"),
+            _solid_box([1.8, y, 2.5], [14.2, y + 1, 13.5], "#top_cap", "#top_side"),
+        ])
     write_json(MODELS_BLOCK / "multi_tier_prep_rack.json", {
         "parent": "minecraft:block/block",
         "textures": _rack_textures(),
@@ -362,9 +393,9 @@ def install_prep_racks() -> None:
         _solid_box([14.2, 5.2, 4.0], [15.0, 6.2, 8.4], "#metal", "#metal"),
         _solid_box([1.0, 1.5, 7.5], [1.8, 5.2, 8.4], "#metal", "#metal"),
         _solid_box([14.2, 1.5, 7.5], [15.0, 5.2, 8.4], "#metal", "#metal"),
-        # 两层可换材质层板
-        _solid_box([1.8, 0.5, 7.5], [14.2, 1.5, 12.8], "#top_cap", "#top_side"),
-        _solid_box([1.8, 5.2, 3.2], [14.2, 6.2, 8.4], "#top_cap", "#top_side"),
+        # 两层可换材质层板，深度同为 5.2 px。
+        _solid_box([1.8, 0.5, 7.7], [14.2, 1.5, 12.9], "#top_cap", "#top_side"),
+        _solid_box([1.8, 5.2, 3.1], [14.2, 6.2, 8.3], "#top_cap", "#top_side"),
     ]
     write_json(MODELS_BLOCK / "desktop_prep_rack.json", {
         "parent": "minecraft:block/block",
@@ -387,8 +418,7 @@ def install_prep_racks() -> None:
         _solid_box([13.6, 11.2, 1.0], [14.4, 12.6, 3.3], "#metal", "#metal"),
         _solid_box([1.5, 10.6, 2.3], [14.5, 11.4, 3.3], "#metal", "#metal"),
     ]
-    for hx in (3.1, 6.1, 9.1, 12.1):
-        wall_elements.append(_solid_box([hx, 9.4, 2.5], [hx + 0.8, 10.6, 3.1], "#metal", "#metal"))
+    wall_elements.extend(_rack_hooks(3.0, 4.0))
     write_json(MODELS_BLOCK / "hanging_prep_rack_wall.json", {
         "parent": "minecraft:block/block",
         "textures": _rack_textures(),
@@ -399,10 +429,9 @@ def install_prep_racks() -> None:
         _solid_box([2.0, 10.8, 7.5], [3.0, 16.0, 8.5], "#metal", "#metal"),
         _solid_box([13.0, 10.8, 7.5], [14.0, 16.0, 8.5], "#metal", "#metal"),
         _solid_box([1.0, 11.4, 6.5], [15.0, 13.2, 9.5], "#top_cap", "#top_side"),
-        _solid_box([1.5, 9.8, 7.5], [14.5, 10.6, 8.5], "#metal", "#metal"),
+        _solid_box([1.5, 10.6, 7.5], [14.5, 11.4, 8.5], "#metal", "#metal"),
     ]
-    for hx in (3.1, 6.1, 9.1, 12.1):
-        ceiling_elements.append(_solid_box([hx, 8.8, 7.7], [hx + 0.8, 9.8, 8.3], "#metal", "#metal"))
+    ceiling_elements.extend(_rack_hooks(8.0, 8.8))
     write_json(MODELS_BLOCK / "hanging_prep_rack_ceiling.json", {
         "parent": "minecraft:block/block",
         "textures": _rack_textures(),
@@ -414,6 +443,8 @@ def install_prep_racks() -> None:
         "parent": f"{MODID}:block/hanging_prep_rack_wall",
         "display": hanging_display,
     })
+    _rack_frame_source({"MULTI": multi_elements, "DESK": desktop_elements,
+                        "WALL": wall_elements, "CEILING": ceiling_elements})
 
 
 # ------------------------------------------------------------------ 标签、战利品表、配方
@@ -439,18 +470,7 @@ def install_data() -> None:
 
     rack_plates = [f"{MODID}:{mat}_{shape}" for mat in PLATE_MATERIALS for shape in PLATE_SHAPES] + ["minecraft:bowl"]
     write_json(DATA_MOD / "tags/item/rack_plates.json", {"replace": False, "values": rack_plates})
-    write_json(DATA_MOD / "tags/item/rack_hangables.json", {
-        "replace": False,
-        "values": [
-            f"#{MODID}:cloth_aprons",
-            f"{MODID}:iron_kitchen_knife",
-            f"{MODID}:rolling_pin",
-            f"{MODID}:bamboo_chopsticks",
-            f"{MODID}:wooden_press_lid",
-            "minecraft:shears",
-            "minecraft:bucket",
-        ],
-    })
+    install_rack_hangables()
 
     for block_id in (
         "hotpot_table",
@@ -526,14 +546,28 @@ def install_data() -> None:
 
 
 # ------------------------------------------------------------------ 教程图标与预览图版
+RACK_KINDS = ("multi_tier_prep_rack", "desktop_prep_rack", "hanging_prep_rack")
+
+
+def _render_rack_icon(kind: str) -> Image.Image:
+    model = load_model(f"{MODID}:item/{kind}")
+    image = Image.new("RGBA", (420, 420))
+    draw_model(image, model, 210, 280)
+    cropped = image.crop(image.getbbox())
+    cropped.thumbnail((30, 30), Image.Resampling.NEAREST)
+    icon = Image.new("RGBA", (32, 32))
+    icon.paste(cropped, ((32 - cropped.width) // 2, (32 - cropped.height) // 2))
+    return icon
+
+
 def _draw_tutorial_icon(kind: str) -> Image.Image:
+    if kind in RACK_KINDS:
+        return _render_rack_icon(kind)
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     wood_top = (176, 144, 90, 255)
     wood_side = (138, 108, 62, 255)
     brick = (142, 74, 56, 255)
-    iron = (62, 68, 80, 255)
-    iron_hi = (104, 114, 128, 255)
     outline = (36, 28, 22, 255)
 
     if kind == "hotpot_table":
@@ -544,22 +578,6 @@ def _draw_tutorial_icon(kind: str) -> Image.Image:
         d.rectangle([6, 14, 25, 29], fill=brick, outline=outline)
         d.rectangle([6, 10, 25, 14], fill=wood_side, outline=outline)
         d.rectangle([3, 5, 28, 10], fill=wood_top, outline=outline)
-    elif kind == "multi_tier_prep_rack":
-        d.rectangle([5, 3, 7, 29], fill=iron, outline=outline)
-        d.rectangle([24, 3, 26, 29], fill=iron, outline=outline)
-        for y in (6, 14, 22):
-            d.rectangle([6, y, 25, y + 3], fill=wood_top, outline=outline)
-            d.rectangle([7, y + 2, 24, y + 3], fill=wood_side)
-    elif kind == "desktop_prep_rack":
-        d.rectangle([5, 7, 7, 26], fill=iron, outline=outline)
-        d.rectangle([24, 7, 26, 26], fill=iron, outline=outline)
-        d.rectangle([6, 11, 23, 15], fill=wood_top, outline=outline)
-        d.rectangle([8, 20, 26, 24], fill=wood_top, outline=outline)
-    elif kind == "hanging_prep_rack":
-        d.rectangle([4, 6, 27, 10], fill=wood_top, outline=outline)
-        d.rectangle([5, 12, 26, 14], fill=iron_hi, outline=outline)
-        for hx in (7, 12, 18, 23):
-            d.rectangle([hx, 14, hx + 2, 19], fill=iron)
     return im
 
 
@@ -569,13 +587,7 @@ def install_icons_and_preview(textures: dict[str, Image.Image]) -> None:
     sheet = Image.new("RGBA", (32 * 6, 64), (30, 32, 36, 255))
     for i, (name, tex) in enumerate(textures.items()):
         sheet.paste(tex.resize((32, 32), Image.Resampling.NEAREST), (i * 32, 0))
-    for i, kind in enumerate((
-        "hotpot_table",
-        "tall_hotpot_table",
-        "multi_tier_prep_rack",
-        "desktop_prep_rack",
-        "hanging_prep_rack",
-    )):
+    for i, kind in enumerate(("hotpot_table", "tall_hotpot_table", *RACK_KINDS)):
         icon = _draw_tutorial_icon(kind)
         save_png(icon, ICONS_DIR / f"{MODID}__{kind}.png")
         sheet.paste(icon, (i * 32, 32), icon)
@@ -587,7 +599,30 @@ def install_icons_and_preview(textures: dict[str, Image.Image]) -> None:
     save_png(sheet, OUT_DIR / "sheet.png")
 
 
+def install_rack_hangables() -> None:
+    write_json(DATA_MOD / "tags/item/rack_hangables.json", {
+        "replace": False,
+        "values": [
+            f"#{MODID}:cloth_aprons", f"{MODID}:iron_kitchen_knife", f"{MODID}:rolling_pin",
+            f"{MODID}:bamboo_chopsticks", f"{MODID}:wooden_press_lid", "minecraft:shears", "minecraft:bucket",
+            {"id": "#farmersdelight:tools/knives", "required": False},
+            {"id": "#kaleidoscope_cookery:kitchen_knife", "required": False},
+        ],
+    })
+
+
 def main() -> None:
+    if sys.argv[1:] == ["--hangables-only"]:
+        install_rack_hangables()
+        return
+    if sys.argv[1:] == ["--racks-only"]:
+        install_prep_racks()
+        for kind in RACK_KINDS:
+            save_png(_draw_tutorial_icon(kind), ICONS_DIR / f"{MODID}__{kind}.png")
+        print("三种备菜架模型、架体碰撞和图标已生成。")
+        return
+    if len(sys.argv) > 1:
+        raise SystemExit("用法：gen_phase4_furniture.py [--racks-only|--hangables-only]")
     textures = install_textures()
     install_tables()
     install_prep_racks()

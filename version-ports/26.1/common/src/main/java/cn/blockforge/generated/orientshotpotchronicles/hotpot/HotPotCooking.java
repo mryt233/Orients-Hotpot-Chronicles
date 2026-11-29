@@ -117,7 +117,7 @@ public final class HotPotCooking {
         if (isCookedFood(world, stack)) {
             return false;
         }
-        return HotPotRecipes.boiling(world, stack) != null
+        return stack.is(IngredientTags.TOMATO) || HotPotRecipes.boiling(world, stack) != null
             || stack.has(DataComponents.FOOD)
             || stack.is(ItemTags.MEAT)
             || stack.is(ItemTags.FISHES)

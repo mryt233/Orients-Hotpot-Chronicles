@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:iron_kitchen_knife",
+    {
+      "id": "#c:tools/knife",
+      "required": false
+    },
+    {
+      "id": "#c:tools/knives",
+      "required": false
+    },
+    {
+      "id": "#farmersdelight:tools/knives",
+      "required": false
+    },
+    {
+      "id": "#kaleidoscope_cookery:kitchen_knife",
+      "required": false
+    }
+  ]
+}

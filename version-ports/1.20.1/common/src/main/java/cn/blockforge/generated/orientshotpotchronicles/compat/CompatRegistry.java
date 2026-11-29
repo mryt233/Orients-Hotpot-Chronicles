@@ -3,6 +3,8 @@ package cn.blockforge.generated.orientshotpotchronicles.compat;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.FarmersDelightCompat;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.FloraCompat;
+import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeCookeryCompat;
+import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import cn.blockforge.orient.framework.game.CompatModule;
 import cn.blockforge.orient.framework.game.CompatRunner;
 
@@ -15,6 +17,8 @@ import java.util.List;
 public final class CompatRegistry {
     private static final List<CompatModule> MODULES = List.of(
         new FarmersDelightCompat(),
+        new KaleidoscopeCookeryCompat(),
+        new KaleidoscopeTavernCompat(),
         new FloraCompat()
     );
 

@@ -4,6 +4,10 @@ package cn.blockforge.generated.orientshotpotchronicles;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
+import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import cn.blockforge.generated.orientshotpotchronicles.platform.FabricPlatform;
 import cn.blockforge.orient.framework.loader.ClientHooks;
 import net.fabricmc.api.ModInitializer;
@@ -35,12 +39,16 @@ public final class GeneratedMod implements ModInitializer {
         if (Boolean.getBoolean("hotpot.expreg")) {
             HotpotContentModule.development("FabricRegProbe", "run", new Class<?>[0]);
         }
+        // mryt233 改：位于 1.20.1 内容入口，前置登记接口不变。
+        Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, WildCropConfigFilter.ID, WildCropConfigFilter.TYPE);
         HotpotContentModule.HOST.registerAll();
         HotpotContentModule.HOST.runtime(callback ->
             ServerLifecycleEvents.SERVER_STARTED.register(server -> callback.run()));
         FabricPlatform.afterContentRegistration();
         // mryt233 改：只在原版潜行跳过方块前接管合格的架体换材质。
         UseBlockCallback.EVENT.register(PrepRackBlock::onSneakUse);
+        // mryt233 改：只接管挂在本模组饮料锅上的酒馆龙头取饮。
+        UseBlockCallback.EVENT.register(KaleidoscopeTavernCompat::onUse);
         // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override

@@ -9,6 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +35,7 @@ public final class SeasoningDef {
     private final Holder<MobEffect> effect;
     private final Holder<MobEffect>[] removes;
     private final Supplier<Item>[] raws;
+    private final List<TagKey<Item>> rawTags;
     private final float[][] dots;
     private final float dotSize;
     private final boolean garnish;
@@ -43,6 +45,12 @@ public final class SeasoningDef {
 
     SeasoningDef(Seasoning legacy, String id, int index, int color, Holder<MobEffect> effect,
                  int ticks, int amplifier, int hunger, Holder<MobEffect>[] removes, Supplier<Item>[] raws) {
+        this(legacy, id, index, color, effect, ticks, amplifier, hunger, removes, raws, List.of());
+    }
+
+    SeasoningDef(Seasoning legacy, String id, int index, int color, Holder<MobEffect> effect,
+                 int ticks, int amplifier, int hunger, Holder<MobEffect>[] removes, Supplier<Item>[] raws,
+                 List<TagKey<Item>> rawTags) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(removes, "removes");
         Objects.requireNonNull(raws, "raws");
@@ -53,6 +61,7 @@ public final class SeasoningDef {
         this.legacy = legacy; this.id = id; this.index = index; this.color = color; this.effect = effect;
         this.ticks = ticks; this.amplifier = amplifier; this.hunger = hunger;
         this.removes = removes.clone(); this.raws = raws.clone();
+        this.rawTags = List.copyOf(rawTags);
         this.dots = index < DOTS.length ? copyDots(DOTS[index]) : generatedDots(id);
         this.dotSize = index == 7 || index == 8 ? 0.7F : 0.5F;
         this.garnish = index == 7 || index == 8;
@@ -75,6 +84,7 @@ public final class SeasoningDef {
         Supplier<Item>[] sources = builder.raws.toArray((Supplier<Item>[]) new Supplier<?>[0]);
         this.removes = removed;
         this.raws = sources;
+        this.rawTags = List.copyOf(builder.rawTags);
         this.dots = builder.dots != null ? copyDots(builder.dots) : generatedDots(this.id);
         this.dotSize = builder.dotSize;
         this.garnish = builder.garnish;
@@ -130,9 +140,9 @@ public final class SeasoningDef {
         }
         return items;
     }
-
-    public Item rawShown(long millis) { return raws[(int) (millis / 1000 % raws.length)].get(); }
-
+    /** 补货只读标签；原有 raw()/raws() 仍提供固定的代表原料。 */
+    public List<TagKey<Item>> rawTags() { return rawTags; }
+    public Item rawShown(long millis) { return raws[(int)(millis / 1000 % raws.length)].get(); }
     public Component rawNames() {
         MutableComponent out = Component.empty();
         for (int i = 0; i < raws.length; i++) {
@@ -184,6 +194,7 @@ public final class SeasoningDef {
         private int hunger;
         private final List<Holder<MobEffect>> removes = new ArrayList<>();
         private final List<Supplier<Item>> raws = new ArrayList<>();
+        private final List<TagKey<Item>> rawTags = new ArrayList<>();
         private float[][] dots;
         private float dotSize = 0.5F;
         private boolean garnish;
@@ -207,6 +218,7 @@ public final class SeasoningDef {
             this.hunger = base.hunger;
             java.util.Collections.addAll(this.removes, base.removes);
             java.util.Collections.addAll(this.raws, base.raws);
+            this.rawTags.addAll(base.rawTags);
             this.dots = base.dots == null ? null : copyDots(base.dots);
             this.dotSize = base.dotSize;
             this.garnish = base.garnish;
@@ -236,7 +248,13 @@ public final class SeasoningDef {
         }
         Builder replaceRaws(List<Supplier<Item>> sources) {
             raws.clear();
+            rawTags.clear();
             return raws(sources);
+        }
+        /** 可追加一组实时补货候选；仍需一个固定代表原料。 */
+        public Builder rawTag(TagKey<Item> tag) {
+            rawTags.add(Objects.requireNonNull(tag, "rawTag"));
+            return this;
         }
         public Builder raw(Supplier<Item> raw) {
             raws.add(Objects.requireNonNull(raw, "raw")); return this;

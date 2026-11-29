@@ -3,9 +3,9 @@
   "category": "misc",
   "ingredients": [
     "minecraft:glass_bottle",
-    "orients_hotpot_chronicles:soybean",
-    "orients_hotpot_chronicles:soybean",
-    "orients_hotpot_chronicles:soybean",
+    "#orients_hotpot_chronicles:ingredients/soybean",
+    "#orients_hotpot_chronicles:ingredients/soybean",
+    "#orients_hotpot_chronicles:ingredients/soybean",
     "minecraft:sugar"
   ],
   "result": {

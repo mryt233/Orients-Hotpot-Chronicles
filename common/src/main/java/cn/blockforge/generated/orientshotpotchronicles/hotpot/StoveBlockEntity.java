@@ -2,6 +2,8 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 
 // mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名与结构不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
@@ -47,6 +49,7 @@ import net.minecraft.world.level.Level;
 public class StoveBlockEntity extends HotPotBlockEntity {
     /** 灶膛只留一个燃料槽，和熔炉的燃料槽一样。 */
     public static final int FUEL_SLOTS = 1;
+    static final TagKey<Block> EXTERNAL_COOKWARE = TagKey.create(Registries.BLOCK, HotPot.id("external_cookware"));
 
     /** mryt233 改（2026-11-19）：平台安装原版掉落调用桥，公共代码不依赖 Mixin 源码集。 */
     @FunctionalInterface
@@ -64,7 +67,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
     private int burnTicks = 0;
     private int burnTotal = 0;
     private int fuelType = -1;
-    /** 空烧：锅里有汤、灶膛里有燃料，但没有生食材要煮——火点着、汤沸腾，燃料一点不耗。 */
+    /** 汤锅空烧或空灶支撑外部厨具时，只要有燃料就点火，不消耗燃料。 */
     private boolean idleFlame = false;
     private boolean attachedPotDropped = false;
 
@@ -108,8 +111,10 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (burnTicks <= 0 && potHasRaw && consumeFuel()) {
             changed = true;
         }
-        // 灶膛有燃料、锅里有汤：哪怕一份燃料都没点，也直接点火沸腾，不消耗燃料
-        boolean idle = burnTicks <= 0 && soupIdle && HotPotFuel.burnTicksOf(fuel.getItem(0)) > 0;
+        // mryt233 改：无本模组锅时，外部厨具也能借用空烧；高灶的直接支撑格是上半截上方。
+        boolean idle = burnTicks <= 0 && HotPotFuel.burnTicksOf(fuel.getItem(0)) > 0
+            && (soupIdle || pot == null && state.getBlock() instanceof StoveBlock stove
+                && world.getBlockState(worldPosition.above(stove.lift() > 0 ? 2 : 1)).is(EXTERNAL_COOKWARE));
         if (idle != idleFlame) {
             idleFlame = idle;
             changed = true;
@@ -117,6 +122,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         boolean lit = burnTicks > 0 || idleFlame;
         if (StoveBlock.isStove(state) && state.getValue(StoveBlock.LIT) != lit) {
             world.setBlock(worldPosition, state.setValue(StoveBlock.LIT, lit), Block.UPDATE_CLIENTS);
+            syncTallTop(state);
         }
         if (changed) {
             markDirtyAndSync();

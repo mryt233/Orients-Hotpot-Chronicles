@@ -130,7 +130,7 @@ public final class HotPotRecipes {
     public static StoneMillRecipe stoneMill(Level level, ItemStack input) {
         if (input.isEmpty()) return null;
         return all(level, StoneMillRecipe.TYPE).stream()
-            .filter(recipe -> recipe.ingredient().test(input)).findFirst().orElse(null);
+            .filter(recipe -> recipe.matchesItem(input)).findFirst().orElse(null);
     }
 
     public static WoodenVatRecipe woodenVat(Level level, String fluid, ItemStack input) {

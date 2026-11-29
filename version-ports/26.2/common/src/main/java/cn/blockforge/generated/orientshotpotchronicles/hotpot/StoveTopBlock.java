@@ -5,6 +5,15 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
+
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -12,9 +21,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -87,12 +93,31 @@ public class StoveTopBlock extends TopProxyBlock<StoveTopBlock.Below> {
             .noOcclusion()
             .noLootTable()
             .pushReaction(PushReaction.BLOCK));
-        registerDefaultState(stateDefinition.any().setValue(BELOW, Below.EMPTY));
+        registerDefaultState(stateDefinition.any().setValue(BELOW, Below.EMPTY)
+            .setValue(BlockStateProperties.LIT, false));
     }
 
-    /** 给这台灶台配的上半截状态。 */
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(BlockStateProperties.LIT);
+    }
+
+    /** mryt233 改：上半截保留静态形状，只镜像供外部厨具读取的燃烧状态。 */
     public static BlockState mirroring(BlockState stove) {
-        return HotPotContent.STOVE_TOP.defaultBlockState().setValue(BELOW, Below.of(stove));
+        Below below = Below.of(stove);
+        return HotPotContent.STOVE_TOP.defaultBlockState().setValue(BELOW, below)
+            .setValue(BlockStateProperties.LIT, below != Below.NONE && stove.getValue(StoveBlock.LIT));
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        BlockState result = super.updateShape(state, world, ticks, pos, direction, neighborPos, neighborState, random);
+        if (direction == Direction.DOWN && result.is(this)) {
+            return result.setValue(BlockStateProperties.LIT, neighborState.getValue(StoveBlock.LIT));
+        }
+        return result;
     }
 
     /** 挖的快慢：对着锅按锅算，否则按灶台算。 */

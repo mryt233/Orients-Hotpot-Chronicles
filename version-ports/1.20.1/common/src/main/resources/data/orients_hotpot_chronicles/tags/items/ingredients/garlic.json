@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:garlic",
+    {
+      "id": "#c:crops/garlic",
+      "required": false
+    },
+    {
+      "id": "#c:vegetables/garlic",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/garlic",
+      "required": false
+    },
+    {
+      "id": "#forge:vegetables/garlic",
+      "required": false
+    }
+  ]
+}

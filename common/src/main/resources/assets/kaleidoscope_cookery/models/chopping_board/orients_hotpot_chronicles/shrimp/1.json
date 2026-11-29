@@ -1,0 +1,32 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "food": "orients_hotpot_chronicles:item/peeled_shrimp",
+    "particle": "#food"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        0.15,
+        4.5
+      ],
+      "to": [
+        11.5,
+        0.15,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#food"
+        }
+      }
+    }
+  ]
+}

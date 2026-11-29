@@ -1,5 +1,6 @@
 """作者：mryt233；mryt233 改（2026-11-11）：锅专用煮法、捣制及禁止下锅标签。"""
 import json
+from ingredient_tags import GROUPS, ingredient, tag_ref
 from pixkit.paths import DATA, MODID
 
 
@@ -41,14 +42,18 @@ def generate():
         else:
             stages = {"stage1": {"id": own("pounded_meat"), "components": {"minecraft:custom_model_data": model}},
                       "stage2": {"id": own("pounded_meat"), "components": {"minecraft:custom_model_data": model + 1}}}
+        key = raw.removeprefix(MODID + ":")
+        source = ingredient(key) if raw != key and key in GROUPS else {"item": raw}
         write(DATA / f"recipe/pounding/{name}.json", {
-            "type": own("pounding"), "ingredient": {"item": raw},
+            "type": own("pounding"), "ingredient": source,
             "result": {"id": own(result), "count": count}, **stages})
+    write(DATA / "recipe/zhe_er_gen_slice_from_stonecutting.json", {
+        "type": "minecraft:stonecutting", "ingredient": ingredient("zhe_er_gen"),
+        "result": {"id": own("zhe_er_gen_slice"), "count": 3}})
     write(DATA / "tags/item/not_pot_ingredient.json", {"replace": False, "values": [
-        own(name) for name in ("bamboo_chopsticks", "chili_pepper", "millet_chili", "oyster_sauce",
-            "sesame_paste", "peanut", "crushed_peanuts", "lotus_root", "raw_squid", "egg_fried_rice",
-            "zhe_er_gen", "minced_zhe_er_gen")
-    ] + ["#" + own("cloth_aprons")]})
+        own(name) for name in ("bamboo_chopsticks", "millet_chili", "oyster_sauce",
+            "sesame_paste", "crushed_peanuts", "raw_squid", "egg_fried_rice", "minced_zhe_er_gen")
+    ] + [tag_ref(name) for name in ("chili_pepper", "peanut", "lotus_root", "zhe_er_gen")] + ["#" + own("cloth_aprons")]})
 
 
 if __name__ == "__main__":

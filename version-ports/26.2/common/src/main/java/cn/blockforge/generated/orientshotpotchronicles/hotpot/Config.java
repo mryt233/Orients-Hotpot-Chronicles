@@ -12,6 +12,9 @@ import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 火锅的数值配置门面：键、默认值、范围规则和说明留在内容层；
@@ -48,6 +51,11 @@ public final class Config {
 
     private static final String FILE_NAME = HotPot.MOD_ID + ".json";
     private static final long MAX_BYTES = 65536;
+    private static final String WILD_CROPS_ENABLED = "worldgen.wild_crops_enabled";
+    static final List<String> WILD_CROP_IDS = List.of("scallion", "cilantro", "soybean", "garlic", "tomato",
+        "chili_pepper", "peanut", "greens", "zhe_er_gen");
+    private static final Map<String, String> WILD_CROP_PATHS = WILD_CROP_IDS.stream()
+        .collect(Collectors.toUnmodifiableMap(Function.identity(), crop -> "worldgen.wild_crops." + crop));
 
     private static final ConfigStore STORE = new ConfigStore(
         FILE_NAME, 1, MAX_BYTES, NOTE, Config::rule, Config::typedRule, Config::fieldHelp,
@@ -60,6 +68,10 @@ public final class Config {
         // SoupBase / Seasoning 的静态块虽然也会调 rememberXxx，但都晚于 Config 类自身的初始化。
         rememberClientDefaults();
         rememberModeDefaults();
+        var worldgen = ConfigStore.make(STORE.defaults(), "worldgen");
+        worldgen.addProperty("wild_crops_enabled", true);
+        var wildCrops = ConfigStore.make(worldgen, "wild_crops");
+        for (String crop : WILD_CROP_IDS) wildCrops.addProperty(crop, true);
         // mryt233 改（第四批 4I / 4J / 4K）：围锅回血、冷锅反胃、干杯、辣度递增与战利品默认值一并进入模板，
         // 保证单测直接查 defaultsCopy() 或 load() 时不漏键；HotPotRuntime 启动期也会在 init 前再登记一次。
         rememberGameplayDefaults();
@@ -164,6 +176,21 @@ public final class Config {
 
     public static JsonObject serverSnapshot() {
         return BASE.serverSnapshot();
+    }
+
+    /** mryt233 改：世界生成由服务端负责，从网络快照排除，不动完整服务端副本。 */
+    public static JsonObject clientSyncSnapshot() {
+        var data = serverSnapshot();
+        data.remove("worldgen");
+        return data;
+    }
+
+    public static boolean wildCropEnabled(String crop) {
+        String path = WILD_CROP_PATHS.get(crop);
+        if (path == null) return false;
+        // 区块生成线程与集成服共用服务端原子快照，两个布尔项必须从同一代读取。
+        JsonObject server = STORE.serverData();
+        return STORE.flag(server, WILD_CROPS_ENABLED, true) && STORE.flag(server, path, true);
     }
 
     public static void acceptServer(JsonObject data) {
@@ -1083,6 +1110,7 @@ public final class Config {
             || "mode.rack_swap_materials".equals(path)
             || "mode.simple_ui_collapse".equals(path)
             || "crops.bonemeal_enabled".equals(path)
+            || WILD_CROPS_ENABLED.equals(path) || WILD_CROP_PATHS.containsValue(path)
             || "minigame.allow_virtual_plate".equals(path)) {
             return candidate -> NumericConfig.checkBoolean(path, candidate);
         }
@@ -1159,6 +1187,11 @@ public final class Config {
 
     private static JsonObject fieldHelp() {
         JsonObject help = new JsonObject();
+        help.addProperty(WILD_CROPS_ENABLED, "是否允许 9 种野生植株在新生成区块中自然放置（布尔，默认 true）");
+        for (String crop : WILD_CROP_IDS) {
+            help.addProperty(WILD_CROP_PATHS.get(crop), "是否允许野生植株 wild_" + crop
+                + " 自然放置（布尔，默认 true；总开关关闭时本项不生效）");
+        }
         help.addProperty("food.<物品>.hunger", "吃下去回多少饥饿点数；2 点 = 一个鸡腿图标。范围 0～100");
         help.addProperty("food.<物品>.saturation", "回多少饱和度系数（不是点数），越大越顶饿。范围 0～10");
         help.addProperty("soup_bowl.<汤底>.hunger", "喝完这碗汤回多少饥饿点数；2 点 = 一个鸡腿图标。范围 0～100");

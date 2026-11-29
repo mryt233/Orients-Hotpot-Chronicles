@@ -2,6 +2,10 @@
   "feature": "orients_hotpot_chronicles:wild_soybean",
   "placement": [
     {
+      "type": "orients_hotpot_chronicles:wild_crop_config",
+      "crop": "soybean"
+    },
+    {
       "type": "minecraft:rarity_filter",
       "chance": 18
     },

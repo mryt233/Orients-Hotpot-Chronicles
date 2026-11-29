@@ -14,6 +14,9 @@
 """
 import json
 import random
+import sys
+
+from ingredient_tags import ingredient
 
 from PIL import Image, ImageDraw
 
@@ -145,7 +148,7 @@ def main():
     print("ok")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--recipes-only" not in sys.argv:
     main()
 
 
@@ -160,31 +163,15 @@ def data_files():
     # 烧炼 / 烟熏 / 营火只做「冷豆腐块 → 热豆腐块」；整块热豆腐是锅煮出来的（HotPotContent.potResult），没有熔炉配方。
     for raw, out in [("minecraft:potato", "potato_slice"), (f"{MODID}:cold_tofu", "cold_tofu_cube"),
                      (f"{MODID}:hot_tofu", "hot_tofu_cube")]:
-        write(rec / f"{out}_from_stonecutting.json", {"type": "minecraft:stonecutting", "ingredient": {"item": raw},
+        write(rec / f"{out}_from_stonecutting.json", {"type": "minecraft:stonecutting", "ingredient": ingredient("tofu") if out == "cold_tofu_cube" else {"item": raw},
                                                      "result": {"id": f"{MODID}:{out}", "count": 3}})
     for kind, time, suffix in [("smelting", 100, ""), ("smoking", 50, "_from_smoking"), ("campfire_cooking", 300, "_from_campfire_cooking")]:
         write(rec / f"hot_tofu_cube{suffix}.json", {"type": f"minecraft:{kind}", "category": "food", "ingredient": {"item": f"{MODID}:cold_tofu_cube"},
                                                     "result": {"id": f"{MODID}:hot_tofu_cube"}, "experience": 0.35, "cookingtime": time})
-    # 仅在关闭详细豆腐工序 / 精简模式下启用工作台直合冷豆腐（0.3.1 Phase 3）
-    write(rec / "cold_tofu.json", {
-        "type": f"{MODID}:conditional_crafting",
-        "flag": "mode.detailed_tofu_processing",
-        "expected": False,
-        "recipe": {
-            "type": "minecraft:crafting_shapeless",
-            "category": "misc",
-            "ingredients": [{"item": f"{MODID}:soybean"}] * 3 + [{"item": "minecraft:water_bucket"}],
-            "result": {"id": f"{MODID}:cold_tofu", "count": 1},
-        },
-    })
-    for tag, add in [("cuttable", ["minecraft:potato", f"{MODID}:cold_tofu", f"{MODID}:hot_tofu"]),
-                     ("cut_piece_by_piece", ["minecraft:potato"])]:
-        f = DATA / MODID / f"tags/item/{tag}.json"
-        t = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"replace": False, "values": []}
-        for v in add:
-            if v not in t["values"]:
-                t["values"].append(v)
-        write(f, t)
+    from gen_processing import install_tofu_crafting
+    from gen_cutting import install_cut_tags
+    install_tofu_crafting()
+    install_cut_tags()
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ import cn.blockforge.generated.orientshotpotchronicles.HotpotContentModule;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
+import net.minecraft.core.registries.Registries;
 import cn.blockforge.orient.framework.loader.ClientHooks;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -21,6 +23,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** NeoForge 保留注册表解冻窗口及原生资源重载事件。 */
@@ -39,10 +42,19 @@ public class HotPotNeoForge {
                 (ServerStartedEvent e) -> callback.run()));
             NeoForgePlatform.afterContentRegistration();
         });
+        modBus.addListener((RegisterEvent event) -> {
+            if (event.getRegistryKey().equals(Registries.PLACEMENT_MODIFIER_TYPE)) {
+                // 内容自己的类型直接登记，不依赖前置版本。
+                event.register(Registries.PLACEMENT_MODIFIER_TYPE, WildCropConfigFilter.ID, () -> WildCropConfigFilter.TYPE);
+            }
+        });
         // mryt233 改：保护模组先决定是否允许方块交互。
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerInteractEvent.RightClickBlock event) -> {
             if (event.isCanceled() || event.getUseBlock() == TriState.FALSE) return;
             var result = PrepRackBlock.onSneakUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+            if (result == InteractionResult.PASS && event.getUseItem() != TriState.FALSE) {
+                result = KaleidoscopeTavernCompat.onUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+            }
             if (result != InteractionResult.PASS) {
                 event.setCancellationResult(result);
                 event.setCanceled(true);

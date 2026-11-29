@@ -338,5 +338,6 @@
   "text.orients_hotpot_chronicles.config.help.rack_default_max_stack": "沒有專用規則的小件每格能放多少件（1～64，受原生堆疊上限約束）",
   "text.orients_hotpot_chronicles.config.prop.rack_max_visual_items": "每格最多顯示",
   "text.orients_hotpot_chronicles.config.help.rack_max_visual_items": "每格最多繪製多少件（1～16）；調低更省效能，不影響實際容量",
-  "text.orients_hotpot_chronicles.msg.prep_rack_full": "備菜架沒有可放這個物品的格子"
+  "text.orients_hotpot_chronicles.msg.prep_rack_full": "備菜架沒有可放這個物品的格子",
+  "tag.item.orients_hotpot_chronicles.ingredients.orange": "任意柳橙"
 }

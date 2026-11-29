@@ -83,7 +83,13 @@ public enum Seasoning {
               int defaultTicks, int defaultAmplifier, int defaultHunger,
               Holder<MobEffect>[] removes,
               Supplier<Item>... raws) {
-        this.def = new SeasoningDef(this, id, ordinal(), color, effect, defaultTicks, defaultAmplifier, defaultHunger, removes, raws);
+        // mryt233 改：代表物品不变，原料标签随数据包重载更新。
+        this.def = new SeasoningDef(this, id, ordinal(), color, effect, defaultTicks, defaultAmplifier, defaultHunger, removes, raws,
+            switch (id) {
+                case "chopped_scallion" -> List.of(IngredientTags.SCALLION);
+                case "minced_cilantro" -> List.of(IngredientTags.CILANTRO);
+                default -> List.of();
+            });
         this.id = id;
         this.raws = raws;
         this.color = color;

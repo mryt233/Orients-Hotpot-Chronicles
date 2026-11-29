@@ -24,7 +24,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -428,7 +435,8 @@ class Phase4FurnitureTest {
     void prepRackSlotAtCoversAllKindsAndAllFourFacings() throws Exception {
         assertEquals(6, PrepRackBlock.Kind.MULTI_TIER.slots());
         assertEquals(4, PrepRackBlock.Kind.DESKTOP.slots());
-        assertEquals(4, PrepRackBlock.Kind.HANGING.slots());
+        // mryt233 改：结构改成双钩，模型、真实命中与格号沿四向保持一致。
+        assertEquals(2, PrepRackBlock.Kind.HANGING.slots());
         assertEquals(List.of("wall", "ceiling"),
             java.util.Arrays.stream(PrepRackBlock.Mount.values()).map(PrepRackBlock.Mount::getSerializedName).toList());
         assertNotNull(PrepRackBlock.FACING);
@@ -442,30 +450,97 @@ class Phase4FurnitureTest {
         for (Direction facing : new Direction[]{Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST}) {
             BlockState facingState = Blocks.FURNACE.defaultBlockState().setValue(PrepRackBlock.FACING, facing);
 
-            // MULTI_TIER: 3 层 (6.5/16, 12.5/16) × 2 列 (0.5) -> 6 格 (0..5)
+            // 分层跟着上一层木板下缘，同平台 5.5 px 等距。
             assertEquals(0, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 3.0 / 16.0, 0.5), null));
             assertEquals(1, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 3.0 / 16.0, 0.5), null));
-            assertEquals(2, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 6.5 / 16.0, 0.5), null));
+            assertEquals(2, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 6.0 / 16.0, 0.5), null));
             assertEquals(3, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 9.0 / 16.0, 0.5), null));
-            assertEquals(4, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 12.5 / 16.0, 0.5), null));
+            assertEquals(4, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 11.5 / 16.0, 0.5), null));
             assertEquals(5, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 14.0 / 16.0, 0.5), null));
-            assertEquals(1, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.5, 6.49 / 16.0, 0.5), null));
+            assertEquals(1, multiTier.slotAt(facingState, pos, rackHit(pos, facing, 0.5, 5.99 / 16.0, 0.5), null));
 
-            // DESKTOP: 前下 0/1 (ly < 5.5/16 且 lz >= 0.5)，上层或后排 2/3 -> 4 格 (0..3)
             assertEquals(0, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 2.0 / 16.0, 0.75), null));
-            assertEquals(1, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 5.49 / 16.0, 0.5), null));
-            assertEquals(2, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 5.5 / 16.0, 0.75), null));
+            assertEquals(1, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 5.19 / 16.0, 0.5), null));
+            assertEquals(2, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 5.21 / 16.0, 0.75), null));
             assertEquals(3, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 8.0 / 16.0, 0.75), null));
             assertEquals(2, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.25, 2.0 / 16.0, 0.49), null));
-            assertEquals(3, desktop.slotAt(facingState, pos, rackHit(pos, facing, 0.75, 2.0 / 16.0, 0.25), null));
 
-            // HANGING: 横向 4 等分 + 越界夹紧 -> 4 格 (0..3)
-            assertEquals(0, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.125, 0.7, 0.5), null));
-            assertEquals(1, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.375, 0.7, 0.5), null));
-            assertEquals(2, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.625, 0.7, 0.5), null));
-            assertEquals(3, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.875, 0.7, 0.5), null));
-            assertEquals(0, hanging.slotAt(facingState, pos, rackHit(pos, facing, -0.25, 0.7, 0.5), null));
-            assertEquals(3, hanging.slotAt(facingState, pos, rackHit(pos, facing, 1.25, 0.7, 0.5), null));
+            assertEquals(0, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.125, 0.35, 0.5), null));
+            assertEquals(0, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.499, 0.35, 0.5), null));
+            assertEquals(1, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.5, 0.35, 0.5), null));
+            assertEquals(1, hanging.slotAt(facingState, pos, rackHit(pos, facing, 0.875, 0.35, 0.5), null));
+            assertEquals(0, hanging.slotAt(facingState, pos, rackHit(pos, facing, -0.25, 0.35, 0.5), null));
+            assertEquals(1, hanging.slotAt(facingState, pos, rackHit(pos, facing, 1.25, 0.35, 0.5), null));
+        }
+    }
+
+    @Test
+    void desktopCollisionAndSlotUseTheSupportHeightInAllDirections() throws Exception {
+        var desktop = allocateRack(PrepRackBlock.Kind.DESKTOP);
+        var pos = new BlockPos(10, 72, -5);
+        var supports = List.of(stateFor(allocate(HotPotTableBlock.class)), stateFor(allocate(TallHotPotTableBlock.class)),
+            Blocks.STONE.defaultBlockState());
+        double[] lifts = {-5.0 / 16, 7.0 / 16, 0};
+        // 单测没有模组方块注册或 Mixin；用已登记、带同一横向状态属性的方块代替标签项。
+        BuiltInRegistries.BLOCK.bindTags(Map.of(TableDecor.TABLE_DECORATIONS, List.of(Blocks.FURNACE.builtInRegistryHolder())));
+        try {
+            for (int i = 0; i < supports.size(); i++) {
+                var support = supports.get(i);
+                BlockGetter world = new BlockGetter() {
+                    @Override public BlockEntity getBlockEntity(BlockPos p) { return null; }
+                    @Override public BlockState getBlockState(BlockPos p) { return p.equals(pos.below()) ? support : Blocks.AIR.defaultBlockState(); }
+                    @Override public FluidState getFluidState(BlockPos p) { return Fluids.EMPTY.defaultFluidState(); }
+                    @Override public int getHeight() { return 384; }
+                    @Override public int getMinBuildHeight() { return -64; }
+                };
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    var state = Blocks.FURNACE.defaultBlockState().setValue(PrepRackBlock.FACING, facing);
+                    double lift = TableDecor.liftOf(world, pos, state);
+                    assertEquals(lifts[i], lift);
+                    var shape = desktop.getShape(state, world, pos, CollisionContext.empty()).move(0, lift, 0);
+                    var collision = desktop.getCollisionShape(state, world, pos, CollisionContext.empty());
+                    assertFalse(Shapes.joinIsNotEmpty(shape, collision, BooleanOp.NOT_SAME));
+                    assertEquals(lift, collision.min(Direction.Axis.Y), 1e-8);
+                    for (int slot = 0; slot < 4; slot++) {
+                        var cell = PrepRackGeometry.cell(PrepRackBlock.Kind.DESKTOP, PrepRackBlock.Mount.WALL, slot);
+                        var hit = rackHit(pos, facing, cell.x() + .5, cell.y() + lift, cell.z() + .5);
+                        assertEquals(slot, desktop.slotAt(state, pos, hit, world));
+                        assertTrue(PrepRackGeometry.shape(cell, facing, lift).bounds().move(pos).contains(hit));
+                    }
+                }
+            }
+        } finally {
+            BuiltInRegistries.BLOCK.resetTags();
+        }
+    }
+
+    @Test
+    void rackCollisionMatchesEveryGeneratedFrameElementAndMount() throws Exception {
+        String modelDir = "/assets/orients_hotpot_chronicles/models/block/";
+        String[] models = {"multi_tier_prep_rack", "desktop_prep_rack", "hanging_prep_rack_wall", "hanging_prep_rack_ceiling"};
+        PrepRackBlock.Kind[] kinds = {PrepRackBlock.Kind.MULTI_TIER, PrepRackBlock.Kind.DESKTOP,
+            PrepRackBlock.Kind.HANGING, PrepRackBlock.Kind.HANGING};
+        for (int i = 0; i < models.length; i++) {
+            try (var in = getClass().getResourceAsStream(modelDir + models[i] + ".json")) {
+                assertNotNull(in);
+                var elements = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("elements");
+                var mount = i == 3 ? PrepRackBlock.Mount.CEILING : PrepRackBlock.Mount.WALL;
+                for (var facing : Direction.Plane.HORIZONTAL) {
+                    var expected = Shapes.empty();
+                    for (var element : elements) {
+                        var from = element.getAsJsonObject().getAsJsonArray("from");
+                        var to = element.getAsJsonObject().getAsJsonArray("to");
+                        var a = rackHit(BlockPos.ZERO, facing, from.get(0).getAsDouble() / 16,
+                            from.get(1).getAsDouble() / 16, from.get(2).getAsDouble() / 16);
+                        var b = rackHit(BlockPos.ZERO, facing, to.get(0).getAsDouble() / 16,
+                            to.get(1).getAsDouble() / 16, to.get(2).getAsDouble() / 16);
+                        expected = Shapes.or(expected, Shapes.create(new net.minecraft.world.phys.AABB(a, b)));
+                    }
+                    assertFalse(Shapes.joinIsNotEmpty(expected, PrepRackFrames.get(kinds[i], mount, facing), BooleanOp.NOT_SAME),
+                        models[i] + " / " + facing);
+                }
+            }
         }
     }
 

@@ -2,16 +2,39 @@
 <!-- mryt233 改，2026-10-30：补齐 #30–#71 正式版记录；r130 单列开发版。 -->
 # Changelog
 
-This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide follows packaged 0.3.2-alpha.**
+This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide follows packaged 0.4.0-beta.**
 
 :::tip
 **Maintenance note (players can skip this):** every game change gets a numbered entry in the unreleased section of `docs/移植同步清单.md`. The `<!--清单#N-->` markers in `preview.md` link to those entries. `python tools/build_tutorial.py` checks for omissions. At release time, move the preview into the release history and start a new preview.
 :::
 
-<!-- mryt233 改，2026-11-26：0.3.2-alpha 收口，清单 #184–#185 并入 0.3.2-alpha，再开一段空的预览。 -->
+<!-- mryt233 改，2026-11-29：0.4.0-beta 收口，清单 #186～#202 并入 0.4.0-beta，再开一段空的预览。 -->
 ## Development Preview {{dev}} {#unreleased}
 
-*No unreleased development entries yet (changes made after 0.3.2-alpha will be listed here).*
+(None yet — development changes after 0.4.0-beta will be listed here.)
+
+## 0.4.0-beta{{since:0.4.0-beta}} {#v040}
+
+Packaged on 2026-11-29 (checklist `#186–#202`). **Simultaneous 10-JAR support across 5 Minecraft version lines: 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 26.1.x (Fabric 26.1–26.1.2 / NeoForge 26.1.2), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge)** — every JAR bundles `orient_framework 0.2.2`. This release officially enters **beta**, freezing existing registry IDs, data components, and datapack path contracts; selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have passed real three-mod playtests on both sides on 1.21.1 and 1.20.1, 26.x passed base-mod and vanilla stand-in checks, and common tags plus Create / Diet / Tough As Nails are zero-hard-dependency optional integrations.
+
+### Prep rack alignment, even shelves, and two-hook rework
+
+- **Desktop prep rack flush tabletop alignment & collision fix**: {{i:desktop_prep_rack}} frame, displayed items, selection outline, and entity collision now sink or rise together with low and tall hotpot tables, fixing floating/sinking offsets under Sodium 0.8.13 and 26.x Fabric chunk rendering (see [Tables, Prep Racks & Seating](tables.html#prep_racks)).<!--清单#186-->
+- **Hanging prep rack reworked to two hooks & lossless save migration**: {{i:hanging_prep_rack}} now uses **2 left/right iron hooks** in both wall and ceiling mounts, hanging items naturally flush along opaque texture edges (aprons facing forward; knives and rolling pins hanging by their handles); loading older worlds fills empty hooks first as full stacks and drops overflow safely below the rack, preserving names, durability, enchantments, and custom components without duplicate drops.<!--清单#187-->
+- **Floor rack even shelf spacing & consistent cross-shelf item scale**: {{i:multi_tier_prep_rack}} three shelves are now evenly spaced (`5.5 px` gap) and desktop rack front/back rows have equal clearance; identical items at the same count keep the same visual scale across every shelf, reducing rendered copies when needed to preserve scale without altering actual storage.<!--清单#188-->
+
+### Common ingredient tags, mislabeling guard, and wild plant toggles
+
+- **Two-way common item tags & modpack aliases**: native ingredients and the Iron Kitchen Knife expose standard common tags (`#c:*` / parallel `#forge:*` on 1.20.1) while aggregate tags recognize equivalent tomatoes, true chilies, scallions/onions, cilantro, garlic, soybeans, peanuts, leafy greens, oranges, cold tofu, lotus root, raw shrimp, and knives from other mods; cold vs hot tofu and soymilk vs milk stay strictly separated without blindly matching generic seed tags (see [Ingredients & Cutting](ingredients.html#l1-ingredients), [Dipping Sauces](sauce.html#l1-refill)).<!--清单#189--><!--清单#190--><!--清单#198-->
+- **Bell pepper & black pepper mislabeling guard**: red broth spice adjustment, cutting board slicing, and stone mill grinding share strict chili validation to reject mislabeled bell peppers and black pepper; the vanilla stonecutter recipe for chopped millet chili still accepts only this mod's chili pepper.<!--清单#199-->
+- **Wild plant natural generation toggles**: added the `worldgen` server config group (master switch plus 9 per-crop wild plant toggles, all enabled by default); running `/orientshotpot reload` applies immediately to newly generated chunks without affecting existing chunks, farmland crops, orange trees, or grass drops (see [Frequently Asked Questions](faq.html#config)).<!--清单#191-->
+
+### Farmer's Delight, Kaleidoscope, and optional ecosystem integrations (zero hard dependencies)
+
+- **Two-way heat sources, on-demand empty stove ignition & cooking pot tray**: lit Farmer's Delight and Kaleidoscope Cookery stoves heat standalone hotpots; empty short/tall hotpot stoves fueled with coal or wood ignite on demand when compatible external cookware sits on top (idle simmering drains no pre-consumed fuel, and removing fuel or cookware extinguishes the flame), while Farmer's Delight Cooking Pots automatically render their original support tray on both stoves without shifting when unlit (see [Stoves & Hotpots](hotpot.html#compat-heat)).<!--清单#192--><!--清单#197-->
+- **Four-way knife cutting, Kaleidoscope cutting-board stages & tomato sauce / bone broth direct pour**: Farmer's Delight and Kaleidoscope Cookery knives cut on this mod's board and hang on the two-hook rack, while the Iron Kitchen Knife slices 10 signature hotpot ingredients on their boards alongside 22 staged Kaleidoscope board models from raw ingredient to result; right-clicking an empty hotpot with Farmer's Delight tomato sauce or bone broth pours Tomato Broth / Rich Stock directly and returns the empty bowl, while raw tomatoes still craft hotpot base and simmer (see [Ingredients & Cutting](ingredients.html#compat-cut)).<!--清单#193--><!--清单#195--><!--清单#196-->
+- **Kaleidoscope Tavern tap drawing from drink cauldrons**: with a tap's back attached to a drink-filled cauldron, right-clicking the tap with an empty glass cup, vanilla glass bottle, or matching empty bottle draws a drink 1-for-1 without reducing remaining sips; scooping directly from the cauldron still consumes servings, and breaking it drops an empty cauldron (see [Tableware & Drinks](tableware.html#compat-tap)).<!--清单#194-->
+- **Optional Create, Diet & Tough As Nails compatibility**: standalone hotpots can be heated by burning Create Blaze Burners (`fading / kindled / seething`); edible items populate Diet's five nutrition tags; drinks populate Tough As Nails' three-tier optional hydration tags (zero impact when absent).<!--清单#200--><!--清单#201--><!--清单#202-->
 
 ## 0.3.2-alpha{{since:0.3.2-alpha}} {#v032}
 

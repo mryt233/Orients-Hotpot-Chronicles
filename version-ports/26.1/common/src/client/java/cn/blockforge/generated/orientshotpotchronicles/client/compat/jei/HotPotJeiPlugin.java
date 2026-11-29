@@ -80,7 +80,7 @@ public final class HotPotJeiPlugin implements IModPlugin {
         // mryt233 改（2026-11-11）：枚举当前客户端配方与配置，实际界面重建由查看器生命周期负责。
         var level = Minecraft.getInstance().level;
         registration.addRecipes(COOKING, HotPotRecipeViewerData.cookingRecipes(level));
-        registration.addRecipes(CUTTING, HotPotRecipeViewerData.cuttingRecipes());
+        registration.addRecipes(CUTTING, HotPotRecipeViewerData.cuttingRecipes(level));
         registration.addRecipes(POUNDING, HotPotRecipeViewerData.poundingRecipes(level));
         registration.addRecipes(STONE_MILL, HotPotRecipeViewerData.stoneMillRecipes(level));
         registration.addRecipes(WOODEN_VAT, HotPotRecipeViewerData.woodenVatRecipes(level));
@@ -219,7 +219,7 @@ public final class HotPotJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, HotPotRecipeViewerData.CuttingEntry recipe, IFocusGroup focuses) {
             builder.addSlot(RecipeIngredientRole.INPUT, 8, 20).addItemStack(recipe.input());
-            builder.addSlot(RecipeIngredientRole.CATALYST, 66, 20).addItemStack(recipe.tool());
+            builder.addSlot(RecipeIngredientRole.CATALYST, 66, 20).addItemStacks(HotPotRecipeViewerData.cuttingTools());
             builder.addSlot(RecipeIngredientRole.OUTPUT, 116, 20).addItemStack(recipe.output());
         }
 

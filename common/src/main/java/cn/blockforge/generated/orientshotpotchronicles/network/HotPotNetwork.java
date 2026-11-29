@@ -68,7 +68,7 @@ public final class HotPotNetwork {
     }
 
     public static void sendConfig(ServerPlayer player) {
-        Framework.platform().network().sendToPlayer(player, new ConfigPayload(Config.serverSnapshot().toString()));
+        Framework.platform().network().sendToPlayer(player, new ConfigPayload(Config.clientSyncSnapshot().toString()));
     }
 
     public static void broadcast(MinecraftServer server) {

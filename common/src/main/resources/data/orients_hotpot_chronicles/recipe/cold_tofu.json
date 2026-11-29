@@ -7,13 +7,13 @@
     "category": "misc",
     "ingredients": [
       {
-        "item": "orients_hotpot_chronicles:soybean"
+        "tag": "orients_hotpot_chronicles:ingredients/soybean"
       },
       {
-        "item": "orients_hotpot_chronicles:soybean"
+        "tag": "orients_hotpot_chronicles:ingredients/soybean"
       },
       {
-        "item": "orients_hotpot_chronicles:soybean"
+        "tag": "orients_hotpot_chronicles:ingredients/soybean"
       },
       {
         "item": "minecraft:water_bucket"

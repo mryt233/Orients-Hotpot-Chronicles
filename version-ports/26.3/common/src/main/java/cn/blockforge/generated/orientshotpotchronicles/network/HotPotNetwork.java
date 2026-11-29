@@ -76,7 +76,7 @@ public final class HotPotNetwork {
     public static void sendConfig(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         Framework.platform().network().sendToPlayer(player,
-            new ConfigPayload(Config.serverSnapshot().toString(),
+            new ConfigPayload(Config.clientSyncSnapshot().toString(),
                 server != null ? RecipeSync.snapshot(server) : List.of()));
     }
 

@@ -5,13 +5,16 @@ import cn.blockforge.generated.orientshotpotchronicles.compat.HotPotCompat;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotFuel;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupBase;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * 农夫乐事兼容（从 ModCompat 拆出来）。
- * 用它们的番茄当番茄锅底料、浓汤当菌汤底料、卷心菜叶当柴。
- * 食材本身不用登记：能吃或有烹饪配方的物品天然能下锅。
+ * 番茄酱倒番茄锅底，大骨汤倒高汤，卷心菜叶可当柴；生番茄留在食材规则内。
+ * mryt233 改：不再把生番茄登记成汤底来源。
  * 作者：mryt233 */
 public final class FarmersDelightCompat implements CompatModule {
     @Override
@@ -21,23 +24,33 @@ public final class FarmersDelightCompat implements CompatModule {
 
     @Override
     public void register() {
-        int n = 0;
-        Item tomato = HotPotCompat.itemOf("farmersdelight", "tomato");
-        if (tomato != null) {
-            HotPotCompat.registerBaseSource(tomato, SoupBase.TOMATO);   // 2026-10-25 有了番茄锅底后改成倒出番茄锅
-            n++;
-        }
-        Item richSoup = HotPotCompat.itemOf("farmersdelight", "rich_soup");
-        if (richSoup != null) {
-            HotPotCompat.registerBaseSource(richSoup, SoupBase.MUSHROOM);
-            n++;
-        }
-        Item cabbage = HotPotCompat.itemOf("farmersdelight", "cabbage_leaf");
-        if (cabbage != null) {
-            HotPotCompat.registerFuel(cabbage, HotPotFuel.WOOD);   // 卷心菜叶可当柴，很快烧完
-        }
+        int n = registerSources(path -> HotPotCompat.itemOf("farmersdelight", path),
+            (item, base) -> SoupBase.registerSource(item, base, Items.BOWL), HotPotCompat::registerFuel);
         if (n > 0) {
             HotPotCompat.info("检测到农夫乐事，已接入 " + n + " 种汤底来源。");
         }
+    }
+
+    static int registerSources(Function<String, Item> item, BiConsumer<Item, SoupBase> base,
+                               BiConsumer<Item, HotPotFuel> fuel) {
+        int sources = 0;
+        Item tomatoSauce = item.apply("tomato_sauce");
+        if (tomatoSauce != null) {
+            base.accept(tomatoSauce, SoupBase.TOMATO);
+            sources++;
+        }
+        Item richSoup = item.apply("rich_soup");
+        if (richSoup != null) {
+            base.accept(richSoup, SoupBase.MUSHROOM);
+            sources++;
+        }
+        Item boneBroth = item.apply("bone_broth");
+        if (boneBroth != null) {
+            base.accept(boneBroth, SoupBase.RICH_STOCK);
+            sources++;
+        }
+        Item cabbage = item.apply("cabbage_leaf");
+        if (cabbage != null) fuel.accept(cabbage, HotPotFuel.WOOD);
+        return sources;
     }
 }

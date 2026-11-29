@@ -36,7 +36,7 @@ final class HotPotSpice {
     }
 
     static boolean isSpicyModifier(ItemStack stack) {
-        return stack.is(HotPotContent.CHILI_PEPPER) || stack.is(Items.ICE)
+        return IngredientTags.isChili(stack) || stack.is(Items.ICE)
             || stack.is(Items.PACKED_ICE) || stack.is(Items.BLUE_ICE);
     }
 
@@ -58,7 +58,7 @@ final class HotPotSpice {
             side = PotLayout.SIDE_A;
         }
         ItemStack stack = player.getItemInHand(hand);
-        boolean chili = stack.is(HotPotContent.CHILI_PEPPER);
+        boolean chili = IngredientTags.isChili(stack);
         boolean ice = stack.is(Items.ICE)
             || stack.is(Items.PACKED_ICE)
             || stack.is(Items.BLUE_ICE);

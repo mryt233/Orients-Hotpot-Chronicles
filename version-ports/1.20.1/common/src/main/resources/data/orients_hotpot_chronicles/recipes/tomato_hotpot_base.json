@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "orients_hotpot_chronicles:tomato"
+      "tag": "orients_hotpot_chronicles:ingredients/tomato"
     },
     {
-      "item": "orients_hotpot_chronicles:tomato"
+      "tag": "orients_hotpot_chronicles:ingredients/tomato"
     },
     {
-      "item": "orients_hotpot_chronicles:tomato"
+      "tag": "orients_hotpot_chronicles:ingredients/tomato"
     },
     {
       "item": "minecraft:sugar"

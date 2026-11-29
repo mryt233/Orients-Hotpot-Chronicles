@@ -14,6 +14,7 @@ from collections import OrderedDict
 # mryt233 改（2026-11-10）：共用路径、保留原资源格式。
 from pixkit.paths import MOD, MODID, RES
 from pixkit.io import write_legacy_json as write
+from ingredient_tags import language_entries
 from pixkit.materials import ids
 
 ROOTS = [RES / "assets"]
@@ -4794,6 +4795,13 @@ ALPHA031_PHASE2_PLACEHOLDERS = {
 RETIRED_KEYS = ['resourcePack.orients_hotpot_chronicles.hotpot_assets', 'text.orients_hotpot_chronicles.screen.base', 'text.orients_hotpot_chronicles.screen.temp', 'text.orients_hotpot_chronicles.screen.stove.seconds', 'text.orients_hotpot_chronicles.screen.stove.waiting.short', 'text.orients_hotpot_chronicles.msg.aim_at_pot', 'text.orients_hotpot_chronicles.msg.detach_hint', 'text.orients_hotpot_chronicles.msg.scoop_need_bowl', 'text.orients_hotpot_chronicles.msg.station_out', 'text.orients_hotpot_chronicles.screen.sauce.hint']
 
 
+def install_ingredient_tag_names():
+    for source in sorted((ROOTS[0] / MODID / "lang").glob("*.json")):
+        values = json.loads(source.read_text(encoding="utf-8"))
+        values.update(language_entries(source.stem))
+        write(source, values, ensure_ascii=False, newline="\n")
+
+
 def main():
     cauldron_key = full_key("block.drink_cauldron")
     for code in ("zh_cn", "en_us"):
@@ -4803,7 +4811,7 @@ def main():
         changed = any(key in values for key in RETIRED_KEYS)
         for key in RETIRED_KEYS:
             values.pop(key, None)
-        for key, value in SAVE_RESULT_TEXT[code].items():
+        for key, value in {**SAVE_RESULT_TEXT[code], **language_entries(code)}.items():
             if values.get(key) != value:
                 values[key] = value
                 changed = True
@@ -4861,6 +4869,7 @@ def main():
         by_full.update(ALPHA031_PHASE4_PLACEHOLDERS)
         by_full.update(ALPHA031_PHASE5_PLACEHOLDERS)
         by_full.update(dict(zip(TAG_KEYS, TAG_TEXT[code])))
+        by_full.update(language_entries(code))
         by_full[cauldron_key] = DRINK_CAULDRON_TEXT[code]
         by_full.update(BOARD_MSG_TEXT[code])
         by_full[f"block.{MODID}.tall_brick_stove_top"] = TALL_TEXT[code][f"block.{MODID}.tall_brick_stove"]
@@ -4940,7 +4949,10 @@ def sync_r146e_tutorial_placeholders():
 
 
 if __name__ == "__main__":
-    main()
-    # mryt233 改（2026-11-10）：默认同步教程占位；只读教程任务可显式跳过。
-    if "--no-tutorial" not in sys.argv and "--out" not in sys.argv:
-        sync_r146e_tutorial_placeholders()
+    if "--ingredient-tags-only" in sys.argv[1:]:
+        install_ingredient_tag_names()
+    else:
+        main()
+        # mryt233 改：默认同步教程占位；只读教程任务可显式跳过。
+        if "--no-tutorial" not in sys.argv and "--out" not in sys.argv:
+            sync_r146e_tutorial_placeholders()

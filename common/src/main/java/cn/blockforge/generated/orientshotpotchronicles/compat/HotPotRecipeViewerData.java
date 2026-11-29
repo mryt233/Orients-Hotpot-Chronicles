@@ -10,6 +10,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.Config;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.IngredientTags;
+import java.util.HashSet;
+import java.util.Set;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotContent;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotCooking;
@@ -157,8 +161,12 @@ public final class HotPotRecipeViewerData {
 
     // ------------------------------------------------------------------ 砧板切配
 
-    /** 全部 14 条砧板切配配方；工具统一是铁菜刀。 */
+    /** 原生条目保留；在已加载世界中同时展示标签接入的第三方原料。 */
     public static List<CuttingEntry> cuttingRecipes() {
+        return cuttingRecipes(HotPotRecipes.currentLevel());
+    }
+
+    public static List<CuttingEntry> cuttingRecipes(Level level) {
         List<CuttingEntry> recipes = new ArrayList<>(14);
         recipes.add(cutting("beef", Items.BEEF, HotPotContent.FATTY_BEEF_ROLL, 3, false));
         recipes.add(cutting("mutton", Items.MUTTON, HotPotContent.MUTTON_ROLL, 3, false));
@@ -178,6 +186,24 @@ public final class HotPotRecipeViewerData {
         recipes.add(cutting("zhe_er_gen", HotPotContent.ZHE_ER_GEN, HotPotContent.ZHE_ER_GEN_SLICE, 3, false));
         // 0.3.1-alpha：生鸡爪剔骨切成无骨鸡爪。
         recipes.add(cutting("chicken_feet", HotPotContent.CHICKEN_FEET, HotPotContent.BONELESS_CHICKEN_FEET, 1, false));
+        if (level == null) return List.copyOf(recipes);
+        var candidates = new HashSet<Item>();
+        for (var tag : List.of(IngredientTags.CHILI_PEPPER, IngredientTags.TOFU, IngredientTags.LOTUS_ROOT,
+            IngredientTags.SHRIMP, IngredientTags.ZHE_ER_GEN)) {
+            BuiltInRegistries.ITEM.getTag(tag).ifPresent(items -> items.forEach(item -> candidates.add(item.value())));
+        }
+        Set<Item> alreadyShown = new HashSet<>();
+        for (var nativeRecipe : recipes) alreadyShown.add(nativeRecipe.input().getItem());
+        candidates.stream().filter(item -> !alreadyShown.contains(item)).sorted(Comparator.comparing(BuiltInRegistries.ITEM::getKey))
+            .forEach(item -> {
+                ItemStack input = new ItemStack(item);
+                if (input.is(IngredientTags.CHILI_PEPPER) && !IngredientTags.isChili(input)) return;
+                ItemStack output = CuttingBoardBlock.cutResult(level, input);
+                if (output.isEmpty()) return;
+                var id = BuiltInRegistries.ITEM.getKey(item);
+                recipes.add(new CuttingEntry(HotPot.id("cutting_board/" + id.getNamespace() + "/" + id.getPath()), input,
+                    new ItemStack(HotPotContent.KITCHEN_KNIFE), output, input.is(CuttingBoardBlock.CUT_PIECE_BY_PIECE)));
+            });
         return List.copyOf(recipes);
     }
 
@@ -226,9 +252,21 @@ public final class HotPotRecipeViewerData {
         return List.copyOf(catalysts);
     }
 
-    /** 砧板切配的工作台：砧板 + 铁菜刀。 */
+    /** 砧板的代表菜刀排在最前，其余候选以物品 ID 排序。 */
+    public static List<ItemStack> cuttingTools() {
+        List<ItemStack> tools = new ArrayList<>();
+        tools.add(new ItemStack(HotPotContent.KITCHEN_KNIFE));
+        BuiltInRegistries.ITEM.getTag(CuttingBoardBlock.KNIVES_TAG).ifPresent(items -> items.stream()
+            .map(net.minecraft.core.Holder::value).filter(item -> item != HotPotContent.KITCHEN_KNIFE)
+            .sorted(Comparator.comparing(BuiltInRegistries.ITEM::getKey)).map(ItemStack::new).forEach(tools::add));
+        return List.copyOf(tools);
+    }
+
     public static List<ItemStack> cuttingCatalysts() {
-        return List.of(new ItemStack(HotPotContent.CUTTING_BOARD_ITEM), new ItemStack(HotPotContent.KITCHEN_KNIFE));
+        List<ItemStack> catalysts = new ArrayList<>();
+        catalysts.add(new ItemStack(HotPotContent.CUTTING_BOARD_ITEM));
+        catalysts.addAll(cuttingTools());
+        return List.copyOf(catalysts);
     }
 
     /** 擀面杖拍打的工作台：砧板 + 擀面杖。 */
@@ -242,11 +280,16 @@ public final class HotPotRecipeViewerData {
         for (var holder : HotPotRecipes.all(level, StoneMillRecipe.TYPE)) {
             var recipe = holder.value();
             ItemStack[] items = recipe.ingredient().getItems();
-            if (items.length == 0) continue;
-            ItemStack in = items[0].copyWithCount(recipe.ingredientCount());
             ItemStack fluid = recipe.requiresWater() ? new ItemStack(Items.WATER_BUCKET) : ItemStack.EMPTY;
             ItemStack cont = recipe.container().map(ItemStack::new).orElse(ItemStack.EMPTY);
-            entries.add(new StoneMillEntry(holder.id(), in, fluid, cont, recipe.result(), recipe.effectiveTurns()));
+            for (ItemStack item : items) {
+                if (HotPotRecipes.stoneMill(level, item) != recipe) continue;
+                var key = BuiltInRegistries.ITEM.getKey(item.getItem());
+                ResourceLocation id = items.length == 1 ? holder.id() : ResourceLocation.fromNamespaceAndPath(
+                    holder.id().getNamespace(), holder.id().getPath() + "/" + key.getNamespace() + "/" + key.getPath());
+                entries.add(new StoneMillEntry(id, item.copyWithCount(recipe.ingredientCount()), fluid.copy(), cont.copy(),
+                    recipe.result(), recipe.effectiveTurns()));
+            }
         }
         return List.copyOf(entries);
     }

@@ -46,6 +46,26 @@ class Phase3ProcessingTest {
     }
 
     @Test
+    void stoneMillRequiresRealChiliForMilletOutput() {
+        // mryt233 改：模拟误标后原料能匹配的情况，确保实际磨制与配方匹配都拒绝它。
+        var old = HotPotContent.MILLET_CHILI;
+        HotPotContent.MILLET_CHILI = Items.SUGAR;
+        try {
+            var input = new ItemStack(Items.BEETROOT);
+            var flour = new StoneMillRecipe(Ingredient.of(Items.BEETROOT), 1, false, Optional.empty(),
+                new ItemStack(Items.PAPER), 2, StoneMillRecipe.DEFAULT_COLOR);
+            var millet = new StoneMillRecipe(Ingredient.of(Items.BEETROOT), 1, false, Optional.empty(),
+                new ItemStack(Items.SUGAR), 2, StoneMillRecipe.DEFAULT_COLOR);
+            assertTrue(flour.matchesItem(input));
+            assertTrue(millet.ingredient().test(input));
+            assertFalse(millet.matchesItem(input));
+            assertFalse(millet.matches(new net.minecraft.world.item.crafting.SingleRecipeInput(input), null));
+        } finally {
+            HotPotContent.MILLET_CHILI = old;
+        }
+    }
+
+    @Test
     void stoneMillAndWoodenVatCodecsAndMultipliersWork(@TempDir Path dir) throws Exception {
         Config.init(dir, true);
         try {

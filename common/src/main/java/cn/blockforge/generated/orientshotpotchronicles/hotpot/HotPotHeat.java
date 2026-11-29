@@ -1,6 +1,10 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.Block;
 
 import cn.blockforge.orient.framework.game.Hooks;
@@ -58,8 +62,14 @@ public final class HotPotHeat {
         return SOURCES.add(priority, source);
     }
 
+    private static final ResourceLocation BLAZE_BURNER = ResourceLocation.fromNamespaceAndPath("create", "blaze_burner");
+    private static final Set<String> BURNING_BLAZE = Set.of("fading", "kindled", "seething");
+
     public static boolean isHeatSource(Level world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
+        // mryt233 改：不能让整合包热源标签把未点燃的烈焰人燃烧室当作常热方块。
+        Boolean burnerHeat = blazeBurnerHeat(BuiltInRegistries.BLOCK.getKey(state.getBlock()), state);
+        if (burnerHeat != null) return burnerHeat;
         if (state.is(HEAT_SOURCES)
             && (!state.hasProperty(BlockStateProperties.LIT) || state.getValue(BlockStateProperties.LIT))) {
             return true;
@@ -75,6 +85,21 @@ public final class HotPotHeat {
             }
         }
         return false;
+    }
+
+    /** 非目标方块返回 null，继续走原有标签与热源回调。 */
+    static Boolean blazeBurnerHeat(ResourceLocation id, BlockState state) {
+        if (!BLAZE_BURNER.equals(id)) return null;
+        for (Property<?> property : state.getProperties()) {
+            if (property.getName().equals("blaze")) {
+                return BURNING_BLAZE.contains(serializedValue(state, property));
+            }
+        }
+        return false;
+    }
+
+    private static <T extends Comparable<T>> String serializedValue(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
     }
 
     /** 诊断：当前代码登记的热源数量（标签里的不算）。 */

@@ -3,6 +3,8 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import cn.blockforge.orient.framework.game.MaterialRenderHost;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -32,6 +34,7 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(MAX_SLOTS, ItemStack.EMPTY);
     private TableMaterialData materials = TableMaterialData.EMPTY;
+    private boolean legacyHangingSlots;
 
     public PrepRackBlockEntity(BlockPos pos, BlockState state) {
         super(HotPotContent.PREP_RACK_BE, pos, state);
@@ -96,6 +99,8 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
 
     public boolean tryInsert(Player player, InteractionHand hand, ItemStack held, int preferredSlot, Vec3 hit) {
         if (held.isEmpty() || isRemoved() || level == null || level.isClientSide) return false;
+        recoverLegacySlots();
+        if (isRemoved()) return false;
         int capacity = RackRules.capacity(level,held,kind());
         int target = insertionSlot(items,slotCount(),held,capacity,preferredSlot,i -> cell(i).distance(hit));
         if (target < 0) return false;
@@ -132,6 +137,7 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
     }
 
     boolean hasStoredItems() {
+        if (legacyHangingSlots) return true;
         for (int i = 0, count = slotCount(); i < count; i++) if (!items.get(i).isEmpty()) return true;
         return false;
     }
@@ -140,6 +146,8 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
 
     public boolean tryTake(Player player,int preferredSlot,Vec3 hit) {
         if (isRemoved() || level == null || level.isClientSide) return false;
+        recoverLegacySlots();
+        if (isRemoved()) return false;
         int p=Math.max(0,Math.min(slotCount()-1,preferredSlot));
         int slot=items.get(p).isEmpty() ? nearest(slotCount(), i -> cell(i).distance(hit), i -> !items.get(i).isEmpty()) : p;
         if (slot<0) return false;
@@ -209,23 +217,44 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
         return true;
     }
 
-    public void dropStoredItems() {
-        if (level == null || level.isClientSide) {
-            return;
-        }
-        // mryt233 改：外部掉落实体回调可同步重入；先转移每格所有权，再派发掉落。
+    /** mryt233 改：读档只标记；在服务端世界已就绪时转移整栈，多余的安全掉出。 */
+    void recoverLegacySlots() {
+        if (!legacyHangingSlots || level == null || level.isClientSide || isRemoved()) return;
+        legacyHangingSlots = false;
+        var excess = moveLegacySlots(items, slotCount());
         Level dropLevel = level;
-        for (int i = 0; i < items.size(); i++) {
-            ItemStack stack = items.set(i, ItemStack.EMPTY);
+        sync();
+        for (ItemStack stack : excess) dropStack(dropLevel, worldPosition, stack);
+    }
+
+    static List<ItemStack> moveLegacySlots(List<ItemStack> slots, int liveCount) {
+        var excess = new ArrayList<ItemStack>();
+        int free = 0;
+        for (int old = liveCount; old < slots.size(); old++) {
+            ItemStack stack = slots.set(old, ItemStack.EMPTY);
             if (stack.isEmpty()) continue;
-            int limit = Math.max(1, Math.min(64, stack.getMaxStackSize()));
-            int left = stack.getCount();
-            while (left > 0) {
-                int count = Math.min(left, limit);
-                left -= count;
-                Containers.dropItemStack(dropLevel, worldPosition.getX() + .5, worldPosition.getY() + .4,
-                    worldPosition.getZ() + .5, stack.copyWithCount(count));
-            }
+            while (free < liveCount && !slots.get(free).isEmpty()) free++;
+            if (free < liveCount) slots.set(free++, stack);
+            else excess.add(stack);
+        }
+        return excess;
+    }
+
+    public void dropStoredItems() {
+        if (level == null || level.isClientSide) return;
+        // 破坏先移交全部槽位的所有权；马上破坏尚未迁移的挂架也能掉出每一格。
+        legacyHangingSlots = false;
+        var drops = moveLegacySlots(items, 0);
+        Level dropLevel = level;
+        for (ItemStack stack : drops) dropStack(dropLevel, worldPosition, stack);
+    }
+
+    private static void dropStack(Level level, BlockPos pos, ItemStack stack) {
+        int limit = Math.max(1, Math.min(64, stack.getMaxStackSize()));
+        for (int left = stack.getCount(); left > 0; ) {
+            int count = Math.min(left, limit);
+            left -= count;
+            Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .4, pos.getZ() + .5, stack.copyWithCount(count));
         }
     }
 
@@ -249,6 +278,15 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
                 items.set(i, reader.getItem("Slot" + i));
             }
         });
+        legacyHangingSlots = false;
+        if (kind() == PrepRackBlock.Kind.HANGING) {
+            for (int i = slotCount(); i < MAX_SLOTS; i++) {
+                if (!items.get(i).isEmpty()) {
+                    legacyHangingSlots = true;
+                    break;
+                }
+            }
+        }
         if (level != null && level.isClientSide) {
             clientRefresh.accept(level, worldPosition);
         }

@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-22）：按 0.3.1-alpha 正式版整理灶台与火锅英文页，清除开发预览框并接入指南模式折叠。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 正式版整理英文灶台与火锅页，转正联动章节并补机械动力与双端实测边界。 -->
 # Stoves & Hotpots
 
 Hotpot has three essentials: a **stove** for heat, a **pot** for broth and ingredients, and a **broth base** that determines cooking speed and flavor. Here is how they all work.
@@ -69,6 +69,8 @@ A nine-grid pot has 9 large cells, each containing a 3×3 grid of 9 smaller slot
 | {{i:three_fresh_soup_bucket}} | Three Delicacies Broth | ×1.00 | Same method with Three Delicacies Hotpot Base |
 
 **Hotpot bases**: {{i:tomato_hotpot_base}} uses tomatoes and {{i:three_fresh_hotpot_base}} uses Three Delicacies ingredients (see [Recipe Collection](recipes.html)). Dropping a base into Clear Broth converts the pot directly, just like pouring a crafted broth bucket.
+
+**Farmer's Delight integration**{{since:0.4.0-beta}}: right-click an **empty pot** with tomato sauce to pour Tomato Broth directly and return the empty bowl (likewise, bone broth pours Rich Stock and returns the empty bowl) without needing Clear Broth first. Regular Tomato Hotpot Base still requires Clear Broth.
 
 - **Add broth**: hold a bucket (or mushroom stew) and right-click the pot. Standard pots hold one broth at a time (divided pots hold multiple).
 - **Remove broth**: **right-click with an empty bucket** to scoop broth back out. Mushroom broth requires a **bowl** and **no food left in the pot** — take out all food first.
@@ -233,3 +235,13 @@ Iron divided pots use identical patterns with iron ingots and an iron nine-grid 
 - **Mine the stove bricks**: mines the whole stove and drops the packed pot too.
 - Pot tooltips display stored **broth** and **portion counts** (how many are cooked).
 - To lift a pot off a stove without breaking bricks: **Shift + right-click the pot with an empty hand**.
+
+## Optional stove compatibility {#compat-heat}{{since:0.4.0-beta}}
+
+With Farmer's Delight or Kaleidoscope Cookery installed, lit stoves on both sides work interchangeably. {{i:brick_stove}} Fuel an empty stove with coal or wood first, then place external cookware on top (above the upper block on a tall stove). Removing the fuel or cookware extinguishes the fire, while idle simmering drains no fuel. **Sneak + right-click** to place a Farmer's Delight Skillet; Farmer's Delight Cooking Pots automatically show their original support tray on both short and tall stoves, keeping the tray intact even after fuel is removed.
+
+{{i:iron_nine_grid_hotpot}} **Create**: place a standalone hotpot above a burning Blaze Burner to heat it (`fading` / `kindled` / `seething` all work; an unfueled smoldering blaze or empty burner does not heat).
+
+:::tip
+All integrations above are **optional with zero hard dependencies** and never affect standalone play when absent. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; 26.x is verified only for the base mod and vanilla stand-in boundaries, and Create Blaze Burners are verified via property-contract unit tests.
+:::

@@ -31,8 +31,8 @@ blank = canvas.blank
 add_outline = canvas.outline_outer
 
 
-def write_json(path: Path, obj: dict | list) -> None:
-    io.write_legacy_json(path, obj, ensure_ascii=False)
+def write_json(path: Path, obj: dict | list, *, newline=None) -> None:
+    io.write_legacy_json(path, obj, ensure_ascii=False, newline=newline)
 
 
 def fill_cells(im: Image.Image, cells: dict[tuple[int, int], tuple[int, int, int, int]]) -> Image.Image:
@@ -432,6 +432,73 @@ def wooden_vat_models() -> None:
 
 
 # ------------------------------------------------------------------ 战利品表、标签与配方
+from ingredient_tags import ingredient
+
+
+# mryt233 改：只重生成聚合标签涉及的配方，不触碰石磨模型和预览图。
+def install_tofu_crafting():
+    rec = DATA / "recipe"
+    # 完整模式隐藏工作台直合冷豆腐，关闭细分开关 / 精简模式时开启快捷直合
+    for recipe, grains, count in (("cold_tofu", 3, 1), ("cold_tofu_simple", 2, 2)):
+        write_json(rec / f"{recipe}.json", {
+            "type": f"{MODID}:conditional_crafting",
+            "flag": "mode.detailed_tofu_processing",
+            "expected": False,
+            "recipe": {
+                "type": "minecraft:crafting_shapeless",
+                "category": "misc",
+                "ingredients": [ingredient("soybean")] * grains + [{"item": "minecraft:water_bucket"}],
+                "result": {"id": f"{MODID}:cold_tofu", "count": count},
+            },
+        }, newline="\n")
+
+
+def install_mill_ingredients():
+    rec = DATA / "recipe"
+    # 小石磨自定义配方（data/.../recipe/stone_mill/）
+    mill_recipes = [
+        ("soymilk", {
+            "type": f"{MODID}:stone_mill",
+            "ingredient": ingredient("soybean"),
+            "ingredient_count": 2,
+            "requires_water": True,
+            "container": "minecraft:bucket",
+            "result": {"id": f"{MODID}:soymilk_bucket", "count": 1},
+            "turns": 4,
+            "color": "#F3ECD8",
+        }),
+        ("crushed_peanuts", {
+            "type": f"{MODID}:stone_mill",
+            "ingredient": ingredient("peanut"),
+            "ingredient_count": 1,
+            "requires_water": False,
+            "result": {"id": f"{MODID}:crushed_peanuts", "count": 2},
+            "turns": 3,
+            "color": "#D8B26E",
+        }),
+        ("millet_chili", {
+            "type": f"{MODID}:stone_mill",
+            "ingredient": ingredient("chili_pepper"),
+            "ingredient_count": 1,
+            "requires_water": False,
+            "result": {"id": f"{MODID}:millet_chili", "count": 2},
+            "turns": 2,
+            "color": "#C42818",
+        }),
+        ("garlic_paste", {
+            "type": f"{MODID}:stone_mill",
+            "ingredient": ingredient("garlic"),
+            "ingredient_count": 1,
+            "requires_water": False,
+            "result": {"id": f"{MODID}:garlic_paste", "count": 2},
+            "turns": 3,
+            "color": "#E8D696",
+        }),
+    ]
+    for name, body in mill_recipes:
+        write_json(rec / f"stone_mill/{name}.json", body, newline="\n")
+
+
 def write_data() -> int:
     count = 0
     for blk in ("stone_mill", "wooden_vat"):
@@ -504,63 +571,9 @@ def write_data() -> int:
         "ingredient": {"item": f"{MODID}:cold_tofu"},
         "result": {"id": f"{MODID}:dried_tofu", "count": 2},
     })
-    # 完整模式隐藏工作台直合冷豆腐，关闭细分开关 / 精简模式时开启快捷直合
-    write_json(rec / "cold_tofu.json", {
-        "type": f"{MODID}:conditional_crafting",
-        "flag": "mode.detailed_tofu_processing",
-        "expected": False,
-        "recipe": {
-            "type": "minecraft:crafting_shapeless",
-            "category": "misc",
-            "ingredients": [{"item": f"{MODID}:soybean"}] * 3 + [{"item": "minecraft:water_bucket"}],
-            "result": {"id": f"{MODID}:cold_tofu", "count": 1},
-        },
-    })
-    count += 7
-
-    # 小石磨自定义配方（data/.../recipe/stone_mill/）
-    mill_recipes = [
-        ("soymilk", {
-            "type": f"{MODID}:stone_mill",
-            "ingredient": {"item": f"{MODID}:soybean"},
-            "ingredient_count": 2,
-            "requires_water": True,
-            "container": "minecraft:bucket",
-            "result": {"id": f"{MODID}:soymilk_bucket", "count": 1},
-            "turns": 4,
-            "color": "#F3ECD8",
-        }),
-        ("crushed_peanuts", {
-            "type": f"{MODID}:stone_mill",
-            "ingredient": {"item": f"{MODID}:peanut"},
-            "ingredient_count": 1,
-            "requires_water": False,
-            "result": {"id": f"{MODID}:crushed_peanuts", "count": 2},
-            "turns": 3,
-            "color": "#D8B26E",
-        }),
-        ("millet_chili", {
-            "type": f"{MODID}:stone_mill",
-            "ingredient": {"item": f"{MODID}:chili_pepper"},
-            "ingredient_count": 1,
-            "requires_water": False,
-            "result": {"id": f"{MODID}:millet_chili", "count": 2},
-            "turns": 2,
-            "color": "#C42818",
-        }),
-        ("garlic_paste", {
-            "type": f"{MODID}:stone_mill",
-            "ingredient": {"item": f"{MODID}:garlic"},
-            "ingredient_count": 1,
-            "requires_water": False,
-            "result": {"id": f"{MODID}:garlic_paste", "count": 2},
-            "turns": 3,
-            "color": "#E8D696",
-        }),
-    ]
-    for name, body in mill_recipes:
-        write_json(rec / f"stone_mill/{name}.json", body)
-        count += 1
+    install_tofu_crafting()
+    install_mill_ingredients()
+    count += 12
 
     # 开口大木桶自定义配方（data/.../recipe/wooden_vat/）
     vat_recipes = [
@@ -678,6 +691,10 @@ def install() -> None:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--ingredient-recipes-only"]:
+        install_tofu_crafting()
+        install_mill_ingredients()
+        return 0
     if sys.argv[1:] == ["stone-mill"]:
         stone_mill_models()
         return 0

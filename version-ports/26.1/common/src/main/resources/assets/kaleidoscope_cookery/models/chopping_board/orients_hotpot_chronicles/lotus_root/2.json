@@ -1,0 +1,55 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "food": "orients_hotpot_chronicles:item/lotus_root_slice",
+    "particle": "#food"
+  },
+  "elements": [
+    {
+      "from": [
+        3.75,
+        0.15,
+        7.0
+      ],
+      "to": [
+        8.75,
+        0.15,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#food"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        0.2,
+        5.5
+      ],
+      "to": [
+        12.25,
+        0.2,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#food"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:peanut",
+    {
+      "id": "#c:crops/peanut",
+      "required": false
+    },
+    {
+      "id": "#c:peanuts",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/peanut",
+      "required": false
+    },
+    {
+      "id": "#forge:peanuts",
+      "required": false
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-22）：按 0.3.1-alpha 正式版统一英文作物获取与小石磨干磨说明。 -->
+<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 正式版将同类葱与香菜补货转正。 -->
 # Dipping Sauces
 
 A great dipping sauce completes hotpot. Use the **self-service sauce station**: 9 porcelain bowls let you **mix any combination** — every seasoning's buff **stacks together**.
@@ -118,3 +118,7 @@ Hold dipping sauce in your **main or off hand**: eating food via chopsticks in t
 Hold dipped food on chopsticks and **hold right-click in midair** to eat — effects apply regardless of how you consume dipped bites.
 
 Each dip spends 1 charge out of 9 before returning an **empty bowl**.
+
+## Compatible scallions & cilantro restocking {#l1-refill}{{since:0.4.0-beta}}
+
+If a datapack or compatible mod adds equivalent scallions/onions or cilantro to the common tags, they can be loaded into restocking slots just like native Scallions and Cilantro. Exact ingredient matches still take priority — for example, wheat still refills MSG.

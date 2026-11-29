@@ -2,6 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:potato",
-    "orients_hotpot_chronicles:lotus_root"
+    "#orients_hotpot_chronicles:ingredients/lotus_root"
   ]
 }

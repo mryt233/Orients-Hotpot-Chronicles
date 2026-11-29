@@ -1,11 +1,12 @@
+// mryt233 改：同步 0.4.0-beta 冻结改动。
 package cn.blockforge.generated.orientshotpotchronicles.mixin;
 
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.TableDecor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,9 +20,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 作者：mryt233 */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 abstract class BlockStateTableDecorMixin {
-    // 注意：不能让 hasModelOffset 对标签里的方块答 true——原版建形状缓存时，「有偏移 + 有碰撞」的方块必须
-    // 声明 dynamicBounds，否则进世界时直接崩（r99 第一版就这样崩了：minecraft:cake has a collision shape and
-    // an offset type...）。原版画方块时不管 hasModelOffset，都会调 getModelOffset。
+    // mryt233 改：区块渲染器可能先查标记，再决定是否读 getOffset。只标动态碰撞的桌面架，
+    // 绝不能对整个标签开标记：minecraft:cake 等仍需正常构建原版形状缓存。
+    @Inject(method = "hasOffsetFunction", at = @At("RETURN"), cancellable = true)
+    private void orientsHotpot$desktopRackOffsetFlag(CallbackInfoReturnable<Boolean> cir) {
+        if (((BlockState) (Object) this).getBlock() instanceof PrepRackBlock rack
+            && rack.kind() == PrepRackBlock.Kind.DESKTOP && rack.hasDynamicShape()) {
+            cir.setReturnValue(true);
+        }
+    }
 
     @Inject(method = "getShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
         at = @At("RETURN"), cancellable = true)

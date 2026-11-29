@@ -31,6 +31,8 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -48,7 +50,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 食材架 / 备菜架统一基类（多层落地菜架 6 格、桌面备菜架 4 格、挂架两态 4 格；1.20.1 适配）。
+ * 食材架 / 备菜架统一基类（多层落地菜架 6 格、桌面备菜架 4 格、挂架两态 2 格）。
  * 全面复用火锅桌同款换材质架构、{@link TableMaterials} 规则及无 GUI 准星分格直接放取。作者：mryt233
  */
 public class PrepRackBlock extends Block implements EntityBlock, ItemInteractionBlock, PartOutline {
@@ -61,7 +63,7 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
     public enum Kind {
         MULTI_TIER(6),
         DESKTOP(4),
-        HANGING(4);
+        HANGING(2);
 
         private final int slots;
 
@@ -89,17 +91,6 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
             return name;
         }
     }
-
-    private static final VoxelShape MULTI_SHAPE_Z = Block.box(1, 0, 2, 15, 16, 14);
-    private static final VoxelShape MULTI_SHAPE_X = Block.box(2, 0, 1, 14, 16, 15);
-    private static final VoxelShape DESKTOP_SHAPE_Z = Block.box(1, 0, 3, 15, 11, 13);
-    private static final VoxelShape DESKTOP_SHAPE_X = Block.box(3, 0, 1, 13, 11, 15);
-    private static final VoxelShape HANG_WALL_NORTH = Block.box(1, 7, 11, 15, 15, 16);
-    private static final VoxelShape HANG_WALL_SOUTH = Block.box(1, 7, 0, 15, 15, 5);
-    private static final VoxelShape HANG_WALL_WEST = Block.box(11, 7, 1, 16, 15, 15);
-    private static final VoxelShape HANG_WALL_EAST = Block.box(0, 7, 1, 5, 15, 15);
-    private static final VoxelShape HANG_CEILING_Z = Block.box(1, 9, 6, 15, 16, 10);
-    private static final VoxelShape HANG_CEILING_X = Block.box(6, 9, 1, 10, 16, 15);
 
     private final Kind kind;
 
@@ -142,33 +133,31 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         VoxelShape frame = frameShape(state);
-        if (kind != Kind.HANGING || !(world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack) || rack.isRemoved()) return frame;
-        // 挂件可垂到架体以下；只扩大射线形状，不扩大碰撞。
-        for (int i=0; i<kind.slots(); i++) if (!rack.itemAt(i).isEmpty()) {
-            frame = Shapes.or(frame, PrepRackGeometry.shape(PrepRackGeometry.cell(kind,state.getValue(MOUNT),i),state.getValue(FACING),0));
+        if (!(world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack) || rack.isRemoved()) return frame;
+        // mryt233 改：陈列净空只参与射线；顶层和挂件可以伸出架体，不扩大实体碰撞。
+        for (int i = 0; i < kind.slots(); i++) {
+            if (!rack.itemAt(i).isEmpty()) frame = Shapes.or(frame, slotShape(state, i, 0));
         }
+        // 桌面偏移由 BlockState 的通用选中框逻辑应用一次。
         return frame;
     }
 
+    private VoxelShape slotShape(BlockState state, int slot, double lift) {
+        return PrepRackGeometry.shape(PrepRackGeometry.cell(kind, state.getValue(MOUNT), slot), state.getValue(FACING), lift);
+    }
+
     private VoxelShape frameShape(BlockState state) {
-        Direction f = state.getValue(FACING);
-        return switch (kind) {
-            case MULTI_TIER -> f.getAxis() == Direction.Axis.Z ? MULTI_SHAPE_Z : MULTI_SHAPE_X;
-            case DESKTOP -> f.getAxis() == Direction.Axis.Z ? DESKTOP_SHAPE_Z : DESKTOP_SHAPE_X;
-            case HANGING -> state.getValue(MOUNT) == Mount.CEILING
-                ? (f.getAxis() == Direction.Axis.Z ? HANG_CEILING_Z : HANG_CEILING_X)
-                : switch (f) {
-                    case NORTH -> HANG_WALL_NORTH;
-                    case SOUTH -> HANG_WALL_SOUTH;
-                    case WEST -> HANG_WALL_WEST;
-                    default -> HANG_WALL_EAST;
-                };
-        };
+        return PrepRackFrames.get(kind, kind == Kind.HANGING ? state.getValue(MOUNT) : Mount.WALL, state.getValue(FACING));
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return frameShape(state);
+        return raisedFrame(state, TableDecor.liftOf(world, pos, state));
+    }
+
+    VoxelShape raisedFrame(BlockState state, double lift) {
+        var frame = frameShape(state);
+        return lift == 0 ? frame : frame.move(0, lift, 0);
     }
 
     @Override
@@ -176,28 +165,15 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
         return new PrepRackBlockEntity(pos, state);
     }
 
-    /** 将世界命中坐标转换成局部坐标系 [0..1]（X 向右、Z 向前、Y 向上），按架型精确选择最近子格。 */
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (kind != Kind.HANGING || world.isClientSide || type != HotPotContent.PREP_RACK_BE) return null;
+        return (level, pos, current, entity) -> ((PrepRackBlockEntity) entity).recoverLegacySlots();
+    }
+
+    /** 将真实命中转到架体局部坐标；挂架左右半边分别对应一个钩。 */
     public int slotAt(BlockState state, BlockPos pos, Vec3 hit, @Nullable BlockGetter world) {
-        Vec3 local = localPoint(state, pos, hit, world);
-        double ly = local.y;
-        double lx = local.x + .5;
-        double lz = local.z + .5;
-        return switch (kind) {
-            case MULTI_TIER -> {
-                int tier = ly < (6.5 / 16.0) ? 0 : (ly < (12.5 / 16.0) ? 1 : 2);
-                int col = lx < 0.5 ? 0 : 1;
-                yield tier * 2 + col;
-            }
-            case DESKTOP -> {
-                int row = (ly >= (5.5 / 16.0) || lz < 0.5) ? 1 : 0;
-                int col = lx < 0.5 ? 0 : 1;
-                yield row * 2 + col;
-            }
-            case HANGING -> {
-                int idx = (int) Math.floor(lx * 4.0);
-                yield Math.max(0, Math.min(3, idx));
-            }
-        };
+        return PrepRackGeometry.slot(kind, localPoint(state, pos, hit, world));
     }
 
     Vec3 localPoint(BlockState state, BlockPos pos, Vec3 hit, @Nullable BlockGetter world) {
@@ -273,29 +249,18 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
         double reach = PlayerCompat.blockInteractionRange(player);
         if (!(player.pick(reach,1,false) instanceof BlockHitResult hit) || hit.getType()!=HitResult.Type.BLOCK
             || !hit.getBlockPos().equals(pos)) return -1;
-        Vec3 eye = player.getEyePosition();
-        Vec3 start = localPoint(state,pos,eye,world);
-        Vec3 end = localPoint(state,pos,eye.add(player.getViewVector(1).scale(reach)),world);
-        int best = -1;
-        double distance = Double.MAX_VALUE;
-        for (int i=0; i<kind.slots(); i++) {
-            if (rack.itemAt(i).isEmpty()) continue;
-            var clip = PrepRackGeometry.cell(kind,state.getValue(MOUNT),i).box().clip(start,end);
-            if (clip.isPresent() && start.distanceToSqr(clip.get())<distance) {
-                best=i;
-                distance=start.distanceToSqr(clip.get());
-            }
-        }
-        return best;
+        // 取用、中键和分部描边共用实际命中点；不越过挡住射线的架体去选后排。
+        Vec3 local = localPoint(state, pos, hit.getLocation(), world);
+        int slot = PrepRackGeometry.slot(kind, local);
+        var cell = PrepRackGeometry.cell(kind, state.getValue(MOUNT), slot);
+        return !rack.itemAt(slot).isEmpty() && cell.box().inflate(1e-6).contains(local) ? slot : -1;
     }
 
     @Override public VoxelShape aimedPart(BlockState state, BlockGetter world, BlockPos pos, Player player) {
         if (!(world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack)) return null;
-        int slot = aimedItem(state,world,pos,player,rack);
-        double lift = TableDecor.liftOf(world,pos,state);
-        if (slot < 0) return frameShape(state).move(0,lift,0);
-        // mryt233 改：分部描边直接画返回形状，必须和桌面抬升后的渲染处在同一高度。
-        return PrepRackGeometry.shape(PrepRackGeometry.cell(kind,state.getValue(MOUNT),slot),state.getValue(FACING),lift);
+        int slot = aimedItem(state, world, pos, player, rack);
+        double lift = TableDecor.liftOf(world, pos, state);
+        return slot < 0 ? raisedFrame(state, lift) : slotShape(state, slot, lift);
     }
 
     /** mryt233 改：旧版原版只调用单个 use，由框架按主手/物品顺序分派。 */

@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；繁體中文在地化，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-26）：依 0.3.2-alpha 更新備菜架資料包規則、設定分組與 1.20.1 Jade 相容說明。 -->
+<!-- mryt233 改（2026-11-29）：依 0.4.0-beta 更新繁中掛架舊檔遷移、野生植株開關與五線聯動相容說明。 -->
 # 常見問題
 
 ## 鍋和灶台
@@ -75,16 +75,18 @@
 
 ## 存檔和版本
 
-**Q：舊存檔能直接升級到 0.3.2-alpha 嗎？**
-- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` 存檔與設定可**直接平滑升級**：40 種舊預設桌在區塊/背包載入時自動升級為通用火鍋桌，舊備菜架槽位存檔（`Slot0..Slot5`）原樣保留相容，舊設定 `soaked_*` 等廢棄鍵靜默清理零警告；
+**Q：舊存檔能直接升級到 0.4.0-beta 嗎？**
+- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` / `0.3.2-alpha` 存檔與設定可**直接平滑升級**：40 種舊預設桌在區塊/背包載入時自動升級為通用火鍋桌，落地架與桌面備菜架原樣保留；**懸掛備菜架**改為左右 2 鉤後，舊檔多出槽位的物品會先整堆補入空鉤、溢出物品安全掉落在架下（保留附魔與元件不重複掉落），舊設定 `soaked_*` 等廢棄鍵靜默清理零警告；
 - 若是從 `0.1.0-alpha.1` 等極早期版本跨越升級，請**務必先備份存檔**。
 
 **Q：這個模組留了哪些聯動/資料包介面？**
-- 方塊標籤 `orients_hotpot_chronicles:heat_sources` 裡的方塊都能當鍋的熱源；`#not_pot_ingredient` 禁止物品下鍋；
+- 方塊標籤 `orients_hotpot_chronicles:heat_sources` 裡的方塊都能當鍋的熱源，`#external_cookware` 可觸發空灶有燃料時按需點火，`#not_pot_ingredient` 禁止物品下鍋；
+- 內建零硬相依聯動涵蓋農夫樂事、森羅物語：廚藝／酒館、公共食材標籤（`#c:*` / 1.20.1 `#forge:*`）、機械動力烈焰人燃燒室、Diet 五類營養標籤與 Tough As Nails 飲水標籤；
+- 伺服器端設定新增 `worldgen` 分組（`wild_crops_enabled` 總開關 + 9 種野生植株開關，預設全開，改後 `/orientshotpot reload` 僅影響新生成區塊）；
 - 支援透過資料包自訂/覆蓋**湯底**（`recipe/soup/`）、**沾醬**（`recipe/seasoning/`）、**鍋內煮法**（`pot_boiling`）、**搗製**（`pounding`）、**石磨/木桶加工**（`stone_mill` / `wooden_vat`）、**音遊曲譜**（`hotpot_tracks/*.json`）及**備菜架堆疊與陳列規則**（`prep_rack_rules/*.json`，亦支援子模組啟動期呼叫 `HotPotHooks.registerRackRule`）。
 
 **Q：1.20.1、26.1.x、26.2、26.3 和 1.21.1 有什麼區別？**
-0.3.2-alpha 延續五大版本線同步策略，**1.21.1（Fabric / NeoForge）、1.20.1（Fabric / Forge）、26.1.x（Fabric / NeoForge）、26.2（Fabric / NeoForge）與 26.3（Fabric / NeoForge）** 全部同步更新，玩法與內容一致。詳見[下載、安裝與回報](install.html#ports)。
+0.4.0-beta 延續五大版本線同步策略，**1.21.1（Fabric / NeoForge）、1.20.1（Fabric / Forge）、26.1.x（Fabric / NeoForge）、26.2（Fabric / NeoForge）與 26.3（Fabric / NeoForge）** 全部同步更新，玩法與內容一致（1.21.1 與 1.20.1 雙端已完成農夫樂事與森羅物語實包測試，26.x 驗證本體與原版替身邊界）。詳見[下載、安裝與回報](install.html#ports)。
 
 **Q：發現 bug 去哪裡報？**
 去 GitHub：<https://github.com/mryt233/Orients-Hotpot-Chronicles> 提 Issue（也可以進 **QQ 群 248314791**，聯絡方式見[下載、安裝與回報](install.html#feedback)）。請寫清：遊戲版本、載入器、模組版本、怎麼觸發、最好有截圖和 `latest.log`。

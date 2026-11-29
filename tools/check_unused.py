@@ -5,6 +5,15 @@ from pixkit.paths import MOD, MODID, RES, ASSETS
 from check_final_jar import refs_in, registered_ids
 
 
+def item_tag_language_keys(data_root):
+    """配方浏览器按已声明的物品标签 ID 动态取名（mryt233 改）。"""
+    keys = set()
+    for path in data_root.glob("*/tags/item/**/*.json"):
+        namespace, _, _, *tag = path.relative_to(data_root).with_suffix("").parts
+        keys.add(".".join(("tag", "item", namespace, *tag)))
+    return keys
+
+
 def check_unused():
     allow = json.loads((MOD / "tools/content_usage_allowlist.json").read_text(encoding="utf-8"))
     text = []
@@ -31,8 +40,11 @@ def check_unused():
         if ref not in used and rel not in allow["models"] and not any(rel.startswith(p) for p in allow["model_prefixes"]) and not re.search(r'["/:]' + re.escape(file.stem) + r'["/.]', code):
             warnings.append("未引用模型：" + rel)
     registry = registered_ids()
+    item_tags = item_tag_language_keys(RES / "data")
     language = json.loads((ASSETS / "lang/en_us.json").read_text(encoding="utf-8"))
     for key in language:
+        if key in item_tags:
+            continue
         if key.startswith(("item." + MODID + ".", "block." + MODID + ".")) and key.split(".", 2)[2] in registry["item"] | registry["block"]:
             continue
         short = key.replace("text." + MODID + ".", "")

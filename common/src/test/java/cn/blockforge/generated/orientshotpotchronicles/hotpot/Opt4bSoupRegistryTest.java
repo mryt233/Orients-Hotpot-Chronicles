@@ -159,6 +159,20 @@ class Opt4bSoupRegistryTest {
     }
 
     @Test
+    void explicitRemainderDistinguishesDirectSoupFromLegacyAdditive() {
+        // mryt233 改：模拟两种外来物品，不要求测试运行时安装联动模组。
+        var sauce = new net.minecraft.world.item.ItemStack(Items.GHAST_TEAR);
+        var legacy = new net.minecraft.world.item.ItemStack(Items.SHULKER_SHELL);
+        SoupBase.registerSource(Items.GHAST_TEAR, SoupBase.TOMATO, Items.BOWL);
+        SoupBase.registerSource(Items.SHULKER_SHELL, SoupBase.TOMATO);
+        assertSame(SoupBase.TOMATO.def(), Soups.fromStack(sauce));
+        assertSame(Items.BOWL, SoupBase.directSourceRemainder(sauce, SoupBase.TOMATO.def()));
+        assertNull(SoupBase.directSourceRemainder(sauce, SoupBase.RICH_STOCK.def()));
+        assertSame(SoupBase.TOMATO.def(), Soups.fromStack(legacy));
+        assertNull(SoupBase.directSourceRemainder(legacy, SoupBase.TOMATO.def()));
+    }
+
+    @Test
     void legacyCookingAndSlotSignaturesRemainCallable() throws Exception {
         assertEquals(SoupBase.class, HotPotBlockEntity.class.getMethod("soupForSlot", int.class).getReturnType());
         assertEquals(SoupDef.class, HotPotBlockEntity.class.getMethod("soupDefForSlot", int.class).getReturnType());

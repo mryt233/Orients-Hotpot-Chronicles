@@ -1,7 +1,7 @@
 {
   "_说明": "作者：mryt233",
   "type": "orients_hotpot_chronicles:pounding",
-  "ingredient": "orients_hotpot_chronicles:zhe_er_gen",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/zhe_er_gen",
   "result": {
     "id": "orients_hotpot_chronicles:minced_zhe_er_gen",
     "count": 2

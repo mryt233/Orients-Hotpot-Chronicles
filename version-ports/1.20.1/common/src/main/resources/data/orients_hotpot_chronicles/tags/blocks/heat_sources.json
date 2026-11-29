@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     "minecraft:campfire",
-    "minecraft:soul_campfire"
+    "minecraft:soul_campfire",
+    {
+      "id": "#farmersdelight:heat_sources",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:stove",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_cookery:stove",
+      "required": false
+    }
   ]
 }

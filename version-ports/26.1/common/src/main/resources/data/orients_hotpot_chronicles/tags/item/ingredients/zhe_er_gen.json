@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:zhe_er_gen",
+    {
+      "id": "#c:crops/zhe_er_gen",
+      "required": false
+    }
+  ]
+}

@@ -12,6 +12,9 @@
 import json
 import math
 import random
+import sys
+
+from ingredient_tags import ingredient
 
 
 # mryt233 改（2026-11-10）：共用路径、保留原资源格式。
@@ -236,12 +239,17 @@ def main():
     print("ok")
 
 
-if __name__ == "__main__":
-    main()
-
-
 # ---------------------------------------------------------------- 进游戏的数据（用户 2026-10-23「ok」）
 DATA = RES / "data"
+
+
+def install_cilantro_recipes():
+    rec = DATA / MODID / "recipe"
+    for meat in MEATS:
+        # 香菜丸子：2 个生丸子 + 1 颗香菜 → 2 个
+        write(rec / f"{ball_id(meat, True, False)}.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
+              "ingredients": [{"item": f"{MODID}:{ball_id(meat, False, False)}"}] * 2 + [ingredient("cilantro")],
+              "result": {"id": f"{MODID}:{ball_id(meat, True, False)}", "count": 2}}, newline="\n")
 
 
 def data_files():
@@ -252,10 +260,7 @@ def data_files():
             for kind, time, suffix in [("smelting", 100, ""), ("smoking", 50, "_from_smoking"), ("campfire_cooking", 300, "_from_campfire_cooking")]:
                 write(rec / f"{cooked}{suffix}.json", {"type": f"minecraft:{kind}", "category": "food", "ingredient": {"item": f"{MODID}:{raw}"},
                                                       "result": {"id": f"{MODID}:{cooked}"}, "experience": 0.35, "cookingtime": time})
-        # 香菜丸子：2 个生丸子 + 1 颗香菜 → 2 个
-        write(rec / f"{ball_id(meat, True, False)}.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
-              "ingredients": [{"item": f"{MODID}:{ball_id(meat, False, False)}"}] * 2 + [{"item": f"{MODID}:cilantro"}],
-              "result": {"id": f"{MODID}:{ball_id(meat, True, False)}", "count": 2}})
+    install_cilantro_recipes()
     # 擀面杖：原木在上、木棍在下（原叫木棒，2026-10-23 改名）
     (rec / "wooden_pounder.json").unlink(missing_ok=True)
     write(rec / "rolling_pin.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["L", "S"],
@@ -273,4 +278,8 @@ def data_files():
 
 
 if __name__ == "__main__":
-    data_files()
+    if sys.argv[1:] == ["--recipes-only"]:
+        install_cilantro_recipes()
+    else:
+        main()
+        data_files()

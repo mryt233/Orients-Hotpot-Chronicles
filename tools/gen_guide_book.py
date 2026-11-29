@@ -551,13 +551,14 @@ def recipe_sections(lang="zh_cn"):
             r = r.get("recipe", r)
             t = r["type"].split(":")[1]
         if t == "pounding":
-            raw = bt.ing_ref(r["ingredient"])[0]
-            pounding.append((raw, bt.result_id(r), bt.result_count(r), r.get("hits", 3)))
+            raw, label = bt.ing_ref(r["ingredient"])
+            pounding.append((raw, label if "tag" in r["ingredient"] else "", bt.result_id(r),
+                             bt.result_count(r), r.get("hits", 3)))
             continue
         if t == "stone_mill":
-            raw = bt.ing_ref(r["ingredient"])[0]
-            milling.append((raw, r.get("ingredient_count", 1), bt.result_id(r), bt.result_count(r),
-                            bool(r.get("requires_water")), r.get("turns", 3)))
+            raw, label = bt.ing_ref(r["ingredient"])
+            milling.append((raw, label if "tag" in r["ingredient"] else "", r.get("ingredient_count", 1),
+                            bt.result_id(r), bt.result_count(r), bool(r.get("requires_water")), r.get("turns", 3)))
             continue
         if t == "wooden_vat":
             vatting.append((bt.result_id(r), bt.result_count(r), round(r.get("ticks", 80) / 20, 2)))
@@ -572,8 +573,9 @@ def recipe_sections(lang="zh_cn"):
                             round(r.get("overcook_ticks", 0) / 20, 2) if oid else 0))
             continue
         if t in ("smelting", "smoking", "campfire_cooking"):
-            raw = bt.ing_ref(r["ingredient"])[0]
-            cooking.append((raw, bt.result_id(r), t, round(r.get("cookingtime", 200) / 20, 2)))
+            raw, label = bt.ing_ref(r["ingredient"])
+            cooking.append((raw, label if "tag" in r["ingredient"] else "", bt.result_id(r), t,
+                            round(r.get("cookingtime", 200) / 20, 2)))
             continue
         rid = bt.result_id(r)
         if t == "stonecutting":
@@ -618,18 +620,20 @@ def recipe_sections(lang="zh_cn"):
                      {"k": "recipes", "ids": cut}]))
     if pounding:
         rows = [{"k": "sub", "t": btb.count_title(L("擀面杖捣制"), len(pounding)), "l": 3}]
-        for raw, out_id, cnt, hits in sorted(pounding):
+        for raw, label, out_id, cnt, hits in sorted(pounding):
             text = _tr(lang, "%s ×%d（砧板捣 %d 下）", "%s ×%d（砧板搗 %d 下）", "%s ×%d (pound %d× on board)") % (
                 item_name(out_id), cnt, hits)
-            rows.append({"k": "tr", "icon": full(raw), "t": text})
+            rows.append({"k": "tr", "icon": full(raw), "t": f"{label} → {text}" if label else text})
         out.append((L("擀面杖捣制"), full("rolling_pin"), rows))
     if milling:
         rows = [{"k": "sub", "t": btb.count_title(L("小石磨研磨"), len(milling)), "l": 3}]
-        for raw, cnt, out_id, out_cnt, water, turns in sorted(milling):
+        for raw, label, cnt, out_id, out_cnt, water, turns in sorted(milling):
             cond = (_tr(lang, "×%d · 需加水 · %d 圈", "×%d · 需加水 · %d 圈", "×%d · water · %d turns")
                     if water else
                     _tr(lang, "×%d · 干磨 · %d 圈", "×%d · 乾磨 · %d 圈", "×%d · dry · %d turns")) % (cnt, turns)
-            rows.append({"k": "tr", "icon": full(raw), "t": "%s ×%d（%s）" % (item_name(out_id), out_cnt, cond)})
+            source = f"{label} {cond} → " if label else ""
+            target = f"{item_name(out_id)} ×{out_cnt}" if label else "%s ×%d（%s）" % (item_name(out_id), out_cnt, cond)
+            rows.append({"k": "tr", "icon": full(raw), "t": source + target})
         rows.append({"k": "note", "s": "tip", "t": _tr(lang, "自动流浆", "自動流漿", "Auto-Pour"),
                      "b": [_tr(lang, "小石磨出料口正对空开口大木桶时，湿磨豆浆完成后自动流入木桶。",
                                "小石磨出料口正對空開口大木桶時，濕磨豆漿完成後自動流入木桶。",
@@ -673,14 +677,15 @@ def recipe_sections(lang="zh_cn"):
     # 烹饪：生 → 熟，按原料一行，写清熔炉 / 烟熏炉 / 营火各要几秒
     if cooking:
         by_raw = {}
-        for raw, out_id, kind, secs in cooking:
-            by_raw.setdefault(raw, {"out": out_id, "t": {}})["t"][L(
+        for raw, label, out_id, kind, secs in cooking:
+            by_raw.setdefault((raw, label), {"out": out_id, "t": {}})["t"][L(
                 {"smelting": "熔炉", "smoking": "烟熏炉", "campfire_cooking": "营火"}[kind])] = secs
         rows = [{"k": "sub", "t": btb.count_title(L("生 → 熟"), len(by_raw)), "l": 3}]
-        for raw, c in sorted(by_raw.items()):
+        for (raw, label), c in sorted(by_raw.items()):
             times = "　".join("%s %g %s" % (k, c["t"][k], L("秒")) for k in (L("熔炉"), L("烟熏炉"), L("营火"))
                              if k in c["t"])
-            rows.append({"k": "tr", "icon": full(raw), "t": "%s　%s" % (item_name(c["out"]), times)})
+            prefix = f"{label} → " if label else ""
+            rows.append({"k": "tr", "icon": full(raw), "t": "%s%s　%s" % (prefix, item_name(c["out"]), times)})
         out.append((L("烹饪"), full("minecraft:furnace"), rows))
     return out
 

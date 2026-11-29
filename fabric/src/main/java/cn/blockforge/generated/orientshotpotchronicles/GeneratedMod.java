@@ -10,6 +10,7 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
 import cn.blockforge.generated.orientshotpotchronicles.platform.FabricPlatform;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
@@ -33,6 +34,7 @@ public final class GeneratedMod implements ModInitializer {
         HotpotContentModule.HOST.runtime(callback -> ServerLifecycleEvents.SERVER_STARTED.register(server -> callback.run()));
         FabricPlatform.afterContentRegistration();
         UseBlockCallback.EVENT.register(PrepRackBlock::onSneakUse); // mryt233 改：原版潜行会跳过方块。
+        UseBlockCallback.EVENT.register(KaleidoscopeTavernCompat::onUse);
         // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override public ResourceLocation getFabricId() { return id("content_reload"); }
