@@ -6,6 +6,7 @@
 手画像素，照原版食物的画法：深色描边、3~4 档颜色、左上亮右下暗。
 作者：mryt233
 """
+from collections import Counter
 import json
 import sys
 from pathlib import Path
@@ -160,7 +161,7 @@ def minced_heap(pal, line, seed=3):
 
 def garlic_paste():
     """蒜泥：一小堆米黄色的生蒜末（照用户的参考照片）。"""
-    return minced_heap(MINCED, MINCED_OUT)
+    return minced_heap(MINCED, MINCED_OUT).crop((0, 1, 16, 17))
 
 
 def golden_garlic():
@@ -402,7 +403,41 @@ def hotpot_base(top, mid, low, flecks):
         if px[x, y][3]:
             px[x, y] = c
     outline(im, tuple(max(0, v - 90) for v in low[:3]) + (255,))
-    return im
+    return _base_palette(im)
+
+
+def _base_palette(image):
+    """归并圆棱的近似色时按像素数加权；代表色必须取自原图，不新增色相。"""
+    px = image.load()
+    pixels = [px[x, y] for y in range(image.height) for x in range(image.width)]
+    counts = Counter(p[:3] for p in pixels if p[3])
+    groups = [[rgb] for rgb in sorted(counts)]
+
+    def center(group):
+        n = sum(counts[c] for c in group)
+        return tuple(sum(c[k] * counts[c] for c in group) / n for k in range(3)), n
+
+    def distance(a, b):
+        return sum(w * (x - y) ** 2 for w, x, y in zip((.30, .57, .13), a, b))
+
+    while len(groups) > 15:
+        means = [center(group) for group in groups]
+
+        def cost(pair):
+            i, j = pair
+            a, m = means[i]
+            b, n = means[j]
+            return m * n / (m + n) * distance(a, b), i, j
+
+        i, j = min(((i, j) for j in range(1, len(groups)) for i in range(j)), key=cost)
+        groups[i].extend(groups.pop(j))
+    palette = {}
+    for group in groups:
+        mean, _ = center(group)
+        closest = min(group, key=lambda c: (distance(c, mean), c))
+        palette.update(dict.fromkeys(group, closest))
+    image.putdata([palette[p[:3]] + (p[3],) if p[3] else p for p in pixels])
+    return image
 
 
 def tomato_hotpot_base():

@@ -33,9 +33,10 @@ public record MinigameActionPayload(int actionOrd, BlockPos potPos, int intArg, 
         RHYTHM_MISS,
         FORFEIT;
 
+        private static final Action[] BY_ID = values();
+
         public static Action byOrdinal(int ord) {
-            Action[] values = values();
-            return ord >= 0 && ord < values.length ? values[ord] : CANCEL;
+            return ord >= 0 && ord < BY_ID.length ? BY_ID[ord] : null;
         }
     }
 

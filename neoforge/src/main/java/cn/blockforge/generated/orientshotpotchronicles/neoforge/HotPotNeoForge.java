@@ -21,6 +21,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -51,13 +56,22 @@ public final class HotPotNeoForge {
             "NeoForgeDevTests", "register", new Class<?>[]{RegisterCommandsEvent.class}, event));
         if (Boolean.getBoolean("hotpot.expreg")) HotpotContentModule.development("NeoForgeRegProbe", "register", new Class<?>[]{IEventBus.class}, modBus);
         if (Boolean.getBoolean("hotpot.opt3c")) HotpotContentModule.development("Opt3cNeoForgeProbe", "install", new Class<?>[]{IEventBus.class}, modBus);
-        // mryt233 改：只处理未被保护模组拒绝的架体潜行交互。
-        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
-            if (event.isCanceled() || event.getUseBlock()==TriState.FALSE) return;
-            var result = PrepRackBlock.onSneakUse(event.getEntity(),event.getLevel(),event.getHand(),event.getHitVec());
-            if (result == InteractionResult.PASS && event.getUseItem() != TriState.FALSE) {
-                result = KaleidoscopeTavernCompat.onUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent event) -> {
+            if (!event.isCanceled() && event.getState().getBlock() instanceof CuttingBoardBlock
+                && event.getLevel() instanceof ServerLevel level
+                && HotPotBreaking.redirect(level, event.getPlayer(), event.getPos(), event.getState(), level.getBlockEntity(event.getPos()))) {
+                event.setCanceled(true);
             }
+        });
+        // mryt233 改：潜行接管同样尊重方块和物品的使用许可。
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerInteractEvent.RightClickBlock event) -> {
+            var result = protectedUse(event.isCanceled(), event.getUseBlock(), event.getUseItem(), () -> {
+                var knife = CuttingBoardBlock.onSneakKnifeUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+                if (knife != InteractionResult.PASS) return knife;
+                var rack = PrepRackBlock.onSneakUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+                return rack != InteractionResult.PASS ? rack
+                    : KaleidoscopeTavernCompat.onUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+            });
             if (result != InteractionResult.PASS) {
                 event.setCancellationResult(result);
                 event.setCanceled(true);
@@ -75,5 +89,10 @@ public final class HotPotNeoForge {
                 }
             }));
     }
+    static InteractionResult protectedUse(boolean canceled, TriState block, TriState item,
+                                          java.util.function.Supplier<InteractionResult> use) {
+        return canceled || block == TriState.FALSE || item == TriState.FALSE ? InteractionResult.PASS : use.get();
+    }
+
     static void clientHooks(ClientHooks hooks) { HotpotContentModule.HOST.client(hooks); }
 }

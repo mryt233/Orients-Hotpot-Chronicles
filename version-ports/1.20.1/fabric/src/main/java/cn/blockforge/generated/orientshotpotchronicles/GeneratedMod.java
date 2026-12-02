@@ -11,8 +11,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import cn.blockforge.generated.orientshotpotchronicles.platform.FabricPlatform;
 import cn.blockforge.orient.framework.loader.ClientHooks;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +53,13 @@ public final class GeneratedMod implements ModInitializer {
         UseBlockCallback.EVENT.register(PrepRackBlock::onSneakUse);
         // mryt233 改：只接管挂在本模组饮料锅上的酒馆龙头取饮。
         UseBlockCallback.EVENT.register(KaleidoscopeTavernCompat::onUse);
+        // 默认保护监听先判定；不依赖某个内嵌前置版本的监听注册顺序。
+        var boardPhase = id("cutting_board_interaction");
+        UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, boardPhase);
+        UseBlockCallback.EVENT.register(boardPhase, CuttingBoardBlock::onSneakKnifeUse);
+        PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(Event.DEFAULT_PHASE, boardPhase);
+        PlayerBlockBreakEvents.BEFORE.register(boardPhase, (level, player, pos, state, entity) ->
+            !(state.getBlock() instanceof CuttingBoardBlock) || !HotPotBreaking.redirect(level, player, pos, state, entity));
         // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override

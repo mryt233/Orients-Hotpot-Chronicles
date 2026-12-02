@@ -115,13 +115,20 @@ public class DippingSauceItem extends Item implements TableItem {
     @Override
     public void inventoryTick(ItemStack stack, Level world,
                               Entity entity, int slot, boolean selected) {
-        if (world.isClientSide() || contents(stack).bites() > 0) {
-            return;
+        if (!world.isClientSide() && entity instanceof Player player) {
+            replaceInvalid(player.getInventory(), stack, contents(stack).bites());
         }
-        if (!(entity instanceof Player player)) {
-            return;
+    }
+
+    static void replaceInvalid(net.minecraft.world.Container inventory, ItemStack stack, int bites) {
+        if (bites > 0) return;
+        // inventoryTick 的 slot 是分仓局部下标，不能用于全背包寻址。
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i) == stack) {
+                inventory.setItem(i, new ItemStack(Items.BOWL));
+                return;
+            }
         }
-        player.getInventory().setItem(slot, new ItemStack(Items.BOWL));
     }
 
     /** 手里这碗要是空的（非法状态）就换成空碗。 */

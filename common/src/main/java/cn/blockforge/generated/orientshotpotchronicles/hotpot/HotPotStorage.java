@@ -50,6 +50,14 @@ public final class HotPotStorage {
             // 不拷贝就会让 NBT 别名着方块实体的活数组：打包成锅物品之后再清空锅，
             // 熟度 / 过头计时会被一起抹掉。这里的出口虽然都还会再 copy 一次，但不该靠那个巧合。
             w.putIntArray("Doneness", be.slots.doneness().clone());
+            long[] fraction = new long[slots];
+            boolean partial = false;
+            for (int i = 0; i < slots; i++) {
+                fraction[i] = Double.doubleToLongBits(be.slots.fraction()[i]);
+                partial |= fraction[i] != 0L;
+            }
+            if (partial) nbt.putLongArray("DonenessFraction", fraction);
+            else nbt.remove("DonenessFraction");
             byte[] cookedBytes = new byte[slots];
             for (int i = 0; i < slots; i++) {
                 cookedBytes[i] = (byte) (be.slots.cooked()[i] ? 1 : 0);
@@ -89,6 +97,11 @@ public final class HotPotStorage {
             // 逐份拷进方块实体自己的数组（写侧对应地 clone 再放进标签），两边都不互相持有引用。
             int[] loaded = r.getIntArray("Doneness");
             System.arraycopy(loaded, 0, be.slots.doneness(), 0, Math.min(loaded.length, slots));
+            long[] fraction = nbt.getLongArray("DonenessFraction");
+            for (int i = 0; i < slots; i++) {
+                double value = i < fraction.length ? Double.longBitsToDouble(fraction[i]) : 0;
+                be.slots.fraction()[i] = value > 0 && value < 1 ? value : 0;
+            }
             Arrays.fill(be.slots.cooked(), false);
             byte[] cookedBytes = r.getByteArray("Cooked");
             for (int i = 0; i < slots; i++) {

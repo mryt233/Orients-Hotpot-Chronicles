@@ -24,10 +24,12 @@ public final class HotPotBreaking {
             return false;
         }
         // 砧板：对着板上的东西挖只挖东西，砧板留着（0.1.2-alpha 后用户报）
-        if (be instanceof CuttingBoardBlockEntity board && !board.item().isEmpty()
-            && CuttingBoardBlock.aimsAtItem(pos, player)) {
-            CuttingBoardBlock.breakItem(world, pos, board, player);
-            return true;
+        if (be instanceof CuttingBoardBlockEntity board && (!board.item().isEmpty() || !board.storedKnife().isEmpty())) {
+            var part = CuttingBoardBlock.aimed(state, pos, board, player);
+            if (part != CuttingBoardBlock.Part.BOARD) {
+                CuttingBoardBlock.breakPart(world, pos, board, player, part);
+                return true;
+            }
         }
         // 灶上有锅：对着锅挖只挖下锅（连汤带菜打包掉落），灶台留着；对着灶身挖才挖整个灶台
         if (be instanceof StoveBlockEntity stove && StoveBlock.aimsAtPot(state, pos, player)) {

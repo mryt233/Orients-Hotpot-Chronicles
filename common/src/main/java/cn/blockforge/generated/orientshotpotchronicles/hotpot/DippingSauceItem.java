@@ -113,18 +113,20 @@ public class DippingSauceItem extends Item implements TableItem {
     @Override
     public void inventoryTick(ItemStack stack, Level world,
                               Entity entity, int slot, boolean selected) {
-        // 只在服务端换（客户端也跑 inventoryTick，两边各塞一只碗会多出一只假碗；mryt233 改）
-        if (world.isClientSide() || contents(stack).bites() > 0) {
-            return;
+        if (!world.isClientSide() && entity instanceof Player player) {
+            replaceInvalid(player.getInventory(), stack, contents(stack).bites());
         }
-        if (!(entity instanceof Player player)) {
-            // mryt233 改（2026-11-07）：非玩家容器不处理，避免吞物品
-            return;
+    }
+
+    static void replaceInvalid(net.minecraft.world.Container inventory, ItemStack stack, int bites) {
+        if (bites > 0) return;
+        // inventoryTick 的 slot 是分仓局部下标，不能用于全背包寻址。
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i) == stack) {
+                inventory.setItem(i, new ItemStack(Items.BOWL));
+                return;
+            }
         }
-        // 玩家背包：Inventory.tick() 是按「物品栏 → 盔甲 → 副手」的顺序连续编号传 slot 的，
-        // 正好等于 Inventory 容器下标（getItem / setItem 用的是同一套编号），所以能直接原地换。
-        // 当前槽位原地换成空碗，一次到位、不经过「数量清 0」的中间状态。
-        player.getInventory().setItem(slot, new ItemStack(Items.BOWL));
     }
 
     /** mryt233 改（2026-11-04）：手里这碗要是空的（非法状态）就换成空碗。inventoryTick 只在东西进背包时才跑，

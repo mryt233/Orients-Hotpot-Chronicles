@@ -67,6 +67,9 @@ public final class Config {
         // 否则 client.particle_intensity 会被判成 unknown_key。这里放在静态初始化块最稳妥：
         // SoupBase / Seasoning 的静态块虽然也会调 rememberXxx，但都晚于 Config 类自身的初始化。
         rememberClientDefaults();
+        var scald = ConfigStore.make(STORE.defaults(), "scald");
+        scald.addProperty("damage", 1.0);
+        scald.addProperty("cooldown_ticks", 20);
         rememberModeDefaults();
         var worldgen = ConfigStore.make(STORE.defaults(), "worldgen");
         worldgen.addProperty("wild_crops_enabled", true);
@@ -133,6 +136,7 @@ public final class Config {
         ConfigStore.Loaded loaded = BASE.reload();
         // mryt233 改（2026-11-05，r135e）：热重载也要刷新本地粒子强度
         readLocalParticleIntensity();
+        HotPotMinigames.onConfigChanged(activeServer);
         HotPotCooking.reviseCookTimes(); // mryt233 改（2026-11-10）：已下锅食材保留熟度并刷新时长。
         bumpRevision();
         return new Loaded(loaded.data(), loaded.details());
@@ -182,7 +186,17 @@ public final class Config {
     public static JsonObject clientSyncSnapshot() {
         var data = serverSnapshot();
         data.remove("worldgen");
+        data.remove("client");
+        if (data.get("rack") instanceof JsonObject rack) rack.remove("rack_max_visual_items");
         return data;
+    }
+
+    public static boolean hasAuthorityChanges(JsonObject changes) {
+        return changes.entrySet().stream().anyMatch(e -> switch (e.getKey()) {
+            case "client" -> false;
+            case "rack" -> e.getValue().getAsJsonObject().keySet().stream().anyMatch(k -> !k.equals("rack_max_visual_items"));
+            default -> true;
+        });
     }
 
     public static boolean wildCropEnabled(String crop) {
@@ -226,6 +240,7 @@ public final class Config {
      * mryt233 改（2026-11-07）：改成扁平查表，不再逐层取 client 子对象再判类型。
      */
     private static void readLocalParticleIntensity() {
+        localRackVisual = STORE.integer(STORE.serverData(), "rack.rack_max_visual_items", DEFAULT_RACK_VISUAL);
         JsonObject server = STORE.serverData();
         if (!STORE.contains(server, PARTICLE_INTENSITY)) {
             // 没有这一项、或者写成了非数字：继续用上一份本地值（配置解析那边已经报过警告）
@@ -256,11 +271,24 @@ public final class Config {
      */
     public static JsonObject editableCopy() {
         Path file = directory == null ? null : directory.resolve(FILE_NAME);
-        JsonObject copy = file != null && Files.exists(file)
-            ? STORE.serverData().deepCopy()
-            : STORE.defaults().deepCopy();
+        JsonObject copy = activeServer == null && file != null
+            ? STORE.read(file).data() : STORE.serverData().deepCopy();
         ConfigStore.make(copy, "client").addProperty("particle_intensity", localParticleIntensity);
         return copy;
+    }
+
+    /** 只提交编辑者真正改过的叶子；菜单打开期间的其他热重载不由旧副本覆盖。 */
+    public static JsonObject editedChanges(JsonObject before, JsonObject after) {
+        var changes = new JsonObject();
+        after.entrySet().forEach(entry -> {
+            String key = entry.getKey();
+            var value = entry.getValue(); var old = before.get(key);
+            if (value.isJsonObject() && old != null && old.isJsonObject()) {
+                var child = editedChanges(old.getAsJsonObject(), value.getAsJsonObject());
+                if (child.size() != 0) changes.add(key, child);
+            } else if (!value.equals(old)) changes.add(key, value.deepCopy());
+        });
+        return changes;
     }
 
     /** mryt233 改（2026-11-05，r135e）：默认值副本，供设置界面的「恢复默认」按钮使用。 */
@@ -276,6 +304,7 @@ public final class Config {
         if (saved.status() != ConfigStore.SaveStatus.FAILED) {
             readLocalParticleIntensity();
             HotPotCooking.reviseCookTimes();
+            HotPotMinigames.onConfigChanged(activeServer);
             if (activeServer != null && !activeServer.isDedicatedServer()) {
                 BASE.acceptServer(saved.loaded().data());
             }
@@ -731,8 +760,14 @@ public final class Config {
     public static final int DEFAULT_RACK_STACK = 12;
     public static final int DEFAULT_RACK_VISUAL = 8;
 
+    public static final String RACK_RULES = "rules", RACK_OVERRIDE = "override";
+    private static volatile int localRackVisual = DEFAULT_RACK_VISUAL;
+
+    public static boolean rackCapacityOverride() { return RACK_OVERRIDE.equals(text("rack.capacity_policy", RACK_RULES)); }
+    public static int rackOverrideMaxStack() { return integer("rack.override_max_stack", DEFAULT_RACK_STACK); }
+    public static boolean rackAutoOverflow() { return flag("rack.auto_overflow_to_adjacent", true); }
     public static int rackDefaultMaxStack() { return integer("rack.rack_default_max_stack", DEFAULT_RACK_STACK); }
-    public static int rackMaxVisualItems() { return integer("rack.rack_max_visual_items", DEFAULT_RACK_VISUAL); }
+    public static int rackMaxVisualItems() { return localRackVisual; }
 
     public static boolean rackSwapMaterials() {
         return flag("mode.rack_swap_materials", DEFAULT_MODE_RACK_SWAP_MATERIALS);
@@ -1035,6 +1070,9 @@ public final class Config {
     public static void rememberRackDefaults() {
         defaultNumbers = null;
         JsonObject rack = ConfigStore.make(STORE.defaults(), "rack");
+        rack.addProperty("capacity_policy", RACK_RULES);
+        rack.addProperty("override_max_stack", DEFAULT_RACK_STACK);
+        rack.addProperty("auto_overflow_to_adjacent", true);
         rack.addProperty("rack_default_max_stack", DEFAULT_RACK_STACK);
         rack.addProperty("rack_max_visual_items", DEFAULT_RACK_VISUAL);
     }
@@ -1099,6 +1137,10 @@ public final class Config {
         if ("mode.preset".equals(path)) {
             return candidate -> NumericConfig.checkChoice(path, candidate, MODE_FULL, MODE_SIMPLE);
         }
+        if ("rack.capacity_policy".equals(path)) {
+            return candidate -> NumericConfig.checkChoice(path, candidate, RACK_RULES, RACK_OVERRIDE);
+        }
+        if ("rack.auto_overflow_to_adjacent".equals(path)) return candidate -> NumericConfig.checkBoolean(path, candidate);
         if ("table_materials.mode".equals(path)) {
             return candidate -> NumericConfig.checkChoice(path, candidate,
                 TABLE_MAT_ANY_SOLID, TABLE_MAT_TAG_ONLY, TABLE_MAT_OFF);
@@ -1118,7 +1160,7 @@ public final class Config {
     }
 
     static NumericConfig.Rule rule(String path) {
-        if (path.equals("rack.rack_default_max_stack")) return new NumericConfig.Rule(1, RackRuleDef.STACK_LIMIT, true);
+        if (path.equals("rack.rack_default_max_stack") || path.equals("rack.override_max_stack")) return new NumericConfig.Rule(1, RackRuleDef.STACK_LIMIT, true);
         if (path.equals("rack.rack_max_visual_items")) return new NumericConfig.Rule(1, RackRuleDef.VISUAL_LIMIT, true);
         // mryt233 改（2026-11-05，r135e）：客户端粒子强度百分比 0～100 整数，0=关闭粒子
         if (path.equals("client.particle_intensity")) return new NumericConfig.Rule(0, 100, true);
@@ -1153,6 +1195,8 @@ public final class Config {
             return new NumericConfig.Rule(1, 1200, true);
         }
         if (path.equals("warmth.range")) return new NumericConfig.Rule(1, 32, true);
+        if (path.equals("scald.damage")) return new NumericConfig.Rule(0, 4, false);
+        if (path.equals("scald.cooldown_ticks")) return new NumericConfig.Rule(0, 100, true);
         if (path.equals("cold_pot.nausea_chance")) return new NumericConfig.Rule(0, 1, false);
         if (path.equals("spicy.level_duration_step")
             || path.equals("spicy.second_bonus_l1")
@@ -1192,6 +1236,11 @@ public final class Config {
             help.addProperty(WILD_CROP_PATHS.get(crop), "是否允许野生植株 wild_" + crop
                 + " 自然放置（布尔，默认 true；总开关关闭时本项不生效）");
         }
+        help.addProperty("rack.capacity_policy", "普通架板：rules 取规则容量或默认兜底；override 取服主统一值。双钩始终沿用规则");
+        help.addProperty("rack.override_max_stack", "统一策略下的普通架板单格容量，1～64 且不超过物品上限；降容不截断旧库存");
+        help.addProperty("rack.auto_overflow_to_adjacent", "为 true 时瞄准格不合适会转放其他格；为 false 时拒绝且不扣手中物品");
+        help.addProperty("rack.rack_default_max_stack", "按规则时没有指定容量的格使用此兜底值，1～64；仍受物品原生堆叠上限约束");
+        help.addProperty("rack.rack_max_visual_items", "备菜架每格最多绘制几件，范围 1～16；调低可减少绘制，不减少实际库存");
         help.addProperty("food.<物品>.hunger", "吃下去回多少饥饿点数；2 点 = 一个鸡腿图标。范围 0～100");
         help.addProperty("food.<物品>.saturation", "回多少饱和度系数（不是点数），越大越顶饿。范围 0～10");
         help.addProperty("soup_bowl.<汤底>.hunger", "喝完这碗汤回多少饥饿点数；2 点 = 一个鸡腿图标。范围 0～100");
@@ -1224,6 +1273,8 @@ public final class Config {
         help.addProperty("warmth.range", "围锅回血的作用半径（格）。范围 1～32");
         help.addProperty("warmth.duration", "围锅回血每次赋予生命恢复的持续时长，0 = 关闭围锅回血，20 tick = 1 秒。范围 0～100000");
         help.addProperty("warmth.amplifier", "围锅回血生命恢复的等级：0 = I 级，1 = II 级，最多 9。范围 0～9");
+        help.addProperty("scald.damage", "空手从受热分区成功捞菜的伤害，0～4；穿围裙免疫。");
+        help.addProperty("scald.cooldown_ticks", "同一玩家两次烫伤的最短间隔，0～100 刻，各口锅共享。");
         help.addProperty("cold_pot.nausea_chance", "用筷子从没加热的冷锅里夹菜吃时触发反胃的概率（0 = 不触发，1 = 必触发）。范围 0～1");
         help.addProperty("cold_pot.nausea_duration", "冷锅吃菜触发反胃的持续时长，0 = 关闭冷锅反胃，20 tick = 1 秒。范围 0～100000");
         help.addProperty("cheers.cooldown_ticks", "两次干杯之间的冷却时间，20 tick = 1 秒。范围 1～1200");
@@ -1243,8 +1294,6 @@ public final class Config {
         help.addProperty("spicy.hunger_top_bonus", "红汤最高档（3 档变态辣）时负面饥饿额外延长的时长（仅 hunger_duration > 0 时生效），20 tick = 1 秒。范围 0～10000");
         help.addProperty("spicy.mouth_fire_from_level", "红汤从第几档辣度起吃下会在嘴上冒无伤火苗（4 = 不冒火）。范围 1～4");
         help.addProperty("spicy.mouth_fire_ticks", "红汤嘴上冒火苗的持续时长，0 = 关闭，20 tick = 1 秒。范围 0～1200");
-        help.addProperty("rack.rack_default_max_stack", "未命中特定规则的小件单格最多放几件，范围 1～64；还受物品原生堆叠上限约束");
-        help.addProperty("rack.rack_max_visual_items", "备菜架每格最多绘制几件，范围 1～16；调低可减少绘制，不减少实际库存");
         help.addProperty("loot.shrimp_fishing.weight", "原版钓鱼鱼池中钓到虾的权重，0 = 钓不到（改后需 /reload 生效）。范围 0～1000");
         help.addProperty("loot.garnish.<配菜>.chance", "打草掉落该配菜的概率（0 = 不掉，1 = 必掉；改后需 /reload 生效）。范围 0～1");
         help.addProperty("loot.lily_pad.lotus_root.chance", "破坏睡莲（非剪刀）掉落莲藕的概率（改后需 /reload 生效）。范围 0～1");
@@ -1258,7 +1307,7 @@ public final class Config {
         help.addProperty("mode.penalties_enabled", "开启冷锅反胃、特辣饥饿与嘴上冒火等负面反馈；关闭后全部跳过");
         help.addProperty("mode.crops_replace_grass", "开启后独立作物接管对应调料获取（打草退化为低概率找种兜底）；关闭后保持传统高概率打草获取");
         help.addProperty("mode.minigames_enabled", "开启多人/单人火锅即时小游戏与加分增益；关闭后不触发小游戏");
-        help.addProperty("mode.rack_swap_materials", "开启火锅桌与备菜架换材质功能；关闭后保持默认木色外观");
+        help.addProperty("mode.rack_swap_materials", "开启火锅桌与备菜架换材质功能；关闭后保留已装材质，仍可空手潜行拆回");
         help.addProperty("mode.simple_ui_collapse", "开启后在指南与配方查看中折叠复杂工序，优先展示常用基础用法");
         help.addProperty("crops.growth_rate", "9 种独立作物、橙子树苗与橙叶挂果的自然生长速度倍率；0 = 暂停自然生长（仍可用骨粉）。范围 0～10");
         help.addProperty("crops.bonemeal_enabled", "开启后允许对 9 种火锅作物、橙子树苗与橙叶使用骨粉催熟");

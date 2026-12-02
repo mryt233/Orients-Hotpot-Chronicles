@@ -14,6 +14,7 @@ final class HotPotSlots implements Container {
     private final HotPotBlockEntity pot;
     private final SimpleContainer ingredients = new SimpleContainer(SLOTS);
     private final int[] doneness = new int[SLOTS];
+    private final double[] fraction = new double[SLOTS];
     private final int[] cookDur = new int[SLOTS];
     private long cookRevision = -1;
     private final float[] xpValue = new float[SLOTS];
@@ -30,6 +31,16 @@ final class HotPotSlots implements Container {
 
     SimpleContainer ingredients() { return ingredients; }
     int[] doneness() { return doneness; }
+    double[] fraction() { return fraction; }
+
+    void advanceCook(int slot, float power, float soup) {
+        double delta = (double) HotPotCooking.FULL_DONE * Math.max(.1F, power) * Math.max(.1F, soup)
+            / Math.max(1, cookDur[slot]) + fraction[slot];
+        int whole = (int) Math.floor(delta + 1.e-10);
+        doneness[slot] = Math.min(HotPotCooking.FULL_DONE, doneness[slot] + whole);
+        fraction[slot] = doneness[slot] == HotPotCooking.FULL_DONE ? 0 : Math.max(0, delta - whole);
+    }
+
     int[] cookDur() { return cookDur; }
     float[] xpValue() { return xpValue; }
     boolean[] cooked() { return cooked; }
@@ -72,6 +83,7 @@ final class HotPotSlots implements Container {
     void resetSlot(int slot, ItemStack stack) {
         tracked[slot] = stack.copy();
         doneness[slot] = 0;
+        fraction[slot] = 0;
         cooked[slot] = false;
         overcook[slot] = 0;
         xpValue[slot] = 0F;

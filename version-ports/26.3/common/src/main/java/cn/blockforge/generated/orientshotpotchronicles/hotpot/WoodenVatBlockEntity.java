@@ -5,6 +5,7 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,10 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class WoodenVatBlockEntity extends SyncedBlockEntity {
     
+    private static final com.mojang.serialization.MapCodec<CompoundTag> ALL_FIELDS = com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
+    private static final java.util.Set<String> OWNED_FIELDS = java.util.Set.of("Fluid","FluidUses","Input","Output","HasLid","Progress","TotalTicks","Color",
+        "id","x","y","z","keepPacked","components","neoforge:attachments","NeoForgeData");
+    private CompoundTag extraFields = new CompoundTag();
     private String fluid = "";
     private int fluidUses;
     private ItemStack input = ItemStack.EMPTY;
@@ -392,6 +397,15 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
+        if (extraFields != null && !extraFields.isEmpty()) out.store(ALL_FIELDS, extraFields);
+        writeVat(out);
+    }
+
+    @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries); writeVat(out); return out.buildResult();
+    }
+
+    private void writeVat(ValueOutput out) {
         BeIo.write(out, writer -> {
             writer.putString("Fluid", fluid);
             writer.putInt("FluidUses", fluidUses);
@@ -407,9 +421,12 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
+        extraFields = in.read(ALL_FIELDS).map(CompoundTag::copy).orElseGet(CompoundTag::new);
+        OWNED_FIELDS.forEach(extraFields::remove);
         BeIo.read(in, reader -> {
             fluid = reader.getString("Fluid", "");
-            fluidUses = Math.max(0, Math.min(1, reader.getInt("FluidUses", 0)));
+            fluidUses = reader.getInt("FluidUses", 0);
+            if (fluid.isEmpty() || WoodenVatRecipe.FLUID_SOYMILK.equals(fluid)) fluidUses = Math.max(0, Math.min(1, fluidUses));
             input = reader.getItem("Input");
             output = reader.getItem("Output");
             hasLid = reader.getBoolean("HasLid", false);
@@ -417,11 +434,9 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
             totalTicks = Math.max(0, reader.getInt("TotalTicks", 0));
             color = reader.getInt("Color", WoodenVatRecipe.DEFAULT_COLOR);
             // mryt233 改：旧桶的清水不再占槽，保留已有物料和成品。
-            if (!fluid.isEmpty() && !WoodenVatRecipe.FLUID_SOYMILK.equals(fluid)) {
+            if ("water".equals(fluid)) {
                 fluid = "";
                 fluidUses = 0;
-                progress = 0;
-                totalTicks = 0;
             }
         });
     }

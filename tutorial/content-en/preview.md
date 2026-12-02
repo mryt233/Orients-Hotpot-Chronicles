@@ -2,7 +2,7 @@
 # Development Preview
 
 :::tip
-**All features and fixes completed prior to `0.4.0-beta` (checklist `#186–#202`) are now officially released and integrated into the gameplay chapters and [Changelog · 0.4.0-beta](changelog.html#v040).**
+See the [0.4.1-beta changelog](changelog.html#v041) for this update.
 :::
 
-There are no unreleased development changes at this time; future experimental features and porting plans (such as 1.16.5 support) will be documented here once development begins.
+No new development preview yet.

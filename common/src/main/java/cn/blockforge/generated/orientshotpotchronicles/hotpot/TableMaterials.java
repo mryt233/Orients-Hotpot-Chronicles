@@ -89,7 +89,7 @@ public final class TableMaterials {
 
     /** 检查按当前配置是否允许将 {@code state} 用作桌子或架子材质。 */
     public static boolean accepts(BlockState state) {
-        return accepts(state, Config.tableMaterialsMode());
+        return Config.rackSwapMaterials() && accepts(state, Config.tableMaterialsMode());
     }
 
     public static boolean accepts(BlockState state, String mode) {

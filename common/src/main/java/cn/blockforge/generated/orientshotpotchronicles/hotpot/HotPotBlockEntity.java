@@ -734,7 +734,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     /** 存进锅物品里的字段名，复制方块（Ctrl+中键）时要从方块实体数据里去掉，免得重复。 */
     private static final String[] POT_DATA_KEYS = {"Soup", "SoupB", "SoupC", "SoupD", "Base", "BaseB", "BaseC", "BaseD",
         "Spicy", "SpicyB", "SpicyC", "SpicyD",   // mryt233 改（2026-11-05）：每边辣度档位也由 pot_contents 打包（r136a）
-        "Doneness", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
+        "Doneness", "DonenessFraction", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
 
     /** 锅里有没有东西（汤底或食材）。 */
     public boolean hasPotContents() {

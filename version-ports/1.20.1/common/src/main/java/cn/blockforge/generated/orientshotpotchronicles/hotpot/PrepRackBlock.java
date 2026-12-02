@@ -131,6 +131,16 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
     }
 
     @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter world, BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    public int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) {
+        return 0;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         VoxelShape frame = frameShape(state);
         if (!(world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack) || rack.isRemoved()) return frame;
@@ -218,7 +228,7 @@ public class PrepRackBlock extends Block implements EntityBlock, ItemInteraction
     }
 
     static boolean isSwapMaterial(ItemStack stack) {
-        if (stack.isEmpty() || !Config.rackSwapMaterials() || !(stack.getItem() instanceof BlockItem item)) return false;
+        if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem item)) return false;
         BlockState candidate = item.getBlock().defaultBlockState();
         return !candidate.is(TableDecor.TABLE_DECORATIONS) && TableMaterials.accepts(candidate);
     }

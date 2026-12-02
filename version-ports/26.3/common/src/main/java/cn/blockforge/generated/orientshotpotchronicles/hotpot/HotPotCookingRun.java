@@ -75,8 +75,7 @@ final class HotPotCookingRun {
             if (soup == null) {
                 continue;
             }
-            be.slots.doneness()[i] = Math.min(HotPotCooking.FULL_DONE,
-                be.slots.doneness()[i] + HotPotCooking.progressPerTick(be.slots.cookDur()[i], power, speedMul[side]));
+            be.slots.advanceCook(i, power, speedMul[side]);
             dirty = true;
             if (be.slots.doneness()[i] >= HotPotCooking.FULL_DONE) {
                 complete(be, world, i, soup, stack);

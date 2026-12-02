@@ -2,7 +2,7 @@
 # 我的世界[之晗的火锅物语]模组-游玩教程
 
 :::tip
-**本教程对应 0.4.0-beta，用 Minecraft 1.21.1 Fabric 演示**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge 玩法相同，见[下载、安装与反馈](install.html)）。本版重点带来**备菜架高矮桌对齐与左右双钩挂架重构**、**零硬依赖第三方生态兼容**（农夫乐事与森罗物语：厨艺/酒馆双向热源、切配阶段模型、番茄酱/大骨汤直倒、龙头无限接饮，以及公共食材标签、野生植株生成开关、机械动力烈焰人燃烧室供热、Diet 与 Tough As Nails 可选标签），并正式冻结方块、物品、组件与数据包接口契约进入 **beta** 阶段。
+**本教程对应 0.4.1-beta，用 Minecraft 1.21.1 Fabric 演示**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge 玩法相同，见[下载、安装与反馈](install.html)）。上一版（0.4.0-beta）带来**备菜架高矮桌对齐与左右双钩挂架重构**、**零硬依赖第三方生态兼容**（农夫乐事与森罗物语：厨艺/酒馆双向热源、切配阶段模型、番茄酱/大骨汤直倒、龙头无限接饮，以及公共食材标签、野生植株生成开关、机械动力烈焰人燃烧室供热、Diet 与 Tough As Nails 可选标签），并正式冻结方块、物品、组件与数据包接口契约进入 **beta** 阶段。
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}

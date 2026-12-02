@@ -852,9 +852,10 @@ async function buildCuttingBoard(ctx, s) {
   const lineup = s.show === "all" ? ["beef", "loin", "potato", "tofu", "empty"] : s.show === "pound" ? ["beef", "minced", "paste", "fish_paste"] : [s.show];
   for (const [i, key] of lineup.entries()) {
     const x = (i - (lineup.length - 1) / 2) * 1.1;
-    const board = await ctx.buildBlock("cutting_board", {});
+    const board = await ctx.buildBlock("cutting_board", {facing:"south"});
     board.position.set(x, 0, 0);
     root.add(board);
+    if (s.knife === "stored") root.add(await storedKnife(ctx, x));
     if (!items[key]) continue;
     const item = await ctx.buildItem(items[key]);
     const fixed = new THREE.Group();
@@ -863,11 +864,24 @@ async function buildCuttingBoard(ctx, s) {
     const holder = new THREE.Group();
     holder.add(fixed);
     holder.scale.setScalar(0.5);
-    holder.rotation.x = Math.PI / 2;
+    holder.rotation.set(Math.PI / 2, s.foodSide === "same" ? Math.PI : 0, 0, "YXZ");
     holder.position.set(x, mc(3 / 16 + 0.02), 0);
     root.add(holder);
   }
+  root.rotation.y = ({ south: 0, west: -1, north: 2, east: 1 }[s.facing] ?? 0) * Math.PI / 2;
   return { object: root, tick() {}, frame() {} };
+}
+
+// mryt233 改：中心化物品坐标与 BoardKnifePose 一致；刀不应用展示框的附加旋转。
+async function storedKnife(ctx, x) {
+  const knife = await ctx.buildItem(`${ctx.modid}:iron_kitchen_knife`);
+  const pivot = new THREE.Group();
+  knife.position.set(-8 * PX, -3 * PX, -0.5 * PX);
+  pivot.add(knife);
+  pivot.scale.setScalar(0.56);
+  pivot.rotation.set(4.5 * Math.PI / 180, 100 * Math.PI / 180, -111 * Math.PI / 180, "YXZ");
+  pivot.position.set(x + mc(12.90 * PX), mc(1.75 * PX), mc(5.70 * PX));
+  return pivot;
 }
 
 // Parts the game draws in code rather than in the block model; the viewer adds them when a block is shown on its
@@ -1048,6 +1062,18 @@ async function addRackStack(ctx, parent, id, cell, count, layout, cap = 8, mount
     parent.add(pose);
     return;
   }
+  if (layout === 'cube' && !flat && [dims.x,dims.y,dims.z].every(v => Math.abs(v-1) < .00001)) {
+    const n = Math.max(1, Math.min(count, cap, 4)), cols = Math.min(2,n), rows = Math.ceil(n/2);
+    const scale = Math.min(.5, roomH, (roomW-(cols-1)*gap)/cols, (roomD-(rows-1)*gap)/rows);
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i/2), rowCols = Math.min(2, n-2*row);
+      const pose = new THREE.Group(), copy = item.clone(true);
+      copy.position.sub(center); pose.add(copy); pose.scale.setScalar(scale);
+      pose.position.set(x+(i%2-(rowCols-1)*.5)*(scale+gap), mc(y-h+gap+scale*.5), z+(row-(rows-1)*.5)*(scale+gap));
+      parent.add(pose);
+    }
+    return;
+  }
   if (layout === 'row' && (!flat || dims.z > .24)) layout = 'single';
   const tilt = layout === 'row' ? 8*Math.PI/180 : layout === 'pile' && dims.z < .24 ? Math.PI/2 : 0;
   const height = Math.abs(dims.y*Math.cos(tilt)) + Math.abs(dims.z*Math.sin(tilt));
@@ -1074,8 +1100,8 @@ async function addRackStack(ctx, parent, id, cell, count, layout, cap = 8, mount
   }
 }
 
-async function populateDesktopRack(ctx, parent, cap = 8, compare = false) {
-  const samples = compare
+async function populateDesktopRack(ctx, parent, cap = 8, compare = false, cubes = false) {
+  const samples = cubes ? [['minecraft:stone',1,'cube'],['minecraft:oak_planks',2,'cube'],['minecraft:stone',3,'cube'],['minecraft:oak_planks',4,'cube']] : compare
     ? [['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up'],['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up']]
     : [['quartz_small_dish',4,'pile'],['orient_cola',3,'up'],['chicken_feet',12,'row'],['lotus_root_slice',12,'row']];
   for (let i = 0; i < samples.length; i++) {
@@ -1103,7 +1129,9 @@ async function buildPrepRacks(ctx, s) {
   const multi = await rack('multi_tier_prep_rack');
   multi.position.x = -1.25;
   const pair = [['quartz_small_dish',1,'pile'],['empty_orange_drink_bottle',1,'up']];
-  const samples = s.samples === 'same' ? [...pair,...pair,...pair] :
+  const samples = s.samples === 'cubes' ? [['minecraft:stone',1,'cube'],['minecraft:stone',2,'cube'],
+    ['minecraft:oak_planks',3,'cube'],['minecraft:oak_planks',4,'cube'],['wooden_vat',4,'single'],['iron_kitchen_knife',1,'single']] :
+    s.samples === 'same' ? [...pair,...pair,...pair] :
     [['quartz_two_slot_plate',4,'pile'],['empty_orange_drink_bottle',3,'up'],['chicken_feet',16,'row'],
       ['beef_loin_slice',16,'row'],['wooden_vat',1,'single'],['iron_kitchen_knife',1,'single']];
   for (let i = 0; i < samples.length; i++) {
@@ -1119,7 +1147,7 @@ async function buildPrepRacks(ctx, s) {
   root.add(table);
   const desktop = await rack('desktop_prep_rack');
   desktop.position.y = desktopLift;
-  await populateDesktopRack(ctx, desktop, cap, s.samples === 'same');
+  await populateDesktopRack(ctx, desktop, cap, s.samples === 'same', s.samples === 'cubes');
 
   const ceiling = s.mount === 'ceiling';
   const hanging = await rack('hanging_prep_rack', s.mount);
@@ -1861,8 +1889,20 @@ export default [
     id: "cutting_board",
     name: "砧板",
     desc: "砧板（2026-10-23）：东西放上去平躺在板面中间。铁菜刀：生牛肉 / 生羊肉一刀切 3 卷，牛脊肉一刀切 3 片吊龙，土豆切三下每下一份土豆片，豆腐一刀切 3 块（切石机也能切）。擀面杖：生牛肉 / 猪排 / 羊肉 / 鳕鱼 / 鲑鱼捣三下——第 1 下捶碎、第 2 下肉浆、第 3 下掉 3 个生丸子。空手右键拿回来",
-    params: [{ key: "show", label: "板上", options: [["all", "生牛肉 / 牛脊肉 / 土豆 / 豆腐 / 空"], ["pound", "捣丸子：生肉 → 捶碎 → 肉浆（牛）/ 鱼浆"], ["beef", "生牛肉"], ["mutton", "生羊肉"], ["loin", "牛脊肉"], ["tofu", "豆腐"], ["empty", "空"]], default: "all" }],
+    params: [{ key: "show", label: "板上", options: [["all", "生牛肉 / 牛脊肉 / 土豆 / 豆腐 / 空"], ["pound", "捣丸子：生肉 → 捶碎 → 肉浆（牛）/ 鱼浆"], ["beef", "生牛肉"], ["mutton", "生羊肉"], ["loin", "牛脊肉"], ["tofu", "豆腐"], ["empty", "空"]], default: "all" },
+      { key: "knife", label: "右侧刀位", options: [["empty", "空刀位"], ["stored", "插着铁菜刀"]], default: "empty" }],
     build: buildCuttingBoard,
+  },
+  {
+    id: "cutting_board_knife_preview",
+    name: "砧板右手位插刀",
+    desc: "潜行持铁菜刀点木板右侧刀位可插刀，潜行空手指刀可取回；普通切菜、捣制与取菜不变。刀朝向随木板，食材按放菜者朝向单独陈列。",
+    params: [
+      { key: "food", label: "板上", options: [["empty", "空板"], ["loin", "中央有牛脊肉"]], default: "loin" },
+      { key: "facing", label: "使用者一侧", options: [["south", "南"], ["west", "西"], ["north", "北"], ["east", "东"]], default: "south" },
+      { key: "foodSide", label: "放菜位置", options: [["opposite", "使用者对面"], ["same", "使用者同侧"]], default: "opposite" },
+    ],
+    build: (ctx, s) => buildCuttingBoard(ctx, {...s, show:s.food === "empty" ? "empty" : "loin", knife:"stored"}),
   },
   {
     id: "yuanyang",
@@ -2043,8 +2083,8 @@ export default [
     name: "备菜架：桌面对齐、等距层板与双钩",
     desc: "切换支撑、朝向和材质核对贴面；用同物对照等高层板。两种挂法都用真实轮廓贴合双钩。",
     params: [
-      { key: "samples", label: "陈列样例", options: [["mixed","混摆与堆叠"],["same","同物跨层对照"]], default: "mixed" },
-      { key: "visual", label: "每格视觉上限", options: [["4","4 件"],["8","8 件（默认）"],["16","16 件"]], default: "8" },
+      { key: "samples", label: "陈列样例", options: [["mixed","混摆与堆叠"],["same","同物跨层对照"],["cubes","统一容量：方块 1～4 件"]], default: "mixed" },
+      { key: "visual", label: "每格视觉上限", options: [["1","1 件"],["2","2 件"],["4","4 件"],["8","8 件（默认）"],["16","16 件"]], default: "8" },
       { key: "mount", label: "挂架形态", options: [["wall", "靠墙"], ["ceiling", "吊顶"]], default: "wall" },
       { key: "hooks", label: "挂钩陈列", options: [["apron", "围裙与铁菜刀"], ["tools", "擀面杖与桶"], ["foods", "鸡爪与藕片"]], default: "apron" },
       { key: "table", label: "桌面架摆在", options: [["low", "矮火锅桌上"], ["tall", "高火锅桌上"], ["ground", "实心地面"]], default: "low" },

@@ -43,6 +43,14 @@ public final class HotPotStorage {
                 w.putInt(SPICY_KEYS[side], be.spicyLevels[side]);
             }
             w.putIntArray("Doneness", be.slots.doneness().clone());
+            long[] fraction = new long[slots];
+            boolean partial = false;
+            for (int i = 0; i < slots; i++) {
+                fraction[i] = Double.doubleToLongBits(be.slots.fraction()[i]);
+                partial |= fraction[i] != 0L;
+            }
+            if (partial) nbt.putLongArray("DonenessFraction", fraction);
+            else nbt.remove("DonenessFraction");
             byte[] cookedBytes = new byte[slots];
             for (int i = 0; i < slots; i++) {
                 cookedBytes[i] = (byte) (be.slots.cooked()[i] ? 1 : 0);
@@ -75,6 +83,11 @@ public final class HotPotStorage {
             Arrays.fill(be.slots.doneness(), 0);
             int[] loaded = r.getIntArray("Doneness");
             System.arraycopy(loaded, 0, be.slots.doneness(), 0, Math.min(loaded.length, slots));
+            long[] fraction = nbt.getLongArray("DonenessFraction");
+            for (int i = 0; i < slots; i++) {
+                double value = i < fraction.length ? Double.longBitsToDouble(fraction[i]) : 0;
+                be.slots.fraction()[i] = value > 0 && value < 1 ? value : 0;
+            }
             Arrays.fill(be.slots.cooked(), false);
             byte[] cookedBytes = r.getByteArray("Cooked");
             for (int i = 0; i < slots; i++) {

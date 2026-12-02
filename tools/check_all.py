@@ -126,8 +126,11 @@ def main() -> int:
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--source-only", action="store_true")
     parser.add_argument("--jar", action="append", nargs="+", type=Path, default=[], help="指定一个或多个最终单 JAR")
+    parser.add_argument("--expected-version", help="归档验收时指定本体版本；默认核对当前工程开发号")
     args = parser.parse_args()
     jars = [path for group in args.jar for path in group]
+    if args.expected_version is not None and (not jars or not args.expected_version.strip()):
+        parser.error("--expected-version 需要非空版本号和显式 --jar")
     if args.source_only and jars:
         parser.error("--source-only 与 --jar 不能一起使用")
     strict = args.strict or bool(jars)
@@ -150,7 +153,7 @@ def main() -> int:
     ]
     if jars:
         for jar in jars:
-            checks.append(("最终单 JAR：" + jar.name, lambda jar=jar: check_final_jar(jar)))
+            checks.append(("最终单 JAR：" + jar.name, lambda jar=jar: check_final_jar(jar, args.expected_version)))
     elif not source_only:
         checks.append(("中间产物（最终包请指定 --jar）", check_jars))
     for name, fn in checks:

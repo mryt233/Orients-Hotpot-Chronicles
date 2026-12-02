@@ -1600,15 +1600,18 @@ const CF_HELP = {
   mode_penalties_enabled: "开启冷锅反胃、特辣饥饿与嘴上冒火等负面效果；关闭后全部跳过。",
   mode_crops_replace_grass: "开启后独立作物接管对应配菜获取；关闭后恢复高概率打草获取。",
   mode_minigames_enabled: "开启即时火锅小游戏与奖励增益；关闭后不触发小游戏。",
-  mode_rack_swap_materials: "开启火锅桌与备菜架换材质功能；关闭后保持默认木色外观。",
+  mode_rack_swap_materials: "开启火锅桌与备菜架换材质功能；关闭后保留已装材质，可空手潜行拆回。",
   mode_simple_ui_collapse: "开启后在指南与配方查看中折叠复杂工序，优先展示常用基础用法。",
   crops_growth_rate: "9 种独立作物、橙子树苗与橙叶挂果的自然生长速度倍率；0 = 暂停自然生长（仍可用骨粉）。范围 0～10。",
   crops_bonemeal_enabled: "开启后允许对 9 种火锅作物、橙子树苗与橙叶使用骨粉催熟。",
   processing_mill_turns: "小石磨研磨所需推动圈数倍率；调高更偏写实，调低更省力。范围 0.25～5。",
   processing_vat_time: "开口大木桶豆腐压制的耗时倍率；越小越快。范围 0.1～5。",
   processing_mill_water_uses: "向小石磨倒入一桶水后可连续用于湿磨的次数（水瓶固定 +1 次）。范围 1～16。",
-  rack_default_max_stack: "没有专用规则的小件每格最多放多少件（1～64，受物品原生上限约束）。",
-  rack_max_visual_items: "每格最多绘制几件（1～16），只影响显示，不改变实际库存。",
+  rack_capacity_policy: "普通架板按数据包匹配物品、标签、类别或用兜底；统一时使用服主目标容量，双钩仍按规则。",
+  rack_override_max_stack: "仅统一策略生效，1～64，仍受物品自身上限约束。调低不删除现有库存。",
+  rack_auto_overflow: "开启时瞄准格放不下才尝试邻格；关闭时拒绝且不扣手中物品。",
+  rack_default_max_stack: "按规则时，无容量规则的格使用此兜底，仍受物品原生上限约束。",
+  rack_max_visual_items: "本机每格最多绘制几件（1～16），普通立方体最多四件，不改变实际库存。",
   table_materials_mode: "火锅桌与备菜架换材质规则：any_solid = 任何完整不透明非容器固体方块（受黑/白名单标签控制），tag_only = 仅允许白名单标签，off = 关闭换材质。",
   minigame_allow_virtual_plate: "开启后允许开局切换「虚拟练习盘」不消耗锅内真实熟食。",
   minigame_invite_timeout_ticks: "多人邀约应战等待时长（20 tick = 1 秒，默认 300 = 15 秒）。范围 60～1200。",
@@ -1784,8 +1787,7 @@ const CF_BOWLS = [
   ["tomato", [4, 0.6, 300, 0, 0, 0, 0, 0, 0, 0]],
   ["three_fresh", [4, 0.9, 400, 0, 600, 0, 0, 0, 0, 0]],
 ];
-const CF_DRINKS = [["orange_drink", "橙子饮料", 300, 0], ["plant_protein_drink", "植物蛋白饮料", 300, 0],
-  ["orient_cola", "之晗可乐", 300, 0]];
+const CF_DRINKS = [["orange_drink", "橙子饮料", 300, 0], ["orient_cola", "之晗可乐", 300, 0]];
 // 战利品掉落概率与钓鱼权重默认项（mryt233 改，4K-2：[路径数组, 物品 ID, 展示名, 默认值, 帮助键, 上限, 步长]）
 const CF_LOOTS = [
   [["loot", "garnish", "scallion", "chance"], "scallion", "小葱 · 打草掉落概率", 0.02, "loot_garnish_chance"],
@@ -1825,6 +1827,9 @@ function cfGroupDefs() {
       { path: ["processing", "mill_water_uses"], name: "单桶水可湿磨次数", def: 3, min: 1, max: 16, step: 1, unit: "plain", integer: true, help: "processing_mill_water_uses" },
     ] },
     { id: "rack", title: "备菜架", fields: [
+      { path: ["rack", "capacity_policy"], name: "普通架板容量策略", kind: "choice", options: ["rules", "override"], def: "rules", help: "rack_capacity_policy" },
+      { path: ["rack", "override_max_stack"], name: "服主统一单格容量", min: 1, max: 64, step: 1, integer: true, def: 12, help: "rack_override_max_stack" },
+      { path: ["rack", "auto_overflow_to_adjacent"], name: "满格自动转放", kind: "toggle", def: true, help: "rack_auto_overflow" },
       { path: ["rack", "rack_default_max_stack"], name: "默认单格容量", kind: "num", min: 1, max: 64, step: 1, def: 12, help: "rack_default_max_stack" },
       { path: ["rack", "rack_max_visual_items"], name: "每格最多显示", kind: "num", min: 1, max: 16, step: 1, def: 8, help: "rack_max_visual_items" },
     ] },
@@ -1844,6 +1849,8 @@ function cfGroupDefs() {
       { path: ["minigame", "rhythm_combo_multiplier"], name: "音游连击倍率系数", def: 1.0, min: 0, max: 5, step: 0.1, unit: "multiplier", help: "minigame_rhythm_combo_multiplier" },
     ] },
     { id: "cooking", title: "涮煮时间", fields: [
+      { path: ["scald", "damage"], name: "空手捞菜烫伤", def: 1, min: 0, max: 4, step: 0.5, unit: "point", help: "scald_damage" },
+      { path: ["scald", "cooldown_ticks"], name: "烫伤冷却", def: 20, min: 0, max: 100, step: 1, unit: "tick", help: "scald_cooldown" },
       { path: ["cooking", "fallback_ticks"], name: "涮煮兜底时间", def: 200, min: 1, max: 100000, step: 10, unit: "tick", help: "fallback_ticks" },
       { path: ["cooking", "fallback_xp"], name: "无配方出锅经验", def: 0.15, min: 0, max: 100, step: 0.05, unit: "point", help: "fallback_xp" },
       { path: ["cooking", "xp_per_item"], name: "有配方出锅经验下限", def: 0.7, min: 0, max: 100, step: 0.05, unit: "point", help: "xp_per_item" },
@@ -1964,6 +1971,8 @@ function cfFormatAny(f, v) {
     const labels = {
       full: "完整模式",
       simple: "精简模式",
+      rules: "按数据包规则",
+      override: "服主统一容量",
       any_solid: "全部完整方块（黑白名单标签除外）",
       tag_only: "仅白名单标签",
       off: "关闭换材质",
@@ -2173,6 +2182,7 @@ const configScreen = {
   params: [
     { key: "tab", label: "页签", options: [["common", "常用"], ["advanced", "高级"]], default: "common" },
     { key: "particles", label: "粒子强度", range: [0, 100, 5], default: 100 },
+    { key: "connection", label: "连接", options: [["local", "本机"], ["remote", "远程服务器"]], default: "local" },
     { key: "saveResult", label: "保存回执演示", options: [["written", "已写盘"], ["memory", "仅内存"], ["failed", "失败"], ["backup", "坏文件备份"]], default: "written" },
     { key: "shift", label: "按住 Shift（± 一次 10 步）", options: [["off", "没按"], ["on", "按着"]], default: "off" },
   ],
@@ -2278,7 +2288,8 @@ const configScreen = {
         if (hover) s._tip = "点一下直接切到 " + percent + "%（＝ Java 里的快捷档）";
       });
     }
-    const notice = s._saveNotice ? g.wrap(s._saveNotice, w - 24) : [];
+    const message = s._saveNotice || (s.connection === "remote" && g.tr(CF_KEY("msg.remote_local_only")));
+    const notice = message ? g.wrap(message, w - 24) : [];
     s._noticeHeight = notice.length * 10;
     // 列表（= Java drawList）
     const area = cfListArea(s);

@@ -6,7 +6,7 @@
 其中豆腐四重奏、爽脆三绝、整装掌勺、西南之魂依赖 r139 前后才做的冻豆腐 / 鸭肠 / 黄喉 / 布围裙 / 折耳根，
 先按现有内容兜底，物品上线后条件自动接上（详见各自的注释）。
 跑法：
-    python tools/gen_advancements.py      # 写 data/orients_hotpot_chronicles/advancement/*.json（先清空这个文件夹）
+    python tools/gen_advancements.py      # 写 data/orients_hotpot_chronicles/advancement/*.json（只更新内容不同的进度）
 文字在语言文件 advancements.orients_hotpot_chronicles.<名字>.title / .description（10 种语言，另加）。
 原版触发器能管的用原版（拿到物品），其余用自定义触发器 orients_hotpot_chronicles:hotpot（hotpot/HotPotCriterion）。
 喝饮料这类由模组自己 finishUsingItem 结算的动作也走自定义触发器（mryt233 改 2026-11-06：原版 consume_item 不一定触发）。
@@ -41,6 +41,7 @@ ADVANCEMENTS = [
      {"stove": has_any("brick_stove", "tall_brick_stove")}),
     ("first_cooked", "root", "iron_nine_grid_hotpot", "task", False,
      {"cooked": event("pot_cooked")}),
+    ("hot_hands", "first_cooked", "cloth_apron", "task", False, {"scald": event("hot_hands")}),
     ("tripe", "first_cooked", "cooked_tripe", "task", False,
      {"tripe": event(f"eat:{MODID}:cooked_tripe")}),
     ("dipped", "first_cooked", "dipping_sauce", "task", False,
@@ -132,9 +133,6 @@ ADVANCEMENTS = [
 
 
 def main():
-    if OUT.exists():
-        for old in OUT.glob("*.json"):
-            old.unlink()
     if not ADVANCEMENTS:
         print("no advancements yet")
         return
@@ -154,7 +152,12 @@ def main():
         else:
             display["background"] = "minecraft:textures/block/bricks.png"
             display["announce_to_chat"] = False
-        (OUT / f"{name}.json").write_text(json.dumps(adv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        path = OUT / f"{name}.json"
+        text = json.dumps(adv, indent=2, ensure_ascii=False) + chr(10)
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            newline = chr(13) + chr(10) if path.exists() and bytes([13, 10]) in path.read_bytes() else chr(10)
+            with path.open("w", encoding="utf-8", newline=newline) as stream:
+                stream.write(text)
     print("ok", len(ADVANCEMENTS))
 
 

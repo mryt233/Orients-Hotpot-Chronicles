@@ -121,8 +121,10 @@ def resource_problems(entries, registry=None):
     return problems
 
 
-def check_final_jar(path: Path):
+def check_final_jar(path: Path, expected_version: str | None = None):
     problems, notes = [], []
+    # mryt233 改：归档包独立于当前开发号，预期值必须来自验收方而非包内元数据。
+    content_version = mod_version() if expected_version is None else expected_version
     expected = runtime_version()
     try:
         entries = read_jar(path)
@@ -132,14 +134,14 @@ def check_final_jar(path: Path):
         if fabric:
             meta = json.loads(entries["fabric.mod.json"])
             nested = [m["file"] for m in meta.get("jars", [])]
-            if meta.get("id") != MODID or meta.get("version") != mod_version():
-                problems.append("本体 ID / 版本与当前项目不一致")
+            if meta.get("id") != MODID or meta.get("version") != content_version:
+                problems.append(f"本体 ID / 版本与预期不一致（预期 {MODID} {content_version}）")
             if not str(meta.get("depends", {}).get("orient_framework", "")).startswith(">=" + expected + " "):
                 problems.append("本体前置版本下限与 ApiVersion.RUNTIME 不一致")
         else:
             meta = tomllib.loads(entries["META-INF/neoforge.mods.toml"].decode())
-            if not any(m.get("modId") == MODID and m.get("version") == mod_version() for m in meta.get("mods", [])):
-                problems.append("本体 ID / 版本与当前项目不一致")
+            if not any(m.get("modId") == MODID and m.get("version") == content_version for m in meta.get("mods", [])):
+                problems.append(f"本体 ID / 版本与预期不一致（预期 {MODID} {content_version}）")
             jarjar = json.loads(entries["META-INF/jarjar/metadata.json"])["jars"]
             nested = [m["path"] for m in jarjar]
             for item in jarjar:

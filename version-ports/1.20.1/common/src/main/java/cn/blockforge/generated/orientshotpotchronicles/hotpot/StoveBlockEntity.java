@@ -182,6 +182,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (ticks <= 0) {
             return false;
         }
+        HotPotFuel grade = HotPotFuel.gradeOf(stack, ticks);
         Item remainderItem = stack.getItem().getCraftingRemainingItem();
         stack.shrink(1);
         if (stack.isEmpty()) {
@@ -190,8 +191,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         }
         burnTicks = ticks;
         burnTotal = ticks;
-        HotPotFuel grade = HotPotFuel.gradeForTicks(ticks);
-        fuelType = grade == null ? -1 : grade.ordinal();
+        fuelType = grade.ordinal();
         level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE,
             SoundSource.BLOCKS, 0.7F, 0.8F);
         return true;

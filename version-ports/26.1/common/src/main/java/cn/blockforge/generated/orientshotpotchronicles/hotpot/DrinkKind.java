@@ -63,6 +63,8 @@ public enum DrinkKind implements StringRepresentable {
         this.effect = effect;
     }
 
+    public boolean hasTimedEffect() { return effect != null; }
+
     public String id() {
         return id;
     }
@@ -144,7 +146,7 @@ public enum DrinkKind implements StringRepresentable {
 
     static {
         for (DrinkKind kind : values()) {
-            if (kind.effect != null || kind == ORIENT_COLA) {
+            if (kind.hasTimedEffect()) {
                 Config.rememberDrinkEffect(kind.id, DEFAULT_EFFECT_TICKS, 0);
             }
         }

@@ -77,7 +77,7 @@ def soybean_texture():
         px[bx + 2, by + 2] = (160, 120, 56, 255)
         outline(bean, (130, 98, 44))
         im.alpha_composite(bean)
-    return im
+    return im.crop((0, 1, 16, 17))
 
 
 # ---------------------------------------------------------------- 豆腐（等角小方块，canvas.iso_cube）

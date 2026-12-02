@@ -267,7 +267,7 @@ class Phase3ProcessingTest {
         assertFalse(withOutput.canReceiveSoymilk());
     }
 
-    private static WoodenVatBlockEntity allocateVat() throws Exception {
+    static WoodenVatBlockEntity allocateVat() throws Exception {
         var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         f.setAccessible(true);
         sun.misc.Unsafe unsafe = (sun.misc.Unsafe) f.get(null);

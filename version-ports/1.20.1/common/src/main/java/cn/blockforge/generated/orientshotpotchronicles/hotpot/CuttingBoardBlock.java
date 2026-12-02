@@ -9,7 +9,18 @@ import cn.blockforge.orient.framework.compat.ItemInteractionResult;
 import cn.blockforge.orient.framework.compat.ItemStackCompat;
 import cn.blockforge.orient.framework.compat.PlayerCompat;
 import cn.blockforge.orient.framework.game.PartOutline;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.function.BiPredicate;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -109,14 +120,31 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
     /** 板上东西的选中范围：板面中间 8×8、高 1.5 像素（画的时候是半格大的平躺物品）。 */
     public static final VoxelShape ITEM_SHAPE = Block.box(4, 3, 4, 12, 4.5, 12);
 
-    private static boolean hasItem(BlockGetter world, BlockPos pos) {
-        return world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board && !board.item().isEmpty();
+    enum Part { BOARD, FOOD, KNIFE }
+
+    private record Geometry(VoxelShape knife, VoxelShape withKnife, VoxelShape withBoth, List<AABB> boxes) { }
+    private static final class Frames {
+        static final VoxelShape WITH_FOOD = Shapes.or(SHAPE, ITEM_SHAPE);
+        static final Map<Direction, Geometry> BY_FACING = new EnumMap<>(Direction.class);
+        static {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                var knife = BoardKnifePose.hitShape(facing);
+                var withKnife = Shapes.or(SHAPE, knife);
+                BY_FACING.put(facing, new Geometry(knife, withKnife, Shapes.or(withKnife, ITEM_SHAPE), knife.toAabbs()));
+            }
+        }
     }
 
-    /** 板上有东西时，它也能被准星选中（2026-10-23 用户：和原版食材放上去一样有自己的选中框）。 */
+    static VoxelShape outline(Direction facing, boolean food, boolean knife) {
+        if (!knife) return food ? Frames.WITH_FOOD : SHAPE;
+        var shape = Frames.BY_FACING.get(facing);
+        return food ? shape.withBoth() : shape.withKnife();
+    }
+
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return hasItem(world, pos) ? Shapes.or(SHAPE, ITEM_SHAPE) : SHAPE;
+        return world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board && !board.isRemoved()
+            ? outline(state.getValue(FACING), !board.item().isEmpty(), !board.storedKnife().isEmpty()) : SHAPE;
     }
 
     @Override
@@ -124,47 +152,86 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         return SHAPE;
     }
 
-    /** 准星对着板上的东西还是砧板本身（看命中点有没有高出板面、在不在东西的范围里）。 */
-    public static boolean aimsAtItem(BlockPos pos, Player player) {
-        HitResult hit = player.pick(PlayerCompat.blockInteractionRange(player), 1.0F, false);
-        if (!(hit instanceof BlockHitResult b) || !b.getBlockPos().equals(pos)) {
-            return false;
-        }
-        Vec3 p = b.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        return p.y > TOP + 0.001;   // 板面以上只有板上的东西
+    @Override public VoxelShape getOcclusionShape(BlockState state, BlockGetter world, BlockPos pos) { return SHAPE; }
+    @Override public boolean propagatesSkylightDown(BlockState state, BlockGetter world, BlockPos pos) { return true; }
+    @Override public int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) { return 0; }
+
+    private static boolean contains(AABB b, Vec3 p) {
+        final double epsilon = 1e-6;
+        return p.x >= b.minX-epsilon && p.x <= b.maxX+epsilon && p.y >= b.minY-epsilon && p.y <= b.maxY+epsilon
+            && p.z >= b.minZ-epsilon && p.z <= b.maxZ+epsilon;
     }
 
-    /** 选中框只框准星对着的那样：板上的东西，或者砧板本身。 */
+    private static boolean hitsKnife(Direction facing, Vec3 local) {
+        for (AABB box : Frames.BY_FACING.get(facing).boxes()) if (contains(box, local)) return true;
+        return false;
+    }
+
+    public static boolean aimsAtKnife(BlockState state, BlockPos pos, BlockHitResult hit) {
+        return hit != null && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)
+            && hitsKnife(state.getValue(FACING), hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
+    }
+
+    static Part partAt(Direction facing, Vec3 local, boolean food, boolean knife) {
+        if (knife && hitsKnife(facing, local)) return Part.KNIFE;
+        if (food && local.y > TOP && contains(ITEM_SHAPE.bounds(), local)) return Part.FOOD;
+        return Part.BOARD;
+    }
+
+    private static Part partAt(BlockState state, BlockPos pos, CuttingBoardBlockEntity board, HitResult ray) {
+        if (!(ray instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(pos)) return Part.BOARD;
+        return partAt(state.getValue(FACING), hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)),
+            !board.item().isEmpty(), !board.storedKnife().isEmpty());
+    }
+
+    static Part aimed(BlockState state, BlockPos pos, CuttingBoardBlockEntity board, Player player) {
+        return partAt(state, pos, board, player.pick(PlayerCompat.blockInteractionRange(player), 1F, false));
+    }
+
+    public static boolean aimsAtItem(BlockPos pos, Player player) {
+        return player.level().getBlockEntity(pos) instanceof CuttingBoardBlockEntity board
+            && aimed(board.getBlockState(), pos, board, player) == Part.FOOD;
+    }
+
+    public static boolean aimsAtContents(BlockPos pos, Player player, CuttingBoardBlockEntity board) {
+        return (!board.item().isEmpty() || !board.storedKnife().isEmpty()) && aimed(board.getBlockState(), pos, board, player) != Part.BOARD;
+    }
+
     @Override
     public VoxelShape aimedPart(BlockState state, BlockGetter world, BlockPos pos, Player player) {
-        if (!hasItem(world, pos)) {
-            return null;
-        }
-        return aimsAtItem(pos, player) ? ITEM_SHAPE : SHAPE;
+        if (!(world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board)) return SHAPE;
+        return switch (aimed(state, pos, board, player)) {
+            case KNIFE -> Frames.BY_FACING.get(state.getValue(FACING)).knife();
+            case FOOD -> ITEM_SHAPE;
+            default -> SHAPE;
+        };
     }
 
-    /** mryt233 改（清单 #129）：板上食材与木墩分别显示各自名称。 */
+    static ItemStack pickPart(CuttingBoardBlockEntity board, Part part) {
+        return switch (part) {
+            case KNIFE -> board.storedKnife().copyWithCount(1);
+            case FOOD -> board.item().copyWithCount(1);
+            default -> ItemStack.EMPTY;
+        };
+    }
+
     @Override
     public MutableComponent getName() {
         Player player = PlateHolderBlock.pickPlayer.get();
-        if (player != null && player.level() != null) {
-            HitResult hit = player.pick(PlayerCompat.blockInteractionRange(player), 1.0F, false);
-            if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK
-                && player.level().getBlockEntity(blockHit.getBlockPos()) instanceof CuttingBoardBlockEntity board
-                && !board.item().isEmpty() && aimsAtItem(blockHit.getBlockPos(), player)) {
-                return board.item().getHoverName().copy();
-            }
+        if (player != null && player.level() != null && player.pick(PlayerCompat.blockInteractionRange(player), 1, false) instanceof BlockHitResult hit
+            && hit.getType() == HitResult.Type.BLOCK && player.level().getBlockEntity(hit.getBlockPos()) instanceof CuttingBoardBlockEntity board) {
+            ItemStack picked = pickPart(board, partAt(board.getBlockState(), hit.getBlockPos(), board, hit));
+            if (!picked.isEmpty()) return picked.getHoverName().copy();
         }
         return super.getName();
     }
 
-    /** 鼠标中键：对着板上的东西复制那样东西，否则复制砧板。 */
     @Override
     public ItemStack getCloneItemStack(BlockGetter world, BlockPos pos, BlockState state) {
         Player player = PlateHolderBlock.pickPlayer.get();
-        if (player != null && world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board && !board.item().isEmpty()
-            && aimsAtItem(pos, player)) {
-            return board.item().copyWithCount(1);
+        if (player != null && world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) {
+            ItemStack picked = pickPart(board, aimed(state, pos, board, player));
+            if (!picked.isEmpty()) return picked;
         }
         return super.getCloneItemStack(world, pos, state);
     }
@@ -264,11 +331,57 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         return result;
     }
 
+    enum KnifeGesture { NONE, STORE, OCCUPIED, TAKE }
+
+    static KnifeGesture knifeGesture(boolean sneaking, boolean holdingKnife, boolean emptyHands,
+                                     boolean socket, boolean knifeHit, boolean hasFood, boolean hasKnife) {
+        if (!sneaking) return KnifeGesture.NONE;
+        if (holdingKnife && (socket || knifeHit)) return hasKnife ? KnifeGesture.OCCUPIED : KnifeGesture.STORE;
+        return emptyHands && hasKnife && (knifeHit || !hasFood) ? KnifeGesture.TAKE : KnifeGesture.NONE;
+    }
+
+    public static InteractionResult onSneakKnifeUse(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
+        if (!player.isSecondaryUseActive() || hit.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        boolean knife = CuttingBoardBlockEntity.acceptsStoredKnife(held);
+        boolean emptyHands = player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        if (!knife && !emptyHands) return InteractionResult.PASS;
+        BlockPos pos = hit.getBlockPos();
+        if (!world.hasChunkAt(pos) || !(world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) || board.isRemoved()) return InteractionResult.PASS;
+        var state = board.getBlockState();
+        Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        boolean hasKnife = !board.storedKnife().isEmpty();
+        KnifeGesture action = knifeGesture(true, knife, emptyHands, BoardKnifePose.atSocket(state.getValue(FACING), local),
+            hasKnife && hitsKnife(state.getValue(FACING), local), !board.item().isEmpty(), hasKnife);
+        if (action == KnifeGesture.NONE) return InteractionResult.PASS;
+        if (player.isSpectator() || !player.isAlive() || player.level() != world || !PlayerCompat.canInteractWithBlock(player, pos, 1) || !world.mayInteract(player, pos)) return InteractionResult.FAIL;
+        if (!world.isClientSide) {
+            if (action == KnifeGesture.OCCUPIED) player.displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.board_knife_occupied")), true);
+            else if (action == KnifeGesture.STORE) board.insertKnife(held);
+            else givePart(board, player, hand, true);
+        }
+        return InteractionResult.sidedSuccess(world.isClientSide);
+    }
+
+    private static void givePart(CuttingBoardBlockEntity board, Player player, InteractionHand hand, boolean knife) {
+        board.releasePart(knife, stack -> {
+            if (!player.getItemInHand(hand).isEmpty()) return false;
+            player.setItemInHand(hand, stack);
+            return true;
+        }, stack -> retain((ServerLevel) player.level(), board.getBlockPos(), stack));
+    }
+
     @Override
     public ItemInteractionResult compatUseItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos,
                                                  Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board)) {
             return Use.blockItem(UseOutcome.PASS_TO_EMPTY, world.isClientSide);
+        }
+        if (player.isSecondaryUseActive()) {
+            var handled = onSneakKnifeUse(player, world, hand, hit);
+            if (handled == InteractionResult.FAIL) return ItemInteractionResult.FAIL;
+            if (handled.consumesAction()) return ItemInteractionResult.sidedSuccess(world.isClientSide);
+            if (CuttingBoardBlockEntity.acceptsStoredKnife(stack)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (stack.is(HotPotContent.ROLLING_PIN)) {
             return pound(stack, world, pos, player, hand, board);
@@ -369,43 +482,39 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
     /** 对着板上的东西挖：一下就挖掉（只挖东西，砧板留着，见 HotPotContent 的破坏事件）；否则按砧板自己的硬度。 */
     @Override
     public float getDestroyProgress(BlockState state, Player player, BlockGetter world, BlockPos pos) {
-        if (hasItem(world, pos) && aimsAtItem(pos, player)) {
-            return 1.0F;
-        }
+        if (world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board && aimsAtContents(pos, player, board)) return 1F;
         return super.getDestroyProgress(state, player, world, pos);
     }
 
-    /** 挖掉板上的东西：掉出来，砧板留着（0.1.2-alpha 后用户报：挖板上的食物把砧板也打掉了）。 */
     public static void breakItem(Level world, BlockPos pos, CuttingBoardBlockEntity board, Player player) {
-        ItemStack item = board.item();
-        if (item.isEmpty()) {
-            return;
-        }
-        board.setItem(ItemStack.EMPTY);
-        if (!player.isCreative()) {
-            Containers.dropItemStack(world, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, item);
-        }
-        world.playSound((Player) null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6F, 1.2F);
+        breakPart(world, pos, board, player, Part.FOOD);
     }
 
-    /** 空手右键：把砧板上的东西拿回来。 */
+    static void breakPart(Level world, BlockPos pos, CuttingBoardBlockEntity board, Player player, Part part) {
+        if (!(world instanceof ServerLevel level) || part == Part.BOARD || player.isSpectator() || !player.isAlive()
+            || !PlayerCompat.canInteractWithBlock(player, pos, 1) || !world.mayInteract(player, pos) || world.getBlockEntity(pos) != board) return;
+        if (board.releasePart(part == Part.KNIFE, stack -> player.isCreative() || spawn(level, pos, stack), stack -> retain(level, pos, stack))) {
+            world.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6F, 1.2F);
+        }
+    }
+
     @Override
     public InteractionResult compatUseWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!(world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) || board.item().isEmpty()) {
-            return Use.blockEmpty(UseOutcome.PASS, world.isClientSide);
-        }
-        if (!world.isClientSide) {
-            player.getInventory().placeItemBackInInventory(board.item());
-            board.setItem(ItemStack.EMPTY);
-        }
-        return Use.blockEmpty(UseOutcome.SUCCESS, world.isClientSide);
+        if (player.isSecondaryUseActive()) return onSneakKnifeUse(player, world, InteractionHand.MAIN_HAND, hit);
+        if (!player.getMainHandItem().isEmpty() || !(world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) || board.item().isEmpty()) return InteractionResult.PASS;
+        if (player.isSpectator() || !world.mayInteract(player, pos)) return InteractionResult.FAIL;
+        if (!world.isClientSide) givePart(board, player, InteractionHand.MAIN_HAND, false);
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 
-    /** 挖掉时板上的东西掉出来。 */
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && world.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) {
-            Containers.dropItemStack(world, pos.getX() + 0.5, pos.getY() + TOP, pos.getZ() + 0.5, board.item());
+        if (!state.is(newState.getBlock()) && world instanceof ServerLevel level && level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) {
+            board.removeContents(stack -> {
+                boolean accepted = false;
+                try { accepted = spawn(level, pos, stack); }
+                finally { if (!accepted) retain(level, pos, stack); }
+            });
         }
         super.onRemove(state, world, pos, newState, moved);
     }
@@ -428,5 +537,73 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
 
     public int getFireSpreadSpeed(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
         return isFlammable(state, world, pos, face) ? 5 : 0;
+    }
+
+    private static boolean spawn(ServerLevel level, BlockPos pos, ItemStack stack) {
+        var entity = new ItemEntity(level, pos.getX() + .5, pos.getY() + TOP + .1, pos.getZ() + .5, stack.copy());
+        entity.setDefaultPickUpDelay();
+        return level.addFreshEntity(entity);
+    }
+
+    private static void retain(ServerLevel level, BlockPos pos, ItemStack stack) {
+        level.getDataStorage().computeIfAbsent(PendingDrops::load, PendingDrops::new, PendingDrops.KEY).keep(pos, stack.save(new CompoundTag()));
+    }
+
+    public static void recoverDrops(ServerLevel level, LevelChunk chunk) {
+        var pending = level.getDataStorage().get(PendingDrops::load, PendingDrops.KEY);
+        if (pending != null) pending.deliver(chunk.getPos().toLong(), (pos, tag) -> java.util.Optional.of(ItemStack.of(tag))
+            .filter(stack -> !stack.isEmpty()).map(stack -> spawn(level, pos, stack)).orElse(false));
+    }
+
+    /** 拆板已提交但物品生成被拒绝时，按原维度与区块保存完整数据；不强加载区块。 */
+    static final class PendingDrops extends SavedData {
+        static final String KEY = "orients_hotpot_chronicles_board_drops";
+        private record Entry(BlockPos pos, CompoundTag stack) { }
+        private final Map<Long, List<Entry>> byChunk = new HashMap<>();
+
+        void keep(BlockPos pos, CompoundTag tag) {
+            byChunk.computeIfAbsent(ChunkPos.asLong(pos), key -> new ArrayList<>()).add(new Entry(pos.immutable(), tag));
+            setDirty();
+        }
+
+        void deliver(long chunk, BiPredicate<BlockPos, CompoundTag> accept) {
+            List<Entry> entries = byChunk.remove(chunk);
+            if (entries == null) return;
+            setDirty();
+            int index = 0;
+            try {
+                for (; index < entries.size(); index++) {
+                    Entry e = entries.get(index);
+                    if (!accept.test(e.pos(), e.stack())) keep(e.pos(), e.stack());
+                }
+            } finally {
+                for (; index < entries.size(); index++) {
+                    Entry e = entries.get(index);
+                    keep(e.pos(), e.stack());
+                }
+            }
+        }
+
+        static PendingDrops load(CompoundTag in) {
+            var pending = new PendingDrops();
+            for (Tag tag : in.getList("Drops", Tag.TAG_COMPOUND)) {
+                CompoundTag e = (CompoundTag) tag;
+                pending.keep(BlockPos.of(e.getLong("Pos")), e.getCompound("Stack").copy());
+            }
+            pending.setDirty(false);
+            return pending;
+        }
+
+        @Override public CompoundTag save(CompoundTag out) {
+            ListTag list = new ListTag();
+            for (var entries : byChunk.values()) for (var entry : entries) {
+                CompoundTag e = new CompoundTag();
+                e.putLong("Pos", entry.pos().asLong());
+                e.put("Stack", entry.stack().copy());
+                list.add(e);
+            }
+            out.put("Drops", list);
+            return out;
+        }
     }
 }

@@ -36,16 +36,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * 火锅即时小游戏总控状态机与服务端会话（连打吃菜 + 4 轨音游多人对战）。作者：mryt233
  */
 public final class HotPotMinigames {
     private static final Gson GSON = new GsonBuilder().create();
-    private static final Map<Integer, Invite> INVITES = new LinkedHashMap<>();
-    private static final Map<Integer, Session> SESSIONS = new LinkedHashMap<>();
-    private static final Map<UUID, Integer> PLAYER_SESSION = new HashMap<>();
-    private static final Map<UUID, Integer> PLAYER_INVITE = new HashMap<>();
+    private static final MinigameAuthority.Rooms<Invite, Session> ROOMS = new MinigameAuthority.Rooms<>();
     private static final Map<String, Integer> BEST_SCORES = new HashMap<>();
     private static int nextId = 1;
     private static long serverTicks = 0L;
@@ -58,28 +56,28 @@ public final class HotPotMinigames {
         final String hostName;
         final ServerLevel level;
         final BlockPos potPos;
+        final HotPotBlockEntity pot;
         final HotPotMinigameLogic.Mode mode;
         final boolean virtualPlate;
         final Identifier trackId;
         final long createdTick;
         final long expiresTick;
-        final Set<UUID> targets = new HashSet<>();
-        final Set<UUID> accepted = new HashSet<>();
-        final Set<UUID> declined = new HashSet<>();
+        final MinigameAuthority.Replies replies;
 
-        Invite(int id, ServerPlayer host, ServerLevel level, BlockPos potPos,
+        Invite(int id, ServerPlayer host, ServerLevel level, HotPotBlockEntity pot,
                HotPotMinigameLogic.Mode mode, boolean virtualPlate, Identifier trackId, long now) {
             this.id = id;
             this.hostId = host.getUUID();
             this.hostName = host.getScoreboardName();
             this.level = level;
-            this.potPos = potPos.immutable();
+            this.pot = pot;
+            this.potPos = pot.getBlockPos().immutable();
             this.mode = mode;
             this.virtualPlate = virtualPlate;
             this.trackId = trackId;
             this.createdTick = now;
             this.expiresTick = now + Config.minigameInviteTimeoutTicks();
-            this.accepted.add(host.getUUID());
+            this.replies = new MinigameAuthority.Replies(id, hostId);
         }
     }
 
@@ -92,6 +90,7 @@ public final class HotPotMinigames {
         int bites;
         int rushHits;
         int rateLimitedHits;
+        long nextRateNotice;
         int perfects;
         int goods;
         int misses;
@@ -110,6 +109,7 @@ public final class HotPotMinigames {
         final UUID hostId;
         final ServerLevel level;
         final BlockPos potPos;
+        final HotPotBlockEntity pot;
         final HotPotMinigameLogic.Mode mode;
         final boolean virtualPlate;
         final HotPotTracks.HotPotTrack track;
@@ -120,12 +120,13 @@ public final class HotPotMinigames {
         boolean potCleared;
         long lastSyncTick;
 
-        Session(int id, UUID hostId, ServerLevel level, BlockPos potPos, HotPotMinigameLogic.Mode mode,
+        Session(int id, UUID hostId, ServerLevel level, HotPotBlockEntity pot, HotPotMinigameLogic.Mode mode,
                 boolean virtualPlate, HotPotTracks.HotPotTrack track, long startTick) {
             this.id = id;
             this.hostId = hostId;
             this.level = level;
-            this.potPos = potPos.immutable();
+            this.pot = pot;
+            this.potPos = pot.getBlockPos().immutable();
             this.mode = mode;
             this.virtualPlate = virtualPlate;
             this.track = track;
@@ -139,10 +140,7 @@ public final class HotPotMinigames {
     }
 
     public static void clearAll() {
-        INVITES.clear();
-        SESSIONS.clear();
-        PLAYER_SESSION.clear();
-        PLAYER_INVITE.clear();
+        ROOMS.clear();
         BEST_SCORES.clear();
         nextId = 1;
         serverTicks = 0L;
@@ -153,25 +151,25 @@ public final class HotPotMinigames {
             return;
         }
         UUID id = player.getUUID();
-        Integer invId = PLAYER_INVITE.remove(id);
+        Integer invId = ROOMS.invited.remove(id);
         if (invId != null) {
-            Invite inv = INVITES.get(invId);
+            Invite inv = ROOMS.invites.get(invId);
             if (inv != null) {
                 if (inv.hostId.equals(id)) {
                     cancelInvite(inv, "房主已离开游戏", player.level().getServer());
                 } else {
-                    inv.declined.add(id);
+                    inv.replies.expire(id);
                     broadcastInvite(inv, player.level().getServer());
                 }
             }
         }
-        Integer sessId = PLAYER_SESSION.remove(id);
+        Integer sessId = ROOMS.playing.remove(id);
         if (sessId != null) {
-            Session s = SESSIONS.get(sessId);
+            Session s = ROOMS.sessions.get(sessId);
             if (s != null && !s.finished) {
                 s.players.remove(id);
                 if (s.players.isEmpty()) {
-                    SESSIONS.remove(sessId);
+                    ROOMS.sessions.remove(sessId);
                 } else {
                     broadcastSession(s, "leave", player.getScoreboardName());
                 }
@@ -184,20 +182,20 @@ public final class HotPotMinigames {
             return;
         }
         serverTicks++;
+        if (!gamesEnabled(server)) return;
 
         // 1. 邀约超时与全员应战检查
-        for (Invite inv : new ArrayList<>(INVITES.values())) {
-            boolean allResponded = !inv.targets.isEmpty()
-                && inv.targets.stream().allMatch(t -> inv.accepted.contains(t) || inv.declined.contains(t));
-            if (allResponded && inv.accepted.size() >= 2) {
+        for (Invite inv : new ArrayList<>(ROOMS.invites.values())) {
+            if (!validateInvite(inv, server)) continue;
+            if (inv.replies.allAnswered() && inv.replies.acceptedCount() >= 2) {
                 startFromInvite(inv, server);
                 continue;
             }
             if (serverTicks >= inv.expiresTick) {
-                if (inv.accepted.size() >= 2) {
+                if (inv.replies.acceptedCount() >= 2) {
                     startFromInvite(inv, server);
                 } else {
-                    cancelInvite(inv, "15 秒邀约已超时", server);
+                    cancelInvite(inv, "火锅挑战邀约已超时", server);
                 }
                 continue;
             }
@@ -207,11 +205,12 @@ public final class HotPotMinigames {
         }
 
         // 2. 进行中会话定时结算与状态广播
-        for (Session s : new ArrayList<>(SESSIONS.values())) {
+        for (Session s : new ArrayList<>(ROOMS.sessions.values())) {
             if (s.finished) {
-                SESSIONS.remove(s.id);
+                ROOMS.sessions.remove(s.id);
                 continue;
             }
+            if (!pruneSession(s, server)) continue;
             boolean timedOut = serverTicks >= s.endTick;
             boolean allRhythmDone = s.mode == HotPotMinigameLogic.Mode.RHYTHM
                 && !s.players.isEmpty()
@@ -231,6 +230,8 @@ public final class HotPotMinigames {
         if (player == null || action == null) {
             return;
         }
+        if (!validPlayer(player)) return;
+        if (action != Action.START_SOLO && action != Action.SEND_INVITE && !gamesEnabled(player.level().getServer())) return;
         ServerLevel level = player.level();
         switch (action) {
             case START_SOLO -> startSoloOrInvite(player, level, rawPos, intArg, strArg, false);
@@ -238,7 +239,7 @@ public final class HotPotMinigames {
             case ACCEPT_INVITE -> respondInvite(player, intArg, true);
             case DECLINE_INVITE -> respondInvite(player, intArg, false);
             case START_INVITE_NOW -> startInviteEarly(player, intArg);
-            case CANCEL -> cancelByPlayer(player);
+            case CANCEL -> cancelByPlayer(player, intArg);
             case RUSH_PRESS -> handleRushPress(player, intArg);
             case RHYTHM_HIT -> handleRhythmHit(player, intArg, strArg, true);
             case RHYTHM_MISS -> handleRhythmHit(player, intArg, strArg, false);
@@ -248,60 +249,61 @@ public final class HotPotMinigames {
 
     public static boolean startCommandChallenge(ServerPlayer player, BlockPos pos, HotPotMinigameLogic.Mode mode,
                                                 boolean virtualPlate, Identifier trackId, boolean invite) {
-        return startSoloOrInvite(player, player.level(), pos, mode.ordinal(),
+        return validPlayer(player) && mode != null && startSoloOrInvite(player, player.level(), pos, mode.ordinal(),
             (virtualPlate ? "v|" : "r|") + (trackId == null ? HotPotTracks.DEFAULT_TRACK_ID : trackId), invite);
     }
 
     public static boolean respondPendingInvite(ServerPlayer player, boolean accept) {
-        Integer invId = PLAYER_INVITE.get(player.getUUID());
+        if (!validPlayer(player) || !gamesEnabled(player.level().getServer())) return false;
+        Integer invId = ROOMS.invited.get(player.getUUID());
         if (invId == null) {
             return false;
         }
-        respondInvite(player, invId, accept);
-        return true;
+        return respondInvite(player, invId, accept);
     }
 
     public static String statusSummary(ServerPlayer player) {
         if (player != null) {
-            Integer sid = PLAYER_SESSION.get(player.getUUID());
-            if (sid != null && SESSIONS.containsKey(sid)) {
-                Session s = SESSIONS.get(sid);
+            Integer sid = ROOMS.playing.get(player.getUUID());
+            if (sid != null && ROOMS.sessions.containsKey(sid)) {
+                Session s = ROOMS.sessions.get(sid);
                 Participant p = s.players.get(player.getUUID());
                 return "session#" + s.id + " mode=" + s.mode.id() + " virtual=" + s.virtualPlate
                     + " score=" + (p != null ? p.score : 0) + " bites=" + (p != null ? p.bites : 0)
                     + " remainingTicks=" + Math.max(0L, s.endTick - serverTicks);
             }
-            Integer iid = PLAYER_INVITE.get(player.getUUID());
-            if (iid != null && INVITES.containsKey(iid)) {
-                Invite inv = INVITES.get(iid);
-                return "invite#" + inv.id + " mode=" + inv.mode.id() + " accepted=" + inv.accepted.size()
+            Integer iid = ROOMS.invited.get(player.getUUID());
+            if (iid != null && ROOMS.invites.containsKey(iid)) {
+                Invite inv = ROOMS.invites.get(iid);
+                return "invite#" + inv.id + " mode=" + inv.mode.id() + " accepted=" + inv.replies.acceptedCount()
                     + " remainingTicks=" + Math.max(0L, inv.expiresTick - serverTicks);
             }
         }
-        return "idle (sessions=" + SESSIONS.size() + ", invites=" + INVITES.size() + ")";
+        return "idle (sessions=" + ROOMS.sessions.size() + ", invites=" + ROOMS.invites.size() + ")";
     }
 
     private static boolean startSoloOrInvite(ServerPlayer host, ServerLevel level, BlockPos rawPos,
                                              int modeOrd, String args, boolean invite) {
-        if (!Config.minigamesEnabled()) {
+        if (!gamesEnabled(host.level().getServer())) {
             host.sendOverlayMessage(Component.translatable("text." + HotPot.MOD_ID + ".msg.minigame_disabled")
                 .withStyle(ChatFormatting.YELLOW));
             return false;
         }
-        if (PLAYER_SESSION.containsKey(host.getUUID()) || PLAYER_INVITE.containsKey(host.getUUID())) {
+        if (ROOMS.playing.containsKey(host.getUUID()) || ROOMS.invited.containsKey(host.getUUID())) {
             host.sendOverlayMessage(Component.translatable("text." + HotPot.MOD_ID + ".msg.minigame_busy")
                 .withStyle(ChatFormatting.YELLOW));
             return false;
         }
 
-        BlockPos potPos = resolvePotPos(level, host, rawPos);
-        HotPotBlockEntity be = potPos == null ? null : findPotEntity(level, potPos);
+        HotPotBlockEntity be = resolvePot(level, host, rawPos);
         if (be == null) {
             host.sendOverlayMessage(Component.translatable("text." + HotPot.MOD_ID + ".msg.minigame_need_pot")
                 .withStyle(ChatFormatting.RED));
             return false;
         }
 
+        BlockPos potPos = be.getBlockPos();
+        if (modeOrd != 0 && modeOrd != 1) return false;
         HotPotMinigameLogic.Mode mode = modeOrd == 1 ? HotPotMinigameLogic.Mode.RHYTHM : HotPotMinigameLogic.Mode.RUSH;
         boolean virtualPlate = false;
         Identifier trackId = HotPotTracks.DEFAULT_TRACK_ID;
@@ -334,144 +336,124 @@ public final class HotPotMinigames {
         }
 
         if (!invite) {
-            Session session = createSession(host.getUUID(), level, potPos, mode, virtualPlate, track, List.of(host));
+            Session session = createSession(host.getUUID(), level, be, mode, virtualPlate, track, List.of(host));
             broadcastSession(session, "start", host.getScoreboardName());
             return true;
         }
 
         // 创建 15 秒邀约，通知同桌 / 近距离玩家
-        Invite inv = new Invite(nextId++, host, level, potPos, mode, virtualPlate, trackId, serverTicks);
+        Invite inv = new Invite(nextId++, host, level, be, mode, virtualPlate, trackId, serverTicks);
+        if (!ROOMS.reserve(host.getUUID(), inv.id)) return false;
         double range = Config.minigameInviteRange();
         AABB box = new AABB(potPos).inflate(range);
         List<ServerPlayer> nearby = level.getEntitiesOfClass(ServerPlayer.class, box,
-            p -> p != host && p.isAlive() && !p.isSpectator()
-                && !PLAYER_SESSION.containsKey(p.getUUID())
-                && !PLAYER_INVITE.containsKey(p.getUUID()));
+            p -> p != host && p.distanceToSqr(potPos.getCenter()) <= range * range && permittedPot(p, level, potPos) == be
+                && !ROOMS.playing.containsKey(p.getUUID())
+                && !ROOMS.invited.containsKey(p.getUUID()));
         for (ServerPlayer p : nearby) {
-            inv.targets.add(p.getUUID());
-            PLAYER_INVITE.put(p.getUUID(), inv.id);
+            if (ROOMS.reserve(p.getUUID(), inv.id)) inv.replies.offer(p.getUUID());
         }
-        PLAYER_INVITE.put(host.getUUID(), inv.id);
-        INVITES.put(inv.id, inv);
+        ROOMS.invites.put(inv.id, inv);
         broadcastInvite(inv, host.level().getServer());
         return true;
     }
 
-    private static void respondInvite(ServerPlayer guest, int inviteId, boolean accept) {
-        Invite inv = inviteId > 0 ? INVITES.get(inviteId) : findInviteFor(guest.getUUID());
-        if (inv == null) {
-            PLAYER_INVITE.remove(guest.getUUID());
-            return;
+    private static boolean respondInvite(ServerPlayer guest, int inviteId, boolean accept) {
+        UUID uid = guest.getUUID();
+        Invite inv = ROOMS.invites.get(inviteId);
+        if (inv == null || !Integer.valueOf(inviteId).equals(ROOMS.invited.get(uid))
+            || !inv.replies.pending(uid)) return false;
+        if (!validateInvite(inv, guest.level().getServer()) || !inv.replies.pending(uid)) return false;
+        if (accept && !inv.virtualPlate && inv.pot.countCookedForMinigame() <= 0) {
+            cancelInvite(inv, "锅内熟食已空，无法开局", guest.level().getServer());
+            return false;
         }
-        if (inv.hostId.equals(guest.getUUID())) {
-            if (!accept) {
-                cancelInvite(inv, "房主取消了邀约", guest.level().getServer());
-            }
-            return;
-        }
-        if (accept) {
-            if (!Config.minigamesEnabled() || (!inv.virtualPlate && countCookedAt(inv.level, inv.potPos) <= 0)) {
-                guest.sendOverlayMessage(Component.translatable("text." + HotPot.MOD_ID + ".msg.minigame_no_cooked")
-                    .withStyle(ChatFormatting.RED));
-                inv.declined.add(guest.getUUID());
-                PLAYER_INVITE.remove(guest.getUUID());
-                broadcastInvite(inv, guest.level().getServer());
-                return;
-            }
-            inv.accepted.add(guest.getUUID());
-            broadcastInvite(inv, guest.level().getServer());
-        } else {
-            inv.declined.add(guest.getUUID());
-            PLAYER_INVITE.remove(guest.getUUID());
-            sendClear(guest, "已拒绝火锅挑战邀约");
-            broadcastInvite(inv, guest.level().getServer());
-        }
+        if (!inv.replies.reply(uid, ROOMS.invited.get(uid), accept)) return false;
+        if (!accept && ROOMS.invited.remove(uid, inv.id)) sendClear(guest, "已拒绝火锅挑战邀约");
+        broadcastInvite(inv, guest.level().getServer());
+        return true;
     }
 
     private static void startInviteEarly(ServerPlayer host, int inviteId) {
-        Invite inv = inviteId > 0 ? INVITES.get(inviteId) : findInviteFor(host.getUUID());
-        if (inv == null || !inv.hostId.equals(host.getUUID())) {
-            return;
+        Invite inv = ROOMS.invites.get(inviteId);
+        if (inv != null && inv.hostId.equals(host.getUUID()) && inv.replies.acceptedCount() >= 2) {
+            startFromInvite(inv, host.level().getServer());
         }
-        startFromInvite(inv, host.level().getServer());
     }
 
-    private static void cancelByPlayer(ServerPlayer player) {
-        Integer invId = PLAYER_INVITE.get(player.getUUID());
-        if (invId != null) {
-            Invite inv = INVITES.get(invId);
-            if (inv != null) {
-                if (inv.hostId.equals(player.getUUID())) {
-                    cancelInvite(inv, "房主已取消邀约", player.level().getServer());
-                } else {
-                    respondInvite(player, invId, false);
-                }
+    private static void cancelByPlayer(ServerPlayer player, int inviteId) {
+        Invite inv = ROOMS.invites.get(inviteId);
+        if (inv != null && inv.hostId.equals(player.getUUID()) && Integer.valueOf(inviteId).equals(ROOMS.invited.get(inv.hostId))) {
+            cancelInvite(inv, "房主已取消邀约", player.level().getServer());
+        }
+    }
+
+    private static boolean validateInvite(Invite inv, MinecraftServer server) {
+        ServerPlayer host = server.getPlayerList().getPlayer(inv.hostId);
+        if (!Integer.valueOf(inv.id).equals(ROOMS.invited.get(inv.hostId)) || permittedPot(host, inv.level, inv.potPos) != inv.pot) {
+            cancelInvite(inv, "房主或锅已离场", server);
+            return false;
+        }
+        for (UUID uid : inv.replies.members()) {
+            if (uid.equals(inv.hostId) || !inv.replies.active(uid)) continue;
+            ServerPlayer guest = server.getPlayerList().getPlayer(uid);
+            if (!Integer.valueOf(inv.id).equals(ROOMS.invited.get(uid)) || permittedPot(guest, inv.level, inv.potPos) != inv.pot) {
+                inv.replies.expire(uid);
+                if (ROOMS.invited.remove(uid, inv.id) && guest != null) sendClear(guest, "已离开本次邀约");
             }
         }
+        return true;
     }
 
     private static void startFromInvite(Invite inv, MinecraftServer server) {
-        INVITES.remove(inv.id);
-        for (UUID uid : inv.targets) {
-            if (!inv.accepted.contains(uid)) {
-                PLAYER_INVITE.remove(uid);
-                ServerPlayer p = server == null ? null : server.getPlayerList().getPlayer(uid);
-                if (p != null) {
-                    sendClear(p, "对战已开始");
-                }
-            }
+        if (!validateInvite(inv, server)) return;
+        if (inv.replies.acceptedCount() < 2 || (!inv.virtualPlate && inv.pot.countCookedForMinigame() <= 0)) {
+            cancelInvite(inv, "当前没有足够的参与者或熟食", server);
+            return;
         }
-        PLAYER_INVITE.remove(inv.hostId);
+        ROOMS.invites.remove(inv.id);
         List<ServerPlayer> participants = new ArrayList<>();
-        if (server != null) {
-            for (UUID uid : inv.accepted) {
-                PLAYER_INVITE.remove(uid);
-                ServerPlayer p = server.getPlayerList().getPlayer(uid);
-                if (p != null && p.isAlive()) {
-                    participants.add(p);
-                }
-            }
-        }
-        if (participants.isEmpty()) {
-            return;
-        }
-        if (!inv.virtualPlate && countCookedAt(inv.level, inv.potPos) <= 0) {
-            for (ServerPlayer p : participants) {
-                sendClear(p, "锅内熟食已空，无法开局");
-            }
-            return;
+        for (UUID uid : inv.replies.members()) {
+            if (!ROOMS.invited.remove(uid, inv.id)) continue;
+            ServerPlayer player = server.getPlayerList().getPlayer(uid);
+            if (player == null) continue;
+            if (inv.replies.accepted(uid)) participants.add(player);
+            else sendClear(player, "对战已开始");
         }
         HotPotTracks.HotPotTrack track = inv.mode == HotPotMinigameLogic.Mode.RHYTHM
             ? HotPotTracks.get(inv.trackId, false) : null;
-        Session session = createSession(inv.hostId, inv.level, inv.potPos, inv.mode, inv.virtualPlate, track, participants);
+        Session session = createSession(inv.hostId, inv.level, inv.pot, inv.mode, inv.virtualPlate, track, participants);
         broadcastSession(session, "start", inv.hostName);
     }
 
-    private static Session createSession(UUID hostId, ServerLevel level, BlockPos potPos, HotPotMinigameLogic.Mode mode,
+    private static Session createSession(UUID hostId, ServerLevel level, HotPotBlockEntity pot, HotPotMinigameLogic.Mode mode,
                                          boolean virtualPlate, HotPotTracks.HotPotTrack track, List<ServerPlayer> members) {
-        Session session = new Session(nextId++, hostId, level, potPos, mode, virtualPlate, track, serverTicks);
+        Session session = new Session(nextId++, hostId, level, pot, mode, virtualPlate, track, serverTicks);
         for (ServerPlayer sp : members) {
             session.players.put(sp.getUUID(), new Participant(sp));
-            PLAYER_SESSION.put(sp.getUUID(), session.id);
+            ROOMS.playing.put(sp.getUUID(), session.id);
         }
-        SESSIONS.put(session.id, session);
+        ROOMS.sessions.put(session.id, session);
         return session;
     }
 
     private static void handleRushPress(ServerPlayer player, int sessionId) {
-        Session s = sessionId > 0 ? SESSIONS.get(sessionId) : sessionOf(player);
+        Session s = ownedSession(player, sessionId);
         if (s == null || s.finished || s.mode != HotPotMinigameLogic.Mode.RUSH) {
             return;
         }
         Participant p = s.players.get(player.getUUID());
-        if (p == null) {
+        if (p == null || !validateMember(s, player)) {
             return;
         }
         int maxCps = Config.minigameRushMaxCps();
         if (!HotPotMinigameLogic.acceptRushPress(p.recentPressTicks, serverTicks, maxCps)) {
             p.rateLimitedHits++;
             p.combo = 0;
-            broadcastSession(s, "rate_limited", p.name);
+            if (serverTicks >= p.nextRateNotice) {
+                p.nextRateNotice = serverTicks + 20;
+                player.sendOverlayMessage(Component.translatable("text." + HotPot.MOD_ID + ".config.help.minigame_rush_max_cps"));
+            }
             return;
         }
 
@@ -492,8 +474,8 @@ public final class HotPotMinigames {
                 s.level.playSound(null, s.potPos, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.45F, 1.15F);
                 feedback = "bite";
             } else {
-                HotPotBlockEntity be = findPotEntity(s.level, s.potPos);
-                ItemStack eaten = be == null ? ItemStack.EMPTY : be.consumeOneCookedForMinigame(player);
+                HotPotBlockEntity be = s.pot;
+                ItemStack eaten = be.consumeOneCookedForMinigame(player);
                 if (!eaten.isEmpty()) {
                     int nutrition = consumeFoodForPlayer(s.level, s.potPos, player, eaten);
                     p.score += HotPotMinigameLogic.rushBiteBonus(nutrition);
@@ -516,12 +498,12 @@ public final class HotPotMinigames {
     }
 
     private static void handleRhythmHit(ServerPlayer player, int sessionId, String rawArg, boolean isHit) {
-        Session s = sessionId > 0 ? SESSIONS.get(sessionId) : sessionOf(player);
+        Session s = ownedSession(player, sessionId);
         if (s == null || s.finished || s.mode != HotPotMinigameLogic.Mode.RHYTHM || s.track == null) {
             return;
         }
         Participant p = s.players.get(player.getUUID());
-        if (p == null) {
+        if (p == null || p.finishedRhythm || !validateMember(s, player)) {
             return;
         }
         if ("done".equals(rawArg)) {
@@ -585,8 +567,8 @@ public final class HotPotMinigames {
                 if (s.virtualPlate) {
                     spawnPotParticles(s.level, s.potPos, ItemStack.EMPTY);
                 } else {
-                    HotPotBlockEntity be = findPotEntity(s.level, s.potPos);
-                    ItemStack eaten = be == null ? ItemStack.EMPTY : be.consumeOneCookedForMinigame(player);
+                    HotPotBlockEntity be = s.pot;
+                    ItemStack eaten = be.consumeOneCookedForMinigame(player);
                     if (!eaten.isEmpty()) {
                         consumeFoodForPlayer(s.level, s.potPos, player, eaten);
                         p.score += 30;
@@ -601,27 +583,25 @@ public final class HotPotMinigames {
     }
 
     private static void forfeitSession(ServerPlayer player, int sessionId) {
-        Session s = sessionId > 0 ? SESSIONS.get(sessionId) : sessionOf(player);
+        Session s = ownedSession(player, sessionId);
         if (s == null) {
             return;
         }
-        PLAYER_SESSION.remove(player.getUUID());
+        if (!ROOMS.playing.remove(player.getUUID(), s.id)) return;
         s.players.remove(player.getUUID());
         sendClear(player, "已退出本次小游戏");
         if (s.players.isEmpty()) {
             s.finished = true;
-            SESSIONS.remove(s.id);
+            ROOMS.sessions.remove(s.id);
         } else {
             broadcastSession(s, "forfeit", player.getScoreboardName());
         }
     }
 
     private static void finishSession(Session s, MinecraftServer server) {
-        if (s.finished) {
-            return;
-        }
+        if (s.finished || !gamesEnabled(server) || !pruneSession(s, server)) return;
         s.finished = true;
-        SESSIONS.remove(s.id);
+        ROOMS.sessions.remove(s.id);
 
         List<Participant> ranked = new ArrayList<>(s.players.values());
         ranked.sort(Comparator.comparingInt((Participant p) -> p.score)
@@ -633,7 +613,7 @@ public final class HotPotMinigames {
             ? "rush" : (s.track != null ? s.track.id().toString() : "rhythm");
 
         for (Participant p : ranked) {
-            PLAYER_SESSION.remove(p.uuid);
+            ROOMS.playing.remove(p.uuid, s.id);
             String bestKey = p.uuid + "|" + s.mode.id() + "|" + trackKey + "|" + (s.virtualPlate ? "v" : "r");
             int prevBest = BEST_SCORES.getOrDefault(bestKey, 0);
             boolean isNewBest = p.score > prevBest && p.score > 0;
@@ -717,22 +697,11 @@ public final class HotPotMinigames {
     }
 
     private static void cancelInvite(Invite inv, String reason, MinecraftServer server) {
-        INVITES.remove(inv.id);
-        PLAYER_INVITE.remove(inv.hostId);
-        for (UUID uid : inv.targets) {
-            PLAYER_INVITE.remove(uid);
-        }
-        if (server != null) {
-            ServerPlayer host = server.getPlayerList().getPlayer(inv.hostId);
-            if (host != null) {
-                sendClear(host, reason);
-            }
-            for (UUID uid : inv.targets) {
-                ServerPlayer g = server.getPlayerList().getPlayer(uid);
-                if (g != null) {
-                    sendClear(g, reason);
-                }
-            }
+        ROOMS.invites.remove(inv.id);
+        for (UUID uid : inv.replies.members()) {
+            if (!ROOMS.invited.remove(uid, inv.id) || server == null) continue;
+            ServerPlayer p = server.getPlayerList().getPlayer(uid);
+            if (p != null) sendClear(p, reason);
         }
     }
 
@@ -742,24 +711,20 @@ public final class HotPotMinigames {
         }
         long remaining = Math.max(0L, inv.expiresTick - serverTicks);
         JsonArray acceptedNames = new JsonArray();
-        for (UUID uid : inv.accepted) {
+        for (UUID uid : inv.replies.members()) {
+            if (!inv.replies.accepted(uid)) continue;
             ServerPlayer p = server.getPlayerList().getPlayer(uid);
             acceptedNames.add(p != null ? p.getScoreboardName() : uid.toString().substring(0, 6));
         }
         JsonArray targetNames = new JsonArray();
-        for (UUID uid : inv.targets) {
+        for (UUID uid : inv.replies.members()) {
+            if (uid.equals(inv.hostId)) continue;
             ServerPlayer p = server.getPlayerList().getPlayer(uid);
             targetNames.add(p != null ? p.getScoreboardName() : uid.toString().substring(0, 6));
         }
 
-        List<UUID> recipients = new ArrayList<>();
-        recipients.add(inv.hostId);
-        for (UUID uid : inv.targets) {
-            if (!inv.declined.contains(uid)) {
-                recipients.add(uid);
-            }
-        }
-        for (UUID uid : recipients) {
+        for (UUID uid : inv.replies.members()) {
+            if (!inv.replies.active(uid) || !Integer.valueOf(inv.id).equals(ROOMS.invited.get(uid))) continue;
             ServerPlayer sp = server.getPlayerList().getPlayer(uid);
             if (sp == null) {
                 continue;
@@ -769,7 +734,7 @@ public final class HotPotMinigames {
             obj.addProperty("inviteId", inv.id);
             obj.addProperty("hostName", inv.hostName);
             obj.addProperty("isHost", inv.hostId.equals(uid));
-            obj.addProperty("acceptedBySelf", inv.accepted.contains(uid));
+            obj.addProperty("acceptedBySelf", inv.replies.accepted(uid));
             obj.addProperty("potX", inv.potPos.getX());
             obj.addProperty("potY", inv.potPos.getY());
             obj.addProperty("potZ", inv.potPos.getZ());
@@ -786,9 +751,7 @@ public final class HotPotMinigames {
 
     private static void broadcastSession(Session s, String feedbackType, String feedbackPlayer) {
         MinecraftServer server = s.level.getServer();
-        if (server == null) {
-            return;
-        }
+        if (server == null || !pruneSession(s, server)) return;
         List<Participant> ranked = new ArrayList<>(s.players.values());
         ranked.sort(Comparator.comparingInt((Participant p) -> p.score)
             .thenComparingInt((Participant p) -> p.maxCombo)
@@ -806,7 +769,7 @@ public final class HotPotMinigames {
         obj.addProperty("elapsedTicks", Math.max(0L, serverTicks - s.startTick));
         obj.addProperty("remainingTicks", Math.max(0L, s.endTick - serverTicks));
         obj.addProperty("totalTicks", Math.max(1L, s.endTick - s.startTick));
-        obj.addProperty("cookedRemaining", s.virtualPlate ? -1 : countCookedAt(s.level, s.potPos));
+        obj.addProperty("cookedRemaining", s.virtualPlate ? -1 : s.pot.countCookedForMinigame());
         obj.addProperty("feedbackType", feedbackType == null ? "" : feedbackType);
         obj.addProperty("feedbackPlayer", feedbackPlayer == null ? "" : feedbackPlayer);
         obj.add("leaderboard", serializeLeaderboard(ranked));
@@ -845,57 +808,79 @@ public final class HotPotMinigames {
         HotPotNetwork.sendMinigameSync(player, GSON.toJson(obj));
     }
 
-    private static Session sessionOf(ServerPlayer player) {
-        Integer id = PLAYER_SESSION.get(player.getUUID());
-        return id == null ? null : SESSIONS.get(id);
+    private static Session ownedSession(ServerPlayer player, int expected) {
+        return Integer.valueOf(expected).equals(ROOMS.playing.get(player.getUUID())) ? ROOMS.sessions.get(expected) : null;
     }
 
-    private static Invite findInviteFor(UUID playerId) {
-        Integer id = PLAYER_INVITE.get(playerId);
-        return id == null ? null : INVITES.get(id);
+    public static void onConfigChanged(MinecraftServer server) {
+        if (server != null) gamesEnabled(server);
     }
 
-    private static int countCookedAt(ServerLevel level, BlockPos potPos) {
-        HotPotBlockEntity be = findPotEntity(level, potPos);
-        return be == null ? 0 : be.countCookedForMinigame();
+    private static boolean gamesEnabled(MinecraftServer server) {
+        return server != null && ROOMS.enabled(Config.minigamesEnabled(), uid -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(uid);
+            if (player != null) sendClear(player, "小游戏已关闭");
+        });
     }
 
-    private static HotPotBlockEntity findPotEntity(ServerLevel level, BlockPos pos) {
-        if (level == null || pos == null) {
-            return null;
+    private static boolean validPlayer(ServerPlayer p) {
+        return p != null && p.connection != null && p.connection.isAcceptingMessages() && p.isAlive()
+            && !p.isRemoved() && !p.isSpectator() && p.level().getServer() != null
+            && p.level().getServer().getPlayerList().getPlayer(p.getUUID()) == p;
+    }
+
+    private static boolean validateMember(Session s, ServerPlayer p) {
+        if (permittedPot(p, s.level, s.potPos) == s.pot) return true;
+        removeMember(s, p.getUUID(), p);
+        return false;
+    }
+
+    private static void removeMember(Session s, UUID uid, ServerPlayer p) {
+        s.players.remove(uid);
+        if (ROOMS.playing.remove(uid, s.id) && p != null) sendClear(p, "已离开本次小游戏");
+        if (s.players.isEmpty()) {
+            s.finished = true;
+            ROOMS.sessions.remove(s.id);
         }
-        if (level.getBlockEntity(pos) instanceof HotPotBlockEntity be && be.hasPot()) {
-            return be;
-        }
-        if (level.getBlockState(pos).getBlock() instanceof StoveTopBlock
-            && level.getBlockEntity(pos.below()) instanceof HotPotBlockEntity be && be.hasPot()) {
-            return be;
-        }
-        return null;
     }
 
-    private static BlockPos resolvePotPos(ServerLevel level, ServerPlayer player, BlockPos rawPos) {
+    private static boolean pruneSession(Session s, MinecraftServer server) {
+        for (UUID uid : new ArrayList<>(s.players.keySet())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(uid);
+            if (!Integer.valueOf(s.id).equals(ROOMS.playing.get(uid)) || permittedPot(p, s.level, s.potPos) != s.pot) {
+                removeMember(s, uid, p);
+            }
+        }
+        return !s.players.isEmpty();
+    }
+
+    private static <T> T readAt(ServerPlayer p, ServerLevel level, BlockPos pos, Supplier<T> read) {
+        if (p == null || pos == null) return null;
+        return MinigameAuthority.accessible(validPlayer(p), p.level() == level,
+            p.distanceToSqr(pos.getCenter()) <= 64 && p.isWithinBlockInteractionRange(pos, 1.0),
+            () -> level.hasChunkAt(pos), () -> level.mayInteract(p, pos), read);
+    }
+
+    private static HotPotBlockEntity permittedPot(ServerPlayer p, ServerLevel level, BlockPos pos) {
+        return readAt(p, level, pos, () -> level.getBlockEntity(pos) instanceof HotPotBlockEntity be
+            && !be.isRemoved() && be.hasPot() ? be : null);
+    }
+
+    private static HotPotBlockEntity resolvePot(ServerLevel level, ServerPlayer p, BlockPos rawPos) {
         if (rawPos != null && !BlockPos.ZERO.equals(rawPos)) {
-            if (level.getBlockState(rawPos).getBlock() instanceof StoveTopBlock) {
-                rawPos = rawPos.below();
-            }
-            if (findPotEntity(level, rawPos) != null) {
-                return rawPos.immutable();
-            }
+            BlockPos base = readAt(p, level, rawPos, () ->
+                level.getBlockState(rawPos).getBlock() instanceof StoveTopBlock ? rawPos.below() : rawPos);
+            return base == null ? null : permittedPot(p, level, base);
         }
-        BlockPos around = BlockPos.containing(player.getX(), player.getY() + 0.5, player.getZ());
+        BlockPos around = BlockPos.containing(p.getX(), p.getY() + 0.5, p.getZ());
         HotPotBlockEntity nearest = null;
-        double bestDist = Double.MAX_VALUE;
+        double best = Double.MAX_VALUE;
         for (BlockPos candidate : BlockPos.betweenClosed(around.offset(-5, -2, -5), around.offset(5, 2, 5))) {
-            HotPotBlockEntity be = findPotEntity(level, candidate);
-            if (be != null) {
-                double d = candidate.distSqr(around);
-                if (d < bestDist) {
-                    bestDist = d;
-                    nearest = be;
-                }
-            }
+            double d = p.distanceToSqr(candidate.getCenter());
+            if (d >= best) continue;
+            HotPotBlockEntity pot = permittedPot(p, level, candidate);
+            if (pot != null) { nearest = pot; best = d; }
         }
-        return nearest == null ? null : nearest.getBlockPos().immutable();
+        return nearest;
     }
 }

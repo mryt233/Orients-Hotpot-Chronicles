@@ -14,15 +14,27 @@ def item_tag_language_keys(data_root):
     return keys
 
 
+def bounded_text_keys(source):
+    """识别由本类整型常量夹紧的数字后缀，不把整个前缀列入豁免。"""
+    limits = dict(re.findall(r"\bstatic\s+final\s+int\s+(\w+)\s*=\s*(\d+)\s*;", source))
+    calls = re.findall(r'\bkey\(\s*"([\w.]+)"\s*\+\s*Math\.max\(0,\s*Math\.min\((\w+),\s*\w+\)\)\)', source)
+    return {f"text.{MODID}.{prefix}{i}" for prefix, limit in calls if limit in limits and int(limits[limit]) <= 256
+            for i in range(int(limits[limit]) + 1)}
+
+
 def check_unused():
     allow = json.loads((MOD / "tools/content_usage_allowlist.json").read_text(encoding="utf-8"))
     text = []
+    bounded = set()
     for directory, suffixes in ((MOD / "common/src", (".java",)), (MOD / "fabric/src", (".java",)),
                                 (MOD / "neoforge/src", (".java",)), (MOD / "viewer", (".js", ".json")),
                                 (RES / "data", (".json",)), (ASSETS / "guide", (".json",))):
         for file in directory.rglob("*"):
             if file.suffix in suffixes:
-                text.append(file.read_text(encoding="utf-8"))
+                source = file.read_text(encoding="utf-8")
+                text.append(source)
+                if file.suffix == ".java" and "HotPotBlockEntity.key;" in source:
+                    bounded.update(bounded_text_keys(source))
     for module in ("pure", "loader", "game", "client"):
         text.extend(file.read_text(encoding="utf-8") for file in (MOD / "framework" / module / "src").rglob("*.java"))
     code = "\n".join(text)
@@ -43,7 +55,7 @@ def check_unused():
     item_tags = item_tag_language_keys(RES / "data")
     language = json.loads((ASSETS / "lang/en_us.json").read_text(encoding="utf-8"))
     for key in language:
-        if key in item_tags:
+        if key in item_tags or key in bounded:
             continue
         if key.startswith(("item." + MODID + ".", "block." + MODID + ".")) and key.split(".", 2)[2] in registry["item"] | registry["block"]:
             continue

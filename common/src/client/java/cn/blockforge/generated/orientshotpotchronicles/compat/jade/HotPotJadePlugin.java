@@ -3,6 +3,8 @@ package cn.blockforge.generated.orientshotpotchronicles.compat.jade;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.ChopstickRestBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceBottleBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoneMillBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoneMillBlockEntity;
@@ -80,6 +82,7 @@ public final class HotPotJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerItemStorageClient(new StoveStorageClient());
+        registration.registerBlockComponent(new CuttingBoardComponentProvider(), CuttingBoardBlock.class);
         registration.registerBlockComponent(new PlateHolderComponentProvider(), PlateHolderBlock.class);
         registration.registerBlockComponent(new StoneMillComponentProvider(), StoneMillBlock.class);
         registration.registerBlockComponent(new WoodenVatComponentProvider(), WoodenVatBlock.class);
@@ -303,6 +306,20 @@ public final class HotPotJadePlugin implements IWailaPlugin {
                 return List.of();
             }
             return ClientViewGroup.map(groups == null ? List.of() : groups, ItemView::new, null);
+        }
+    }
+
+    private static final class CuttingBoardComponentProvider implements IBlockComponentProvider {
+        @Override public ResourceLocation getUid() { return HotPot.id("board_knife_info"); }
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!(accessor.getBlockEntity() instanceof CuttingBoardBlockEntity board) || board.isRemoved()) return;
+            var knife = board.storedKnife();
+            if (knife.isEmpty()) return;
+            tooltip.add(Component.translatable(HotPotBlockEntity.key("jade.board_knife"), knife.getHoverName()));
+            if (CuttingBoardBlock.aimsAtKnife(accessor.getBlockState(), accessor.getPosition(), accessor.getHitResult())) {
+                tooltip.add(Component.translatable(HotPotBlockEntity.key("jade.board_knife_take")).withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 

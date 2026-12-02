@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import shutil
@@ -17,11 +18,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from pixkit.io import save_png
-from pixkit.paths import ASSETS, MOD, RES
+from pixkit.paths import ASSETS, MOD, RES, SOURCE_RES
 
 TOOLS = Path(__file__).resolve().parent
 CFG_PATH = TOOLS / "pbr_materials.json"
-OUT_DIR = TOOLS / "out/pbr"
+OUT_DIR = TOOLS / "out/pbr" if RES == SOURCE_RES else RES.with_name(RES.name + "-pbr")
 TEX_ROOT = ASSETS / "textures"
 
 
@@ -211,10 +212,15 @@ def _build_preview_sheet(samples: list[tuple[str, Image.Image, Image.Image, Imag
     sheet.save(out_path)
 
 
-def run(check_only: bool = False) -> int:
+def run(check_only: bool = False, textures=None) -> int:
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
     presets = cfg["presets"]
     mapping = cfg["textures"]
+    if textures:
+        unknown = set(textures) - mapping.keys()
+        if unknown:
+            raise SystemExit(f"未配置 LabPBR 的贴图：{', '.join(sorted(unknown))}")
+        mapping = {name: mapping[name] for name in textures}
     if not mapping:
         raise SystemExit("pbr_materials.json textures 为空")
 
@@ -248,15 +254,19 @@ def run(check_only: bool = False) -> int:
 
     if missing:
         raise SystemExit(f"基础或副图缺失 {len(missing)} 项：{', '.join(missing[:8])}")
-    if not check_only:
+    if not check_only and not textures:
         _build_preview_sheet(previews, OUT_DIR / "preview_sheet.png")
     print(f"LabPBR {'检查通过' if check_only else '生成完成'}：目标 {len(mapping)} 组基础贴图（写入 {written_png} 张 _n/_s PNG，{written_meta} 份 .mcmeta）")
     return 0
 
 
 def main() -> int:
-    check_only = "--check" in sys.argv
-    return run(check_only=check_only)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--check", action="store_true")
+    cli.add_argument("--out", type=Path, help="隔离资源目录")
+    cli.add_argument("--texture", action="append", help="仅刷新指定基础贴图的两张副图，例如 item/sesame_paste")
+    args = cli.parse_args()
+    return run(check_only=args.check, textures=args.texture)
 
 
 if __name__ == "__main__":

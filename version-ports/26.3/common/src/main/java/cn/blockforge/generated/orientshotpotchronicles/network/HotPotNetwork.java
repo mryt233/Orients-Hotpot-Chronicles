@@ -81,10 +81,17 @@ public final class HotPotNetwork {
     }
 
     public static void broadcast(MinecraftServer server) {
-        ConfigPayload payload = new ConfigPayload(Config.serverSnapshot().toString(), RecipeSync.snapshot(server));
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            Framework.platform().network().sendToPlayer(player, payload);
-        }
+        if (server == null || server.getPlayerList() == null) return;
+        broadcastSnapshot(server.getPlayerList().getPlayers(), () -> RecipeSync.snapshot(server),
+            (player, packet) -> Framework.platform().network().sendToPlayer(player, packet));
+    }
+
+    static <T> void broadcastSnapshot(List<T> players,
+            java.util.function.Supplier<List<net.minecraft.world.item.crafting.RecipeHolder<?>>> committedRecipes,
+            java.util.function.BiConsumer<T,ConfigPayload> send) {
+        if (players.isEmpty()) return;
+        var payload = new ConfigPayload(Config.clientSyncSnapshot().toString(), List.copyOf(committedRecipes.get()));
+        players.forEach(player -> send.accept(player, payload));
     }
 
     public static void sendRackRules(ServerPlayer player) {

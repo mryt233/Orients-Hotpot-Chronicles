@@ -54,9 +54,6 @@
   "item/fish_ball": {
     "colors": "用户确认过的造型（丸子球面 / 肉卷渐变上色），颜色数比原版多；以后重画可用 pixkit + vanilla_ref ramp 收敛色板"
   },
-  "item/garlic_paste": {
-    "center": "待用户决定是否调整（2026-11-01 自检首次发现，未改动游戏内容）"
-  },
   "item/mutton_meatball": {
     "colors": "用户确认过的造型（丸子球面 / 肉卷渐变上色），颜色数比原版多；以后重画可用 pixkit + vanilla_ref ramp 收敛色板"
   },
@@ -65,9 +62,6 @@
   },
   "item/pork_meatball": {
     "colors": "用户确认过的造型（丸子球面 / 肉卷渐变上色），颜色数比原版多；以后重画可用 pixkit + vanilla_ref ramp 收敛色板"
-  },
-  "item/soybean": {
-    "center": "待用户决定是否调整（2026-11-01 自检首次发现，未改动游戏内容）"
   },
   "models/item/clear_broth_bowl": {
     "gui_center": "待用户决定是否调整（2026-11-01 自检首次发现，未改动游戏内容）"

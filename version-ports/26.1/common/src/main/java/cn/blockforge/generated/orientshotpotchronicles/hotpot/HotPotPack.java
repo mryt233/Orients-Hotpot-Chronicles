@@ -13,6 +13,12 @@ import static cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlock
 final class HotPotPack {
     private HotPotPack() { }
 
+    static boolean removeAndDeliver(java.util.function.BooleanSupplier remove, Runnable deliver) {
+        if (!remove.getAsBoolean()) return false;
+        deliver.run();
+        return true;
+    }
+
     static boolean hasPotContents(HotPotBlockEntity be) {
         return be.hasSoup() || !be.slots.ingredients().isEmpty();
     }

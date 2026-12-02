@@ -82,7 +82,7 @@ public final class TableMigration {
             next = next.setValue(TallHotPotTableBlock.OPEN, oldState.getValue(TallHotPotTableBlock.OPEN));
         }
         // UPDATE_KNOWN_SHAPE 避免触发上方盘架与邻接桌子断连或反复重算。
-        level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        if (!level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return false;
         if (preset != null && level.getBlockEntity(pos) instanceof HotPotTableBlockEntity be) {
             be.setMaterials(TableMaterialData.fromLegacyPreset(preset, tall));
         }
@@ -120,12 +120,16 @@ public final class TableMigration {
         }
         TableMaterials.Preset preset = TableMaterials.legacyPreset(block);
         boolean tall = block instanceof TallHotPotTableBlock;
-        ItemStack out = new ItemStack(
-            tall ? HotPotContent.TALL_HOTPOT_TABLE_ITEM : HotPotContent.HOTPOT_TABLE_ITEM,
-            stack.getCount());
-        if (preset != null && HotPotContent.TABLE_MATERIALS != null) {
-            ItemData.set(out, HotPotContent.TABLE_MATERIALS, TableMaterialData.fromLegacyPreset(preset, tall));
-        }
-        return out;
+        if (preset == null) return stack;
+        return copyToTable(stack, tall ? HotPotContent.TALL_HOTPOT_TABLE_ITEM : HotPotContent.HOTPOT_TABLE_ITEM,
+            HotPotContent.TABLE_MATERIALS, TableMaterialData.fromLegacyPreset(preset, tall));
+    }
+
+    static ItemStack copyToTable(ItemStack previous, net.minecraft.world.item.Item target,
+            cn.blockforge.orient.framework.compat.ItemDataKey<TableMaterialData> materials, TableMaterialData preset) {
+        ItemStack result = new ItemStack(target, previous.getCount());
+        if (previous.hasTag()) result.setTag(previous.getTag().copy());
+        ItemData.set(result, materials, preset);
+        return result;
     }
 }

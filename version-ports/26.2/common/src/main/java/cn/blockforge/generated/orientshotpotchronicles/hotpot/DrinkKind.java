@@ -64,6 +64,8 @@ public enum DrinkKind implements StringRepresentable {
         this.effect = effect;
     }
 
+    public boolean hasTimedEffect() { return effect != null; }
+
     public String id() {
         return id;
     }
@@ -149,7 +151,7 @@ public enum DrinkKind implements StringRepresentable {
         // mryt233 改（2026-11-05）：有正面效果的饮料把默认时长和等级记进配置模板，改的时候不用碰代码。
         // mryt233 改（2026-11-10）：登记有正面效果的饮料自动来，不再手写 ID 清单。
         for (DrinkKind kind : values()) {
-            if (kind.effect != null || kind == ORIENT_COLA) {
+            if (kind.hasTimedEffect()) {
                 Config.rememberDrinkEffect(kind.id, DEFAULT_EFFECT_TICKS, 0);
             }
         }

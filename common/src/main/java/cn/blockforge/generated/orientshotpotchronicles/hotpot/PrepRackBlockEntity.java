@@ -92,22 +92,35 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
         recoverLegacySlots();
         if (isRemoved()) return false;
         int capacity = RackRules.capacity(level,held,kind());
-        int target = insertionSlot(items,slotCount(),held,capacity,preferredSlot,i -> cell(i).distance(hit));
-        if (target < 0) return false;
-        ItemStack old = items.get(target);
-        items.set(target,old.isEmpty() ? held.copyWithCount(1) : old.copyWithCount(old.getCount()+1));
-        if (!player.getAbilities().instabuild) held.shrink(1);
+        if (!insertOne(items, slotCount(), held, capacity, preferredSlot, Config.rackAutoOverflow(),
+            player.getAbilities().instabuild, i -> cell(i).distance(hit))) return false;
         level.playSound(null,worldPosition,SoundEvents.ITEM_FRAME_ADD_ITEM,SoundSource.BLOCKS,.7F,1.05F);
         sync();
+        return true;
+    }
+
+    static boolean insertOne(List<ItemStack> items, int count, ItemStack held, int capacity, int preferred,
+                             boolean overflow, boolean creative, java.util.function.IntToDoubleFunction distance) {
+        int target = insertionSlot(items, count, held, capacity, preferred, overflow, distance);
+        if (target < 0) return false;
+        ItemStack old = items.get(target);
+        items.set(target, old.isEmpty() ? held.copyWithCount(1) : old.copyWithCount(old.getCount() + 1));
+        if (!creative) held.shrink(1);
         return true;
     }
 
     /** mryt233 改：准星格优先，其次最近的可合并格，再其次最近空格。 */
     static int insertionSlot(java.util.List<ItemStack> slots, int count, ItemStack held, int capacity, int preferred,
                              java.util.function.IntToDoubleFunction distance) {
-        if (held.isEmpty() || capacity<1) return -1;
+        return insertionSlot(slots, count, held, capacity, preferred, true, distance);
+    }
+
+    private static int insertionSlot(List<ItemStack> slots, int count, ItemStack held, int capacity, int preferred,
+                                     boolean overflow, java.util.function.IntToDoubleFunction distance) {
+        if (held.isEmpty() || capacity < 1 || count == 0) return -1;
         int s = Math.max(0,Math.min(count-1,preferred));
         if (slots.get(s).isEmpty() || canMerge(slots.get(s),held,capacity)) return s;
+        if (!overflow) return -1;
         int nearest = nearest(count, distance, i -> canMerge(slots.get(i),held,capacity));
         return nearest >= 0 ? nearest : nearest(count,distance,i -> slots.get(i).isEmpty());
     }
@@ -141,13 +154,18 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
         int p=Math.max(0,Math.min(slotCount()-1,preferredSlot));
         int slot=items.get(p).isEmpty() ? nearest(slotCount(), i -> cell(i).distance(hit), i -> !items.get(i).isEmpty()) : p;
         if (slot<0) return false;
-        ItemStack old=items.get(slot);
-        ItemStack taken=old.copyWithCount(1);
-        items.set(slot,old.getCount()==1 ? ItemStack.EMPTY : old.copyWithCount(old.getCount()-1));
+        ItemStack taken = takeOne(items, slot);
         if (!player.getInventory().add(taken) && !taken.isEmpty()) player.drop(taken,false);
         level.playSound(null,worldPosition,SoundEvents.ITEM_FRAME_REMOVE_ITEM,SoundSource.BLOCKS,.7F,1.05F);
         sync();
         return true;
+    }
+
+    static ItemStack takeOne(List<ItemStack> items, int slot) {
+        ItemStack old = items.get(slot);
+        ItemStack taken = old.copyWithCount(1);
+        items.set(slot, old.getCount() == 1 ? ItemStack.EMPTY : old.copyWithCount(old.getCount() - 1));
+        return taken;
     }
 
     public boolean applyMaterial(Player player, ItemStack stack, Block targetBlock) {

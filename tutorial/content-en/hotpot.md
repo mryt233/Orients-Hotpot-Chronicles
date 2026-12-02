@@ -245,3 +245,11 @@ With Farmer's Delight or Kaleidoscope Cookery installed, lit stoves on both side
 :::tip
 All integrations above are **optional with zero hard dependencies** and never affect standalone play when absent. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; 26.x is verified only for the base mod and vanilla stand-in boundaries, and Create Blaze Burners are verified via property-contract unit tests.
 :::
+
+
+**0.4.1-beta**
+
+- Packing a standalone pot delivers the packed pot item and triggers the Pot to Go advancement only after the block is successfully removed from the world.
+- Custom fuels burn for their configured duration; shortening burn time no longer downgrades coal-tier heat to wood-tier.
+- Long cook times are no longer capped at 1,000 ticks, and accumulated cooking progress is preserved when heat changes.
+- Scalding happens only when actually taking cooked food bare-handed from a heated broth compartment (1 damage and a shared 20-tick cooldown by default). Simple Mode and disabling penalties prevent scalds; wearing a cloth apron or using chopsticks avoids them too. Only actually losing health unlocks Too Hot to Handle.

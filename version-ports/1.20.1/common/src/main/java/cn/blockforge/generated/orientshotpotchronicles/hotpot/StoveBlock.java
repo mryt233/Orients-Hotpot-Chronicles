@@ -290,7 +290,7 @@ public class StoveBlock extends Block implements PartOutline, EntityBlock, ItemI
                     // 空手点锅体：先按准星格收取熟食，没有可取的才提示状态。
                     int bigCell = HotPotInteraction.cellFromHit(stove, player, pos, hit,
                         HotPotInteraction.STOVE_INNER_MIN, HotPotInteraction.STOVE_INNER_SIZE);
-                    if (!stove.collectShown(player, bigCell)) {
+                    if (!HotPotFoodOps.collectShown(stove, player, bigCell, HotPotScald::afterDelivery)) {
                         player.displayClientMessage(stove.statusText(), true);
                     }
                 }

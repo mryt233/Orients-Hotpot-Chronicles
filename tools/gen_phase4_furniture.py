@@ -563,22 +563,8 @@ def _render_rack_icon(kind: str) -> Image.Image:
 def _draw_tutorial_icon(kind: str) -> Image.Image:
     if kind in RACK_KINDS:
         return _render_rack_icon(kind)
-    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    wood_top = (176, 144, 90, 255)
-    wood_side = (138, 108, 62, 255)
-    brick = (142, 74, 56, 255)
-    outline = (36, 28, 22, 255)
-
-    if kind == "hotpot_table":
-        d.rectangle([5, 16, 26, 26], fill=brick, outline=outline)
-        d.rectangle([3, 10, 28, 16], fill=wood_top, outline=outline)
-        d.rectangle([4, 13, 27, 15], fill=wood_side)
-    elif kind == "tall_hotpot_table":
-        d.rectangle([6, 14, 25, 29], fill=brick, outline=outline)
-        d.rectangle([6, 10, 25, 14], fill=wood_side, outline=outline)
-        d.rectangle([3, 5, 28, 10], fill=wood_top, outline=outline)
-    return im
+    from tutorial_model_icon import render_icon
+    return render_icon(f"{MODID}:item/{kind}")
 
 
 def install_icons_and_preview(textures: dict[str, Image.Image]) -> None:
@@ -590,7 +576,8 @@ def install_icons_and_preview(textures: dict[str, Image.Image]) -> None:
     for i, kind in enumerate(("hotpot_table", "tall_hotpot_table", *RACK_KINDS)):
         icon = _draw_tutorial_icon(kind)
         save_png(icon, ICONS_DIR / f"{MODID}__{kind}.png")
-        sheet.paste(icon, (i * 32, 32), icon)
+        thumbnail = icon.resize((32, 32), Image.Resampling.BOX)
+        sheet.paste(thumbnail, (i * 32, 32), thumbnail)
     vanilla_nugget = MOD.parent / "viewer/cache/1.21.1/assets/minecraft/textures/item/iron_nugget.png"
     dst_nugget = ICONS_DIR / "minecraft__iron_nugget.png"
     if vanilla_nugget.is_file() and not dst_nugget.is_file():

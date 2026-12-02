@@ -41,8 +41,8 @@ import net.minecraft.world.item.Items;
 public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlockEntity> {
     private static final int MODEL_CACHE_LIMIT = 256;
     private static final Direction[] FACES = Direction.values();
-    private static final Bounds CUSTOM = new Bounds(.5, .5, .5, 1.15, 1.15, 1.15, null);
-    private static final Bounds ICON = new Bounds(.5, .5, .5, 1, 1, .09, null);
+    private static final Bounds CUSTOM = new Bounds(.5, .5, .5, 1.15, 1.15, 1.15, null, false);
+    private static final Bounds ICON = new Bounds(.5, .5, .5, 1, 1, .09, null, false);
     private final Map<BakedModel, Bounds> bounds = new IdentityHashMap<>();
     private final RandomSource random = RandomSource.create(42);
     private long atlasGeneration = -1;
@@ -87,6 +87,19 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
         double target = patch.scale() == null ? PrepRackDisplay.BASE_SCALE : patch.scale();
         if (kind == PrepRackBlock.Kind.HANGING) {
             renderHanging(renderer, stack, model, size, proxy, layout, cell, target, pose, buffers, light);
+            return;
+        }
+        if (RackRules.clientReady() && PrepRackDisplay.autoCube(kind,
+            stack.getItem() instanceof net.minecraft.world.item.BlockItem, size.unitCube, patch.layout())) {
+            int cap = Math.min(Config.rackMaxVisualItems(), patch.maxVisual() == null ? 4 : patch.maxVisual());
+            var grid = PrepRackDisplay.cubeGrid(cell, stack.getCount(), cap, target);
+            for (int i = 0; i < grid.count(); i++) {
+                pose.pushPose();
+                try {
+                    pose.translate(cell.x() + grid.x(i), cell.floor() + PrepRackDisplay.GAP + grid.scale() / 2, cell.z() + grid.z(i));
+                    draw(renderer, stack, model, false, size.x, size.y, size.z, grid.scale(), pose, buffers, light);
+                } finally { pose.popPose(); }
+            }
             return;
         }
         if ((layout == Layout.ROW_DEPTH && (size.d > .24 || model.isGui3d())) || proxy || custom) layout = Layout.SINGLE;
@@ -157,7 +170,7 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
     }
 
     private record Rim(Hanger upright, Hanger grip) { }
-    private record Bounds(double x, double y, double z, double w, double h, double d, Rim rim) { }
+    private record Bounds(double x, double y, double z, double w, double h, double d, Rim rim, boolean unitCube) { }
 
     private static Point nearerEdge(Point current, double left, double right, double y, boolean upper) {
         double x = (left + right) * .5;
@@ -180,6 +193,8 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
         double x = 20, y = 20, z = 20, maxX = -20, maxY = -20, maxZ = -20;
         int stride = DefaultVertexFormat.BLOCK.getVertexSize() / 4, quads = 0;
         boolean flat = !model.isGui3d();
+        boolean cube = !flat && model instanceof net.minecraft.client.resources.model.SimpleBakedModel;
+        int faces = 0;
         var outline = new ArrayList<Point>();
         double minRimX = 20, maxRimX = -20;
         Point bottom = null, top = null;
@@ -189,11 +204,17 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
                 if (++quads > 2048) return null;
                 int[] v = quad.getVertices();
                 Direction face = quad.getDirection();
+                int corners = 0;
                 boolean side = flat && face.getAxis() != Direction.Axis.Z;
                 double left = 20, right = -20, low = 20, high = -20;
                 for (int i = 0; i + 2 < v.length; i += stride) {
                     double a = Float.intBitsToFloat(v[i]), b = Float.intBitsToFloat(v[i + 1]), c = Float.intBitsToFloat(v[i + 2]);
                     if (!Double.isFinite(a + b + c) || Math.max(Math.max(Math.abs(a), Math.abs(b)), Math.abs(c)) > 16) return null;
+                    if (cube) {
+                        int corner = PrepRackDisplay.faceCorner(face, a, b, c);
+                        if (corner < 0) cube = false;
+                        else corners |= 1 << corner;
+                    }
                     x = Math.min(x, a); y = Math.min(y, b); z = Math.min(z, c);
                     maxX = Math.max(maxX, a); maxY = Math.max(maxY, b); maxZ = Math.max(maxZ, c);
                     if (side) {
@@ -201,6 +222,11 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
                         low = Math.min(low, b); high = Math.max(high, b);
                         outline.add(new Point(a, b));
                     }
+                }
+                if (cube) {
+                    int bit = 1 << face.ordinal();
+                    cube = v.length == 4 * stride && corners == 15 && (faces & bit) == 0;
+                    faces |= bit;
                 }
                 if (side) {
                     minRimX = Math.min(minRimX, left); maxRimX = Math.max(maxRimX, right);
@@ -222,6 +248,6 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
                 PrepRackDisplay.hanger(outline, bottom, cx, cy, true));
         }
         return new Bounds((x + maxX) / 2, (y + maxY) / 2, (z + maxZ) / 2,
-            Math.max(.02, maxX - x), Math.max(.02, maxY - y), Math.max(.02, maxZ - z), rim);
+            Math.max(.02, maxX - x), Math.max(.02, maxY - y), Math.max(.02, maxZ - z), rim, cube && quads == 6 && faces == 63);
     }
 }

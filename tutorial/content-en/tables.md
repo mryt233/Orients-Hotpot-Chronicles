@@ -136,3 +136,13 @@ Stack and break freely: build high shelves or cozy "upper bunks" beside the pot.
 :::tip
 Recommended pairings: **benches + tall tables + tall stoves**, and **stools + low tables + short stoves** so heights align cleanly.
 :::
+
+
+**0.4.1-beta**
+
+- Upgrading legacy preset tables preserves stack counts, custom names, and other components before writing the non-removable legacy material.
+- Desktop prep rack lighting no longer reads the table beneath it; selection outline and collision still hug the tabletop height.
+- Disabling table and rack material swaps prevents installing new materials while preserving existing ones, and removable materials can still be taken back by sneaking empty-handed.
+- Shelves follow Data Pack Rules by default, or a Server Override target of 1–64 per slot (default 12), never exceeding the item's stack limit. Hooks keep their hanging rules; lowering capacity never deletes existing items.
+- Auto-overflow on full slots is enabled by default; turning it off places strictly into the targeted slot and keeps the item in hand if it cannot fit.
+- Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.

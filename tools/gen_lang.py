@@ -4802,7 +4802,29 @@ def install_ingredient_tag_names():
         write(source, values, ensure_ascii=False, newline="\n")
 
 
-def main():
+BETA_PATCH_PLACEHOLDERS = {
+    "text.orients_hotpot_chronicles.msg.board_knife_occupied": "There is already a knife in this slot.",
+    "text.orients_hotpot_chronicles.jade.board_knife": "Stored knife: %s",
+    "text.orients_hotpot_chronicles.jade.board_knife_take": "Sneak and use the handle with an empty hand to take the knife.",
+    "text.orients_hotpot_chronicles.config.prop.rack_capacity_policy": "Shelf capacity policy",
+    "text.orients_hotpot_chronicles.config.help.rack_capacity_policy": "Use the matching item, tag or category rule and fall back if no capacity is set. Override sets one target for shelves; hooks always follow their rules.",
+    "text.orients_hotpot_chronicles.config.mode.rules": "Data pack rules",
+    "text.orients_hotpot_chronicles.config.mode.override": "Server override",
+    "text.orients_hotpot_chronicles.config.prop.rack_override_max_stack": "Server target per slot",
+    "text.orients_hotpot_chronicles.config.help.rack_override_max_stack": "Override only (1–64). Respects item stack limits and never truncates existing stacks.",
+    "text.orients_hotpot_chronicles.config.prop.rack_auto_overflow": "Try a nearby slot",
+    "text.orients_hotpot_chronicles.config.help.rack_auto_overflow": "Try another slot if the targeted slot cannot accept the item. When off, keep the item in hand.",
+    "text.orients_hotpot_chronicles.config.prop.scald_damage": "Bare-hand scald damage",
+    "text.orients_hotpot_chronicles.config.help.scald_damage": "Taking cooked food by hand from heated broth deals 1 damage by default. Set to 0 to disable. Cloth aprons prevent it.",
+    "text.orients_hotpot_chronicles.config.prop.scald_cooldown": "Scald cooldown",
+    "text.orients_hotpot_chronicles.config.help.scald_cooldown": "Minimum ticks between scalds for one player, shared across pots.",
+    "text.orients_hotpot_chronicles.config.msg.remote_local_only": "Remote server: particles and display limits apply here; balance changes apply to your next local world.",
+    "advancements.orients_hotpot_chronicles.hot_hands.title": "Too Hot to Handle",
+    "advancements.orients_hotpot_chronicles.hot_hands.description": "Lose health after taking cooked food from hot broth with your bare hand."
+}
+
+
+def sync_source_languages(only=False):
     cauldron_key = full_key("block.drink_cauldron")
     for code in ("zh_cn", "en_us"):
         source = ROOTS[0] / MODID / f"lang/{code}.json"
@@ -4822,8 +4844,13 @@ def main():
             if values.get(k) != v:
                 values[k] = v
                 changed = True
-        if changed:
+        if changed or only:
             write(source, values, ensure_ascii=False)
+
+
+def main():
+    sync_source_languages()
+    cauldron_key = full_key("block.drink_cauldron")
     en = json.loads((ROOTS[0] / MODID / "lang/en_us.json").read_text(encoding="utf-8"))
     problems = []
     for code, table in L.items():
@@ -4868,6 +4895,7 @@ def main():
         by_full.update(ALPHA031_PHASE3_PLACEHOLDERS)
         by_full.update(ALPHA031_PHASE4_PLACEHOLDERS)
         by_full.update(ALPHA031_PHASE5_PLACEHOLDERS)
+        by_full.update(BETA_PATCH_PLACEHOLDERS)
         by_full.update(dict(zip(TAG_KEYS, TAG_TEXT[code])))
         by_full.update(language_entries(code))
         by_full[cauldron_key] = DRINK_CAULDRON_TEXT[code]
@@ -4949,7 +4977,9 @@ def sync_r146e_tutorial_placeholders():
 
 
 if __name__ == "__main__":
-    if "--ingredient-tags-only" in sys.argv[1:]:
+    if "--source-only" in sys.argv[1:]:
+        sync_source_languages(only=True)
+    elif "--ingredient-tags-only" in sys.argv[1:]:
         install_ingredient_tag_names()
     else:
         main()

@@ -618,29 +618,8 @@ ITEM_TEXTURES = {
 
 
 def icon_wooden_vat() -> Image.Image:
-    im = blank()
-    px = im.load()
-    rim = (156, 112, 68, 255)
-    side = (122, 84, 46, 255)
-    dk = (86, 58, 30, 255)
-    hoop = (56, 60, 68, 255)
-    milk = (244, 236, 214, 255)
-    out = (48, 32, 18, 255)
-    for x in range(4, 12):
-        px[x, 4] = rim
-        px[x, 5] = milk
-        px[x, 6] = rim
-    for y in range(6, 14):
-        for x in range(3, 13):
-            if y in (8, 11):
-                px[x, y] = hoop
-            elif x in (3, 12):
-                px[x, y] = dk
-            elif x % 3 == 0:
-                px[x, y] = dk
-            else:
-                px[x, y] = rim if x < 7 else side
-    return add_outline(im, out)
+    from tutorial_model_icon import render_icon
+    return render_icon(f"{MODID}:item/wooden_vat")
 
 
 def preview_sheet() -> Path:
@@ -674,7 +653,7 @@ def install() -> None:
         im.save(tex_i / f"{name}.png")
         im.resize((32, 32), Image.Resampling.NEAREST).save(ICONS / f"{MODID}__{name}.png")
 
-    icon_wooden_vat().resize((32, 32), Image.Resampling.NEAREST).save(ICONS / f"{MODID}__wooden_vat.png")
+    icon_wooden_vat().save(ICONS / f"{MODID}__wooden_vat.png")
     vanilla_kelp = MOD.parent / "viewer/cache/1.21.1/assets/minecraft/textures/item/dried_kelp.png"
     if vanilla_kelp.is_file():
         with Image.open(vanilla_kelp) as vim:

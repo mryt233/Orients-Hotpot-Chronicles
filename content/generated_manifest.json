@@ -1855,16 +1855,16 @@
     },
     "tools/gen_lang.py": {
       "files": {
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/de_de.json": "daf844027f2d82bfb019bfbcd9563c69dae4dee551e5b39568aff288f4afde12",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/es_es.json": "084288e7103341703139fbcefdb87f701dae0ab0db216af88cff4e9c267716f6",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/fr_fr.json": "afc26ab014a0ac249cfd3bba5917f9409dcdcab494eb0155aae0c8318baca48a",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ja_jp.json": "9873dc609cf0cab39ae01d4409e85b6f345d1fecf7e8df4c5f6a71e00acd06f4",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ko_kr.json": "28e44ddc136925baffa05fd5279ee4ea9847f17b536abdf21b87ecfbfc4247a9",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/pt_br.json": "ad769acb685b7cf73654e53d6d8cabc925adb5d9467f4718e98e7bd19e1bb37f",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ru_ru.json": "1c034a6934a43a07c0c2eaf4553e02c1d72591a95cd0c0e4160d8b17cd90f96b",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_tw.json": "5a3d641efde401107020a7f93f387e4a8c64a56a5742e45ff71824c080dab4d2",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/en_us.json": "550b51369f034f8e94fa632c0aa67068ba20073a78e14ac43dad905430ecdf32",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_cn.json": "ad1c27c07209137884b684d222e1bde2dc9dedc4f763dfe9e9519915170559e8"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/de_de.json": "ea81d014926b8b17232e8ebe3abf9cd47ae303faf9e1e49f76a43428fd91922e",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/es_es.json": "ac235bc79a22633f2a81f331fa1b6c10f0fc0fc90de828c5fcd706f4c7661ce4",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/fr_fr.json": "e9067db5495cd8576209d6c40207d5d21980bca501a4ebb388be992cd1395e49",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ja_jp.json": "a3cbd0e7d1294794a0b676e58c600757a71cab04d13640c55f9b5938afaa9907",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ko_kr.json": "f66e03f8ab85ea243f321db97a6fb0e75c3d0c572d819ab3c386a78e9a6a79a4",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/pt_br.json": "63d99ee8a4b2f7adffa91075eb3aacc4eca43ea721df2d342ce22822c814a49a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ru_ru.json": "23ed054af32de8429c5b66a0ae80589ad3310e9676363b5d50a6901926625ffe",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_tw.json": "22e5c37c55698e21da55ce5d2d518d440692676845369895e2838ce13ef7ac4c",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/en_us.json": "6238a28b29769b9c1a3d53beb4457984b601ec81a9f0eb48b1d37532903a8eaf",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_cn.json": "8253b4739043e01a2c938ced41eb7b7681c3ec0a3b6ac02ba7e74e6288313327"
       }
     },
     "tools/gen_cup.py": {
@@ -1912,9 +1912,9 @@
     },
     "tools/gen_guide_book.py": {
       "files": {
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/en_us.json": "949cb5e4f820191d78e5c3b58f426168a4e0995318e6e88923931a44b659af8d",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_cn.json": "167c8454ad74b0bd0629c31e6bca9da596c3f41f3f02f9bf2e5c9064178afcb5",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_tw.json": "c36d88e44ed8d21eccc0407020c74fb37dcf85296903034f973d2993a1b86442"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/en_us.json": "842bfefa4772849065cb1be655c9ae5c59dd535a3ce128717d1a2afc60370ace",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_cn.json": "c4634cf01f6ec93006498bd66c71f0e4166ea1bbf8ecabea91c4708332af4e18",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_tw.json": "024ed0d122d9112f6f8579b56648fa9cbfabc43b1961835ab132fdbd64262af3"
       }
     },
     "tools/gen_cutting.py": {
@@ -2484,8 +2484,8 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/oyster_sauce_s.png": "525f03f40ae0ae6aa6c3471c2868e20d0ff2b94bfc8deb3ff241590f50d2e8d5",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/rolling_pin_n.png": "3fff30e9c4a3e1012b5ef9c34541bc7cf7ad9cba3a987576a8c6796719410ba1",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/rolling_pin_s.png": "491bb6f5e02718f7748a888c55ba35e32d02aa489111244581e768ef71e5faff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste_n.png": "f411daf235058407ff2c31f627296274988ba4c39427e86c0f58131235a487d2",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste_s.png": "61a74ec40e992321019b6d3d3b3be8e9da676382b7076686b41b573245f39fbd",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste_n.png": "0acf54e241e33d252735ed2e1b74b714966032e0b25fe4610245f1cb3d22ffd5",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste_s.png": "6af65081eacedf67cd9fa6022af59ad4b757c6aa766b35ebdf96ed09b20cbe1b",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soymilk_bucket_n.png": "4ade96faddbc41f3b0d1b71ac74d2d505e6b781a8f33c6ac8dd53d927d86be9c",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soymilk_bucket_s.png": "e2c4f8b9c56bd7b0020cf7863fe3b398f38186a8c8dc8c6c181bf6e55d6b104e",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/three_fresh_soup_bucket_n.png": "663c53158c90083b02b18b67eba9a576f619523a2ba2596b1dc99d26d869642e",
@@ -2750,6 +2750,18 @@
         "common/src/main/resources/data/toughasnails/tags/item/thirst/2_thirst_drinks.json": "d06d281babf756fa0b7e27dd6f09b370d21ccc5e0ce16bf2d1056e93296f9ed6",
         "common/src/main/resources/data/toughasnails/tags/item/thirst/3_thirst_drinks.json": "fe5f29f9ac243dbccf2c35c061d7c4490a61d443ad1c0448593322ece3da8b6b",
         "common/src/main/resources/data/toughasnails/tags/item/thirst/6_thirst_drinks.json": "d51977bd149646e0a3180cc32c72bbb36587e3f2adfa5a1c4d818eddb248959e"
+      }
+    },
+    "tools/gen_batch4_art.py": {
+      "files": {
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork.png": "fdabf20a79fd78bc6e65e65f6395844b749d2a71dd8b6f449c29088c00fbdc16",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_sweet_potato_skin.png": "afea0a67338f1362ba1f259834b57eb301173953f5a32208c79db2db6b168265",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_wide_noodles.png": "32dae5e7f2cf143a3a42bd5f68b1065deb00aa8fcc8fd223c2081f1c0d1bc11b",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork.png": "a506658bd4619625e8fcedec828a48eb1448329dee479ab3764fccad94b1da43",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork.png": "60966d78b1f0e4ec71e363f2d67676a6f65b5b304c0a1886500617872ec39ed1",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste.png": "12e7cc61308e8617d516d645ed8e9038d7215e535c5e67ca3772eb1ad3cfc1d6",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sweet_potato_skin.png": "9da8f26de281b93f3ed9fb4efca9d7f2c472259545cdae2115b71b7fea6f8290",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/wide_noodles.png": "aabc6801ca5550a86576e1a681802bbecfe2a0c423f98083c4750b20473ee1ff"
       }
     }
   },

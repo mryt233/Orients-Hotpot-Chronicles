@@ -2,6 +2,9 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import net.minecraft.core.Direction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 // mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名与结构不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
@@ -21,6 +24,8 @@ import net.minecraft.core.BlockPos;
 // mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
 public class CuttingBoardBlockEntity extends SyncedBlockEntity {
     private ItemStack item = ItemStack.EMPTY;
+    private ItemStack storedKnife = ItemStack.EMPTY;
+    private boolean detaching;
     /**
      * 一刀一刀切的东西已经切了几刀。
      * mryt233 改（2026-11-07）：以前「切了几刀」和「捣了几下」共用一个计数器，折耳根这类既能切又能捣的
@@ -33,11 +38,62 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
     private Direction itemFacing = Direction.SOUTH;
 
     public CuttingBoardBlockEntity(BlockPos pos, BlockState state) {
-        super(HotPotContent.CUTTING_BOARD_BE, pos, state);
+        this(HotPotContent.CUTTING_BOARD_BE, pos, state);
+    }
+
+    CuttingBoardBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public ItemStack item() {
         return item;
+    }
+
+    public ItemStack storedKnife() {
+        return storedKnife;
+    }
+
+    static boolean acceptsStoredKnife(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() == HotPotContent.KITCHEN_KNIFE;
+    }
+
+    boolean insertKnife(ItemStack held) {
+        if (detaching || isRemoved() || !storedKnife.isEmpty() || !acceptsStoredKnife(held)) return false;
+        storedKnife = held.split(1);
+        sync();
+        return true;
+    }
+
+    boolean releasePart(boolean knife, Predicate<ItemStack> deliver, Consumer<ItemStack> retain) {
+        ItemStack taken = knife ? storedKnife : item;
+        if (detaching || isRemoved() || taken.isEmpty()) return false;
+        int oldCuts = cuts, oldPounds = pounds;
+        Direction oldFacing = itemFacing;
+        if (knife) storedKnife = ItemStack.EMPTY;
+        else { item = ItemStack.EMPTY; cuts = pounds = 0; }
+        boolean accepted = false;
+        try {
+            accepted = deliver.test(taken.copy());
+            return accepted;
+        } finally {
+            // 交付事件可能重入，甚至替换整块砧板；拒绝时不能覆盖新物品或回填已拆走的板。
+            if (!accepted) {
+                if (detaching || isRemoved() || !(knife ? storedKnife : item).isEmpty()) retain.accept(taken);
+                else if (knife) storedKnife = taken;
+                else { item = taken; cuts = oldCuts; pounds = oldPounds; itemFacing = oldFacing; }
+            }
+            if (!detaching && !isRemoved()) sync();
+        }
+    }
+
+    void removeContents(Consumer<ItemStack> deliver) {
+        if (detaching) return;
+        detaching = true;
+        ItemStack food = item, knife = storedKnife;
+        item = storedKnife = ItemStack.EMPTY;
+        cuts = pounds = 0;
+        try { if (!food.isEmpty()) deliver.accept(food); }
+        finally { if (!knife.isEmpty()) deliver.accept(knife); }
     }
 
     /**
@@ -102,6 +158,7 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
         super.saveAdditional(nbt, registries);
         BeIo.write(nbt, registries, w -> {
             w.putItem("Item", item);
+            w.putItem("StoredKnife", storedKnife);
             // 板空了也要写点东西：原版客户端收到空的方块实体数据会直接跳过，板上的东西就一直画着
             // （用户报：捣完丸子、切完肉卷，板上的东西都不消失——凡是把板拿空的都这样；修复）
             w.putInt("Cuts", cuts);
@@ -116,6 +173,16 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
         super.loadAdditional(nbt, registries);
         BeIo.read(nbt, registries, r -> {
             item = r.getItem("Item");
+            if (!r.has("StoredKnife")) storedKnife = ItemStack.EMPTY;
+            else {
+                try {
+                    ItemStack incoming = r.getItem("StoredKnife");
+                    if (incoming.getCount() == 1 && acceptsStoredKnife(incoming)) storedKnife = incoming;
+                    else HotPot.LOGGER.warn("[hotpot] Invalid StoredKnife at {}; slot left unchanged", worldPosition);
+                } catch (RuntimeException error) {
+                    HotPot.LOGGER.warn("[hotpot] Unreadable StoredKnife at {}; slot left unchanged", worldPosition);
+                }
+            }
             cuts = r.getInt("Cuts", 0);
             pounds = r.getInt("Pounds", 0);   // mryt233 改（2026-11-07）：老存档没有这个键，按 0 读
             Direction f = Direction.byName(r.getString("ItemFacing", ""));

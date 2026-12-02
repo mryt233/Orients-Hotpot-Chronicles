@@ -122,3 +122,8 @@ Each dip spends 1 charge out of 9 before returning an **empty bowl**.
 ## Compatible scallions & cilantro restocking {#l1-refill}{{since:0.4.0-beta}}
 
 If a datapack or compatible mod adds equivalent scallions/onions or cilantro to the common tags, they can be loaded into restocking slots just like native Scallions and Cilantro. Exact ingredient matches still take priority — for example, wheat still refills MSG.
+
+
+**0.4.1-beta**
+
+- An invalid dipping sauce turns into an empty bowl only in its actual inventory slot, without overwriting a hotbar slot when held in the offhand.

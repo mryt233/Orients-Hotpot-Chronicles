@@ -581,8 +581,8 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
     }
 
     private static final String[] POT_DATA_KEYS = {"Soup", "SoupB", "SoupC", "SoupD", "Base", "BaseB", "BaseC", "BaseD",
-        "Spicy", "SpicyB", "SpicyC", "SpicyD",
-        "Doneness", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
+        "Spicy", "SpicyB", "SpicyC", "SpicyD",   // mryt233 改（2026-11-05）：每边辣度档位也由 pot_contents 打包（r136a）
+        "Doneness", "DonenessFraction", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
 
     public boolean hasPotContents() {
         return HotPotPack.hasPotContents(this);

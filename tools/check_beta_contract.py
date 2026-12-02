@@ -11,12 +11,20 @@ import subprocess
 import sys
 import zipfile
 
-from check_final_jar import registered_ids
+from functools import lru_cache
+
 from pixkit.paths import MOD, MODID, SOURCE_RES
 from project_env import jdk21
 
-BASELINE_REF = "refs/tags/v0.3.2-alpha"
-BASELINE_JAR = MOD / f"build/libs/lastest/per/1.21.1/0.3.2-alpha/{MODID}-1.21.1-neoforge-0.3.2-alpha.jar"
+ARCHIVE = MOD / "build/libs/lastest/per/1.21.1"
+# 终包散列而非文件名证明身份；源码登记与该版本发布提交配对。
+RELEASES = {
+    ("0.3.2-alpha", "neoforge"): ("73635a687d88ddee060cc027a2698501ab00ff9e5c66f0eb5b0c2e756e950d51", 253),
+    ("0.4.0-beta", "fabric"): ("b41ce6d9c3065b7260c5346b81401ec05fc5d13def1ee12ae46fa24134a608a9", 273),
+    ("0.4.0-beta", "neoforge"): ("204f38ca96079695b1cc61ad020f1e00e7c2f288714e0046cbcd90eab362b5dd", 273),
+}
+COMMITS = {"0.3.2-alpha": "b768e48078f97807b5ca3f371d54a6120be801bb",
+           "0.4.0-beta": "f8e03ea21c236aa5260c7ecb4d9921b10e0997f0"}
 PACKAGE = "cn.blockforge.generated.orientshotpotchronicles.hotpot"
 JAVA = "common/src/main/java/" + PACKAGE.replace(".", "/")
 # 检查对外公开的扩展接口及其签名会直接涉及的类型，不把内部所有 public 方法当成 API 承诺。
@@ -24,10 +32,12 @@ API = (
     "api.HotpotScreens", "HotPotHooks", "HotPotHooks$BlockUse", "HotPotHooks$ChopsticksUse",
     "HotPotHooks$OffhandFood", "HotPotHooks$EatListener", "HotPotHeat", "HotPotHeat$HeatSource",
     "HotPotFuel", "SoupBase", "SoupDef", "SoupDef$Builder", "Soups", "SeasoningDef", "SeasoningDef$Builder", "Seasonings",
-    "HeldFood", "SauceContents", "TableMaterials", "PotBoilingRecipe", "StoneMillRecipe", "PoundingRecipe", "WoodenVatRecipe",
+    "HeldFood", "SauceContents", "TableMaterials", "TableMaterialData", "TableMaterials$Preset", "TableMaterials$Slot",
+    "RackRules", "RackRuleDef", "PotBoilingRecipe", "StoneMillRecipe", "PoundingRecipe", "WoodenVatRecipe",
 )
-STABLE_REGISTRATION = ("HotPotContent", "HotPotMaterial", "DrinkKind", "ApronRecolorRecipe", "SoupBucketRecipe")
-CODECS = ("HeldFood", "SauceContents", "TableMaterials")
+STABLE_REGISTRATION = ("HotPotContent", "HotPotMaterial", "DrinkKind", "ApronRecolorRecipe", "SoupBucketRecipe",
+                       "HotPotRecipes", "ConditionalCraftingRecipe", "SoupBase", "PlateSize")
+CODECS = ("HeldFood", "SauceContents", "TableMaterialData")
 # 直接登记的 id；按源码归属检查，无需实例化方块或读取游戏存档。
 REGISTRATION = re.compile(r'\.(blocks|items|blockEntities|components|entityTypes|menus|recipeTypes|recipeSerializers)\(\)\s*\.register\(\s*HotPot\.id\("([^"\n]+)"\)')
 
@@ -59,61 +69,136 @@ def api_signatures(classpath: str, candidates: list[str]) -> dict[str, set[str]]
     return parsed
 
 
-def check(jar_path: Path, ref=BASELINE_REF) -> dict:
-    with zipfile.ZipFile(jar_path) as jar:
-        paths = {p for p in jar.namelist() if not p.endswith("/")}
-        old_recipes = {p: json.loads(jar.read(p)).get("type") for p in paths
-                       if p.startswith(f"data/{MODID}/recipe/") and p.endswith(".json")}
-    roots = (SOURCE_RES, MOD / "neoforge/src/main/resources")
-    current = {p.relative_to(root).as_posix(): p for root in roots for p in root.rglob("*") if p.is_file()}
-    frozen_paths = {
-        "data": {p for p in paths if p.startswith("data/") and p.endswith(".json")},
-        "blockstates": {p for p in paths if p.startswith(f"assets/{MODID}/blockstates/") and p.endswith(".json")},
-        "item_models": {p for p in paths if p.startswith(f"assets/{MODID}/models/item/") and p.endswith(".json")},
-    }
-    missing_paths = sorted(set().union(*frozen_paths.values()) - current.keys())
-    changed_recipe_types = sorted(p for p, kind in old_recipes.items() if p in current
-                                  and json.loads(current[p].read_text(encoding="utf-8")).get("type") != kind)
-    source_immutable = [JAVA + "/" + n + ".java" for n in (*STABLE_REGISTRATION, *CODECS)] + ["content/materials.json"]
-    changed_registration_inputs = [p for p in source_immutable
-                                   if git_show(ref, p) != (MOD/p).read_text(encoding="utf-8")]
-    classes = [MOD / f"{module}/build/classes/java/main" for module in ("common", "neoforge")]
+def resource_kind(path):
+    if path.endswith(".json"):
+        for name, prefix in (("data", "data/"), ("blockstates", f"assets/{MODID}/blockstates/"),
+                             ("item_models", f"assets/{MODID}/models/item/")):
+            if path.startswith(prefix):
+                return name
+    return None
+
+
+def resource_check(jar, current):
+    frozen = {p for p in jar.namelist() if resource_kind(p)}
+    recipes = sorted(p for p in frozen if p.startswith(f"data/{MODID}/recipe/"))
+    types, conditions = [], []
+    for p in recipes:
+        if p not in current:
+            continue
+        old, new = json.loads(jar.read(p)), json.loads(current[p].read_bytes())
+        if old["type"] != new.get("type"):
+            types.append(p)
+        for key in ("fabric:load_conditions", "neoforge:conditions"):
+            if key in old and old[key] != new.get(key):
+                conditions.append(p + ":" + key)
+    missing = sorted(frozen - current.keys())
+    return {"baseline_paths": {k: sum(resource_kind(p) == k for p in frozen) for k in ("data", "blockstates", "item_models")},
+            "baseline_recipes": len(recipes), "missing_paths": missing, "changed_recipe_types": types,
+            "changed_load_conditions": conditions, "pass": not (missing or types or conditions)}
+
+
+def registration_inputs(cls, text):
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
+    regs = set(REGISTRATION.findall(text))
+    if cls == "HotPotContent":
+        for helper, first, second in re.findall(r'(foodItem|registerBlockItem|registerCropBlock|registerWildCrop)\(\s*registration\s*,\s*"(\w+)"(?:\s*,\s*"(\w+)")?', text):
+            regs.add((helper, first))
+            if second:
+                regs.add((helper + ":block", second))
+        for name, pattern in (("POT_ORDER", r'HotPotMaterial\.(\w+)'), ("TABLE_WOODS", r'"(\w+)"'),
+                              ("STONE_TABLES", r'\{\s*"(\w+)"'), ("PLATE_MATERIALS", r'PlateMaterial\(\s*"(\w+)"')):
+            expr = re.search(r'\b' + name + r'\s*=\s*([^;]+);', text)
+            if expr:
+                regs.update((name, item) for item in re.findall(pattern, expr[1]))
+    if cls in ("HotPotMaterial", "DrinkKind", "PlateSize", "SoupBase"):
+        regs.update((cls + ":" + name, item) for name, args in re.findall(r'^\s*([A-Z_]+)\s*\((.*?)(?:\),|\);)', text, re.M | re.S)
+                    for item in re.findall(r'"([\w.]+)"', args))
+    return regs
+
+
+def codec_inputs(cls, text):
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
+    if cls == "HotPotContent":
+        declarations = re.findall(r'components\(\)\.register\(\s*HotPot\.id\("(\w+)"\),([^;]+);', text)
+    else:
+        declarations = re.findall(r'\b(?:StreamCodec|Codec)\s*<[^;]+?>\s+(\w+)\s*=\s*([^;]+);', text)
+    return {(cls + "." + name, re.sub(r'\s+', '', expr)) for name, expr in declarations}
+
+
+@lru_cache
+def source_contracts(ref=None):
+    def read(path):
+        return git_show(ref, path) if ref else (MOD / path).read_text(encoding="utf-8")
+    regs, codecs = set(), set()
+    for cls in dict.fromkeys((*STABLE_REGISTRATION, *CODECS)):
+        text = read(JAVA + "/" + cls + ".java")
+        regs.update(registration_inputs(cls, text))
+        if cls == "HotPotContent" or cls in CODECS:
+            codecs.update(codec_inputs(cls, text))
+    for kind, rows in json.loads(read("content/materials.json")).items():
+        if isinstance(rows, list):
+            regs.update((kind, row["id"]) for row in rows)
+    return regs, codecs
+
+
+@lru_cache
+def fabric_names():
+    data = json.loads(Path(__file__).with_name("contract_names_1_21_1.json").read_text(encoding="utf-8"))["names"]
+    return {**data, **{k.replace("/", "."): v.replace("/", ".") for k, v in data.items()}}
+
+
+FABRIC_SYMBOL = re.compile(r'net(?:[./])minecraft[./]class_\d+(?:\$class_\d+)*|\b(?:method|field)_\d+\b')
+
+
+def check(jar_path, ref=None):
+    digest = hashlib.sha256(jar_path.read_bytes()).hexdigest()
+    release = next((key for key, (sha, _) in RELEASES.items() if sha == digest), None)
+    if release is None:
+        raise ValueError(f"未登记的基线 SHA-256：{jar_path.name} {digest}")
+    version, side = release
+    commit = COMMITS[version]
+    revision = subprocess.check_output(["git", "rev-parse", f"{ref or 'refs/tags/v' + version}^{{commit}}"], cwd=MOD, text=True).strip()
+    if commit != revision:
+        raise ValueError(f"{version} 基线源码与精确终包不匹配")
+    roots = (SOURCE_RES, MOD / f"{side}/src/main/resources")
+    current = {p.relative_to(root).as_posix(): p for root in roots for p in root.rglob("*.json")}
     candidates = [PACKAGE + "." + name for name in API] + [PACKAGE.rsplit(".", 1)[0] + ".compat.HotPotCompat"]
-    supported = [name for name in candidates if name.replace(".", "/") + ".class" in paths]
-    if not supported or not all(folder.is_dir() for folder in classes):
-        raise ValueError("找不到正式版公开类或当前模块编译结果；先离线编译。")
+    with zipfile.ZipFile(jar_path) as jar:
+        result = resource_check(jar, current)
+        paths = set(jar.namelist())
+        supported = [name for name in candidates if name.replace(".", "/") + ".class" in paths]
+    if result["baseline_recipes"] != RELEASES[release][1] or not supported:
+        raise ValueError(f"{version}/{side} 未读齐冻结契约")
     old_api = api_signatures(str(jar_path), supported)
-    new_api = api_signatures(os.pathsep.join(map(str, classes)), supported)
-    missing_api = {name: sorted(old_api[name] - new_api.get(name,set())) for name in old_api
-                   if old_api[name] - new_api.get(name,set())}
     if set(old_api) != set(supported):
         raise ValueError("没有读齐正式版的公开类声明")
-    old_regs, new_regs = set(), set()
-    for cls in (*STABLE_REGISTRATION, "HotPotRecipes"):
-        path = JAVA + "/" + cls + ".java"
-        old_regs.update(REGISTRATION.findall(git_show(ref,path)))
-        new_regs.update(REGISTRATION.findall((MOD/path).read_text(encoding="utf-8")))
-    missing_registry = sorted(old_regs-new_regs)
-    registry = registered_ids()
-    counts = {kind: sorted(name for group,name in old_regs if kind==group)
-              for kind in ("blockEntities", "components", "menus", "entityTypes", "recipeTypes", "recipeSerializers")}
-    return {
-        "baseline_commit": subprocess.check_output(["git","rev-parse",f"{ref}^{{commit}}"],cwd=MOD,text=True).strip(),
-        "baseline_sha256": hashlib.sha256(jar_path.read_bytes()).hexdigest(),
-        "baseline_paths": {k:len(v) for k,v in frozen_paths.items()}, "baseline_recipes": len(old_recipes),
-        "source_item_block_candidates": {k:len(v) for k,v in registry.items()}, "baseline_registry_ids": counts,
-        "public_api_classes": len(old_api), "public_api_declarations": sum(len(v)-1 for v in old_api.values()),
-        "missing_paths": missing_paths, "changed_recipe_types": changed_recipe_types, "missing_registry_ids": missing_registry,
-        "changed_registration_or_codec_sources": changed_registration_inputs, "missing_api": missing_api,
-        "pass": not any((missing_paths, changed_recipe_types, missing_registry, changed_registration_inputs, missing_api)),
-    }
+    if side == "fabric":
+        names = fabric_names()
+        old_api = {cls: {FABRIC_SYMBOL.sub(lambda m: names[m[0]], s) for s in values} for cls, values in old_api.items()}
+    classes = [MOD / f"{module}/build/classes/java/main" for module in (side, "common")]
+    if not all(folder.is_dir() for folder in classes):
+        raise ValueError("缺少当前编译类；先离线编译。")
+    new_api = api_signatures(os.pathsep.join(map(str, classes)), supported)
+    missing_api = {k: sorted(v - new_api.get(k, set())) for k, v in old_api.items() if v - new_api.get(k, set())}
+    old_regs, old_codecs = source_contracts(commit)
+    regs, codecs = source_contracts()
+    missing_registry = sorted(old_regs - regs)
+    changed_codecs = sorted(k for k, _ in old_codecs - codecs)
+    return {**result, "version": version, "loader": side, "baseline_commit": commit, "baseline_sha256": digest,
+            "public_api_classes": len(old_api), "public_api_declarations": sum(len(v)-1 for v in old_api.values()),
+            "missing_registry_ids": missing_registry, "changed_codec_inputs": changed_codecs, "missing_api": missing_api,
+            "pass": result["pass"] and not any((missing_api, missing_registry, changed_codecs))}
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("baseline", type=Path, nargs="?", default=BASELINE_JAR)
-    cli.add_argument("--ref", default=BASELINE_REF)
+    cli.add_argument("baseline", type=Path, nargs="?", help="仅核对指定的已登记发行包，默认检查全部三份")
+    cli.add_argument("--ref", help="与指定包配对的发布提交或标签")
     args = cli.parse_args()
-    result = check(args.baseline, args.ref)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    sys.exit(0 if result["pass"] else 1)
+    if args.ref and not args.baseline:
+        cli.error("--ref 只用于显式指定的一份发行包")
+    targets = [args.baseline] if args.baseline else [ARCHIVE / v / f"{MODID}-1.21.1-{s}-{v}.jar" for v, s in RELEASES]
+    reports = [check(p, args.ref) for p in targets]
+    ok = all(r["pass"] for r in reports)
+    print(json.dumps({"baselines": reports, "pass": ok}, ensure_ascii=False, indent=2))
+    sys.exit(0 if ok else 1)

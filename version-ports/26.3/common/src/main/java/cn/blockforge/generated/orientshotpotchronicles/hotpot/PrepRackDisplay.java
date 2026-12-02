@@ -41,6 +41,44 @@ public final class PrepRackDisplay {
         return new Shelf(shown, scale, height, step, stagger);
     }
 
+    /** 普通单位立方体在架板上的缩略排布，最后一排只有一件时居中。 */
+    public record CubeGrid(int count, double scale) {
+        public double x(int i) {
+            int columns = Math.min(2, count - i / 2 * 2);
+            return (i % 2 - (columns - 1) * .5) * (scale + GAP);
+        }
+        public double z(int i) { return (i / 2 - ((count + 1) / 2 - 1) * .5) * (scale + GAP); }
+    }
+
+    public static CubeGrid cubeGrid(PrepRackGeometry.Cell cell, int count, int budget, double target) {
+        int n = Math.max(1, Math.min(4, Math.min(count, budget)));
+        int cols = Math.min(2, n), rows = (n + 1) / 2;
+        double scale = Math.min(target, Math.min(2 * (cell.halfHeight() - GAP), Math.min(
+            (2 * (cell.halfWidth() - GAP) - (cols - 1) * GAP) / cols,
+            (2 * (cell.halfDepth() - GAP) - (rows - 1) * GAP) / rows)));
+        return new CubeGrid(n, scale);
+    }
+
+    public static boolean autoCube(PrepRackBlock.Kind kind, boolean blockItem, boolean unitCube, RackRuleDef.Layout explicit) {
+        return kind != PrepRackBlock.Kind.HANGING && blockItem && unitCube && explicit == null;
+    }
+
+    /** 返回单位立方体指定面上的角编号；形似立方体但只有外包框相同的模型不能多显。 */
+    public static int faceCorner(net.minecraft.core.Direction face, double x, double y, double z) {
+        int a = axisEnd(x), b = axisEnd(y), c = axisEnd(z);
+        if (a < 0 || b < 0 || c < 0) return -1;
+        return switch (face) {
+            case DOWN -> b == 0 ? a * 2 + c : -1;
+            case UP -> b == 1 ? a * 2 + c : -1;
+            case WEST -> a == 0 ? b * 2 + c : -1;
+            case EAST -> a == 1 ? b * 2 + c : -1;
+            case NORTH -> c == 0 ? a * 2 + b : -1;
+            case SOUTH -> c == 1 ? a * 2 + b : -1;
+        };
+    }
+
+    private static int axisEnd(double v) { return Math.abs(v) < 1e-6 ? 0 : Math.abs(v-1) < 1e-6 ? 1 : -1; }
+
     public static double hungScale(PrepRackGeometry.Cell cell, Hanger hanger, double depth, double target) {
         return Math.min(target, Math.min((cell.halfWidth() - GAP) / Math.max(.01, hanger.halfWidth()),
             Math.min((2 * cell.halfHeight() - GAP) / Math.max(.02, hanger.height()), 2 * (cell.halfDepth() - GAP) / depth)));

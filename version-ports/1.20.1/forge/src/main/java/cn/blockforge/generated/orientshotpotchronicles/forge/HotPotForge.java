@@ -14,6 +14,10 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraft.server.level.ServerLevel;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -52,14 +56,22 @@ public final class HotPotForge {
         if (FMLEnvironment.dist.isClient()) {
             new ForgeClient(modBus);
         }
-        // mryt233 改：保护模组可先禁止方块交互；不截获非材质物品。
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerInteractEvent.RightClickBlock event) -> {
-            if (event.isCanceled() || event.getUseBlock() == Event.Result.DENY) return;
-            var result = PrepRackBlock.onSneakUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
-            // mryt233 改：已被保护规则拒绝的容器交互不交给龙头。
-            if (result == InteractionResult.PASS && event.getUseItem() != Event.Result.DENY) {
-                result = KaleidoscopeTavernCompat.onUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent event) -> {
+            if (!event.isCanceled() && event.getState().getBlock() instanceof CuttingBoardBlock
+                && event.getLevel() instanceof ServerLevel level
+                && HotPotBreaking.redirect(level, event.getPlayer(), event.getPos(), event.getState(), level.getBlockEntity(event.getPos()))) {
+                event.setCanceled(true);
             }
+        });
+        // mryt233 改：两种拒绝都须在架体换材、插刀或取饮的副作用之前判定。
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerInteractEvent.RightClickBlock event) -> {
+            var result = protectedUse(event.isCanceled(), event.getUseBlock(), event.getUseItem(), () -> {
+                var knife = CuttingBoardBlock.onSneakKnifeUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+                if (knife != InteractionResult.PASS) return knife;
+                var rack = PrepRackBlock.onSneakUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+                return rack != InteractionResult.PASS ? rack
+                    : KaleidoscopeTavernCompat.onUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+            });
             if (result != InteractionResult.PASS) {
                 event.setCancellationResult(result);
                 event.setCanceled(true);
@@ -85,6 +97,11 @@ public final class HotPotForge {
                     HotpotContentModule.HOST.reload();
                 }
             }));
+    }
+
+    static InteractionResult protectedUse(boolean canceled, Event.Result block, Event.Result item,
+                                          java.util.function.Supplier<InteractionResult> use) {
+        return canceled || block == Event.Result.DENY || item == Event.Result.DENY ? InteractionResult.PASS : use.get();
     }
 
     static void clientHooks(ClientHooks hooks) {

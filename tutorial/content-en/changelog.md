@@ -2,7 +2,7 @@
 <!-- mryt233 改，2026-10-30：补齐 #30–#71 正式版记录；r130 单列开发版。 -->
 # Changelog
 
-This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide follows packaged 0.4.0-beta.**
+This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide covers 0.4.1-beta.**
 
 :::tip
 **Maintenance note (players can skip this):** every game change gets a numbered entry in the unreleased section of `docs/移植同步清单.md`. The `<!--清单#N-->` markers in `preview.md` link to those entries. `python tools/build_tutorial.py` checks for omissions. At release time, move the preview into the release history and start a new preview.
@@ -11,7 +11,37 @@ This page is updated with each release, **newest first**. The Development Previe
 <!-- mryt233 改，2026-11-29：0.4.0-beta 收口，清单 #186～#202 并入 0.4.0-beta，再开一段空的预览。 -->
 ## Development Preview {{dev}} {#unreleased}
 
-(None yet — development changes after 0.4.0-beta will be listed here.)
+No new development preview yet.
+
+## 0.4.1-beta{{since:0.4.1-beta}} {#v041}
+
+{{icons:raw_crispy_pork,crispy_pork,boiled_crispy_pork,wide_noodles,cooked_wide_noodles,sesame_paste,sweet_potato_skin,cooked_sweet_potato_skin}} <!--清单#227-->
+
+- All six soup bowl icons (Clear, Rich Stock, Mushroom, Spicy Red, Tomato, and Three Delicacies) are shifted up 3 px inside their guide icon frames; in-hand and placed positions in-game are unchanged. <!--清单#226-->
+- Tomato and Three Delicacies Hotpot Bases keep their silhouette, three-sided volume, and garnish flecks with clearer icon shading; pot broth surfaces are unchanged. <!--清单#225-->
+- Unripe fruiting orange leaves brighten only the fruit's transition tones and slightly darken adjacent leaf pixels without altering leaf gaps or canopy shape. <!--清单#224-->
+- Sneak and right-click the cutting board's upper-right wooden edge (your right-hand rear side) holding this mod's Iron Kitchen Knife to plant one knife beside ingredients. With both hands empty, sneak and right-click the handle (or anywhere on the board when empty of food) to retrieve the exact knife. Plain knife slicing and empty-hand food pickup stay unchanged, and storing or taking the knife preserves cutting and pounding progress. <!--清单#223-->
+
+- Soybean and garlic paste icons are shifted up 1 px (centered); the guide shows actual model renders for low/tall tables and the empty vat. <!--清单#222-->
+- Scalding happens only when actually taking cooked food bare-handed from a heated broth compartment (1 damage and a shared 20-tick cooldown by default). Simple Mode and disabling penalties prevent scalds; wearing a cloth apron or using chopsticks avoids them too. Only actually losing health unlocks Too Hot to Handle. <!--清单#221-->
+- Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single. <!--清单#220-->
+- Auto-overflow on full slots is enabled by default; turning it off places strictly into the targeted slot and keeps the item in hand if it cannot fit. <!--清单#219-->
+- Shelves follow Data Pack Rules by default, or a Server Override target of 1–64 per slot (default 12), never exceeding the item's stack limit. Hooks keep their hanging rules; lowering capacity never deletes existing items. <!--清单#218-->
+- Plant protein drink removes nausea and grants no timed buff; it no longer shows settings for invalid duration or level controls. <!--清单#217-->
+- Long cook times are no longer capped at 1,000 ticks, and accumulated cooking progress is preserved when heat changes. <!--清单#216-->
+- Custom fuels burn for their configured duration; shortening burn time no longer downgrades coal-tier heat to wood-tier. <!--清单#215-->
+- Disabling table and rack material swaps prevents installing new materials while preserving existing ones, and removable materials can still be taken back by sneaking empty-handed. <!--清单#214-->
+- When the host saves balance settings, LAN guests receive the update; particles and display limits stay local. <!--清单#213-->
+- Desktop prep rack lighting no longer reads the table beneath it; selection outline and collision still hug the tabletop height. <!--清单#212-->
+- Rack and Tavern tap interactions respect NeoForge block and item use denials. <!--清单#211-->
+- Packing a standalone pot delivers the packed pot item and triggers the Pot to Go advancement only after the block is successfully removed from the world. <!--清单#210-->
+- When an admin disables minigames, active games end without consuming food or scoring/paying out, and each player receives the end notice only once. <!--清单#209-->
+- Each invitation can be answered only once, and stale invites or leaving an old room will not affect a new game. <!--清单#208-->
+- Minigames only allow actions from online players who are still in the same dimension, within reach of the pot, and permitted to interact with it. <!--清单#207-->
+- Retired plain water in old wooden vats no longer blocks soymilk buckets or the Stone Mill; existing soymilk, press lids, finished tofu, and unknown extra data are preserved. <!--清单#206-->
+- Upgrading legacy preset tables preserves stack counts, custom names, and other components before writing the non-removable legacy material. <!--清单#205-->
+- After leaving a singleplayer world, adjusting particles from the title screen no longer resets broth speeds or worldgen settings to defaults. <!--清单#204-->
+- An invalid dipping sauce turns into an empty bowl only in its actual inventory slot, without overwriting a hotbar slot when held in the offhand. <!--清单#203-->
 
 ## 0.4.0-beta{{since:0.4.0-beta}} {#v040}
 

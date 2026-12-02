@@ -1,6 +1,9 @@
 package cn.blockforge.generated.orientshotpotchronicles.mixin;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotContent;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -28,10 +31,9 @@ abstract class ClientPlayerInteractionManagerMixin {
             && StoveBlock.aimsAtPot(client.level.getBlockState(pos.below()), pos.below(), client.player);
         // 灶上的锅只挖锅；盘子格只挖准星对着的那个盘子：都不能先把整格预测成空气
         if (topOverPot || StoveBlock.aimsAtPot(state, pos, client.player)
-            || state.is(cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotContent.PLATE_HOLDER)
-            || (client.level.getBlockEntity(pos) instanceof cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlockEntity board
-                && !board.item().isEmpty()
-                && cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock.aimsAtItem(pos, client.player))) {
+            || state.is(HotPotContent.PLATE_HOLDER)
+            || (client.level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board
+                && CuttingBoardBlock.aimsAtContents(pos, client.player, board))) {
             cir.setReturnValue(false);
         }
     }

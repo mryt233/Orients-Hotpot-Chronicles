@@ -183,13 +183,12 @@ public class HotPotBlock extends Block implements EntityBlock {
         if (player.isShiftKeyDown()) {
             if (!world.isClientSide()) {
                 ItemStack pot = be.toPotItem(material);
-                HotPotCriterion.fire(player, "carry_pot");
-                world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                if (!player.getInventory().add(pot)) {
-                    player.drop(pot, false);
-                }
-                world.playSound((Player) null, pos, SoundEvents.ANVIL_LAND,
-                    SoundSource.BLOCKS, 0.25F, 0.75F);
+                if (world.getBlockState(pos) != state || be.isRemoved() || world.getBlockEntity(pos) != be
+                    || !HotPotPack.removeAndDeliver(() -> world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3), () -> {
+                        if (!player.getInventory().add(pot)) player.drop(pot, false);
+                        HotPotCriterion.fire(player, "carry_pot");
+                    })) return InteractionResult.FAIL;
+                world.playSound((Player) null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.25F, 0.75F);
             }
             return Use.blockEmpty(UseOutcome.SUCCESS, world.isClientSide());
         }
@@ -197,7 +196,7 @@ public class HotPotBlock extends Block implements EntityBlock {
         if (world.isClientSide()) {
             HotPotInteraction.clientChopsticksAim.accept(be, bigCell);   // 空手也捞看到的那样（2026-10-26）
         }
-        if (!world.isClientSide() && !be.collectShown(player, bigCell)) {
+        if (!world.isClientSide() && !HotPotFoodOps.collectShown(be, player, bigCell, HotPotScald::afterDelivery)) {
             player.sendOverlayMessage(be.statusText());
         }
         return Use.blockEmpty(UseOutcome.SUCCESS, world.isClientSide());

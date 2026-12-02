@@ -321,7 +321,7 @@ public final class HotPotCooking {
         return recipe != null && recipe.cookTicks().isPresent() ? recipe.cookTicks().get() : vanilla.getAsInt();
     }
 
-    /** 每 tick 熟度增量：燃料功率 × 汤底倍率折算到千分比。 */
+    /** 旧接口的整数刻增量估计；锅内实际累计还保留不足一个千分点的余数。 */
     public static int progressPerTick(int cookTicks, float power, float soupMul) {
         return Math.max(1, Math.round(FULL_DONE * Math.max(0.1F, power) * Math.max(0.1F, soupMul) / cookTicks));
     }

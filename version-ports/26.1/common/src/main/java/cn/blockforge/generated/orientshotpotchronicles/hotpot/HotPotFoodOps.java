@@ -127,6 +127,10 @@ final class HotPotFoodOps {
     }
 
     static boolean collectCookedSlot(HotPotBlockEntity be, Player player, int slot) {
+        return collectPortions(be, player, slot) > 0;
+    }
+
+    private static int collectPortions(HotPotBlockEntity be, Player player, int slot) {
         // mryt233 改（2026-11-05，r136a）：捞起来的是熟虾 / 热豆腐块，记一条对应的成就
         ItemStack taking = slot >= 0 && slot < SLOTS ? be.slots.ingredients().getItem(slot) : ItemStack.EMPTY;
         int delivered = be.transferCookedSlot(player, slot);
@@ -135,7 +139,7 @@ final class HotPotFoodOps {
             HotPotCookingRun.fireTakeCriteria(player, taking);
             be.finishCollection();
         }
-        return delivered > 0;
+        return delivered;
     }
 
     static boolean pickWithChopsticks(HotPotBlockEntity be, Player player, ItemStack chopsticks, int slot) {
@@ -184,15 +188,26 @@ final class HotPotFoodOps {
     }
 
     static boolean collectShown(HotPotBlockEntity be, Player player, int bigCell) {
+        return collectShown(be, player, bigCell, null);
+    }
+
+    static boolean collectShown(HotPotBlockEntity be, Player player, int bigCell,
+                                java.util.function.Consumer<Player> onHotDelivery) {
         int shown = be.shownIn(player, bigCell);
         if (shown >= 0) {
             if (!be.slots.cooked()[shown]) {
                 player.sendOverlayMessage(Component.translatable(key("msg.not_cooked_yet")));
                 return true;
             }
-            return be.collectCookedSlot(player, shown);
-        }
-        return be.collectCookedSlot(player, be.firstCookedSlotInCell(bigCell));
+        } else shown = be.firstCookedSlotInCell(bigCell);
+        if (onHotDelivery == null) return be.collectCookedSlot(player, shown);
+        int side = shown < 0 ? PotLayout.NONE : be.layout().sideOfSlot(shown);
+        // 发物可能把原本空着的快捷栏填上；在交付前记录实际操作手。
+        boolean hotBareHand = player.getMainHandItem().isEmpty() && side >= 0
+            && be.baseOfSide(side) != SoupIds.EMPTY && be.isHeated();
+        int delivered = collectPortions(be, player, shown);
+        if (hotBareHand && delivered > 0) onHotDelivery.accept(player);
+        return delivered > 0;
     }
 
     static int transferCookedSlot(HotPotBlockEntity be, Player player, int slot) {

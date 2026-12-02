@@ -96,10 +96,15 @@ public enum HotPotFuel {
         }
         HotPotFuel custom = customSource(stack);
         if (custom != null) {
-            return custom.defaultTicks;
+            return custom.defaultTicks();
         }
         Integer ticks = AbstractFurnaceBlockEntity.getFuel().get(stack.getItem());
         return ticks == null ? 0 : ticks;
+    }
+
+    static HotPotFuel gradeOf(ItemStack stack, int ticks) {
+        var registered = customSource(stack);
+        return registered != null ? registered : gradeForTicks(ticks);
     }
 
     /** 物品能否塞进灶膛当燃料。 */

@@ -110,17 +110,17 @@ public class DippingSauceItem extends Item implements TableItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel world,
-                              Entity entity, EquipmentSlot slot) {
-        // mryt233 改（26.1）：26.x 的 inventoryTick 只给 EquipmentSlot（不再给背包下标），
-        // 装备槽（副手）里的空蘸料直接换碗；背包里的那一份由 PlayerTick 的背包兜底处理。
-        if (contents(stack).bites() > 0) {
-            return;
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @org.jspecify.annotations.Nullable EquipmentSlot slot) {
+        if (entity instanceof Player player && contents(stack).bites() <= 0) emptyBowlInInventory(player.getInventory(), stack);
+    }
+
+    static void emptyBowlInInventory(net.minecraft.world.Container inventory, ItemStack stack) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i) == stack) {
+                inventory.setItem(i, new ItemStack(Items.BOWL));
+                return;
+            }
         }
-        if (!(entity instanceof Player player)) {
-            return;
-        }
-        player.setItemSlot(slot, new ItemStack(Items.BOWL));
     }
 
     /** mryt233 改（2026-11-04）：手里这碗要是空的（非法状态）就换成空碗。 */

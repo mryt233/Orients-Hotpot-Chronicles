@@ -79,9 +79,14 @@ public enum HotPotFuel {
         }
         HotPotFuel custom = customSource(stack);
         if (custom != null) {
-            return custom.defaultTicks;
+            return custom.defaultTicks();
         }
         return world == null ? 0 : world.fuelValues().burnDuration(stack);
+    }
+
+    static HotPotFuel gradeOf(ItemStack stack, int ticks) {
+        var registered = customSource(stack);
+        return registered != null ? registered : gradeForTicks(ticks);
     }
 
     /** 物品能否塞进灶膛当燃料。 */

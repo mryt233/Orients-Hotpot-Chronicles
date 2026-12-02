@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 作者：mryt233
  */
 public class WoodenVatBlockEntity extends SyncedBlockEntity {
+    private CompoundTag extraFields = new CompoundTag();
     private String fluid = "";
     private int fluidUses;
     private ItemStack input = ItemStack.EMPTY;
@@ -186,7 +187,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
 
     // mryt233 加：允许紧挨小石磨出料口时自动接取现磨豆浆，并在取走成品腾空木桶后触发石磨续灌。
     public boolean canReceiveSoymilk() {
-        return output.isEmpty() && input.isEmpty() && !hasLid && (fluid.isEmpty() || fluidUses <= 0);
+        return output.isEmpty() && input.isEmpty() && !hasLid && fluid.isEmpty();
     }
 
     public boolean receiveSoymilkFromMill(int millColor) {
@@ -377,7 +378,20 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
 
     @Override
     protected void saveAdditional(CompoundTag out) {
+        if (extraFields != null) out.merge(extraFields);
         super.saveAdditional(out);
+        writeVat(out);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        // 扩展存档字段不属于陈列同步协议，不发送给旁观客户端。
+        var out = new CompoundTag();
+        writeVat(out);
+        return out;
+    }
+
+    private void writeVat(CompoundTag out) {
         BeIo.write(out, writer -> {
             writer.putString("Fluid", fluid);
             writer.putInt("FluidUses", fluidUses);
@@ -393,9 +407,25 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
     @Override
     public void load(CompoundTag in) {
         super.load(in);
+        // 本桶不解释第三方扩展字段；引擎元数据与附件仍由各自的保存入口管理。
+        extraFields = new CompoundTag();
+        for (String key : in.getAllKeys()) {
+            switch (key) {
+                case "Fluid", "FluidUses", "Input", "Output", "HasLid", "Progress", "TotalTicks", "Color",
+                    "id", "x", "y", "z", "keepPacked", "components", "ForgeCaps", "ForgeData" -> { }
+                default -> extraFields.put(key, in.get(key).copy());
+            }
+        }
         BeIo.read(in, reader -> {
             fluid = reader.getString("Fluid", "");
-            fluidUses = Math.max(0, Math.min(1, reader.getInt("FluidUses", 0)));
+            fluidUses = reader.getInt("FluidUses", 0);
+            if (fluid.isEmpty() || WoodenVatRecipe.FLUID_SOYMILK.equals(fluid)) {
+                fluidUses = Math.max(0, Math.min(1, fluidUses));
+            }
+            if ("water".equals(fluid)) {
+                fluid = "";
+                fluidUses = 0;
+            }
             input = reader.getItem("Input");
             output = reader.getItem("Output");
             hasLid = reader.getBoolean("HasLid", false);

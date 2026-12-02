@@ -52,7 +52,8 @@ public class HotPotConfigScreen extends Screen {
 
     // ------------------------------------------------------------ 状态
     private final Screen parent;
-    private JsonObject edited;
+    private JsonObject edited, atOpen;
+    private boolean saving;
     private final ConfigSchema schema = new ConfigSchema(HotPotConfigScreen::stackOf);
     private final ConfigValues values = new ConfigValues(() -> edited, Config::defaultsCopy);
     private int entryParticle = 100;
@@ -142,6 +143,7 @@ public class HotPotConfigScreen extends Screen {
         // 改窗口大小会重跑 init，这时不能把玩家已经改了一半的数值丢掉
         if (edited == null) {
             edited = Config.editableCopy();
+            atOpen = edited.deepCopy();
             entryParticle = Config.particleIntensity();
         }
         panelW = Math.max(240, Math.min(640, width - 16));
@@ -225,7 +227,11 @@ public class HotPotConfigScreen extends Screen {
         if (tab == 0) {
             painter.drawParticleBlock(g, mouseX, mouseY);
         }
-        List<FormattedCharSequence> noticeLines = saveNotice == null ? List.of() : font.split(saveNotice, panelW - 24);
+        Component notice = saveNotice;
+        if (notice == null && minecraft != null && minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null) {
+            notice = Component.translatable(k("msg.remote_local_only"));
+        }
+        List<FormattedCharSequence> noticeLines = notice == null ? List.of() : font.split(notice, panelW - 24);
         listBottom = py + panelH - BOTTOM_H - 16 - noticeLines.size() * 10;
         painter.drawList(g, mouseX, mouseY);
         for (int i = 0; i < noticeLines.size(); i++) {
@@ -327,7 +333,27 @@ public class HotPotConfigScreen extends Screen {
             message(Component.translatable(k("msg.invalid")));
             return;
         }
-        Config.Loaded loaded = Config.saveAndReload(edited);
+        if (saving) return;
+        var changes = Config.editedChanges(atOpen, edited);
+        var client = minecraft;
+        var server = client == null ? null : client.getSingleplayerServer();
+        if (server != null) {
+            boolean authorityChanged = Config.hasAuthorityChanges(changes);
+            saving = true;
+            server.execute(() -> {
+                var result = Config.saveAndReload(changes);
+                if (authorityChanged && result.saveStatus() != ConfigStore.SaveStatus.FAILED) {
+                    cn.blockforge.generated.orientshotpotchronicles.network.HotPotNetwork.broadcast(server);
+                }
+                client.execute(() -> {
+                    saving = false;
+                    if (client.screen == this) finishSave(result);
+                });
+            });
+        } else finishSave(Config.saveAndReload(changes));
+    }
+
+    private void finishSave(Config.Loaded loaded) {
         if (loaded.saveStatus() == ConfigStore.SaveStatus.FAILED) {
             saveNotice = Component.translatable(k("msg.save_failed"), loaded.reason());
             return;
@@ -352,6 +378,7 @@ public class HotPotConfigScreen extends Screen {
     }
 
     private void cancel() {
+        if (saving) return;
         editor.clearEdit();
         applyParticle(entryParticle);
         if (minecraft != null) {

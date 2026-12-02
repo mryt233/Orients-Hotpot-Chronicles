@@ -57,8 +57,8 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
             else tooLarge = true;
         }
     }
-    private static final Bounds CUSTOM = new Bounds(.5,.5,.5,1.15,1.15,1.15,null);
-    private static final Bounds ICON = new Bounds(.5,.5,.5,1,1,.09,null);
+    private static final Bounds CUSTOM = new Bounds(.5,.5,.5,1.15,1.15,1.15,null,false);
+    private static final Bounds ICON = new Bounds(.5,.5,.5,1,1,.09,null,false);
 
     public PrepRackRenderer(BlockEntityRendererProvider.Context ctx) { }
 
@@ -109,6 +109,19 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         }
         if (kind == PrepRackBlock.Kind.HANGING) {
             renderHanging(stack, item, size, sprite, layout, cell, target, pose, frame, light);
+            return;
+        }
+        if (RackRules.clientReady() && PrepRackDisplay.autoCube(kind,
+            stack.getItem() instanceof net.minecraft.world.item.BlockItem, size.unitCube(), patch.layout())) {
+            int cap = Math.min(Config.rackMaxVisualItems(), patch.maxVisual() == null ? 4 : patch.maxVisual());
+            var grid = PrepRackDisplay.cubeGrid(cell, stack.getCount(), cap, target);
+            for (int i = 0; i < grid.count(); i++) {
+                pose.pushPose();
+                try {
+                    pose.translate(cell.x() + grid.x(i), cell.floor() + PrepRackDisplay.GAP + grid.scale()/2, cell.z() + grid.z(i));
+                    recordItem(item, null, size.x, size.y, size.z, grid.scale(), pose, frame, light);
+                } finally { pose.popPose(); }
+            }
             return;
         }
         if ((layout == Layout.ROW_DEPTH && (size.d > .24 || layerKind == 2)) || proxy || special) layout = Layout.SINGLE;
@@ -176,7 +189,7 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
     }
 
     private record Rim(Hanger upright, Hanger grip) { }
-    private record Bounds(double x, double y, double z, double w, double h, double d, Rim rim) { }
+    private record Bounds(double x, double y, double z, double w, double h, double d, Rim rim, boolean unitCube) { }
 
     private static Point nearerEdge(Point current, double left, double right, double y, boolean upper) {
         double x = (left + right) * .5;
@@ -219,7 +232,8 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         double x=20,y=20,z=20,X=-20,Y=-20,Z=-20,minRimX=20,maxRimX=-20;
         Point bottom = null, top = null;
         var outline = new ArrayList<Point>();
-        int quads=0;
+        boolean cube = count == 1 && !state.isAnimated();
+        int faces = 0, quads=0;
         Vector3f[] points={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
         for (int layerIndex=0;layerIndex<count;layerIndex++) {
             var layer=access.orient$layers()[layerIndex];
@@ -238,6 +252,20 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                     x=Math.min(x,a); y=Math.min(y,b); z=Math.min(z,c);
                     X=Math.max(X,a); Y=Math.max(Y,b); Z=Math.max(Z,c);
                     left=Math.min(left,a); right=Math.max(right,a); low=Math.min(low,b); high=Math.max(high,b);
+                }
+                if (cube) {
+                    int faceBit = 0;
+                    for (var face : net.minecraft.core.Direction.values()) {
+                        int corners = 0;
+                        for (Vector3f v : points) {
+                            int corner = PrepRackDisplay.faceCorner(face, v.x(), v.y(), v.z());
+                            if (corner < 0) break;
+                            corners |= 1 << corner;
+                        }
+                        if (corners == 15) { faceBit = 1 << face.ordinal(); break; }
+                    }
+                    cube = faceBit != 0 && (faces & faceBit) == 0;
+                    faces |= faceBit;
                 }
                 Vector3f normal=new Vector3f(points[1]).sub(points[0]).cross(new Vector3f(points[2]).sub(points[0]));
                 boolean side=normal.lengthSquared()>1e-12F && Math.abs(normal.z())<1e-5F;
@@ -262,6 +290,6 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                 PrepRackDisplay.hanger(outline, bottom, cx, cy, true));
         }
         return new Bounds((x + X) / 2, (y + Y) / 2, (z + Z) / 2,
-            Math.max(.02, X - x), Math.max(.02, Y - y), Math.max(.02, Z - z), rim);
+            Math.max(.02, X - x), Math.max(.02, Y - y), Math.max(.02, Z - z), rim, faces == 63 && quads == 6 && cube);
     }
 }

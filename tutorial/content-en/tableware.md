@@ -62,6 +62,8 @@ Actions apply to **only the plate under your crosshair**:
 
 ## Bowls and soup bowls {#bowl}
 
+**0.4.1-beta · Soup bowl icons**: All six soup bowl icons in this guide are shifted up 3 px to align with the catalog grid. In-game bowls, hand poses, and soup surfaces have not changed.
+
 ### Vanilla bowls work too
 
 **Vanilla bowls** ({{i:minecraft:bowl}}) can sit on tables too:

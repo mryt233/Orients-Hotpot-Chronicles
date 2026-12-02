@@ -33,6 +33,10 @@ Food is the heart of hotpot. This page explains **where ingredients come from**,
 
 ## Cutting board, knife & rolling pin {#board}{{since:0.1.2-alpha}}
 
+**0.4.1-beta · Storing a knife on the board**: Facing the cutting board, sneak and right-click the upper-right wooden edge (your right-hand rear side) with this mod's Iron Kitchen Knife to plant it beside ingredients such as beef loin. To take it back, have both hands empty and sneak + right-click the handle (when no ingredient is on the board, sneaking with both hands empty anywhere on the board also works). Custom knife names, durability, and enchantments are preserved without resetting slicing or pounding progress. Plain knife right-clicks still slice, and plain empty-hand right-clicks still pick up ingredients. Other mods' knives that can slice on the board cannot necessarily be planted in this slot.
+
+**0.4.1-beta · Ingredient icons**: Unripe fruiting orange leaves keep their existing leaf gaps while sharpening fruit edges; Tomato and Three Delicacies Hotpot Bases tighten similar shading colors while keeping their recipes and pot broth surfaces unchanged.
+
 Prepare these three tools before prepping ingredients:
 
 ### Cutting board
@@ -348,3 +352,9 @@ With Farmer's Delight or Kaleidoscope Cookery installed, external knives work on
 :::tip
 All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts.
 :::
+
+
+**0.4.1-beta**
+
+- Retired plain water in old wooden vats no longer blocks soymilk buckets or the Stone Mill; existing soymilk, press lids, finished tofu, and unknown extra data are preserved.
+- Soybean and garlic paste icons are shifted up 1 px (centered); the guide shows actual model renders for low/tall tables and the empty vat.

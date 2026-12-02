@@ -72,7 +72,9 @@ public final class HotPotNetwork {
     }
 
     public static void broadcast(MinecraftServer server) {
-        server.getPlayerList().getPlayers().forEach(HotPotNetwork::sendConfig);
+        var payload = new ConfigPayload(Config.clientSyncSnapshot().toString());
+        var channel = Framework.platform().network();
+        server.getPlayerList().getPlayers().forEach(player -> channel.sendToPlayer(player, payload));
     }
 
     public static void sendRackRules(ServerPlayer player) {

@@ -3,7 +3,7 @@
 # 我的世界[之晗的火鍋物語]模組-遊玩教程
 
 :::tip
-**本教程對應 0.4.0-beta，以 Minecraft 1.21.1 Fabric 示範**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 與 26.3 的 Fabric / NeoForge 玩法相同，見[下載、安裝與回報](install.html)）。本版重點帶來**備菜架高矮桌對齊與左右雙鉤掛架重構**、**零硬相依第三方生態相容**（農夫樂事與森羅物語：廚藝／酒館雙向熱源、切配階段模型、番茄醬／大骨湯直倒、龍頭無限接飲，以及公共食材標籤、野生植株生成開關、機械動力烈焰人燃燒室供熱、Diet 與 Tough As Nails 可選標籤），並正式凍結方塊、物品、元件與資料包介面契約進入 **beta** 階段。
+**本教程對應 0.4.1-beta，以 Minecraft 1.21.1 Fabric 示範**（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 與 26.3 的 Fabric / NeoForge 玩法相同，見[下載、安裝與回報](install.html)）。上一版（0.4.0-beta）帶來**備菜架高矮桌對齊與左右雙鉤掛架重構**、**零硬相依第三方生態相容**（農夫樂事與森羅物語：廚藝／酒館雙向熱源、切配階段模型、番茄醬／大骨湯直倒、龍頭無限接飲，以及公共食材標籤、野生植株生成開關、機械動力烈焰人燃燒室供熱、Diet 與 Tough As Nails 可選標籤），並正式凍結方塊、物品、元件與資料包介面契約進入 **beta** 階段。
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}

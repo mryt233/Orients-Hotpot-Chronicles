@@ -80,7 +80,7 @@ public enum HotPotFuel {
         }
         HotPotFuel custom = customSource(stack);
         if (custom != null) {
-            return custom.defaultTicks;
+            return custom.defaultTicks();
         }
         var fuelComponent = stack.get(net.minecraft.core.component.DataComponents.COOKING_FUEL);
         if (fuelComponent == null) return 0;
@@ -95,6 +95,11 @@ public enum HotPotFuel {
         return net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.getFromItem(
             stack, net.minecraft.core.component.DataComponents.COOKING_FUEL,
             net.minecraft.world.item.component.CookingFuel::burnTime, context, 0);
+    }
+
+    static HotPotFuel gradeOf(ItemStack stack, int ticks) {
+        var registered = customSource(stack);
+        return registered != null ? registered : gradeForTicks(ticks);
     }
 
     /** 物品能否塞进灶膛当燃料。 */

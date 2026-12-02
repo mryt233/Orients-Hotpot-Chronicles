@@ -82,13 +82,16 @@ public final class HotPotRuntime {
             HotPotNetwork.sendRackRules(player);
         });
         events.onChunkLoad(TableMigration::migrateChunk);
+        events.onChunkLoad(CuttingBoardBlock::recoverDrops);
         events.onPlayerLeave(player -> {
+            HotPotScald.leave(player.getUUID());
             ClothApronProtection.removePlayer(player.getUUID());
             HotPotMinigames.onPlayerLeave(player);
             CuttingBoardBlock.clearCache();
         });
         events.onServerTick(HotPotMinigames::tick);
         events.onServerStopping(server -> {
+            HotPotScald.clear();
             ClothApronProtection.clearCache();
             HotPotMinigames.clearAll();
             CuttingBoardBlock.clearCache();
@@ -169,7 +172,9 @@ public final class HotPotRuntime {
         for (WildCropBlock wild : HotPotContent.WILD_CROPS) {
             events.flammable(wild, 60, 100);
         }
-        events.beforeBlockBreak(HotPotBreaking::redirect);
+        // 砧板由加载器在保护监听之后分件处理，避免同一格处理两次。
+        events.beforeBlockBreak((world, player, pos, state, entity) -> !(state.getBlock() instanceof CuttingBoardBlock)
+            && HotPotBreaking.redirect(world, player, pos, state, entity));
     }
 
     private static int showMode(CommandSourceStack source) {

@@ -186,6 +186,9 @@ class Phase4FurnitureTest {
             assertFalse(TableMaterials.accepts(oak, Config.TABLE_MAT_TAG_ONLY));
             assertFalse(TableMaterials.accepts(glass, Config.TABLE_MAT_OFF));
 
+            Config.switchMode(Config.MODE_SIMPLE);
+            assertFalse(TableMaterials.accepts(stone));
+            Config.switchMode(Config.MODE_FULL);
             Path cfgFile = dir.resolve("orients_hotpot_chronicles.json");
             JsonObject tagOnlyCfg = Config.defaultsCopy();
             tagOnlyCfg.addProperty("_format", 1);
@@ -486,15 +489,20 @@ class Phase4FurnitureTest {
         try {
             for (int i = 0; i < supports.size(); i++) {
                 var support = supports.get(i);
+                int[] reads = {0};
                 BlockGetter world = new BlockGetter() {
-                    @Override public BlockEntity getBlockEntity(BlockPos p) { return null; }
-                    @Override public BlockState getBlockState(BlockPos p) { return p.equals(pos.below()) ? support : Blocks.AIR.defaultBlockState(); }
+                    @Override public BlockEntity getBlockEntity(BlockPos p) { reads[0]++; return null; }
+                    @Override public BlockState getBlockState(BlockPos p) { reads[0]++; return p.equals(pos.below()) ? support : Blocks.AIR.defaultBlockState(); }
                     @Override public FluidState getFluidState(BlockPos p) { return Fluids.EMPTY.defaultFluidState(); }
                     @Override public int getHeight() { return 384; }
                     @Override public int getMinBuildHeight() { return -64; }
                 };
                 for (Direction facing : Direction.Plane.HORIZONTAL) {
                     var state = Blocks.FURNACE.defaultBlockState().setValue(PrepRackBlock.FACING, facing);
+                    int before = reads[0];
+                    assertEquals(0, desktop.getLightBlock(state, world, pos));
+                    assertTrue(desktop.propagatesSkylightDown(state, world, pos));
+                    assertEquals(before, reads[0]);
                     double lift = TableDecor.liftOf(world, pos, state);
                     assertEquals(lifts[i], lift);
                     var shape = desktop.getShape(state, world, pos, CollisionContext.empty()).move(0, lift, 0);
@@ -736,7 +744,7 @@ class Phase4FurnitureTest {
         Config.reload();
     }
 
-    private static class StubPlayer extends Player {
+    static class StubPlayer extends Player {
         private Inventory testInventory;
         private boolean useFixedSpeed;
         private float fixedSpeed;
@@ -758,6 +766,9 @@ class Phase4FurnitureTest {
             player.fixedSpeed = speed;
             return player;
         }
+
+        @Override public ItemStack getMainHandItem() { return testInventory.getItem(0); }
+        @Override public void displayClientMessage(net.minecraft.network.chat.Component text, boolean overlay) { }
 
         @Override
         public float getDestroySpeed(BlockState state) {

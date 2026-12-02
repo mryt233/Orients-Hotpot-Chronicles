@@ -34,8 +34,7 @@ abstract class ClientPlayerInteractionManagerMixin {
         if (topOverPot || StoveBlock.aimsAtPot(state, pos, client.player)
             || state.is(HotPotContent.PLATE_HOLDER)
             || (client.level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board
-                && !board.item().isEmpty()
-                && CuttingBoardBlock.aimsAtItem(pos, client.player))) {
+                && CuttingBoardBlock.aimsAtContents(pos, client.player, board))) {
             cir.setReturnValue(false);
         }
     }

@@ -96,7 +96,7 @@ Open an Issue on GitHub <https://github.com/mryt233/Orients-Hotpot-Chronicles> (
 
 **Q: Can I simplify steps or customize numbers?**
 Yes — select the mod in **Mods** (needs Mod Menu on Fabric; built-in on NeoForge / Forge) and click **Config**:
-- **Mode Switching (`0.3.1-alpha`)**{{since:0.3.1-alpha}}: use the top **Full Mode / Simple Mode** preset toggle or expand **▸ Custom Toggles** for 6 granular switches (`Detailed Tofu Processing`, `Cold-Pot & Spice Penalties`, `Crops Replace Grass Drops`, `Real-Time Minigames`, `Prep Rack Material Swap`, `Collapse Secondary Guide Notes`); switching modes **never deletes items or corrupts saves** and live-updates the guidebook's bottom badge and foldable content. Admins can also run `/orientshotpot mode [full|simple]`.
+- **Mode Switching (`0.3.1-alpha`)**{{since:0.3.1-alpha}}: use the top **Full Mode / Simple Mode** preset toggle or expand **▸ Custom Toggles** for 6 granular switches (`Detailed Tofu Processing`, `Cold-Pot & Spice Penalties`, `Crops Replace Grass Drops`, `Real-Time Minigames`, `Table & Rack Swapping`, `Collapse Secondary Guide Notes`); switching modes **never deletes items or corrupts saves** and live-updates the guidebook's bottom badge and foldable content. Admins can also run `/orientshotpot mode [full|simple]`.
 - **Editing JSON directly**: edit `config/orients_hotpot_chronicles.json` and run **`/orientshotpot reload`** (removed legacy keys clean up automatically).
 - **Multiplayer**: edit the server file only; changes sync automatically on join, mode switches, and reloads.
 - Bad keys fall back safely with warnings while preserving broken files intact.
@@ -140,3 +140,14 @@ Starting in **0.3.0-alpha**, broths and seasonings can also be added or overridd
 ```
 
 Full item IDs are listed in the [Item Catalog](items.html) formatted as `orients_hotpot_chronicles:<ID>`.
+
+
+**0.4.1-beta**
+
+- After leaving a singleplayer world, adjusting particles from the title screen no longer resets broth speeds or worldgen settings to defaults.
+- Minigames only allow actions from online players who are still in the same dimension, within reach of the pot, and permitted to interact with it.
+- Each invitation can be answered only once, and stale invites or leaving an old room will not affect a new game.
+- When an admin disables minigames, active games end without consuming food or scoring/paying out, and each player receives the end notice only once.
+- Rack and Tavern tap interactions respect NeoForge block and item use denials.
+- When the host saves balance settings, LAN guests receive the update; particles and display limits stay local.
+- Plant protein drink removes nausea and grants no timed buff; it no longer shows settings for invalid duration or level controls.

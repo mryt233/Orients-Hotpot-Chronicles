@@ -149,6 +149,117 @@ final class PrepRackRulesTest {
         assertTrue(items.stream().allMatch(ItemStack::isEmpty));
     }
 
+    @Test void policiesKeepRuleAndHookExceptionsAndRespectNativeLimit() {
+        var stone = new ItemStack(Items.STONE);
+        var shelf = PrepRackBlock.Kind.MULTI_TIER;
+        var hook = PrepRackBlock.Kind.HANGING;
+        for (int n : List.of(1, 12, 64)) {
+            assertEquals(n, RackRules.capacity(stone, shelf, 2, n, true, n));
+            assertEquals(2, RackRules.capacity(stone, shelf, 2, n, false, n));
+            assertEquals(n, RackRules.capacity(stone, shelf, null, n, false, 12));
+            assertEquals(1, RackRules.capacity(stone, hook, 1, 12, true, n));
+            assertEquals(1, RackRules.capacity(new ItemStack(Items.IRON_PICKAXE), shelf, 64, 64, true, n));
+        }
+    }
+
+    @Test void strictPlacementKeepsBothHandsAndEvenOverfullLegacyStacksIntact() {
+        var legacy = new ItemStack(Items.BREAD, 30);
+        legacy.set(DataComponents.CUSTOM_NAME, Component.literal("保留"));
+        var slots = new ArrayList<>(List.of(legacy, ItemStack.EMPTY));
+        var bread = legacy.copyWithCount(3);
+        var apple = new ItemStack(Items.APPLE, 7);
+        for (var hand : List.of(bread, apple)) {
+            int before = hand.getCount();
+            assertFalse(PrepRackBlockEntity.insertOne(slots, 2, hand, 8, 0, false, false, i -> i));
+            assertEquals(before, hand.getCount());
+            assertSame(legacy, slots.get(0));
+            assertEquals(30, slots.get(0).getCount());
+            assertTrue(slots.get(1).isEmpty());
+        }
+        assertTrue(PrepRackBlockEntity.insertOne(slots, 2, bread, 8, 0, true, false, i -> i));
+        assertEquals(2, bread.getCount());
+        assertEquals(1, slots.get(1).getCount());
+        for (int i = 0; i < 30; i++) {
+            var taken = PrepRackBlockEntity.takeOne(slots, 0);
+            assertEquals(1, taken.getCount());
+            assertEquals("保留", taken.getHoverName().getString());
+        }
+        assertTrue(slots.get(0).isEmpty());
+    }
+
+    @Test void cubeCopiesStayInsideShelfAndHaveIndependentVisualBudgets() {
+        var stack = new ItemStack(Items.STONE, 25);
+        for (var kind : List.of(PrepRackBlock.Kind.MULTI_TIER, PrepRackBlock.Kind.DESKTOP)) {
+            for (int slot = 0; slot < kind.slots(); slot++) {
+                var cell = PrepRackGeometry.cell(kind, PrepRackBlock.Mount.WALL, slot);
+                for (int budget : List.of(1, 2, 3, 4, 16)) {
+                    var fit = PrepRackDisplay.cubeGrid(cell, stack.getCount(), budget, .5);
+                    assertEquals(Math.min(4, budget), fit.count());
+                    for (int i = 0; i < fit.count(); i++) {
+                        assertTrue(Math.abs(fit.x(i)) + fit.scale()/2 < cell.halfWidth());
+                        assertTrue(Math.abs(fit.z(i)) + fit.scale()/2 < cell.halfDepth());
+                        assertTrue(fit.scale() + PrepRackDisplay.GAP < 2 * cell.halfHeight());
+                        for (int j = 0; j < i; j++) assertTrue(Math.abs(fit.x(i)-fit.x(j)) > fit.scale()
+                            || Math.abs(fit.z(i)-fit.z(j)) > fit.scale());
+                    }
+                    if (budget == 2) { assertTrue(fit.x(0) < fit.x(1)); assertEquals(fit.z(0), fit.z(1)); }
+                    assertEquals(25, stack.getCount());
+                }
+            }
+        }
+    }
+
+    @Test void incomingServerBudgetCannotReplaceLocalRenderBudget(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        Config.init(dir, false);
+        var old = Config.editableCopy();
+        try {
+            for (int local : List.of(1, 4)) {
+                var copy = old.deepCopy();
+                copy.getAsJsonObject("rack").addProperty("rack_max_visual_items", local);
+                Config.saveAndReload(copy);
+                var remote = copy.deepCopy();
+                remote.getAsJsonObject("rack").addProperty("rack_max_visual_items", 16);
+                remote.getAsJsonObject("rack").addProperty("capacity_policy", "override");
+                remote.getAsJsonObject("rack").addProperty("override_max_stack", 48);
+                Config.acceptServer(remote);
+                assertEquals(local, Config.rackMaxVisualItems());
+                assertEquals(48, RackRules.capacity(null, new ItemStack(Items.STONE), PrepRackBlock.Kind.DESKTOP));
+            }
+        } finally {
+            Config.clearClient();
+            Config.saveAndReload(old);
+        }
+    }
+
+    @Test void cubeEligibilityHonoursExplicitSingleAndNeedsVerifiedGeometry() {
+        var kind = PrepRackBlock.Kind.MULTI_TIER;
+        assertTrue(PrepRackDisplay.autoCube(kind, true, true, null));
+        assertFalse(PrepRackDisplay.autoCube(kind, true, true, RackRuleDef.Layout.SINGLE));
+        assertFalse(PrepRackDisplay.autoCube(kind, false, true, null));
+        assertFalse(PrepRackDisplay.autoCube(kind, true, false, null));
+        assertFalse(PrepRackDisplay.autoCube(PrepRackBlock.Kind.HANGING, true, true, null));
+        assertEquals(-1, PrepRackDisplay.faceCorner(Direction.NORTH, 0, .5, 0));
+        assertEquals(-1, PrepRackDisplay.faceCorner(Direction.NORTH, 0, 0, 1));
+        for (Direction face : Direction.values()) {
+            int corners = 0;
+            for (int x=0;x<2;x++) for (int y=0;y<2;y++) for (int z=0;z<2;z++) {
+                int c = PrepRackDisplay.faceCorner(face, x, y, z);
+                if (c >= 0) corners |= 1 << c;
+            }
+            assertEquals(15, corners);
+        }
+    }
+
+    @Test void rackConfigurationDefaultsAreCompatibleAndValidated() {
+        var r = Config.defaultsCopy().getAsJsonObject("rack");
+        assertEquals("rules", r.get("capacity_policy").getAsString());
+        assertEquals(12, r.get("override_max_stack").getAsInt());
+        assertTrue(r.get("auto_overflow_to_adjacent").getAsBoolean());
+        assertNotNull(Config.typedRule("rack.capacity_policy"));
+        assertNotNull(Config.typedRule("rack.auto_overflow_to_adjacent"));
+        assertNotNull(Config.rule("rack.override_max_stack"));
+    }
+
     @Test void facingCellsRetainGeometryAndStableDistance() {
         var pos=BlockPos.ZERO;
         Vec3 south=PrepRackGeometry.local(Direction.SOUTH,pos,0,new Vec3(.25,.35,.75));

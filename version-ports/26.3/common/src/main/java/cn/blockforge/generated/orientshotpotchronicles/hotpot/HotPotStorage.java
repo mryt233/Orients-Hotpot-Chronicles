@@ -34,11 +34,32 @@ public final class HotPotStorage {
             nbt.remove(key);
         }
         BeIo.write(nbt, registries, w -> writeContents(be, w));
+        long[] bits = fractionBits(be);
+        if (bits != null) nbt.putLongArray("DonenessFraction", bits); else nbt.remove("DonenessFraction");
     }
 
     /** 写锅里的东西（方块实体 ValueOutput 存档用）。 */
     static void write(HotPotBlockEntity be, ValueOutput nbt) {
         BeIo.write(nbt, w -> writeContents(be, w));
+        long[] bits = fractionBits(be);
+        if (bits != null) nbt.store("DonenessFraction", com.mojang.serialization.Codec.LONG_STREAM, Arrays.stream(bits));
+    }
+
+    private static long[] fractionBits(HotPotBlockEntity be) {
+        double[] fraction = be.slots.fraction(); long[] bits = null;
+        for (int i=0;i<fraction.length;i++) if (fraction[i] > 0 && fraction[i] < 1) {
+            if (bits == null) bits = new long[fraction.length];
+            bits[i] = Double.doubleToLongBits(fraction[i]);
+        }
+        return bits;
+    }
+
+    private static void readFraction(HotPotBlockEntity be, long[] bits) {
+        double[] fraction = be.slots.fraction();
+        for (int i=0;i<fraction.length;i++) {
+            double v = i<bits.length ? Double.longBitsToDouble(bits[i]) : 0;
+            fraction[i] = v > 0 && v < 1 ? v : 0;
+        }
     }
 
     private static void writeContents(HotPotBlockEntity be, StoreWriter w) {
@@ -70,12 +91,14 @@ public final class HotPotStorage {
     /** 读锅里的东西（整锅打包物品组件用）；读完顺手修复方块状态。 */
     static void read(HotPotBlockEntity be, CompoundTag nbt, HolderLookup.Provider registries) {
         BeIo.read(nbt, registries, r -> readContents(be, r));
+        readFraction(be, nbt.getLongArray("DonenessFraction").orElseGet(() -> new long[0]));
         finishRead(be);
     }
 
     /** 读锅里的东西（方块实体 ValueInput 读档用）；读完顺手修复方块状态。 */
     static void read(HotPotBlockEntity be, ValueInput nbt) {
         BeIo.read(nbt, r -> readContents(be, r));
+        readFraction(be, nbt.read("DonenessFraction", com.mojang.serialization.Codec.LONG_STREAM).map(java.util.stream.LongStream::toArray).orElseGet(() -> new long[0]));
         finishRead(be);
     }
 

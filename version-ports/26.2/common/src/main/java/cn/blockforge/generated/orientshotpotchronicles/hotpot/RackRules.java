@@ -239,9 +239,14 @@ public final class RackRules {
 
     public static int capacity(Level level, ItemStack stack, PrepRackBlock.Kind kind) {
         if (stack.isEmpty()) return 0;
-        Integer override = profile(level,stack,kind).maxStack();
-        int fallback = stack.getItem() instanceof BlockItem && category(stack)==Category.BLOCK ? 2 : Config.rackDefaultMaxStack();
-        return Math.min(Math.min(RackRuleDef.STACK_LIMIT, stack.getMaxStackSize()), override == null ? fallback : override);
+        return capacity(stack, kind, profile(level, stack, kind).maxStack(), Config.rackDefaultMaxStack(),
+            Config.rackCapacityOverride(), Config.rackOverrideMaxStack());
+    }
+
+    static int capacity(ItemStack stack, PrepRackBlock.Kind kind, Integer rule, int fallback,
+                        boolean override, int target) {
+        int requested = override && kind != PrepRackBlock.Kind.HANGING ? target : rule == null ? fallback : rule;
+        return Math.min(Math.min(RackRuleDef.STACK_LIMIT, stack.getMaxStackSize()), requested);
     }
 
     public static Layout layout(PrepRackBlock.Kind kind, ItemStack stack, Patch patch) {

@@ -13,7 +13,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "This guide covers 0.4.0-beta, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). This release highlights aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework and zero-hard-dependency third-party ecosystem compatibility (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters beta."
+        "This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). The previous version (0.4.0-beta) introduced aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework and zero-hard-dependency third-party ecosystem compatibility (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters beta."
        ],
        "s": "tip"
       },
@@ -1227,6 +1227,30 @@
         "All integrations above are optional with zero hard dependencies and never affect standalone play when absent. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; 26.x is verified only for the base mod and vanilla stand-in boundaries, and Create Blaze Burners are verified via property-contract unit tests."
        ],
        "s": "tip"
+      },
+      {
+       "k": "p",
+       "t": "0.4.1-beta"
+      },
+      {
+       "k": "bul",
+       "t": "Packing a standalone pot delivers the packed pot item and triggers the Pot to Go advancement only after the block is successfully removed from the world.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Custom fuels burn for their configured duration; shortening burn time no longer downgrades coal-tier heat to wood-tier.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Long cook times are no longer capped at 1,000 ticks, and accumulated cooking progress is preserved when heat changes.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Scalding happens only when actually taking cooked food bare-handed from a heated broth compartment (1 damage and a shared 20-tick cooldown by default). Simple Mode and disabling penalties prevent scalds; wearing a cloth apron or using chopsticks avoids them too. Only actually losing health unlocks Too Hot to Handle.",
+       "d": 0
       }
      ]
     }
@@ -1300,7 +1324,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:cutting_board",
-       "t": "Cutting board, knife & rolling pin　Prepare these three tools before p…",
+       "t": "Cutting board, knife & rolling pin　0.4.1-beta · Storing a knife on th…",
        "go": [
         2,
         3
@@ -1541,6 +1565,14 @@
      "icon": "orients_hotpot_chronicles:cutting_board",
      "title": "Cutting board, knife & rolling pin",
      "blocks": [
+      {
+       "k": "p",
+       "t": "0.4.1-beta · Storing a knife on the board: Facing the cutting board, sneak and right-click the upper-right wooden edge (your right-hand rear side) with this mod's Iron Kitchen Knife to plant it beside ingredients such as beef loin. To take it back, have both hands empty and sneak + right-click the handle (when no ingredient is on the board, sneaking with both hands empty anywhere on the board also works). Custom knife names, durability, and enchantments are preserved without resetting slicing or pounding progress. Plain knife right-clicks still slice, and plain empty-hand right-clicks still pick up ingredients. Other mods' knives that can slice on the board cannot necessarily be planted in this slot."
+      },
+      {
+       "k": "p",
+       "t": "0.4.1-beta · Ingredient icons: Unripe fruiting orange leaves keep their existing leaf gaps while sharpening fruit edges; Tomato and Three Delicacies Hotpot Bases tighten similar shading colors while keeping their recipes and pot broth surfaces unchanged."
+      },
       {
        "k": "p",
        "t": "Prepare these three tools before prepping ingredients:"
@@ -2668,6 +2700,20 @@
         "All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts."
        ],
        "s": "tip"
+      },
+      {
+       "k": "p",
+       "t": "0.4.1-beta"
+      },
+      {
+       "k": "bul",
+       "t": "Retired plain water in old wooden vats no longer blocks soymilk buckets or the Stone Mill; existing soymilk, press lids, finished tofu, and unknown extra data are preserved.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Soybean and garlic paste icons are shifted up 1 px (centered); the guide shows actual model renders for low/tall tables and the empty vat.",
+       "d": 0
       }
      ]
     }
@@ -3149,6 +3195,15 @@
       {
        "k": "p",
        "t": "If a datapack or compatible mod adds equivalent scallions/onions or cilantro to the common tags, they can be loaded into restocking slots just like native Scallions and Cilantro. Exact ingredient matches still take priority — for example, wheat still refills MSG."
+      },
+      {
+       "k": "p",
+       "t": "0.4.1-beta"
+      },
+      {
+       "k": "bul",
+       "t": "An invalid dipping sauce turns into an empty bowl only in its actual inventory slot, without overwriting a hotbar slot when held in the offhand.",
+       "d": 0
       }
      ]
     }
@@ -3188,7 +3243,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:clear_broth_bowl",
-       "t": "Bowls and soup bowls　Vanilla bowls (Bowl) can sit on ta…",
+       "t": "Bowls and soup bowls　0.4.1-beta · Soup bowl icons: All …",
        "go": [
         4,
         2
@@ -3414,6 +3469,10 @@
      "icon": "orients_hotpot_chronicles:clear_broth_bowl",
      "title": "Bowls and soup bowls",
      "blocks": [
+      {
+       "k": "p",
+       "t": "0.4.1-beta · Soup bowl icons: All six soup bowl icons in this guide are shifted up 3 px to align with the catalog grid. In-game bowls, hand poses, and soup surfaces have not changed."
+      },
       {
        "k": "sub",
        "t": "◆ Vanilla bowls work too",
@@ -4475,6 +4534,40 @@
         "Recommended pairings: benches + tall tables + tall stoves, and stools + low tables + short stoves so heights align cleanly."
        ],
        "s": "tip"
+      },
+      {
+       "k": "p",
+       "t": "0.4.1-beta"
+      },
+      {
+       "k": "bul",
+       "t": "Upgrading legacy preset tables preserves stack counts, custom names, and other components before writing the non-removable legacy material.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Desktop prep rack lighting no longer reads the table beneath it; selection outline and collision still hug the tabletop height.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Disabling table and rack material swaps prevents installing new materials while preserving existing ones, and removable materials can still be taken back by sneaking empty-handed.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Shelves follow Data Pack Rules by default, or a Server Override target of 1–64 per slot (default 12), never exceeding the item's stack limit. Hooks keep their hanging rules; lowering capacity never deletes existing items.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Auto-overflow on full slots is enabled by default; turning it off places strictly into the targeted slot and keeps the item in hand if it cannot fit.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.",
+       "d": 0
       }
      ]
     }

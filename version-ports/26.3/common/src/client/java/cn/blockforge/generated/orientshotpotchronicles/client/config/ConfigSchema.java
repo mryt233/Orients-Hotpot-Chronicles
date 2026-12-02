@@ -93,6 +93,11 @@ public final class ConfigSchema {
 
         // mryt233 改：备菜架实际库存与可视上限分别配置。
         out.add(new Section(k("group.rack"), List.of(
+            choice("rack.capacity_policy", new String[]{Config.RACK_RULES, Config.RACK_OVERRIDE},
+                prop("rack_capacity_policy"), "rack_capacity_policy"),
+            field("rack.override_max_stack", true, 1, 64, 1, Unit.PLAIN,
+                prop("rack_override_max_stack"), "rack_override_max_stack"),
+            toggle("rack.auto_overflow_to_adjacent", prop("rack_auto_overflow"), "rack_auto_overflow"),
             field("rack.rack_default_max_stack", true, 1, 64, 1, Unit.PLAIN,
                 prop("rack_default_max_stack"), "rack_default_max_stack"),
             field("rack.rack_max_visual_items", true, 1, 16, 1, Unit.PLAIN,
@@ -131,6 +136,8 @@ public final class ConfigSchema {
             prop("tofu_cook_ticks"), "tofu_cook_ticks"));
         cooking.add(field("cooking.tofu_overcook_ticks", true, 1, 100000, 10, Unit.TICK,
             prop("tofu_overcook_ticks"), "tofu_overcook_ticks"));
+        cooking.add(field("scald.damage", false, 0, 4, 0.5, Unit.POINTS, prop("scald_damage"), "scald_damage"));
+        cooking.add(field("scald.cooldown_ticks", true, 0, 100, 1, Unit.TICK, prop("scald_cooldown"), "scald_cooldown"));
         out.add(new Section(k("group.cooking"), cooking));
 
         // 本模组登记过涮煮时间的生食材（cooking.items.<物品注册路径>）
@@ -196,7 +203,7 @@ public final class ConfigSchema {
         drink.add(field("drink.sip.saturation", false, 0, 10, 0.05, Unit.PLAIN,
             prop("sip_saturation"), "sip_saturation"));
         for (DrinkKind kind : DrinkKind.values()) {
-            if (kind == DrinkKind.WATER || kind == DrinkKind.MILK) {
+            if (!kind.hasTimedEffect()) {
                 continue;
             }
             Component name = drinkName(kind);
