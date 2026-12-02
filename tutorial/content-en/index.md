@@ -1,9 +1,9 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 五版本十包正式口径更新英文首页总览与版本覆盖范围。 -->
+<!-- mryt233 改（2026-12-03）：按 0.4.1-beta 六版本十二包正式口径更新英文首页总览与版本覆盖范围。 -->
 # Minecraft [Orient's Hotpot Chronicles] Mod — Gameplay Guide
 
 :::tip
-**This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric** (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see [Downloads, Installation & Feedback](install.html)). The previous version (0.4.0-beta) introduced **aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework** and **zero-hard-dependency third-party ecosystem compatibility** (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters **beta**.
+**This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric** (also supporting 1.21.1 NeoForge, 1.20.1 Fabric / Forge, 1.16.5 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3; 1.16.5 omits copper hotpots and the 40 legacy preset tables because vanilla 1.16.5 has no copper — see [Downloads, Installation & Feedback](install.html)). This release adds **cutting board knife storage**, **bare-hand hot food scalding with the "Too Hot to Handle" advancement**, **prep rack capacity policy, `2×2` cube display & auto-overflow toggle**, **8 redrawn item textures**, and save/multiplayer reliability fixes, building on the frozen block, item, component, datapack contracts and zero-hard-dependency ecosystem compatibility introduced in `0.4.0-beta`.
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -45,14 +45,14 @@ Every **recipe card** and **catalog entry** in this guide is generated directly 
 
 {{recipe:hotpot_guide}}
 
-Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press `Ctrl + F` / `/`) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows **Full Mode** or **Simple Mode**, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 64 core entries, tables, and recipes directly from this web book source.
+Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press `Ctrl + F` / `/`) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows **Full Mode** or **Simple Mode**, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 69 core entries, tables, and recipes directly from this web book source.
 
 ## Supported versions and downloads
 
-**0.4.0-beta** simultaneously supports **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
+**0.4.1-beta** simultaneously supports **6 Minecraft version lines (12 packages)**: **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **1.16.5 (Fabric, Forge, Java 8+)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
 
 :::warn
-This mod has entered **beta**, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from `0.3.2-alpha` / `0.3.1-alpha` / `0.3.0-alpha` / `0.2.2-alpha` to `0.4.0-beta` fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, while smoothly migrating legacy preset tables and deprecated config keys; however, if upgrading from very early builds such as `0.1.0-alpha.1`, **always back up your world first**.
+This mod has entered **beta**, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from `0.2.2-alpha`–`0.4.0-beta` to **`0.4.1-beta`** automatically cleans up retired plain water in Open Wooden Vats while keeping existing soymilk, press lids, finished tofu, and unknown data intact, preserves stack counts/names/components on legacy preset tables, fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, supports the new cutting board knife slot on existing saves, and silently prunes deprecated config keys; still **back up your world before upgrading**, and make sure both client and server run **`0.4.1-beta`** in multiplayer.
 :::
 
 **Questions or suggestions?** Join QQ group **248314791** or open an issue on [GitHub](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose).

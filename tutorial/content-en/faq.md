@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-11-29）：按 0.4.0-beta 更新英文挂架旧档迁移、野生植株开关与五线联动兼容说明。 -->
+<!-- mryt233 改（2026-12-03）：按 0.4.1-beta 更新英文六线版本覆盖、旧档迁移、1.16.5 说明与兼容口径。 -->
 # Frequently Asked Questions
 
 ## Pots and stoves
@@ -75,18 +75,18 @@ Fully supported: JEI and **REI 16** (Fabric & NeoForge) show all 5 categories (h
 
 ## Saves & versions
 
-**Q: Can old saves upgrade cleanly to 0.4.0-beta?**
-- `0.2.2-alpha` / `0.3.0-alpha` / `0.3.1-alpha` / `0.3.2-alpha` worlds and configs **upgrade seamlessly**: all 40 legacy preset tables migrate cleanly to universal hotpot tables on chunk/inventory load, floor and desktop prep racks stay intact, and after **Hanging Prep Racks** switch to 2 left/right hooks, stacks from extra slots in older saves fill empty hooks first while overflow drops safely beneath the rack (keeping enchantments and components without duplicate drops); deprecated `soaked_*` config keys prune silently with zero warnings;
-- Still back up before leaping from ultra-early `0.1.0-alpha.1` worlds.
+**Q: Can old saves upgrade cleanly to 0.4.1-beta?**
+- `0.2.2-alpha`–`0.4.0-beta` worlds and configs **upgrade smoothly to `0.4.1-beta`**: retired plain water (`water`) left in older Open Wooden Vats cleans up automatically while keeping existing soymilk, press lids, finished tofu, and unknown extra data intact; all 40 legacy preset tables migrate to universal hotpot tables preserving stack counts, custom names, and components; floor and desktop prep racks stay intact; **Hanging Prep Racks** fill empty hooks first from extra legacy slots and drop overflow safely beneath the rack; the new cutting board knife slot is save-compatible; and deprecated `soaked_*` config keys prune silently with zero warnings;
+- Still back up before upgrading (especially from ultra-early `0.1.0-alpha.1` worlds), and make sure both client and server run **`0.4.1-beta`** in multiplayer.
 
 **Q: What integration & datapack hooks exist?**
 - Blocks in `orients_hotpot_chronicles:heat_sources` heat pots; `#external_cookware` triggers on-demand ignition when an empty stove has fuel; `#not_pot_ingredient` blocks pot insertion;
-- Built-in zero-hard-dependency compatibility covers Farmer's Delight, Kaleidoscope Cookery / Tavern, common ingredient tags (`#c:*` / `#forge:*` on 1.20.1), Create Blaze Burners, Diet's five nutrition tags, and Tough As Nails hydration tags;
+- Built-in zero-hard-dependency compatibility covers Farmer's Delight, Kaleidoscope Cookery / Tavern, common ingredient tags (`#c:*` / `#forge:*` on 1.20.1 & 1.16.5), Create Blaze Burners, Diet's five nutrition tags, and Tough As Nails hydration tags;
 - Server config adds a `worldgen` group (`wild_crops_enabled` master switch + 9 per-crop wild plant switches; `/orientshotpot reload` affects newly generated chunks only);
 - Datapacks can add or override **broths** (`recipe/soup/`), **seasonings** (`recipe/seasoning/`), **pot boiling** (`pot_boiling`), **pounding** (`pounding`), **Stone Mill / Wooden Vat** (`stone_mill` / `wooden_vat`), **rhythm tracks** (`hotpot_tracks/*.json`), and **prep rack stacking & display rules** (`prep_rack_rules/*.json`; add-on mods can also call `HotPotHooks.registerRackRule` during startup).
 
-**Q: How do 1.20.1, 26.1.x, 26.2, and 26.3 compare with 1.21.1?**
-`0.4.0-beta` continues the five-version sync strategy — **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 26.1.x (Fabric / NeoForge), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)** all update together with identical gameplay and content (1.21.1 and 1.20.1 both have two-side Farmer's Delight & Kaleidoscope playtests; 26.x verifies the base mod and vanilla stand-in boundaries). See [Downloads, Installation & Feedback](install.html#ports).
+**Q: How do 1.16.5, 1.20.1, 26.1.x, 26.2, and 26.3 compare with 1.21.1?**
+`0.4.1-beta` ships across **6 Minecraft version lines (12 packages)**: **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 1.16.5 (Fabric / Forge, Java 8+), 26.1.x (Fabric / NeoForge, NeoForge 26.1.2 only), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)**. Core gameplay stays synchronized, with `1.16.5` omitting copper hotpots and the 40 legacy preset tables because vanilla `1.16.5` has no copper (retaining iron hotpots, the 2 universal swappable tables, and the tailored guide). See [Downloads, Installation & Feedback](install.html#ports) for version-line details and playtest scope.
 
 **Q: Where do I report bugs?**
 Open an Issue on GitHub <https://github.com/mryt233/Orients-Hotpot-Chronicles> (or join **QQ group 248314791**; see [install details](install.html#feedback)). Include Minecraft version, loader, mod version, reproduction steps, screenshots, and `latest.log`.
