@@ -53,9 +53,13 @@ def check_unused():
             warnings.append("未引用模型：" + rel)
     registry = registered_ids()
     item_tags = item_tag_language_keys(RES / "data")
+    # mryt233 改：声音字幕由客户端按 sounds.json 动态读取，不靠源码里出现语言键。
+    sounds_file = ASSETS / "sounds.json"
+    events = json.loads(sounds_file.read_bytes()) if sounds_file.is_file() else {}
+    subtitles = {entry.get("subtitle") for entry in events.values() if isinstance(entry, dict)}
     language = json.loads((ASSETS / "lang/en_us.json").read_text(encoding="utf-8"))
     for key in language:
-        if key in item_tags or key in bounded:
+        if key in item_tags or key in bounded or key in subtitles:
             continue
         if key.startswith(("item." + MODID + ".", "block." + MODID + ".")) and key.split(".", 2)[2] in registry["item"] | registry["block"]:
             continue

@@ -220,8 +220,10 @@ public class HotPotTableBlock extends Block implements EntityBlock {
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this instanceof TallHotPotTableBlock
             ? HotPotContent.TALL_HOTPOT_TABLE_ITEM : HotPotContent.HOTPOT_TABLE_ITEM);
-        if (world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be && be.materials().hasAny()) {
-            stack.set(HotPotContent.TABLE_MATERIALS, be.materials());
+        TableMaterialData snapshot = world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be
+            ? be.materials() : TableMaterialData.EMPTY;
+        if (snapshot.hasAny()) {
+            stack.set(HotPotContent.TABLE_MATERIALS, snapshot);
         } else if (this instanceof TableMaterials.LegacyTableFlag) {
             TableMaterials.Preset preset = TableMaterials.legacyPreset(this);
             if (preset != null) {

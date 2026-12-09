@@ -4,6 +4,7 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Lifecycle;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
@@ -20,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,12 +34,17 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stat;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
@@ -287,6 +295,141 @@ class Opt4gTableObjectsTest {
         return tag;
     }
 
+    // mryt233 改：用已登记原版栈代替冻结注册表之外的测试物品；真正的瓶、杯、桶另跑双端实机。
+    @Test void bottleTakesOneDurabilityPerSipIncludingThreeRemainingAndReturnsOneBottle() {
+        assertEquals(4, DrinkItem.SIPS);
+        var held = new ItemStack(Items.FLINT_AND_STEEL);
+        assertSame(held, DrinkSip.afterSip(held, true, true, () -> Items.GLASS_BOTTLE));
+        assertEquals(0, held.getDamageValue());
+        for (int damage = 1; damage < DrinkItem.SIPS; damage++) {
+            assertSame(held, DrinkSip.afterSip(held, false, true, () -> Items.GLASS_BOTTLE));
+            assertEquals(damage, held.getDamageValue());
+            assertEquals(DrinkItem.SIPS - damage, DrinkItem.sipsLeft(held));
+        }
+        var empty = DrinkSip.afterSip(held, false, true, () -> Items.GLASS_BOTTLE);
+        assertTrue(empty.is(Items.GLASS_BOTTLE));
+        assertEquals(1, empty.getCount());
+    }
+
+    @Test void standardEatUsesAOneCountSampleAndNeverMutatesHeldBottle() {
+        var level = new RecordingLevel();
+        var player = new SippingPlayer(level);
+        var held = new ItemStack(Items.FLINT_AND_STEEL);
+        held.setDamageValue(1);
+        var food = DrinkItem.sipFood();
+        DrinkSip.eatSample(player, level, held, food);
+        assertNotSame(held, player.sample);
+        assertTrue(player.sample.is(Items.FLINT_AND_STEEL));
+        assertEquals(1, player.sample.getCount());
+        assertEquals(1, player.sample.getDamageValue());
+        assertEquals(food, player.sample.get(DataComponents.FOOD));
+        assertEquals(1, held.getCount());
+        assertEquals(1, held.getDamageValue());
+        assertFalse(held.has(DataComponents.FOOD));
+        assertEquals(7 + food.nutrition(), player.getFoodData().getFoodLevel());
+        assertEquals(food.saturation(), player.getFoodData().getSaturationLevel(), 1e-4F);
+        assertEquals(1, player.uses);
+        assertEquals(List.of(SoundEvents.PLAYER_BURP.getLocation(), held.getEatingSound().getLocation()),
+            level.sounds.stream().map(SoundRecord::event).toList());
+    }
+
+    @Test void actualDrinkItemsUseDrinkingSoundWhenStandardEatFinishes() throws Exception {
+        // mryt233 改：注册表已冻结，只实例化来调用不读字段的真实音效方法，不修改注册表。
+        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var unsafe = (sun.misc.Unsafe) field.get(null);
+        for (Class<? extends Item> type : List.of(SoymilkBucketItem.class, DrinkItem.class, CupItem.class)) {
+            var drink = type.cast(unsafe.allocateInstance(type));
+            assertSame(SoundEvents.GENERIC_DRINK, drink.getEatingSound(), type.getSimpleName());
+        }
+    }
+
+    @Test void cupAndBottleKeepEffectOrderAndCheersDoesNotEatTwice() {
+        var old = HotPotContent.CHEERED;
+        HotPotContent.CHEERED = DataComponents.ENCHANTMENT_GLINT_OVERRIDE;
+        try {
+            for (boolean bottle : List.of(true, false)) {
+                var level = new RecordingLevel();
+                var player = new SippingPlayer(level);
+                player.getAbilities().instabuild = true; // 该断言检查效果顺序；替换容器另用独立断言。
+                player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200));
+                var held = new ItemStack(Items.POTION);
+                held.set(HotPotContent.CHEERED, true);
+                assertSame(held, DrinkSip.finish(held, level, player, DrinkKind.ORANGE_DRINK, held.getItem(), bottle));
+                var food = DrinkItem.sipFood();
+                int bonus = bottle ? 0 : Config.cheersBonusHunger();
+                float saturation = food.saturation() + 2 * bonus * Config.cheersBonusSaturation();
+                assertEquals(7 + food.nutrition() + bonus, player.getFoodData().getFoodLevel());
+                assertEquals(saturation, player.getFoodData().getSaturationLevel(), 1e-4F);
+                assertEquals(bottle, player.hungerEffectAtEat);
+                assertFalse(player.hasEffect(MobEffects.HUNGER));
+                assertEquals(1, player.uses);
+                assertEquals(List.of(SoundEvents.PLAYER_BURP.getLocation(), held.getEatingSound().getLocation()),
+                    level.sounds.stream().map(SoundRecord::event).toList());
+            }
+            var emptyCup = DrinkSip.afterSip(new ItemStack(Items.POTION), false, false, () -> Items.GLASS_BOTTLE);
+            assertTrue(emptyCup.is(Items.GLASS_BOTTLE));
+            assertEquals(1, emptyCup.getCount());
+        } finally {
+            HotPotContent.CHEERED = old;
+        }
+    }
+
+    @Test void ordinaryWaterAndMilkHaveNoFoodSettlementButMilkClearsEffects() {
+        for (DrinkKind kind : List.of(DrinkKind.WATER, DrinkKind.MILK)) {
+            var level = new RecordingLevel();
+            var player = new SippingPlayer(level);
+            player.getAbilities().instabuild = true;
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
+            var held = new ItemStack(Items.POTION);
+            DrinkSip.finish(held, level, player, kind, held.getItem(), false);
+            assertEquals(kind == DrinkKind.WATER, player.hasEffect(MobEffects.CONFUSION));
+            assertNull(player.sample);
+            assertEquals(7, player.getFoodData().getFoodLevel());
+            assertEquals(0F, player.getFoodData().getSaturationLevel());
+            assertEquals(1, player.uses);
+        }
+    }
+
+    @Test void soymilkUsesStandardFoodOnceAndReturnsSingleBucketWithoutClearingEffects() {
+        var level = new RecordingLevel();
+        var player = new SippingPlayer(level);
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
+        var held = new ItemStack(Items.MILK_BUCKET);
+        var empty = SoymilkBucketItem.finishDrink(held, level, player);
+        assertTrue(empty.is(Items.BUCKET));
+        assertEquals(1, empty.getCount());
+        assertTrue(held.isEmpty());
+        assertTrue(player.sample.is(Items.MILK_BUCKET));
+        assertEquals(9, player.getFoodData().getFoodLevel());
+        assertEquals(1F, player.getFoodData().getSaturationLevel(), 1e-4F);
+        assertEquals(1, player.uses);
+        assertTrue(player.hasEffect(MobEffects.CONFUSION));
+    }
+
+    private static final class SippingPlayer extends Player {
+        ItemStack sample;
+        int uses;
+        boolean hungerEffectAtEat;
+
+        SippingPlayer(Level level) {
+            super(level, BlockPos.ZERO, 0F, new GameProfile(new UUID(0, 1), "SippingTest"));
+            getFoodData().setFoodLevel(7);
+            getFoodData().setSaturation(0F);
+        }
+
+        @Override public ItemStack eat(Level level, ItemStack stack, FoodProperties food) {
+            sample = stack.copy();
+            hungerEffectAtEat = hasEffect(MobEffects.HUNGER);
+            return super.eat(level, stack, food);
+        }
+
+        @Override public void awardStat(Stat<?> stat, int amount) { uses += amount; }
+        @Override public void displayClientMessage(Component text, boolean overlay) { }
+        @Override public boolean isSpectator() { return false; }
+        @Override public boolean isCreative() { return getAbilities().instabuild; }
+    }
+
     private record SoundRecord(ResourceLocation event, SoundSource source, float volume, float pitch) {
     }
 
@@ -297,10 +440,13 @@ class Opt4gTableObjectsTest {
         assertEquals(pitch, actual.pitch(), 1e-4F);
     }
 
-    private static final class RecordingLevel extends Level {
+    // mryt233 改：复用同一套原版世界测试基座，默认仍是服务端。
+    static class RecordingLevel extends Level {
         final List<SoundRecord> sounds = new ArrayList<>();
 
-        RecordingLevel() {
+        RecordingLevel() { this(false); }
+
+        RecordingLevel(boolean client) {
             super(
                 (WritableLevelData) Proxy.newProxyInstance(
                     RecordingLevel.class.getClassLoader(),
@@ -315,7 +461,7 @@ class Opt4gTableObjectsTest {
                     new DimensionType.MonsterSettings(false, false,
                         net.minecraft.util.valueproviders.UniformInt.of(0, 7), 0))),
                 () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE,
-                false, false, 0L, 0);
+                client, false, 0L, 0);
         }
 
         private static RegistryAccess.Frozen levelRegistries() {

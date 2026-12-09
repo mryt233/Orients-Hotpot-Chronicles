@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "orients_hotpot_chronicles:open_sauce_station",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP",
+    "F F"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bowl"
+    },
+    "P": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "F": {
+      "item": "minecraft:dark_oak_fence"
+    }
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+    "count": 1
+  }
+}

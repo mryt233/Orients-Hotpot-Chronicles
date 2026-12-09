@@ -23,6 +23,7 @@ public final class ConfigPainter {
     private static final int BTN = 16, RESET_W = 14, CTRL_GAP = 2;
     private static final int BOTTOM_H = 20, SCROLL_W = 5;
     private static final int TEXT = 0xFFE8C88A, MUTED = 0xFFA88C5C, HOVER = 0xFF6A4418, STRIPE = 0x18FFFFFF, PANEL_BG = 0xFF2A190C, BAD = 0xFFFF6A6A, CONFIRM = 0xFFFF9A5A;
+    private static final int INACTIVE_TEXT = 0xFF989898, INACTIVE_EDGE = 0xFF555555, INACTIVE_BG = 0xFF292929;
     public interface Host {
         Font font();
         int tab();
@@ -261,6 +262,7 @@ public final class ConfigPainter {
     private void drawRow(GuiGraphics g, Row row, int y, int h, int mouseX, int mouseY) {
         Field f = row.field();
         boolean hover = hit(mouseX, mouseY, host.listX(), y, host.listW(), h);
+        boolean enabled = host.values().enabled(f);
         g.fill(host.listX(), y, host.listX() + host.listW(), y + h - 1, hover ? 0x30FFFFFF : STRIPE);
         int labelX = host.listX() + 6;
         if (!f.icon().isEmpty()) {
@@ -269,23 +271,33 @@ public final class ConfigPainter {
         }
         int textY = y + (h - row.lines().size() * 10) / 2;
         for (FormattedCharSequence line : row.lines()) {
-            g.drawString(host.font(), line, labelX, textY, TEXT, false);
+            g.drawString(host.font(), line, labelX, textY, enabled ? TEXT : INACTIVE_TEXT, false);
             textY += 10;
         }
         if (hover) {
             host.setHoverField(f);
         }
-        drawFieldControls(g, f, y, h, mouseX, mouseY);
+        drawFieldControls(g, f, y, h, mouseX, mouseY, enabled);
     }
 
     /** 一行的控件：数值为 [-  数值  +  ↺]，布尔/枚举为 [ 开关/选项  ↺]，纵向居中。 */
-    private void drawFieldControls(GuiGraphics g, Field f, int y, int h, int mouseX, int mouseY) {
+    private void drawFieldControls(GuiGraphics g, Field f, int y, int h, int mouseX, int mouseY, boolean enabled) {
         int vw = host.valueWidth();
         int resetX = host.listX() + host.listW() - 6 - RESET_W;
         int plusX = resetX - CTRL_GAP - BTN;
         int valueX = plusX - CTRL_GAP - vw;
         int minusX = valueX - CTRL_GAP - BTN;
         int by = y + (h - BTN) / 2;
+        if (!enabled) {
+            drawInactiveButton(g, minusX, by, BTN, "-");
+            drawInactiveButton(g, plusX, by, BTN, "+");
+            int valueY = y + (h - 16) / 2;
+            valueBox(g, valueX, valueY, vw, 16, INACTIVE_BG, INACTIVE_EDGE);
+            g.drawCenteredString(host.font(), valueText(f, host.values().value(f), vw), valueX + vw / 2,
+                valueY + 4, INACTIVE_TEXT);
+            if (!host.values().isDefault(f)) drawInactiveButton(g, resetX, by, RESET_W, "↺");
+            return; // 不登记点击位置；整行仍保留字段悬停说明。
+        }
         if (f.isNumeric()) {
             drawButton(g, minusX, by, "-", hit(mouseX, mouseY, minusX, by, BTN, BTN));
             clickableInList(minusX, by, BTN, BTN, () -> host.nudge(f, -1));
@@ -322,6 +334,11 @@ public final class ConfigPainter {
                 host.setHoverTip(tip(k("reset_one")));
             }
         }
+    }
+
+    private void drawInactiveButton(GuiGraphics g, int x, int y, int w, String label) {
+        copperButton(g, x, y, w, BTN, INACTIVE_BG, INACTIVE_EDGE);
+        g.drawCenteredString(host.font(), label, x + w / 2, y + 4, INACTIVE_TEXT);
     }
 
     private void drawButton(GuiGraphics g, int x, int y, String label, boolean hover) {

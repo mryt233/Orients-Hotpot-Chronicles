@@ -190,6 +190,11 @@ def result_count(r):
     return res.get("count", 1) if isinstance(res, dict) else r.get("count", 1)
 
 
+def is_pounding_fish_compat(recipe_id):
+    # mryt233 改：保留可实际捣制的原版鱼卡；两份第三方安全筛选不是额外的一对固定合成。
+    return recipe_id in ("pounding/zz_public_raw_fish_fabric", "pounding/zz_public_raw_fish_neoforge")
+
+
 def ing_ref(ing):
     """配料 -> (图标 id, 提示文字)"""
     if isinstance(ing, list):
@@ -213,7 +218,8 @@ def slot(ref, count=None):
 
 # 已发布版里还没有、要等下一版才发布的物品（这些在配方 / 图鉴里加「开发版预览」角标）。
 # 发版时把已发布的从这里删掉。
-UPCOMING = set()   # 0.2.2-alpha（2026-11-08，mryt233 改）发布时清空：冷热豆腐、r137 新食材与蘸料原料、r139 折耳根与布围裙均已发布
+# mryt233 改：开放式蘸料架只在开发版出现，图鉴和配方保留预览标记。
+UPCOMING = {p.removesuffix(".json") for p in os.listdir(RECIPES) if p.endswith("_open_sauce_station.json")}
 BADGE = '<span class="tag dev">开发版预览</span>'
 
 
@@ -613,7 +619,7 @@ def shell(slug, title, body, nav_html, search_index_json):
 <input id="q" type="search" placeholder="搜索教程…" autocomplete="off"></header>
 <div class="wrap"><nav id="nav">{nav_html}</nav>
 <main><div id="results" hidden></div><article id="doc">{body}</article>
-<footer>反馈：<a href="https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose">GitHub Issues</a> · QQ 群 248314791 · <a href="https://www.curseforge.com/minecraft/mc-mods/orients-hotpot-chronicles">CurseForge</a> · <a href="https://modrinth.com/mod/orients-hotpot-chronicles">Modrinth</a> · <a href="https://www.mcmod.cn/class/32185.html">MC 百科</a><br>本教程随模组版本更新 · 配方与图鉴由游戏数据自动生成 · 作者：mryt233</footer></main></div>
+<footer>反馈：<a href="https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose">GitHub Issues</a> · QQ 群 248314791 · <a href="https://www.curseforge.com/minecraft/mc-mods/orients-hotpot-chronicles">CurseForge</a> · <a href="https://www.mcmod.cn/class/32185.html">MC 百科</a><br>本教程随模组版本更新 · 配方与图鉴由游戏数据自动生成 · 作者：mryt233</footer></main></div>
 <script>window.SEARCH={search_index_json};</script><script src="app.js"></script></body></html>"""
 
 
@@ -873,7 +879,7 @@ q.placeholder='搜索（回车跳到下一处）';
 <a class="brand" href="#page-index">我的世界[之晗的火锅物语]模组 <small>游玩教程</small></a>
 <input id="q" type="search" autocomplete="off"></header>
 <div class="wrap"><nav id="nav">{toc}</nav>
-<main>{page}<footer>反馈：<a href="https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose">GitHub Issues</a> · QQ 群 248314791 · <a href="https://www.curseforge.com/minecraft/mc-mods/orients-hotpot-chronicles">CurseForge</a> · <a href="https://modrinth.com/mod/orients-hotpot-chronicles">Modrinth</a> · <a href="https://www.mcmod.cn/class/32185.html">MC 百科</a><br>本教程随模组版本更新 · 配方与图鉴由游戏数据自动生成 · 作者：mryt233</footer></main></div>
+<main>{page}<footer>反馈：<a href="https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose">GitHub Issues</a> · QQ 群 248314791 · <a href="https://www.curseforge.com/minecraft/mc-mods/orients-hotpot-chronicles">CurseForge</a> · <a href="https://www.mcmod.cn/class/32185.html">MC 百科</a><br>本教程随模组版本更新 · 配方与图鉴由游戏数据自动生成 · 作者：mryt233</footer></main></div>
 <button id="top">↑ 回到顶部</button>
 <script>{js}</script></body></html>"""
     # 调整：允许英文构建复用布局、内嵌图片和交互，不覆盖中文成品。

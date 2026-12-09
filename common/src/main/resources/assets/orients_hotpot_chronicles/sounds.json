@@ -1,0 +1,15 @@
+{
+  "board_pound": {
+    "subtitle": "subtitles.orients_hotpot_chronicles.board_pound",
+    "sounds": [
+      "orients_hotpot_chronicles:board_pound_1"
+    ]
+  },
+  "cup_cheers": {
+    "subtitle": "subtitles.orients_hotpot_chronicles.cup_cheers",
+    "sounds": [
+      "orients_hotpot_chronicles:cup_cheers_1",
+      "orients_hotpot_chronicles:cup_cheers_2"
+    ]
+  }
+}

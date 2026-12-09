@@ -1,9 +1,9 @@
 <!-- 作者：mryt233；繁體中文在地化，原文：mryt233。 -->
-<!-- mryt233 改（2026-12-03）：依 0.4.1-beta 六版本十二包正式口徑更新繁中首頁總覽與版本覆蓋範圍。 -->
+<!-- mryt233 改（2026-12-09）：依 0.4.2-beta 六版本十二包正式口徑更新繁中首頁總覽與版本覆蓋範圍。 -->
 # 我的世界[之晗的火鍋物語]模組-遊玩教程
 
 :::tip
-**本教程對應 0.4.1-beta，以 Minecraft 1.21.1 Fabric 示範**（同步支援 1.21.1 NeoForge、1.20.1 Fabric / Forge、1.16.5 Fabric / Forge、26.1.x、26.2 與 26.3 的 Fabric / NeoForge；1.16.5 因原版無銅不含銅火鍋與早期舊預設桌，詳見[下載、安裝與回報](install.html)）。本版新增**砧板右手邊沿插刀收納**、**空手撈熱菜燙傷與「心急燙手」進度**、**備菜架容量策略 / `2×2` 立方體陳列 / 滿格自動轉放開關**、**8 項食材與調料貼圖重繪**以及多項存檔相容與連線穩定性修復，並延續 `0.4.0-beta` 凍結的方塊、物品、元件、資料包介面契約與零硬相依生態相容。
+**本教程對應 0.4.2-beta，以 Minecraft 1.21.1 Fabric 示範**（同步支援 1.21.1 NeoForge、1.20.1 Fabric / Forge、1.16.5 Fabric / Forge、26.1.x、26.2 與 26.3 的 Fabric / NeoForge；1.16.5 因原版無銅不含銅火鍋、1.17+ 木材與早期舊預設桌，詳見[下載、安裝與回報](install.html)）。本版新增**綠鰭馬面魨與去皮耗兒魚（「紅湯絕配」）**、**櫃式／開放式雙款沾醬台與 18 格下層儲物**、**灶台手動熄火／點火火閘**、**九種野生植株群系稀疏分布與 0～4 倍率調整**、**JEI／REI 配方登記提速**、**丸子與蝦滑 2D 物品／3D 場景雙態統一**、**8 項食材與佐料貼圖煥新（含番茄、花生碎、折耳根碎）**以及多項連線與渲染最佳化，並延續 `0.4.0-beta` 凍結的方塊、物品、元件、資料包介面契約與零硬相依生態相容。
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -49,7 +49,7 @@
 
 ## 支援哪些版本、去哪下載
 
-**0.4.1-beta** 同步支援 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**1.16.5（Fabric、Forge，Java 8+）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 與 **26.3（Fabric、NeoForge）** 共六大版本線（12 個安裝包）；**本教程用 1.21.1 Fabric 示範**；下載位址（CurseForge、Modrinth、MC 百科、GitHub）、安裝步驟、回報方式（GitHub、QQ 群）見 [下載、安裝與回報](install.html)。
+**0.4.1-beta** 同步支援 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**1.16.5（Fabric、Forge，Java 8+）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 與 **26.3（Fabric、NeoForge）** 共六大版本線（12 個安裝包）；**本教程用 1.21.1 Fabric 示範**；下載位址（CurseForge、MC 百科、GitHub）、安裝步驟、回報方式（GitHub、QQ 群）見 [下載、安裝與回報](install.html)。
 
 :::warn
 模組已進入 **beta** 階段，註冊 ID、資料元件與資料包介面契約趨於穩定。從 `0.2.2-alpha`～`0.4.0-beta` 升級至 **`0.4.1-beta`** 時，舊版開口大木桶殘留的廢棄清水會自動清理並保留原有豆漿、木壓板、成品與擴充資料，舊預設火鍋桌完整保留堆疊數、名稱與元件，舊掛架多出的槽位會自動補入空鉤並將溢出物品安全掉落在架下，砧板新插刀槽相容既有存檔，舊設定廢棄鍵也會自動靜默清理；但**升級前仍請先備份存檔**，連線時用戶端與伺服器端必須同用 **`0.4.1-beta`**。

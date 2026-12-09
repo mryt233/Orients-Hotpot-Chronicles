@@ -1,0 +1,43 @@
+{
+  "_说明": "作者：mryt233",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "neoforge"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "neoforge"
+    }
+  ],
+  "type": "orients_hotpot_chronicles:pounding",
+  "ingredient": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "orients_hotpot_chronicles:ingredients/pounding_raw_fish"
+    },
+    "subtracted": {
+      "tag": "orients_hotpot_chronicles:ingredients/not_pounding_raw_fish"
+    }
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:fish_ball",
+    "count": 3
+  },
+  "stage1": {
+    "id": "orients_hotpot_chronicles:pounded_meat",
+    "components": {
+      "minecraft:custom_model_data": 7
+    }
+  },
+  "stage2": {
+    "id": "orients_hotpot_chronicles:pounded_meat",
+    "components": {
+      "minecraft:custom_model_data": 8
+    }
+  }
+}

@@ -13,7 +13,7 @@
        "k": "note",
        "t": "小提示",
        "b": [
-        "本教程对应 0.4.1-beta，用 Minecraft 1.21.1 Fabric 演示（1.21.1 NeoForge、1.20.1 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge 玩法相同，见下载、安装与反馈）。上一版（0.4.0-beta）带来备菜架高矮桌对齐与左右双钩挂架重构、零硬依赖第三方生态兼容（农夫乐事与森罗物语：厨艺/酒馆双向热源、切配阶段模型、番茄酱/大骨汤直倒、龙头无限接饮，以及公共食材标签、野生植株生成开关、机械动力烈焰人燃烧室供热、Diet 与 Tough As Nails 可选标签），并正式冻结方块、物品、组件与数据包接口契约进入 beta 阶段。"
+        "本教程对应 0.4.1-beta，用 Minecraft 1.21.1 Fabric 演示（同步支持 1.21.1 NeoForge、1.20.1 Fabric / Forge、1.16.5 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge；1.16.5 因原版无铜不含铜火锅与早期旧预设桌，详见下载、安装与反馈）。本版新增砧板右手边沿插刀收纳、空手捞热菜烫伤与「心急烫手」进度、备菜架容量策略 / 2×2 立方体陈列 / 满格自动转放开关、8 项食材与调料贴图重绘以及多项存档兼容与联机稳定性修复，并延续 0.4.0-beta 冻结的方块、物品、组件、数据包接口契约与零硬依赖生态兼容。"
        ],
        "s": "tip"
       },
@@ -120,7 +120,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:hotpot_guide",
-       "t": "支持哪些版本、去哪下载　0.4.0-beta 同步支持 Minecraft 1.21.1（F…",
+       "t": "支持哪些版本、去哪下载　0.4.1-beta 同步支持 Minecraft 1.21.1（F…",
        "go": [
         0,
         3
@@ -188,7 +188,7 @@
       },
       {
        "k": "p",
-       "t": "铁菜刀 + 书无序合成火锅指南（菜刀会用掉），拿着右键打开红皮书。左边选分类、顶上选条目（条目多时可滚轮或拖拽横向翻看），点右上角指南针（或按 Ctrl + F / /）还能在书内全文搜索；箭头、方向键、滚轮都能翻页，关了再开会停在上次那页。左下角会显示当前是完整模式还是精简模式，书中对应玩法说明与配方会随你的模式开关动态切换或折叠。书里收录了与本网页书本教程同源的 7 个分类、64 条核心内容、表格和配方。"
+       "t": "铁菜刀 + 书无序合成火锅指南（菜刀会用掉），拿着右键打开红皮书。左边选分类、顶上选条目（条目多时可滚轮或拖拽横向翻看），点右上角指南针（或按 Ctrl + F / /）还能在书内全文搜索；箭头、方向键、滚轮都能翻页，关了再开会停在上次那页。左下角会显示当前是完整模式还是精简模式，书中对应玩法说明与配方会随你的模式开关动态切换或折叠。书里收录了与本网页书本教程同源的 7 个分类、69 条核心内容、表格和配方。"
       }
      ]
     },
@@ -198,13 +198,13 @@
      "blocks": [
       {
        "k": "p",
-       "t": "0.4.0-beta 同步支持 Minecraft 1.21.1（Fabric、NeoForge）、1.20.1（Fabric、Forge）、26.1.x（Fabric、NeoForge）、26.2（Fabric、NeoForge） 与 26.3（Fabric、NeoForge）；本教程用 1.21.1 Fabric 演示；下载地址（CurseForge、Modrinth、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 下载、安装与反馈。"
+       "t": "0.4.1-beta 同步支持 Minecraft 1.21.1（Fabric、NeoForge）、1.20.1（Fabric、Forge）、1.16.5（Fabric、Forge，Java 8+）、26.1.x（Fabric、NeoForge）、26.2（Fabric、NeoForge） 与 26.3（Fabric、NeoForge） 共六大版本线（12 个安装包）；本教程用 1.21.1 Fabric 演示；下载地址（CurseForge、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 下载、安装与反馈。"
       },
       {
        "k": "note",
        "t": "注意",
        "b": [
-        "模组已进入 beta 阶段，注册 ID、数据组件与数据包接口契约趋于稳定。从 0.3.2-alpha / 0.3.1-alpha / 0.3.0-alpha / 0.2.2-alpha 升级至 0.4.0-beta 时，旧挂架多出的槽位会自动补入空钩并将溢出物品安全掉落在架下，旧预设火锅桌与旧配置废弃键也会自动平滑迁移；但若从 0.1.0-alpha.1 等极早期版本升级，升级前仍请务必先备份存档。"
+        "模组已进入 beta 阶段，注册 ID、数据组件与数据包接口契约趋于稳定。从 0.2.2-alpha～0.4.0-beta 升级至 0.4.1-beta 时，旧版开口大木桶残留的废弃清水会自动清理并保留原有豆浆、木压板、成品与扩展数据，旧预设火锅桌完整保留堆叠数、名称与组件，旧挂架多出的槽位会自动补入空钩并将溢出物品安全掉落在架下，砧板新插刀槽兼容既有存档，旧配置废弃键也会自动静默清理；但升级前仍请先备份存档，联机时客户端与服务端必须同用 0.4.1-beta。"
        ],
        "s": "warn"
       },
@@ -595,6 +595,15 @@
       {
        "k": "p",
        "t": "灶膛界面没有温度条和倒计时，看火苗大小就知道烧得怎么样。"
+      },
+      {
+       "k": "note",
+       "t": "开发版预览（还没正式发布，名字和数值以后可能会变）",
+       "b": [
+        "燃料槽右边的炉火开关有三种指示：亮火苗表示正用燃料，暗火苗表示自动待机，带斜杠表示手动熄火。空烧时炉口可以亮，但下方余燃不亮，也不扣煤。点「熄火」会清掉当前燃烧进度，停煮、停沸腾，也不再续上围锅回血。槽里没用过的燃料原样留下。再下生菜也不会自己点着，直到点「点火」恢复自动烧煮；此时不会再有一声轰响。",
+        "开发版预览：两个人同时按同一个动作，不会误把火反开。鸳鸯锅和田字锅只有已倒入可用汤底的那边能煮。锅里有汤但没有能煮的生料时，只空烧或保留余燃；彻底没汤时，已点燃的那份自然烧完，不会再取槽里的煤。"
+       ],
+       "s": "dev"
       }
      ]
     },
@@ -1351,7 +1360,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:shrimp",
-       "t": "虾、虾仁、虾滑　虾：钓鱼有机会钓到，大约六分之一。",
+       "t": "虾、虾仁、虾滑　开发版预览：带公共生虾标签的虾可在农夫乐事或森罗厨艺砧板切成虾仁；带…",
        "go": [
         2,
         6
@@ -1360,7 +1369,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:ham_sausage_slice",
-       "t": "猪肉末和火腿肠　生猪排放上砧板，拿铁菜刀切一刀，得 1 份猪肉末；切石机也行。（擀面…",
+       "t": "绿鳍马面鲀与耗儿鱼　可正常钓鱼的水面都有机会钓到绿鳍马面鲀；专家渔夫可能用 3 枚绿宝石…",
        "go": [
         2,
         7
@@ -1368,8 +1377,8 @@
       },
       {
        "k": "tr",
-       "icon": "orients_hotpot_chronicles:stone_mill",
-       "t": "豆腐和黄豆　黄豆：可在耕地直接种植或采摘野生黄豆，也可打短草 / 高草（2% 兜…",
+       "icon": "orients_hotpot_chronicles:minced_pork",
+       "t": "猪肉末和火腿肠　生猪排放上砧板，拿铁菜刀切一刀，得 1 份猪肉末；切石机也行。（擀面…",
        "go": [
         2,
         8
@@ -1378,7 +1387,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:crispy_pork",
-       "t": "酥肉　现炸的小酥肉，是火锅桌上最先被抢光的那盘。",
+       "t": "豆腐和黄豆　开发版预览：数据包改了木桶配方，如果已经放进去的原料不再符合要求，加…",
        "go": [
         2,
         9
@@ -1387,7 +1396,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:dried_tofu",
-       "t": "豆干、腐竹与粉皮　冷豆腐和土豆片别只拿来涮，压一压、切一切，就是四样最会兜汤的火锅料：",
+       "t": "酥肉　现炸的小酥肉，是火锅桌上最先被抢光的那盘。",
        "go": [
         2,
         10
@@ -1396,7 +1405,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:enoki_mushroom",
-       "t": "菌菇、蔬菜与水产　金针菇：2 个棕色蘑菇在合成格里合成 2 份；打掉棕色 / 红色蘑菇…",
+       "t": "豆干、腐竹与粉皮　冷豆腐和土豆片别只拿来涮，压一压、切一切，就是四样最会兜汤的火锅料：",
        "go": [
         2,
         11
@@ -1405,7 +1414,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:egg_fried_rice",
-       "t": "蛋炒饭　1 个原版小麦 + 1 个鸡蛋 + 1 颗小葱 + 1 个碗，在背包…",
+       "t": "菌菇、蔬菜与水产　金针菇：2 个棕色蘑菇在合成格里合成 2 份；打掉棕色 / 红色蘑菇…",
        "go": [
         2,
         12
@@ -1414,7 +1423,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:chili_pepper",
-       "t": "辣椒　来源：在耕地直接种植收获或于草原 / 丛林采集野生辣椒，或打短草 /…",
+       "t": "蛋炒饭　1 个原版小麦 + 1 个鸡蛋 + 1 颗小葱 + 1 个碗，在背包…",
        "go": [
         2,
         13
@@ -1423,7 +1432,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:zhe_er_gen",
-       "t": "折耳根　来源：在耕地直接种植收获或于温润林间 / 河岸采集野生折耳根，或打短…",
+       "t": "辣椒　来源：在耕地直接种植收获或于草原 / 丛林采集野生辣椒，或打短草 /…",
        "go": [
         2,
         14
@@ -1432,7 +1441,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:chicken_feet",
-       "t": "鸡爪与无骨鸡爪　来源：击杀成年鸡有 50% 基础概率掉落 1～2 个生鸡爪（抢夺每级…",
+       "t": "折耳根　来源：在耕地直接种植收获或于温润林间 / 河岸采集野生折耳根，或打短…",
        "go": [
         2,
         15
@@ -1441,7 +1450,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:orange_sapling",
-       "t": "独立橙子树与 9 种作物　独立橙子树：在森林、繁花森林、平原、草甸与丛林自然生长，原版橡木 /…",
+       "t": "鸡爪与无骨鸡爪　来源：击杀成年鸡有 50% 基础概率掉落 1～2 个生鸡爪（抢夺每级…",
        "go": [
         2,
         16
@@ -1450,7 +1459,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:scallion",
-       "t": "小葱和香菜　来源：小葱、香菜、大蒜、番茄与黄豆均已支持耕地种植与野生植株采集，打…",
+       "t": "独立橙子树与 9 种作物　独立橙子树：在森林、繁花森林、平原、草甸与丛林自然生长，原版橡木 /…",
        "go": [
         2,
         17
@@ -1459,10 +1468,19 @@
       {
        "k": "tr",
        "icon": "minecraft:cooked_beef",
-       "t": "食物回饥饿速查　拿不准一样菜要涮多久？记住四档就够：吊龙、毛肚、金针菇、青菜最快，肥…",
+       "t": "小葱和香菜　来源：小葱、香菜、大蒜、番茄与黄豆均已支持耕地种植与野生植株采集，打…",
        "go": [
         2,
         18
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+       "t": "食物回饥饿速查　拿不准一样菜要涮多久？记住四档就够：吊龙、毛肚、金针菇、青菜最快，肥…",
+       "go": [
+        2,
+        19
        ]
       },
       {
@@ -1471,7 +1489,7 @@
        "t": "通用原料标签与野生植株开关　本模组食材与铁菜刀对外提供公共标签，同时自动识别其他模组的同类食材（…",
        "go": [
         2,
-        19
+        20
        ]
       },
       {
@@ -1480,7 +1498,7 @@
        "t": "可选切配、汤源与营养联动　安装农夫乐事或森罗物语：厨艺后，对方菜刀可上火锅砧板切菜及挂上双钩挂…",
        "go": [
         2,
-        20
+        21
        ]
       }
      ]
@@ -1838,6 +1856,10 @@
      "title": "虾、虾仁、虾滑",
      "blocks": [
       {
+       "k": "p",
+       "t": "开发版预览：带公共生虾标签的虾可在农夫乐事或森罗厨艺砧板切成虾仁；带公共生虾仁标签的虾仁可用擀面杖捣制。符合生鱼标签且不在排除项里的外来鱼可捣成鱼丸；熟鱼、河豚、热带鱼不用来捣。"
+      },
+      {
        "k": "icons",
        "ids": [
         "orients_hotpot_chronicles:shrimp",
@@ -1876,6 +1898,40 @@
     },
     {
      "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+     "title": "绿鳍马面鲀与耗儿鱼",
+     "blocks": [
+      {
+       "k": "note",
+       "t": "开发版预览（还没正式发布，名字和数值以后可能会变）",
+       "b": [
+        "可正常钓鱼的水面都有机会钓到绿鳍马面鲀；专家渔夫可能用 3 枚绿宝石卖 1 条，大师渔夫可能用 5 枚卖 2 条。这是原版交易的候选，不一定每位渔夫都有。",
+        "• 整鱼能烤熟或下锅涮。在砧板上用菜刀切 1 下，去头剥皮成为耗儿鱼；切石机、农夫乐事砧板、森罗厨艺砧板也能加工。",
+        "• 两种生鱼都能用擀面杖捣 3 下，各得 3 颗鱼丸；两种熟鱼都不能捣。两种生鱼各回 2 点饥饿，熟整鱼回 5 点，熟耗儿鱼回 6 点。",
+        "• 红汤绝配：只有去头剥皮的耗儿鱼在麻辣红汤中涮熟，才会多一句小字，吃后默认获得 5 秒再生 I。整鱼或其它汤底不触发；烤熟也不触发。钓鱼权重和绝配可由服主在设置里调整或关闭。"
+       ],
+       "s": "dev"
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:minced_pork",
      "title": "猪肉末和火腿肠",
      "blocks": [
       {
@@ -1939,9 +1995,13 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:stone_mill",
+     "icon": "orients_hotpot_chronicles:crispy_pork",
      "title": "豆腐和黄豆",
      "blocks": [
+      {
+       "k": "p",
+       "t": "开发版预览：数据包改了木桶配方，如果已经放进去的原料不再符合要求，加工会暂停。空手右键能看到原因并按原来的容器规则处理；恢复匹配后可以继续。"
+      },
       {
        "k": "bul",
        "t": "黄豆：可在耕地直接种植或采摘野生黄豆，也可打短草 / 高草（2% 兜底；精简模式下恢复 15%）。",
@@ -2026,7 +2086,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:crispy_pork",
+     "icon": "orients_hotpot_chronicles:dried_tofu",
      "title": "酥肉",
      "blocks": [
       {
@@ -2083,7 +2143,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:dried_tofu",
+     "icon": "orients_hotpot_chronicles:enoki_mushroom",
      "title": "豆干、腐竹与粉皮",
      "blocks": [
       {
@@ -2166,7 +2226,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:enoki_mushroom",
+     "icon": "orients_hotpot_chronicles:egg_fried_rice",
      "title": "菌菇、蔬菜与水产",
      "blocks": [
       {
@@ -2232,7 +2292,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:egg_fried_rice",
+     "icon": "orients_hotpot_chronicles:chili_pepper",
      "title": "蛋炒饭",
      "blocks": [
       {
@@ -2268,7 +2328,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:chili_pepper",
+     "icon": "orients_hotpot_chronicles:zhe_er_gen",
      "title": "辣椒",
      "blocks": [
       {
@@ -2319,7 +2379,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:zhe_er_gen",
+     "icon": "orients_hotpot_chronicles:chicken_feet",
      "title": "折耳根",
      "blocks": [
       {
@@ -2385,7 +2445,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:chicken_feet",
+     "icon": "orients_hotpot_chronicles:orange_sapling",
      "title": "鸡爪与无骨鸡爪",
      "blocks": [
       {
@@ -2423,7 +2483,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:orange_sapling",
+     "icon": "orients_hotpot_chronicles:scallion",
      "title": "独立橙子树与 9 种作物",
      "blocks": [
       {
@@ -2456,6 +2516,14 @@
       },
       {
        "k": "note",
+       "t": "小提示",
+       "b": [
+        "开发版预览 · 野外去哪找：小葱找平原和草甸，青菜找平原或花林；黄豆找普通森林和两种桦木林，香菜也可在花林和普通河岸找。大蒜适合非雪针叶林、草甸与樱花林；番茄找稀树草原，花生也见于稀疏丛林；辣椒找普通丛林、竹林和疏林恶地，不必去裸红沙找。折耳根在沼泽、红树林、温润林地和普通河岸。新生成的野生植株更稀疏，若暂时找不到，仍可打草找种；已经探索的区块不受影响。"
+       ],
+       "s": "tip"
+      },
+      {
+       "k": "note",
        "t": "精简模式提示",
        "b": [
         "当前已关闭「独立作物替代打草」：破坏短草 / 高草已恢复旧版高掉率（15%～25%）；9 种作物仍可在耕地种植并保留野生植株。"
@@ -2467,7 +2535,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:scallion",
+     "icon": "minecraft:cooked_beef",
      "title": "小葱和香菜",
      "blocks": [
       {
@@ -2493,7 +2561,7 @@
      ]
     },
     {
-     "icon": "minecraft:cooked_beef",
+     "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
      "title": "食物回饥饿速查",
      "blocks": [
       {
@@ -2702,6 +2770,18 @@
        "s": "tip"
       },
       {
+       "k": "note",
+       "t": "开发版预览（还没正式发布，名字和数值以后可能会变）",
+       "b": [
+        "屠夫乐事联动：屠夫乐事 Reborn 的剁刀能切火锅砧板上的食材，也能挂上双钩，但不能插在砧板的刀位里。肉块来自独立的屠夫乐事食材扩展，不是 Reborn 自带。装有该食材扩展时，生肉块可涮成扩展原有的熟肉；也可在砧板上切成生牛肉、生猪排或生羊肉，再按自己的喜好处理。两款模组都不是必装前置。",
+        "猪肉末",
+        "Butchery 联动：这是另一款模组。五种牛肉块、五种猪肉块和五种羊肉块，可在火锅砧板上分别切成牛肉馅、猪肉末和羊肉馅。剁刀、剥皮刀可切配和挂到双钩，不能插在砧板上。肉块沿用对方原来已有的烧熟配方涮煮，能吃的肉块也可以像其他食材一样放上架。",
+        "豆腐（冷）、豆腐（热）、豆浆桶",
+        "豆腐工艺联动：饭团、陶碗加冷豆腐或热豆腐，可以合成豆腐饭；豆浆桶、玻璃瓶和苹果可以合成苹果豆浆，用完返还空桶。这两条都在工作台合成，保留豆腐工艺自己的做法，没装时不会出现。"
+       ],
+       "s": "dev"
+      },
+      {
        "k": "p",
        "t": "0.4.1-beta"
       },
@@ -2847,12 +2927,46 @@
       },
       {
        "k": "sub",
+       "t": "◆ 两种款式",
+       "l": 3
+      },
+      {
+       "k": "bul",
+       "t": "柜式蘸料台：以前放过的蘸料台会原地换成双开门柜和嵌入式白瓷盒；不用重做，原料也不用取出。原合成不变。",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "开放式蘸料架：独立方块，下层透空，搁板会展示储物里的物品。木款用同材质木板和栅栏，铁款用铁锭和铁栏杆。深色石板只铺托碗的台面，三层石板与架腿外沿齐平，首层后段和两侧台身连成一体，各有 11 种木款和铁款。",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "用法相同：占两格；右键台面或护板看总览，手拿碗点准一个小瓷碗才会盛酱。瞄准碗时只框这只碗；开放架不会把搁板和背栏的留空当成实板。挖掉整台只产生一团普通破坏粒子；盛酱与蘸酱不再发声。",
+       "d": 0
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
        "t": "◆ 补货：装原料",
        "l": 3
       },
       {
        "k": "p",
-       "t": "空手右键蘸料台打开补货界面："
+       "t": "空手右键蘸料台的台面先看九只碗的总览，再点「补充蘸料台」打开补货界面："
       },
       {
        "k": "bul",
@@ -2886,6 +3000,19 @@
         "原料表已改成单列翻页。 点「?」打开与主界面等宽的窄面板，名字和效果完整显示，放不下会换行；底部箭头或面板上的鼠标滚轮都能翻页，关闭再开仍记住上次页码。主界面与原料表整体居中，已安装的 JEI / REI 会避让这块区域。"
        ],
        "s": "tip"
+      },
+      {
+       "k": "sub",
+       "t": "◆ 底部储物",
+       "l": 3
+      },
+      {
+       "k": "p",
+       "t": "右键柜门或开放式搁板，或者在台面总览点「底部储物」。下方是独立的两行 18 格，能放任意物品，支持按 Shift 快速转移。手持方块潜行仍可紧贴摆放。"
+      },
+      {
+       "k": "p",
+       "t": "开放式搁板把前四个非空槽按 2×2 摆出来。方块等立体大件各摆一个；肉丸和虾滑每格最多并排摆三颗；木碗、肉片等薄物品正面朝上，最多错开叠三层。这只是展示，储物数量不受影响。柜式不会显示门内物品。挖掉整台会同时掉出未化开的原料和储物栏内容。"
       }
      ]
     },
@@ -3407,6 +3534,11 @@
       },
       {
        "k": "bul",
+       "t": "开发版预览：更换盘子下方的支撑时，选中框和碰撞会立即跟着桌高变。旧档如果缺了一种餐具，同格其他餐具照常可用，未识别的记录仍留在存档中。",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "盘子会自动贴桌面：矮桌上下移 5 像素，高桌上上移 7 像素；摆进盘子（含五格长盘、八格大盘、小碟）的食材均有恰当的零穿插层次，远近视角或开启光影时也不会陷进盘底或闪烁。",
        "d": 0
       },
@@ -3610,6 +3742,11 @@
       },
       {
        "k": "bul",
+       "t": "开发版预览：有营养的瓶装、杯装饮料和豆浆桶按原版进食方式结算，瓶装每一口也能触发相应的饮用进度。水、牛奶和豆浆的原有效果不变。",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "三种饮料都有配方了：橙子饮料用橙子，植物蛋白饮料用黄豆，之晗可乐用可可豆和蜂蜜。",
        "d": 0
       },
@@ -3692,7 +3829,11 @@
       },
       {
        "k": "p",
-       "t": "碰杯的那一刻：「叮——」一声清脆的双层响（玻璃轻响 + 高音叮），杯口溅起一小圈水花，还飘几颗欢快的小音符。碰过的两个人各得 30 秒幸运 I + 5 秒生命恢复 I，杯子底部记一笔——这杯接下来喝的第一口额外多回 1 点饥饿值（提示会写「已干杯 · 饮用额外 +1 饥饿值」）。"
+       "t": "碰完杯，杯口溅起一小圈水花，还飘几颗欢快的小音符。碰过的两个人各得 30 秒幸运 I + 5 秒生命恢复 I，杯子底部记一笔——这杯接下来喝的第一口额外多回 1 点饥饿值（提示会写「已干杯 · 饮用额外 +1 饥饿值」）。"
+      },
+      {
+       "k": "p",
+       "t": "（开发版预览） 开发版干杯只响一次，从两段定稿玻璃杯录音中选一段；干杯加成、冷却和粒子不变。"
       },
       {
        "k": "p",
@@ -3905,6 +4046,10 @@
        "d": 0
       },
       {
+       "k": "p",
+       "t": "（开发版预览） 碗盘和锅里夹熟菜、往盘里放菜，以及用筷子蘸料不再响提示音；摆竹筷、架碗沿和取回时仍有原版竹声。"
+      },
+      {
        "k": "bul",
        "t": "架在碗沿、盘沿上：Shift + 右键沿口，点哪侧就从哪侧架向中间，夹着菜也能连菜一起架。点在碗心、盘心时，空筷子按玩家朝向架在靠近自己的一侧（夹菜筷子仍先放菜 / 蘸料）。角度按 22.5° 一档对齐；空手右键拿回筷子，挖掉碗盘时筷子一起掉。",
        "d": 0
@@ -4073,7 +4218,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
-       "t": "三种备菜架　三种备菜架全部支持无界面准星分格直接放取，且自 0.3.2-alph…",
+       "t": "三种备菜架　开发版预览：放上或取下物品会更新准星选框，架上陈列的物品不会挡住玩家…",
        "go": [
         5,
         5
@@ -4308,6 +4453,10 @@
      "title": "三种备菜架",
      "blocks": [
       {
+       "k": "p",
+       "t": "开发版预览：放上或取下物品会更新准星选框，架上陈列的物品不会挡住玩家；桌面架的选框与架体仍贴着桌面。"
+      },
+      {
        "k": "icons",
        "ids": [
         "orients_hotpot_chronicles:multi_tier_prep_rack",
@@ -4478,6 +4627,10 @@
        "d": 0
       },
       {
+       "k": "p",
+       "t": "开发版预览：叠高按顶层目标格的原版放置规则。冒险模式要有允许放在顶层承托方块上的物品；保护区拒绝时不会少一张条凳。"
+      },
+      {
        "k": "num",
        "t": "拆凳子照常挖，坐在上面的人会被放下。",
        "n": 5,
@@ -4568,6 +4721,15 @@
        "k": "bul",
        "t": "普通立方体可横排两件或最多 2×2；本机预算为 1 时仍只画一件。",
        "d": 0
+      },
+      {
+       "k": "note",
+       "t": "开发版预览（还没正式发布，名字和数值以后可能会变）",
+       "b": [
+        "备菜架容量怎么选：大部分食物和方块已经有数据包规定的上限，选「按数据包规则」时，「默认单格容量」只补没有上限的物品。想改所有普通架板，改选「服主统一容量」。不生效的一项会变灰，切回来还保留原来的数值。改完数据包，可用 /reload 或 /orientshotpot reload 刷新；双钩仍按挂架规则。",
+        "服务端只改本模组配置：用 /orientshotpot reload config，同步配置与已加载曲谱，不重载全服数据包。改了配方、标签、备菜架规则或数据包曲谱，就用完整 /orientshotpot reload。"
+       ],
+       "s": "dev"
       }
      ]
     }
@@ -5006,6 +5168,28 @@
      "blocks": [
       {
        "k": "sub",
+       "t": "开放式蘸料架（12 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:acacia_open_sauce_station",
+        "orients_hotpot_chronicles:bamboo_open_sauce_station",
+        "orients_hotpot_chronicles:birch_open_sauce_station",
+        "orients_hotpot_chronicles:cherry_open_sauce_station",
+        "orients_hotpot_chronicles:crimson_open_sauce_station",
+        "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station",
+        "orients_hotpot_chronicles:jungle_open_sauce_station",
+        "orients_hotpot_chronicles:mangrove_open_sauce_station",
+        "orients_hotpot_chronicles:spruce_open_sauce_station",
+        "orients_hotpot_chronicles:warped_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
        "t": "蘸料台（12 种）",
        "l": 3
       },
@@ -5376,7 +5560,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "切石机（15 种）",
+       "t": "切石机（16 种）",
        "l": 3
       },
       {
@@ -5393,6 +5577,7 @@
         "orients_hotpot_chronicles:millet_chili",
         "orients_hotpot_chronicles:minced_pork",
         "orients_hotpot_chronicles:mutton_roll",
+        "orients_hotpot_chronicles:peeled_filefish",
         "orients_hotpot_chronicles:peeled_shrimp",
         "orients_hotpot_chronicles:potato_slice",
         "orients_hotpot_chronicles:squid_roll",
@@ -5448,7 +5633,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peeled_shrimp",
-       "t": "虾滑 ×1（砧板捣 3 下）"
+       "t": "生虾仁 → 虾滑 ×1（砧板捣 3 下）"
       },
       {
        "k": "tr",
@@ -5566,7 +5751,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "生 → 熟（32 种）",
+       "t": "生 → 熟（34 种）",
        "l": 3
       },
       {
@@ -5636,6 +5821,11 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "熟绿鳍马面鲀　熔炉 10 秒　烟熏炉 5 秒　营火 30 秒"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:fish_ball",
        "t": "熟鱼丸　熔炉 5 秒　烟熏炉 2.5 秒　营火 15 秒"
       },
@@ -5663,6 +5853,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:mutton_roll",
        "t": "熟羊肉卷　熔炉 5 秒　烟熏炉 2.5 秒　营火 15 秒"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "熟耗儿鱼　熔炉 10 秒　烟熏炉 5 秒　营火 30 秒"
       },
       {
        "k": "tr",
@@ -6116,8 +6311,13 @@
       },
       {
        "k": "sub",
-       "t": "蘸料台（12 种）",
+       "t": "蘸料台（24 种）",
        "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_open_sauce_station",
+       "t": "金合欢木开放式蘸料架（开发版预览）　acacia_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6126,8 +6326,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_open_sauce_station",
+       "t": "竹制开放式蘸料架（开发版预览）　bamboo_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:bamboo_sauce_station",
        "t": "竹蘸料台　bamboo_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_open_sauce_station",
+       "t": "白桦木开放式蘸料架（开发版预览）　birch_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6136,8 +6346,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cherry_open_sauce_station",
+       "t": "樱花木开放式蘸料架（开发版预览）　cherry_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cherry_sauce_station",
        "t": "樱花木蘸料台　cherry_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_open_sauce_station",
+       "t": "绯红木开放式蘸料架（开发版预览）　crimson_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6146,8 +6366,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+       "t": "深色橡木开放式蘸料架（开发版预览）　dark_oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:dark_oak_sauce_station",
        "t": "深色橡木蘸料台　dark_oak_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_open_sauce_station",
+       "t": "铁质开放式蘸料架（开发版预览）　iron_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6156,8 +6386,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_open_sauce_station",
+       "t": "丛林木开放式蘸料架（开发版预览）　jungle_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:jungle_sauce_station",
        "t": "丛林木蘸料台　jungle_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mangrove_open_sauce_station",
+       "t": "红树木开放式蘸料架（开发版预览）　mangrove_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6166,13 +6406,28 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_open_sauce_station",
+       "t": "橡木开放式蘸料架（开发版预览）　oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:oak_sauce_station",
        "t": "橡木蘸料台　oak_sauce_station"
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_open_sauce_station",
+       "t": "云杉木开放式蘸料架（开发版预览）　spruce_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:spruce_sauce_station",
        "t": "云杉木蘸料台　spruce_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_open_sauce_station",
+       "t": "诡异木开放式蘸料架（开发版预览）　warped_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6451,7 +6706,7 @@
       },
       {
        "k": "sub",
-       "t": "食材（89 种）",
+       "t": "食材（93 种）",
        "l": 2
       },
       {
@@ -6586,6 +6841,11 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_filefish",
+       "t": "熟绿鳍马面鲀　cooked_filefish"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_fish_ball",
        "t": "熟鱼丸　cooked_fish_ball"
       },
@@ -6618,6 +6878,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_mutton_roll",
        "t": "熟羊肉卷　cooked_mutton_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_peeled_filefish",
+       "t": "熟耗儿鱼　cooked_peeled_filefish"
       },
       {
        "k": "tr",
@@ -6703,6 +6968,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:fatty_beef_roll",
        "t": "肥牛卷　fatty_beef_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "绿鳍马面鲀　filefish"
       },
       {
        "k": "tr",
@@ -6793,6 +7063,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peanut",
        "t": "花生　peanut"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "耗儿鱼　peeled_filefish"
       },
       {
        "k": "tr",

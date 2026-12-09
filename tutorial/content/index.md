@@ -1,8 +1,8 @@
-<!-- mryt233 改（2026-12-03）：按 0.4.1-beta 六版本十二包正式口径更新首页总览与版本覆盖范围。 -->
+<!-- mryt233 改（2026-12-09）：按 0.4.2-beta 六版本十二包正式口径更新首页总览与版本覆盖范围。 -->
 # 我的世界[之晗的火锅物语]模组-游玩教程
 
 :::tip
-**本教程对应 0.4.1-beta，用 Minecraft 1.21.1 Fabric 演示**（同步支持 1.21.1 NeoForge、1.20.1 Fabric / Forge、1.16.5 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge；1.16.5 因原版无铜不含铜火锅与早期旧预设桌，详见[下载、安装与反馈](install.html)）。本版新增**砧板右手边沿插刀收纳**、**空手捞热菜烫伤与「心急烫手」进度**、**备菜架容量策略 / `2×2` 立方体陈列 / 满格自动转放开关**、**8 项食材与调料贴图重绘**以及多项存档兼容与联机稳定性修复，并延续 `0.4.0-beta` 冻结的方块、物品、组件、数据包接口契约与零硬依赖生态兼容。
+**本教程对应 0.4.2-beta，用 Minecraft 1.21.1 Fabric 演示**（同步支持 1.21.1 NeoForge、1.20.1 Fabric / Forge、1.16.5 Fabric / Forge、26.1.x、26.2 与 26.3 的 Fabric / NeoForge；1.16.5 因原版无铜不含铜火锅、1.17+ 木材与早期旧预设桌，详见[下载、安装与反馈](install.html)）。本版新增**绿鳍马面鲀与去皮耗儿鱼（「红汤绝配」）**、**柜式/开放式双款蘸料台与 18 格下层储物**、**灶台手动熄火/点火火闸**、**九种野生植株群系稀疏分布与 0～4 倍率调节**、**JEI/REI 配方登记提速**、**丸子与虾滑 2D 物品/3D 场景双态统一**、**8 项食材与调料贴图焕新（含番茄、花生碎、折耳根碎）**以及多项联机与渲染优化，并延续 `0.4.0-beta` 冻结的方块、物品、组件、数据包接口契约与零硬依赖生态兼容。
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -48,7 +48,7 @@
 
 ## 支持哪些版本、去哪下载
 
-**0.4.1-beta** 同步支持 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**1.16.5（Fabric、Forge，Java 8+）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 与 **26.3（Fabric、NeoForge）** 共六大版本线（12 个安装包）；**本教程用 1.21.1 Fabric 演示**；下载地址（CurseForge、Modrinth、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 [下载、安装与反馈](install.html)。
+**0.4.1-beta** 同步支持 **Minecraft 1.21.1（Fabric、NeoForge）**、**1.20.1（Fabric、Forge）**、**1.16.5（Fabric、Forge，Java 8+）**、**26.1.x（Fabric、NeoForge）**、**26.2（Fabric、NeoForge）** 与 **26.3（Fabric、NeoForge）** 共六大版本线（12 个安装包）；**本教程用 1.21.1 Fabric 演示**；下载地址（CurseForge、MC 百科、GitHub）、安装步骤、反馈方式（GitHub、QQ 群）见 [下载、安装与反馈](install.html)。
 
 :::warn
 模组已进入 **beta** 阶段，注册 ID、数据组件与数据包接口契约趋于稳定。从 `0.2.2-alpha`～`0.4.0-beta` 升级至 **`0.4.1-beta`** 时，旧版开口大木桶残留的废弃清水会自动清理并保留原有豆浆、木压板、成品与扩展数据，旧预设火锅桌完整保留堆叠数、名称与组件，旧挂架多出的槽位会自动补入空钩并将溢出物品安全掉落在架下，砧板新插刀槽兼容既有存档，旧配置废弃键也会自动静默清理；但**升级前仍请先备份存档**，联机时客户端与服务端必须同用 **`0.4.1-beta`**。

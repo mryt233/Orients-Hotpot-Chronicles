@@ -3,11 +3,8 @@
   "placement": [
     {
       "type": "orients_hotpot_chronicles:wild_crop_config",
-      "crop": "zhe_er_gen"
-    },
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 16
+      "crop": "zhe_er_gen",
+      "base_chance": 44
     },
     {
       "type": "minecraft:in_square"

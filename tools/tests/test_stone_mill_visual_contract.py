@@ -95,7 +95,7 @@ class StoneMillVisualContract(unittest.TestCase):
             return u[0]*v[0] + u[1]*v[1] + u[2]*v[2]
 
         quad_calls = re.findall(
-            r'quad\(vc,\s*e,\s*sprite,\s*light,\s*r,\s*gr,\s*bl,\s*al,\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*[^;]*?'
+            r'quad\(vc,\s*e,\s*sprite,\s*light,\s*(?:ramp|null),\s*r,\s*gr,\s*bl,\s*al,\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*[^;]*?'
             r'([a-z]{1,2}),\s*([a-z]{1,2}),\s*([a-z]{1,2}),\s*'
             r'([a-z]{1,2}),\s*([a-z]{1,2}),\s*([a-z]{1,2}),\s*'
             r'([a-z]{1,2}),\s*([a-z]{1,2}),\s*([a-z]{1,2}),\s*'

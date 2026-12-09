@@ -1,5 +1,6 @@
 // 作者：mryt233；mryt233 改（2026-11-11）
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Items;
@@ -40,7 +41,7 @@ final class HotPotFoodOps {
         be.slots.ingredients().setItem(slot, food.copyWithCount(1));
         Chopsticks.hold(chopsticks, ItemStack.EMPTY);
         be.onSlotStackChanged(slot);
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.35F);
+        playSingleDrop(be);
         return true;
     }
 
@@ -120,8 +121,7 @@ final class HotPotFoodOps {
         be.slots.ingredients().setItem(slot, handStack.copyWithCount(1));
         consumeHand(player, hand, Items.AIR);
         be.onSlotStackChanged(slot);
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP,
-            SoundSource.BLOCKS, 0.35F, 1.35F);
+        playSingleDrop(be);
         return true;
     }
 
@@ -164,7 +164,7 @@ final class HotPotFoodOps {
         }
         HotPotCookingRun.grantExperience(be, slotXp, 1);
         HotPotCriterion.fire(player, "pot_cooked");
-        be.finishCollection();
+        be.markDirtyAndSync();
         return true;
     }
 
@@ -311,5 +311,9 @@ final class HotPotFoodOps {
             return single;
         }
         return ItemStack.EMPTY;
+    }
+    // mryt233 改：单件下锅保留原版反馈，夹取本身不播放。
+    private static void playSingleDrop(HotPotBlockEntity be) {
+        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.35F);
     }
 }

@@ -1,4 +1,5 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import net.minecraft.core.Direction;
@@ -69,10 +70,15 @@ public class StoveBlockEntity extends HotPotBlockEntity {
     private int fuelType = -1;
     /** 汤锅空烧或空灶支撑外部厨具时，只要有燃料就点火，不消耗燃料。 */
     private boolean idleFlame = false;
+    private boolean manualOff; // mryt233 改：手动停火不清空待用燃料。
     private boolean attachedPotDropped = false;
 
     public StoveBlockEntity(BlockPos worldPosition, BlockState state) {
-        super(HotPotContent.STOVE_BE, worldPosition, state);
+        this(HotPotContent.STOVE_BE, worldPosition, state);
+    }
+
+    StoveBlockEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState state) {
+        super(type, worldPosition, state);
         // 界面里放 / 取燃料只改这个小容器，以前不会让灶台存档：灶上没锅或没汤时燃料不消耗，
         // 重启后燃料可能消失（mryt233 2026-11-01，代码检查 B1）。照蘸料台的做法挂监听。
         fuel.addListener(c -> setChanged());
@@ -94,11 +100,16 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (world.getGameTime() % 20L == 0L && state.getBlock() instanceof StoveBlock stove && stove.lift() > 0) {
             stove.placeTop(world, worldPosition);
         }
+        if (manualOff) {
+            syncLit(world, state, false);
+            super.serverTick(world);
+            return;
+        }
         HotPotBlockEntity pot = heatedPot();
         boolean potHasSoup = pot != null && pot.hasSoup();
-        boolean potHasRaw = potHasSoup && pot.hasRawIngredient();
-        boolean soupIdle = potHasSoup && !potHasRaw;
-        // 只有真在煮生食材时才耗燃料。锅里有汤但没有生食材：正在烧的这份燃料暂停不减，灶火和沸腾照常
+        boolean potWantsHeat = potHasSoup && HotPotCookingRun.hasCookableRaw(pot);
+        boolean soupIdle = potHasSoup && !potWantsHeat;
+        // mryt233 改：有汤但没有能煮的格时暂停余燃、仍可空烧；无汤或拆锅时已有余燃自然烧完。
         if (burnTicks > 0 && !soupIdle) {
             burnTicks--;
             if (burnTicks == 0) {
@@ -108,7 +119,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
             }
         }
         // 像熔炉一样：只有锅里确实还有要煮的东西时才烧掉下一份燃料。
-        if (burnTicks <= 0 && potHasRaw && consumeFuel()) {
+        if (burnTicks <= 0 && potWantsHeat && consumeFuel()) {
             changed = true;
         }
         // mryt233 改：无本模组锅时，外部厨具也能借用空烧；高灶的直接支撑格是上半截上方。
@@ -120,20 +131,47 @@ public class StoveBlockEntity extends HotPotBlockEntity {
             changed = true;
         }
         boolean lit = burnTicks > 0 || idleFlame;
-        if (StoveBlock.isStove(state) && state.getValue(StoveBlock.LIT) != lit) {
-            world.setBlock(worldPosition, state.setValue(StoveBlock.LIT, lit), Block.UPDATE_CLIENTS);
-            syncTallTop(state);
-        }
+        syncLit(world, state, lit);
         if (changed) {
             markDirtyAndSync();
         } else if (burnTicks > 0 && world.getGameTime() % 20L == 0L) {
-            setChanged();
+            markCookingProgress(); // mryt233 改：余燃计时不改变锅槽候选。
         }
         int warmthDuration = Config.warmthDuration();
         if (lit && warmthDuration > 0 && world.getGameTime() % Math.max(1, Config.warmthIntervalTicks()) == 0L && pot != null) {
             giveWarmth(world, worldPosition, warmthDuration);
         }
         super.serverTick(world);
+    }
+
+    private void syncLit(Level world, BlockState state, boolean lit) {
+        if (StoveBlock.isStove(state) && state.getValue(StoveBlock.LIT) != lit) {
+            world.setBlock(worldPosition, state.setValue(StoveBlock.LIT, lit), Block.UPDATE_CLIENTS);
+            syncTallTop(state);
+        }
+    }
+
+    public boolean manualOff() { return manualOff; }
+
+    void setManualOff(boolean off) {
+        if (manualOff == off || level != null && level.isClientSide) return;
+        manualOff = off;
+        if (off) {
+            clearFlame();
+            if (level != null) {
+                syncLit(level, level.getBlockState(worldPosition), false);
+                HotPotBlockEntity pot = heatedPot();
+                if (pot != null && pot != this) pot.updateStandaloneBoilingVisual(false);
+            }
+        }
+        markDirtyAndSync();
+    }
+
+    private void clearFlame() {
+        burnTicks = 0;
+        burnTotal = 0;
+        fuelType = -1;
+        idleFlame = false;
     }
 
     /** 围锅回血：默认每 4 秒给范围内玩家续一次生命恢复 I，做法同原版信标（环境效果、粒子很淡）；mryt233 改：参数读取 Config.warmth*()。 */
@@ -174,7 +212,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
      * 桶类燃料烧完后退回空桶，和熔炉一致。
      */
     private boolean consumeFuel() {
-        if (level == null) {
+        if (level == null || manualOff) {
             return false;
         }
         ItemStack stack = fuel.getItem(0);
@@ -192,8 +230,6 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         burnTicks = ticks;
         burnTotal = ticks;
         fuelType = grade.ordinal();
-        level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE,
-            SoundSource.BLOCKS, 0.7F, 0.8F);
         return true;
     }
 
@@ -362,13 +398,14 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         return idleFlame && burnTicks <= 0;
     }
 
-    /** 给界面看的燃烧刻数：空烧时没有在耗的那份燃料，火苗显示成满的。 */
-    public int displayBurnTicks() {
-        return idleFlame && burnTicks <= 0 ? 1 : burnTicks;
+    int menuFireState() {
+        if (manualOff) return MenuFire.MANUAL_OFF;
+        if (burnTicks > 0) return MenuFire.FUEL;
+        return idleFlame ? MenuFire.IDLE : MenuFire.OFF;
     }
 
-    public int displayBurnTotal() {
-        return idleFlame && burnTicks <= 0 ? 1 : burnTotal;
+    int menuBurnProgress() {
+        return MenuFire.encodeProgress(burnTicks, burnTotal);
     }
 
     public int burnTicks() {
@@ -406,6 +443,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
             w.putInt("BurnTotal", burnTotal);
             w.putInt("FuelType", fuelType);
             w.putBoolean("IdleFlame", idleFlame);
+            w.putBoolean("ManualOff", manualOff);
             // 灶膛燃料单独存进 "Fuel" 子标签，避开父类 81 格用的 "Items" 键。
             NonNullList<ItemStack> list = NonNullList.withSize(FUEL_SLOTS, ItemStack.EMPTY);
             list.set(0, fuel.getItem(0));
@@ -421,6 +459,8 @@ public class StoveBlockEntity extends HotPotBlockEntity {
             burnTotal = r.getInt("BurnTotal", 0);
             fuelType = r.getInt("FuelType", -1);
             idleFlame = r.getBoolean("IdleFlame", false);
+            manualOff = r.getBoolean("ManualOff", false);
+            if (manualOff) clearFlame();
             fuel.clearContent();
             if (r.hasCompound("Fuel")) {
                 NonNullList<ItemStack> list = NonNullList.withSize(FUEL_SLOTS, ItemStack.EMPTY);

@@ -1,0 +1,65 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "butchersdelightfoods:beefribs",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:beeftenderloin",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:legcow",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:ham",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:porkloin",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:porkribs",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:sheeploin",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:sheeprack",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:sheepshank",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:goat_loin",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:goatrack",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:goat_shank",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:llama_leg",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:llama_loin",
+      "required": false
+    },
+    {
+      "id": "butchersdelightfoods:llamma_ribs",
+      "required": false
+    }
+  ]
+}

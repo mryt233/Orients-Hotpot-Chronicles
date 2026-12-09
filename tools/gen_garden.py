@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 from PIL import Image
+from pixkit import io as pix_io
+from pixkit.approved_items import APPROVED, verify_approved
 
 MOD = Path(__file__).resolve().parent.parent
 MODID = "orients_hotpot_chronicles"
@@ -231,17 +233,25 @@ TOMATO_OUT = (90, 14, 10, 255)
 
 
 def tomato():
-    """番茄：扁一点的红圆球，顶上一个绿色的星形蒂。"""
+    """番茄：与作者定稿逐像素一致的扁圆鲜红番茄与绿色星形果蒂（mryt233 改）。"""
+    pal = {
+        "o": (0x5c, 0x13, 0x0d, 255), "d": (0x9e, 0x1f, 0x16, 255),
+        "m": (0xd6, 0x32, 0x22, 255), "b": (0xf2, 0x55, 0x3a, 255),
+        "h": (0xff, 0x9c, 0x7a, 255), "G": (0x2e, 0x5c, 0x1f, 255),
+        "g": (0x51, 0x94, 0x32, 255), "l": (0x7b, 0xc2, 0x4a, 255),
+    }
+    rows = [
+        "................", ".......GG.......", ".....gGllGg.....", "....oGggggGo....",
+        "...odmggggmdo...", "..odmbhbbmbmdo..", "..ombhhbbbbmmo..", "..ombbbbmmmmmo..",
+        "..ombbmmmmmdmo..", "..ommmmmmmddmo..", "..odmmmmmmdddo..", "...odmmmmdddo...",
+        "....oddddddo....", ".....oooooo.....", "................", "................",
+    ]
     im = blank()
     px = im.load()
-    cx, cy = 7.5, 9.0
-    for y in range(16):
-        for x in range(16):
-            if ((x - cx) / 6.0) ** 2 + ((y - cy) / 5.2) ** 2 <= 1:
-                px[x, y] = TOMATO[shade(x, y, cx, cy, 6.0)]
-    outline(im, TOMATO_OUT)
-    for x, y in [(6, 4), (7, 4), (8, 4), (9, 4), (7, 3), (5, 5), (10, 5), (7, 2)]:
-        px[x, y] = LEAF[1] if y < 4 else LEAF[0]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = pal[ch]
     return im
 
 
@@ -556,10 +566,11 @@ def write_json(path, obj):
 
 def install():
     for root in ROOTS:
+        verify_approved(root / "textures/item", ITEMS)
         for name, fn in ITEMS.items():
             p = root / "textures/item" / (name + ".png")
-            p.parent.mkdir(parents=True, exist_ok=True)
-            fn().save(p)
+            if name not in APPROVED:
+                pix_io.save_png(fn(), p)
             write_json(root / "models/item" / (name + ".json"),
                        {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
         # 大蒜作物：用户 2026-10-25 说先保留不做（大蒜先打草掉），画法留着，以后要做再装

@@ -53,6 +53,9 @@ public final class Config {
     private static final String FILE_NAME = HotPot.MOD_ID + ".json";
     private static final long MAX_BYTES = 65536;
     private static final String WILD_CROPS_ENABLED = "worldgen.wild_crops_enabled";
+    private static final String WILD_CROP_DENSITY = "wild_crop_density_multiplier";
+    public static final String WILD_CROP_DENSITY_KEY = "worldgen." + WILD_CROP_DENSITY;
+    private static final double DEFAULT_WILD_CROP_DENSITY = 1.0;
     static final List<String> WILD_CROP_IDS = List.of("scallion", "cilantro", "soybean", "garlic", "tomato",
         "chili_pepper", "peanut", "greens", "zhe_er_gen");
     private static final Map<String, String> WILD_CROP_PATHS = WILD_CROP_IDS.stream()
@@ -74,6 +77,7 @@ public final class Config {
         rememberModeDefaults();
         var worldgen = ConfigStore.make(STORE.defaults(), "worldgen");
         worldgen.addProperty("wild_crops_enabled", true);
+        worldgen.addProperty(WILD_CROP_DENSITY, DEFAULT_WILD_CROP_DENSITY);
         var wildCrops = ConfigStore.make(worldgen, "wild_crops");
         for (String crop : WILD_CROP_IDS) wildCrops.addProperty(crop, true);
         // mryt233 改（第四批 4I / 4J / 4K）：围锅回血、冷锅反胃、干杯、辣度递增与战利品默认值一并进入模板，
@@ -183,10 +187,13 @@ public final class Config {
         return BASE.serverSnapshot();
     }
 
-    /** mryt233 改：世界生成由服务端负责，从网络快照排除，不动完整服务端副本。 */
+    /** mryt233 改：只同步供界面展示的倍率，世界生成开关仍只在服务端保留。 */
     public static JsonObject clientSyncSnapshot() {
         var data = serverSnapshot();
-        data.remove("worldgen");
+        var worldgen = data.remove("worldgen");
+        if (worldgen instanceof JsonObject group && group.has(WILD_CROP_DENSITY)) {
+            ConfigStore.make(data, "worldgen").add(WILD_CROP_DENSITY, group.get(WILD_CROP_DENSITY));
+        }
         data.remove("client");
         if (data.get("rack") instanceof JsonObject rack) rack.remove("rack_max_visual_items");
         return data;
@@ -201,11 +208,45 @@ public final class Config {
     }
 
     public static boolean wildCropEnabled(String crop) {
+        return wildCropMultiplier(crop) > 0F;
+    }
+
+    static float wildCropMultiplier(String crop) {
         String path = WILD_CROP_PATHS.get(crop);
-        if (path == null) return false;
-        // 区块生成线程与集成服共用服务端原子快照，两个布尔项必须从同一代读取。
+        if (path == null) return 0F;
+        // mryt233 改：三个值必须从同一代服务端快照取，不按工作线程选择客户端快照。
         JsonObject server = STORE.serverData();
-        return STORE.flag(server, WILD_CROPS_ENABLED, true) && STORE.flag(server, path, true);
+        if (!STORE.flag(server, WILD_CROPS_ENABLED, true) || !STORE.flag(server, path, true)) return 0F;
+        return (float) STORE.real(server, WILD_CROP_DENSITY_KEY, DEFAULT_WILD_CROP_DENSITY);
+    }
+
+    /** 只覆盖界面副本里的远程只读值；世界生成从不读这份客户端数据。 */
+    public static void displaySyncedWildCropDensity(JsonObject view) {
+        double multiplier = STORE.real(STORE.clientData(), WILD_CROP_DENSITY_KEY, DEFAULT_WILD_CROP_DENSITY);
+        ConfigStore.make(view, "worldgen").addProperty(WILD_CROP_DENSITY, multiplier);
+    }
+
+    // mryt233 改：界面只显示新一代服主的耗儿鱼配置，绝不写回当前机器。
+    public static void displaySyncedFilefish(JsonObject view) {
+        JsonObject remote = STORE.clientData();
+        JsonObject pair = ConfigStore.make(view, "filefish");
+        pair.addProperty("red_broth_enabled", STORE.flag(remote, FILEFISH_PAIRING_ENABLED, true));
+        pair.addProperty("red_broth_regen_ticks", STORE.integer(remote, FILEFISH_PAIRING_TICKS, DEFAULT_FILEFISH_REGEN_TICKS));
+        pair.addProperty("red_broth_regen_level", STORE.integer(remote, FILEFISH_PAIRING_LEVEL, DEFAULT_FILEFISH_REGEN_LEVEL));
+        ConfigStore.make(view, "loot", "filefish_fishing").addProperty("weight",
+            STORE.integer(remote, FILEFISH_FISHING_WEIGHT, DEFAULT_FILEFISH_WEIGHT));
+    }
+
+    public static boolean filefishAuthorityKey(String path) {
+        return FILEFISH_FISHING_WEIGHT.equals(path) || path.startsWith("filefish.");
+    }
+
+    public static void keepLocalFilefishSettings(JsonObject changes) {
+        changes.remove("filefish");
+        if (changes.get("loot") instanceof JsonObject loot) {
+            loot.remove("filefish_fishing");
+            if (loot.isEmpty()) changes.remove("loot");
+        }
     }
 
     public static void acceptServer(JsonObject data) {
@@ -568,6 +609,14 @@ public final class Config {
     static final int DEFAULT_SPICY_MOUTH_FIRE_TICKS = 40;
 
     static final int DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT = 20;
+    // mryt233 改：耗儿鱼和原有虾池的配置相互独立。
+    public static final String FILEFISH_FISHING_WEIGHT = "loot.filefish_fishing.weight";
+    public static final String FILEFISH_PAIRING_ENABLED = "filefish.red_broth_enabled";
+    public static final String FILEFISH_PAIRING_TICKS = "filefish.red_broth_regen_ticks";
+    public static final String FILEFISH_PAIRING_LEVEL = "filefish.red_broth_regen_level";
+    private static final int DEFAULT_FILEFISH_WEIGHT = 8;
+    private static final int DEFAULT_FILEFISH_REGEN_TICKS = 100;
+    private static final int DEFAULT_FILEFISH_REGEN_LEVEL = 1;
     static final float DEFAULT_LOOT_LILY_PAD_LOTUS_ROOT_CHANCE = 0.5F;
     static final float DEFAULT_LOOT_MUSHROOM_ENOKI_CHANCE = 0.5F;
     static final float DEFAULT_LOOT_COW_BEEF_LOIN_CHANCE = 0.25F;
@@ -698,6 +747,14 @@ public final class Config {
     public static int spicyMouthFireTicks() {
         return integer("spicy.mouth_fire_ticks", DEFAULT_SPICY_MOUTH_FIRE_TICKS);
     }
+
+    public static int lootFilefishFishingWeight() {
+        return STORE.integer(STORE.serverData(), FILEFISH_FISHING_WEIGHT, DEFAULT_FILEFISH_WEIGHT);
+    }
+
+    public static boolean filefishPairingEnabled() { return flag(FILEFISH_PAIRING_ENABLED, true); }
+    public static int filefishPairingTicks() { return integer(FILEFISH_PAIRING_TICKS, DEFAULT_FILEFISH_REGEN_TICKS); }
+    public static int filefishPairingLevel() { return integer(FILEFISH_PAIRING_LEVEL, DEFAULT_FILEFISH_REGEN_LEVEL); }
 
     public static int lootShrimpFishingWeight() {
         return integer("loot.shrimp_fishing.weight", DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT);
@@ -1116,6 +1173,11 @@ public final class Config {
             DEFAULT_LOOT_MUSHROOM_ENOKI_CHANCE, DEFAULT_LOOT_COW_BEEF_LOIN_CHANCE,
             DEFAULT_LOOT_COW_BEEF_LOIN_LOOTING_BONUS);
         rememberChickenLoot(DEFAULT_LOOT_CHICKEN_FEET_CHANCE, DEFAULT_LOOT_CHICKEN_FEET_LOOTING_BONUS);
+        ConfigStore.make(STORE.defaults(), "loot", "filefish_fishing").addProperty("weight", DEFAULT_FILEFISH_WEIGHT);
+        JsonObject filefish = ConfigStore.make(STORE.defaults(), "filefish");
+        filefish.addProperty("red_broth_enabled", true);
+        filefish.addProperty("red_broth_regen_ticks", DEFAULT_FILEFISH_REGEN_TICKS);
+        filefish.addProperty("red_broth_regen_level", DEFAULT_FILEFISH_REGEN_LEVEL);
         rememberGarnishLoot("scallion", GarnishLoot.DEFAULT_CHANCE);
         rememberGarnishLoot("cilantro", GarnishLoot.DEFAULT_CHANCE);
         rememberGarnishLoot("soybean", GarnishLoot.DEFAULT_CHANCE);
@@ -1149,7 +1211,7 @@ public final class Config {
             || "mode.simple_ui_collapse".equals(path)
             || "crops.bonemeal_enabled".equals(path)
             || WILD_CROPS_ENABLED.equals(path) || WILD_CROP_PATHS.containsValue(path)
-            || "minigame.allow_virtual_plate".equals(path)) {
+            || "minigame.allow_virtual_plate".equals(path) || FILEFISH_PAIRING_ENABLED.equals(path)) {
             return candidate -> NumericConfig.checkBoolean(path, candidate);
         }
         return null;
@@ -1161,6 +1223,7 @@ public final class Config {
         // mryt233 改（2026-11-05，r135e）：客户端粒子强度百分比 0～100 整数，0=关闭粒子
         if (path.equals("client.particle_intensity")) return new NumericConfig.Rule(0, 100, true);
         if (path.equals("crops.growth_rate")) return new NumericConfig.Rule(0, 10, false);
+        if (path.equals(WILD_CROP_DENSITY_KEY)) return new NumericConfig.Rule(0, 4, false);
         if (path.equals("processing.mill_turns_multiplier")) return new NumericConfig.Rule(0.25, 5, false);
         if (path.equals("processing.vat_time_multiplier")) return new NumericConfig.Rule(0.1, 5, false);
         if (path.equals("processing.mill_water_uses")) return new NumericConfig.Rule(1, 16, true);
@@ -1208,6 +1271,8 @@ public final class Config {
         if (path.equals("spicy.fire_top_multiplier")) return new NumericConfig.Rule(1, 10, true);
         if (path.equals("spicy.mouth_fire_ticks")) return new NumericConfig.Rule(0, 1200, true);
 
+        if (path.equals(FILEFISH_PAIRING_TICKS)) return new NumericConfig.Rule(0, 600, true);
+        if (path.equals(FILEFISH_PAIRING_LEVEL)) return new NumericConfig.Rule(1, 2, true);
         if (path.endsWith(".saturation")) return new NumericConfig.Rule(0, 10, false);
         // 原算法最低速度为 0.1，避免配置 0 却仍烹饪的歧义。
         if (path.startsWith("soup_speed.") || path.endsWith(".power")) return new NumericConfig.Rule(0.1, 10, false);
@@ -1228,11 +1293,12 @@ public final class Config {
     private static JsonObject fieldHelp() {
         JsonObject help = new JsonObject();
         help.addProperty(WILD_CROPS_ENABLED, "是否允许 9 种野生植株在新生成区块中自然放置（布尔，默认 true）");
+        help.addProperty(WILD_CROP_DENSITY_KEY, "新区块中 9 种野生植株开簇的机会倍率；0 = 不生成，1 = 默认，最高 4。旧区块、橙树与打草不受影响");
         for (String crop : WILD_CROP_IDS) {
             help.addProperty(WILD_CROP_PATHS.get(crop), "是否允许野生植株 wild_" + crop
                 + " 自然放置（布尔，默认 true；总开关关闭时本项不生效）");
         }
-        help.addProperty("rack.capacity_policy", "普通架板：rules 取规则容量或默认兜底；override 取服主统一值。双钩始终沿用规则");
+        help.addProperty("rack.capacity_policy", "普通架板：rules 按内置或自定义数据包，食物/方块通常有规则上限；override 统一为服主的设定。双钩仍按挂架规则");
         help.addProperty("rack.override_max_stack", "统一策略下的普通架板单格容量，1～64 且不超过物品上限；降容不截断旧库存");
         help.addProperty("rack.auto_overflow_to_adjacent", "为 true 时瞄准格不合适会转放其他格；为 false 时拒绝且不扣手中物品");
         help.addProperty("rack.rack_default_max_stack", "按规则时没有指定容量的格使用此兜底值，1～64；仍受物品原生堆叠上限约束");
@@ -1290,6 +1356,10 @@ public final class Config {
         help.addProperty("spicy.hunger_top_bonus", "红汤最高档（3 档变态辣）时负面饥饿额外延长的时长（仅 hunger_duration > 0 时生效），20 tick = 1 秒。范围 0～10000");
         help.addProperty("spicy.mouth_fire_from_level", "红汤从第几档辣度起吃下会在嘴上冒无伤火苗（4 = 不冒火）。范围 1～4");
         help.addProperty("spicy.mouth_fire_ticks", "红汤嘴上冒火苗的持续时长，0 = 关闭，20 tick = 1 秒。范围 0～1200");
+        help.addProperty(FILEFISH_FISHING_WEIGHT, "同一原版鱼池中钓得绿鳍马面鲀的权重，0 = 不出。范围 0～1000，配置重载立即生效");
+        help.addProperty(FILEFISH_PAIRING_ENABLED, "去皮耗儿鱼在原生麻辣红汤中煮熟时是否获得红汤绝配；关闭后已有成品也不结算彩蛋");
+        help.addProperty(FILEFISH_PAIRING_TICKS, "食用红汤绝配成品的再生时长，20 tick = 1 秒。范围 0～600，0 = 不施加再生");
+        help.addProperty(FILEFISH_PAIRING_LEVEL, "红汤绝配的再生等级；1 = 再生 I，2 = 再生 II。范围 1～2");
         help.addProperty("loot.shrimp_fishing.weight", "原版钓鱼鱼池中钓到虾的权重，0 = 钓不到（改后需 /reload 生效）。范围 0～1000");
         help.addProperty("loot.garnish.<配菜>.chance", "打草掉落该配菜的概率（0 = 不掉，1 = 必掉；改后需 /reload 生效）。范围 0～1");
         help.addProperty("loot.lily_pad.lotus_root.chance", "破坏睡莲（非剪刀）掉落莲藕的概率（改后需 /reload 生效）。范围 0～1");

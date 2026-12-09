@@ -18,14 +18,18 @@ class CompatCookeryTest(unittest.TestCase):
         for foreign in ('farmersdelight','kaleidoscope_cookery'):
             with self.subTest(foreign=foreign):
                 recipes = list((DATA/NS/'recipe/compat'/foreign).glob('*.json'))
-                self.assertEqual(10, len(recipes))
+                self.assertEqual(11, len(recipes))  # mryt233 改：新增精确的绿鳍马面鲀切配。
                 for file in recipes:
                     body = read(file)
                     self.assertTrue(body['type'].startswith(foreign+':'))
                     self.assertEqual([{'condition':'fabric:all_mods_loaded','values':[foreign]}], body['fabric:load_conditions'])
                     self.assertEqual([{'type':'neoforge:mod_loaded','modid':foreign}], body['neoforge:conditions'])
                     ingredient = body['ingredients'][0] if 'ingredients' in body else body['ingredient']
-                    self.assertTrue(ingredient['item'].startswith(NS+':'))
+                    # mryt233 改：仅剥虾两份从精确 ID 改为共享聚合，其他配方不变。
+                    if file.name.endswith('_shrimp.json'):
+                        self.assertEqual(ingredient, {'tag': NS + ':ingredients/shrimp'})
+                    else:
+                        self.assertTrue(ingredient['item'].startswith(NS+':'))
                     self.assertNotIn(b'\r', file.read_bytes())
 
     def test_heat_bridge_and_external_ignition_distinguish_optional_ids(self):

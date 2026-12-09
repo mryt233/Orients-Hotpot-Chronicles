@@ -130,9 +130,18 @@ class Phase2BotanicalTest {
         Path neoRes = modRoot.resolve("neoforge/src/main/resources/data/orients_hotpot_chronicles/neoforge/biome_modifier");
         assertTrue(Files.isDirectory(neoRes), "NeoForge biome_modifier 目录应存在: " + neoRes);
         assertTrue(Files.isRegularFile(neoRes.resolve("add_orange_tree.json")));
-        assertTrue(Files.isRegularFile(neoRes.resolve("add_wild_temperate_crops.json")));
-        assertTrue(Files.isRegularFile(neoRes.resolve("add_wild_warm_crops.json")));
-        assertTrue(Files.isRegularFile(neoRes.resolve("add_wild_humid_crops.json")));
+        // mryt233 改：逐作物核对新群系挂载；旧三组不能与九种共存。
+        for (String crop : CROPS) {
+            assertTrue(Files.isRegularFile(data.resolve("tags/worldgen/biome/has_wild_" + crop + ".json")), crop);
+            var modifier = JsonParser.parseString(Files.readString(neoRes.resolve("add_wild_" + crop + ".json"))).getAsJsonObject();
+            assertEquals("orients_hotpot_chronicles:wild_crop_ecology", modifier.get("type").getAsString());
+            assertEquals(crop, modifier.get("crop").getAsString());
+            assertEquals("orients_hotpot_chronicles:wild_" + crop, modifier.get("feature").getAsString());
+        }
+        for (String old : new String[] {"temperate_crops", "warm_crops", "humid_crops"}) {
+            assertFalse(Files.exists(neoRes.resolve("add_wild_" + old + ".json")));
+            assertFalse(Files.exists(data.resolve("tags/worldgen/biome/has_wild_" + old + ".json")));
+        }
     }
 
     @Test

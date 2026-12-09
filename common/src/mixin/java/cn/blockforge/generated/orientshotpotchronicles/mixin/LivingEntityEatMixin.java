@@ -138,6 +138,10 @@ abstract class LivingEntityEatMixin {
                 }
             }
         }
+        // mryt233 改：真实吃掉这口才给彩蛋，手持、筷子和锅界面共用这一次结算。
+        if (!world.isClientSide && (Object) this instanceof Player diner) {
+            cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishPairing.apply(stack, diner);
+        }
         // 成就（2026-10-25）：吃了什么、蘸没蘸、是不是坐在凳子上吃的
         if (!world.isClientSide && (Object) this instanceof Player player) {
             HotPotCriterion.fire(player,

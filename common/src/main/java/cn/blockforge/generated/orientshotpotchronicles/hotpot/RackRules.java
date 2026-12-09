@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
@@ -74,6 +76,14 @@ public final class RackRules {
         }
     }
 
+    /** mryt233 改：只在原版成功提交并绑定标签后，在服务端线程提交规则。 */
+    public static CompletableFuture<Void> afterDataReload(CompletableFuture<Void> data, Executor serverThread,
+                                                          Runnable refreshRules) {
+        return data.thenRunAsync(refreshRules, serverThread);
+    }
+
+    static long serverRevision() { return server.revision; }
+
     /** 只在原版成功提交资源和标签后执行；所有失败路径均保留上一整代。 */
     public static void reload(MinecraftServer instance) {
         if (instance != owner) return;
@@ -105,6 +115,8 @@ public final class RackRules {
             HotPot.LOGGER.warn("[hotpot] prep rack rules kept at {}: {}", server.revision, error.getMessage());
             return;
         }
+        HotPot.LOGGER.info("[hotpot] prep rack rules loaded at {} ({} files, {} matched items)",
+            server.revision, server.profiles.size(), server.byItem.size());
         HotPotNetwork.broadcastRackRules(instance);
     }
 

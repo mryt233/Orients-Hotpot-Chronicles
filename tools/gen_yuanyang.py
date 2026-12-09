@@ -19,12 +19,14 @@
 """
 import json
 import math
+import sys
 
 
 # mryt233 改（2026-11-10）：共用路径、保留原资源格式。
 from pixkit.paths import MODID, RES
 from pixkit.io import write_legacy_json as write
-from pixkit.materials import ids
+from pixkit.model_faces import trim
+from gen_tall import LIFT, lifted
 
 ROOTS = [RES / "assets" / MODID]
 DATA = RES / "data"
@@ -46,7 +48,6 @@ INNER = 13.0        # 锅腔边长（像素，模型里独立锅 1.5..14.5）
 BODIES = {
     "": (1.5, 13.0, 1.0, 6.5),
     "stove_": (1.837, 12.326, 8.8, 15.4),
-    "tall_stove_": (1.837, 12.326, 18.8, 25.4),
 }
 
 
@@ -112,22 +113,88 @@ def walls(shape, body):
 
 
 
+# 旧锅壳的两种坐标；材质分开，高灶沿用原 10 px 抬升。
+POT_SOCKETS = {
+    "": ((1, 0, 1, 15, 5, 15), (1.5, .95, 1.5, 14.5, 1.05, 14.5),
+         (1.5, 1, 1.55, 14.45, 14.5), (0, 5, 1.5, 14.5, 16, 7),
+         ((0,3,7,1,5,9), (15,3,7,16,5,9))),
+    "stove_": ((1.25, 7.6, 1.25, 14.75, 13.6, 14.75), (1.837, 8.74, 1.837, 14.163, 8.86, 14.163),
+               (1.837, 8.8, 1.896, 14.104, 14.163), (.663, 13.6, 1.837, 14.163, 15.337, 16),
+               ((0,14.08,6.591,.663,15.28,9.409), (15.337,14.08,6.591,16,15.28,9.409))),
+}
+
+GRID_BOUNDS = {
+    "": (1.5, 14.5, 4.02, 6.5, ((5.55, 5.55 + .6), (9.85,10.45))),
+    "stove_": (1.837, 14.163, 12.424, 15.4, ((5.593,6.298), (9.702,10.407))),
+}
+
+FACES = ("north", "east", "south", "west", "up", "down")
+
+
+def box(bounds, uv, *, faces=FACES, top=None, texture="#pot_side"):
+    return {"from": list(bounds[:3]), "to": list(bounds[3:]), "faces": {
+        side: {"uv": top if side == "up" and top is not None else uv, "texture": texture} for side in faces}}
+
+
+def ring(a, y, b, c, d, top):
+    return ((a,y,a,d,top,b), (a,y,c,d,top,d), (a,y,b,b,top,c), (c,y,b,d,top,c))
+
+
+def shell_parts(body, shape=None):
+    cheeks, floor, liner, rim, handles = POT_SOCKETS[body]
+    outer_uv = [0.0, 6.0, 16.0, 16.0]
+    grid_uv = [0.0, 1.0, 16.0, 5.0]
+    a, y, b, c, d = liner
+    parts = [box(cheeks, outer_uv, faces=tuple(side for side in FACES if side != "up")),
+             box(floor, [0, 0, 16, 16], faces=("up",), texture="#pot_empty")]
+    parts += [box(bounds, outer_uv) for bounds in ring(a,y,b,c,d,rim[1])]
+    rims = [box(bounds, [0.0, 0.0, 16.0, 10.0], top=[0.0, 0.0, 16.0, 3.0]) for bounds in ring(*rim)]
+    # mryt233 改：两条纵向沿的长轴是 Z，顶面的原金属高光沿长轴排布。
+    # 不动侧面、贴图窗口、灶砖或木纹，也不把这个变换推广到瓷碗和隔板。
+    for element in rims[2:]:
+        element["faces"]["up"]["rotation"] = 90
+    parts += rims
+    parts += [box(bounds, grid_uv) for bounds in handles]
+    if shape is not None:
+        return parts + walls(shape, body)
+    a,d,y,top,gaps = GRID_BOUNDS[body]
+    for b,c in gaps:
+        parts += [box((b,y,a,c,top,d), grid_uv), box((a,y,b,d,top,c), grid_uv)]
+    return parts
+
+
+def shell_model(body, metal, shape):
+    parts = shell_parts(body, shape)
+    side = f"{MODID}:block/hot_pot_{metal}_side"
+    return {"credit": "Orient's Hotpot Chronicles", "ambientocclusion": True, "texture_size": [16,16],
+            "textures": {"pot_side": side, "pot_empty": f"{MODID}:block/hot_pot_{metal}_top_empty", "particle": side},
+            # 下半外壁盒没有顶面，整盒不是实心；单面锅底同样不能拿整体去盖锅腔。
+            "elements": trim(parts, opaque=range(2,len(parts)), duplicates=True, selected=lambda i,side,face:i>=2)}
+
+
+def shell_assets():
+    for root in ROOTS:
+        for shape,key in [(None,""), *((shape, key+"_") for shape,key,*_ in SHAPES)]:
+            for metal in METALS:
+                for body in BODIES:
+                    model = shell_model(body,metal,shape)
+                    name = f"{metal}_{key}hot_pot_shell.json"
+                    write(root / "models/block" / (body + name), model)
+                    if body == "stove_":
+                        write(root / "models/block" / ("tall_stove_" + name), lifted(model,LIFT))
+
+
 def assets():
     for root in ROOTS:
         mb = root / "models/block"
         for f in list(mb.glob("*_yuanyang_*_shell.json")) + list(mb.glob("yuanyang_*_[ab]_*.json")):
-            if "hot_pot_shell" not in f.name:      # 第一版预览留下的（锅身 / 汤面单独的模型），现在汤面由渲染器画
+            if "hot_pot_shell" not in f.name:  # 第一版预览遗留，仅在完整生成入口处理
                 f.unlink()
         stove_parts = {"brick_stove": [], "tall_brick_stove": []}
         for shape, key, block_tpl, _ in SHAPES:
             for metal in METALS:
                 name = f"{metal}_{key}"
                 block = block_tpl.format(m=metal)
-                for body in BODIES:
-                    base = json.loads((mb / f"{body}{metal}_hot_pot_shell.json").read_text(encoding="utf-8"))
-                    # 九宫格锅壳最后四个元素是隔板，换成这种锅的隔板
-                    base["elements"] = base["elements"][:-4] + walls(shape, body)
-                    write(mb / f"{body}{name}_hot_pot_shell.json", base)
                 item = json.loads((root / f"models/item/{metal}_nine_grid_hotpot.json").read_text(encoding="utf-8"))
                 # 物品交给程序画（client/HotPotClient：锅身方块模型 + 按存的每边汤底画汤面），任意汤底组合都对；
                 # 九宫格锅那种「每种汤一个物品模型」在这里组合太多（田字 5^4 种）。显示角度沿用九宫格锅物品
@@ -177,6 +244,9 @@ def data():
 
 
 def main():
+    shell_assets()
+    if "--models-only" in sys.argv[1:]:
+        return
     assets()
     data()
     # 篝火支架（on_campfire 的锅身模型和方块状态条目）接着加上，单独跑本脚本结果就是完整的（2026-10-24）

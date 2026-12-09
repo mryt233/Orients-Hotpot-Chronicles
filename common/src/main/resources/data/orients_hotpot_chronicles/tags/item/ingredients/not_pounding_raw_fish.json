@@ -1,0 +1,38 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:cooked_cod",
+    "minecraft:cooked_salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish",
+    "orients_hotpot_chronicles:shrimp",
+    "orients_hotpot_chronicles:peeled_shrimp",
+    "orients_hotpot_chronicles:shrimp_paste",
+    "orients_hotpot_chronicles:raw_squid",
+    "orients_hotpot_chronicles:squid_roll",
+    "orients_hotpot_chronicles:fish_ball",
+    "orients_hotpot_chronicles:cilantro_fish_ball",
+    "orients_hotpot_chronicles:cooked_shrimp",
+    "orients_hotpot_chronicles:cooked_peeled_shrimp",
+    "orients_hotpot_chronicles:cooked_shrimp_paste",
+    "orients_hotpot_chronicles:cooked_squid_roll",
+    "orients_hotpot_chronicles:cooked_filefish",
+    "orients_hotpot_chronicles:cooked_peeled_filefish",
+    "orients_hotpot_chronicles:cooked_fish_ball",
+    "orients_hotpot_chronicles:cooked_cilantro_fish_ball",
+    {
+      "id": "#c:foods/cooked_fish",
+      "required": false
+    },
+    {
+      "id": "#c:foods/poisonous_fish",
+      "required": false
+    },
+    {
+      "id": "#c:foods/venomous_fish",
+      "required": false
+    }
+  ]
+}

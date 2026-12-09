@@ -16,7 +16,7 @@
   "type": "farmersdelight:cutting",
   "ingredients": [
     {
-      "item": "orients_hotpot_chronicles:shrimp"
+      "tag": "orients_hotpot_chronicles:ingredients/shrimp"
     }
   ],
   "tool": {

@@ -90,14 +90,9 @@ public class HotPotScreen extends AbstractContainerScreen<HotPotScreenHandler> {
         return menu.potMaterial().metal() == HotPotMaterial.IRON ? IRON_METAL : COPPER_METAL;
     }
 
-    private float burnRatio() {
-        int total = Math.max(1, menu.burnTotal());
-        return Math.min(1F, menu.burnTicks() / (float) total);
-    }
-
     /** 0 = 汤面平静；有汤且灶火点着时按恒定 1.0 沸腾，交由 {@link PotScreenAnim} 连续平滑并积分相位。 */
     private double targetHeat() {
-        return menu.hasSoup() && menu.burnTicks() > 0 ? 1.0 : 0.0;
+        return menu.hasSoup() && menu.hasHearthFlame() ? 1.0 : 0.0;
     }
 
     // ------------------------------------------------------------- 背景
@@ -467,12 +462,12 @@ public class HotPotScreen extends AbstractContainerScreen<HotPotScreenHandler> {
             context.drawString(font, name, nameX, 27, 0xFFFFFFFF, true);
         }
         // 灶火：跳动的小火苗 + 剩余燃料条，不显示数字
-        drawFireIcon(context, x + 1, 39, menu.burnTicks() > 0, t);
+        drawFireIcon(context, x + 1, 39, menu.hasHearthFlame(), t);
         context.drawString(font, Component.translatable(HotPotBlockEntity.key("screen.fire")), x + 13, 41, LABEL, true);
         int bx = x + 40;
         context.fill(bx, 42, right, 48, RIM_LINE);
         context.fill(bx + 1, 43, right - 1, 47, 0xFF120B08);
-        int bw = menu.burnTotal() > 0 ? Math.round((right - bx - 2) * burnRatio()) : 0;
+        int bw = Math.round((right - bx - 2) * menu.burnRatio());
         if (bw > 0) {
             context.fill(bx + 1, 43, bx + 1 + bw, 47, 0xFFE2582B);
             context.fill(bx + 1, 43, bx + 1 + bw, 45, 0xFFF0A23C);
@@ -508,7 +503,7 @@ public class HotPotScreen extends AbstractContainerScreen<HotPotScreenHandler> {
         if (!menu.hasSoup()) {
             hintKey = "ui.need_soup";
             hintColor = 0xFFAAAAAA;
-        } else if (menu.burnTicks() <= 0) {
+        } else if (!menu.hasHearthFlame()) {
             hintKey = "ui.no_fire";
             hintColor = 0xFFFF7A6A;
         } else if (cooked > 0) {

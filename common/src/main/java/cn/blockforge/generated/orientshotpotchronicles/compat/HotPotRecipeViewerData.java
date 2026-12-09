@@ -140,7 +140,7 @@ public final class HotPotRecipeViewerData {
     public static List<CookingEntry> cookingRecipes(Level level) {
         if (level == null) return List.of();
         List<CookingEntry> entries = new ArrayList<>();
-        for (Item item : BuiltInRegistries.ITEM) {
+        for (Item item : HotPotRecipes.cookingCandidates(level)) {
             ItemStack input = new ItemStack(item);
             if (!HotPotCooking.acceptable(level, input)) continue;
             boolean custom = HotPotRecipes.boiling(level, input) != null;

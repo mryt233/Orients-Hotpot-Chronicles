@@ -44,6 +44,50 @@ final class PrepRackRulesTest {
         assertEquals(3,roundTrip.resolve(id("minecraft:fish"),RackRuleDef.Category.FOOD,PrepRackBlock.Kind.MULTI_TIER).maxStack());
     }
 
+    @Test void reloadKeepsPackOrderAndDoesNotEnableDisabledPacks() {
+        assertEquals(List.of("vanilla", "file/high", "file/new"), List.copyOf(HotPotRuntime.reloadPackIds(
+            List.of("vanilla", "file/high"), List.of("vanilla", "file/new", "file/off", "file/high"), List.of("file/off"))));
+    }
+
+    @Test void reloadSubcommandKeepsPermissionAndDispatchesOnlyTheChosenPath() throws Exception {
+        // mryt233 改：通过实际 Brigadier 命令树验证路由和父节点的管理员权限。
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        var calls = new ArrayList<String>();
+        dispatcher.register(net.minecraft.commands.Commands.literal("orientshotpot").then(HotPotRuntime.reloadCommand(
+            ctx -> { calls.add("full"); return 1; }, ctx -> { calls.add("config"); return 1; })));
+        var op = new net.minecraft.commands.CommandSourceStack(net.minecraft.commands.CommandSource.NULL,
+            Vec3.ZERO, net.minecraft.world.phys.Vec2.ZERO, null, 2, "test", Component.empty(), null, null);
+        var visitor = op.withPermission(1);
+        assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException.class,
+            () -> dispatcher.execute("orientshotpot reload", visitor));
+        assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException.class,
+            () -> dispatcher.execute("orientshotpot reload config", visitor));
+        assertTrue(calls.isEmpty());
+        assertEquals(1, dispatcher.execute("orientshotpot reload config", op));
+        assertEquals(List.of("config"), calls);
+        assertEquals(1, dispatcher.execute("orientshotpot reload", op));
+        assertEquals(List.of("config", "full"), calls);
+    }
+
+    @Test void dataReloadPublishesOnceAfterTagsAndNotOnVanillaFailure() {
+        var pending = new java.util.concurrent.CompletableFuture<Void>();
+        var queue = new java.util.ArrayDeque<Runnable>();
+        var order = new ArrayList<String>();
+        var done = RackRules.afterDataReload(pending, queue::add, () -> order.add("rules and broadcast"));
+        assertFalse(done.isDone());
+        assertTrue(queue.isEmpty());
+        order.add("tags bound");
+        pending.complete(null);
+        assertFalse(done.isDone());
+        assertEquals(1, queue.size());
+        queue.remove().run();
+        assertTrue(done.isDone());
+        assertEquals(List.of("tags bound", "rules and broadcast"), order);
+        var failed = java.util.concurrent.CompletableFuture.<Void>failedFuture(new IllegalStateException("bad pack"));
+        assertTrue(RackRules.afterDataReload(failed, queue::add, () -> fail("must keep old rules")).isCompletedExceptionally());
+        assertTrue(queue.isEmpty());
+    }
+
     @Test void rejectInvalidSyntaxCountsAndIndices() {
         for (String json : List.of("{\"category\":\"other\",\"max_stack\":65}","{\"category\":\"food\",\"max_visual\":17}",
             "{\"category\":\"food\",\"max_stack\":2.5}","{\"category\":\"food\",\"scale\":1e90}",

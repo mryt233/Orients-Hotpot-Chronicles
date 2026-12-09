@@ -228,7 +228,8 @@ class Phase3ProcessingTest {
 
         // 验证 progressRatio(tickDelta) 帧内线性单调插值
         WoodenVatBlockEntity vat = allocateVat();
-        setVatField(vat, "hasLid", true);
+        // mryt233 改：插值只依赖服务端确认的推进态，而非是否盖压板。
+        setVatField(vat, "advancing", true);
         setVatField(vat, "progress", 10);
         setVatField(vat, "totalTicks", 100);
         assertEquals(0.10F, vat.progressRatio(0.0F), 1.0E-6F);

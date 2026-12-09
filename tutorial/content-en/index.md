@@ -1,9 +1,9 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-12-03）：按 0.4.1-beta 六版本十二包正式口径更新英文首页总览与版本覆盖范围。 -->
+<!-- mryt233 改（2026-12-09）：按 0.4.2-beta 六版本十二包正式口径更新英文首页总览与版本覆盖范围。 -->
 # Minecraft [Orient's Hotpot Chronicles] Mod — Gameplay Guide
 
 :::tip
-**This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric** (also supporting 1.21.1 NeoForge, 1.20.1 Fabric / Forge, 1.16.5 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3; 1.16.5 omits copper hotpots and the 40 legacy preset tables because vanilla 1.16.5 has no copper — see [Downloads, Installation & Feedback](install.html)). This release adds **cutting board knife storage**, **bare-hand hot food scalding with the "Too Hot to Handle" advancement**, **prep rack capacity policy, `2×2` cube display & auto-overflow toggle**, **8 redrawn item textures**, and save/multiplayer reliability fixes, building on the frozen block, item, component, datapack contracts and zero-hard-dependency ecosystem compatibility introduced in `0.4.0-beta`.
+**This guide covers 0.4.2-beta, demonstrated on Minecraft 1.21.1 Fabric** (also supporting 1.21.1 NeoForge, 1.20.1 Fabric / Forge, 1.16.5 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3; 1.16.5 omits copper hotpots, 1.17+ woods/materials, and the 40 legacy preset tables because vanilla 1.16.5 has no copper — see [Downloads, Installation & Feedback](install.html)). This release adds **Greenfin Filefish & Peeled Filefish ("Red Broth Pairing")**, **Cabinet & Open Sauce Stations with 18-slot lower storage**, **manual stove Put Out / Light flame toggles**, **biome-sparse wild crop distribution with a 0–4 density multiplier**, **faster JEI/REI recipe registration**, **unified 2D item / 3D in-world balls for meatballs and shrimp paste**, **8 refreshed item and seasoning textures (including Tomato, Crushed Peanuts, and Minced Houttuynia)**, and multiple multiplayer and rendering improvements, building on the frozen block, item, component, datapack contracts and zero-hard-dependency ecosystem compatibility introduced in `0.4.0-beta`.
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -49,7 +49,7 @@ Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consum
 
 ## Supported versions and downloads
 
-**0.4.1-beta** simultaneously supports **6 Minecraft version lines (12 packages)**: **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **1.16.5 (Fabric, Forge, Java 8+)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
+**0.4.1-beta** simultaneously supports **6 Minecraft version lines (12 packages)**: **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **1.16.5 (Fabric, Forge, Java 8+)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
 
 :::warn
 This mod has entered **beta**, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from `0.2.2-alpha`–`0.4.0-beta` to **`0.4.1-beta`** automatically cleans up retired plain water in Open Wooden Vats while keeping existing soymilk, press lids, finished tofu, and unknown data intact, preserves stack counts/names/components on legacy preset tables, fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, supports the new cutting board knife slot on existing saves, and silently prunes deprecated config keys; still **back up your world before upgrading**, and make sure both client and server run **`0.4.1-beta`** in multiplayer.

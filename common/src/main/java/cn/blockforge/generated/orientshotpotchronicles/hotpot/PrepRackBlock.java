@@ -134,24 +134,64 @@ public class PrepRackBlock extends Block implements EntityBlock, PartOutline {
         return 0;
     }
 
+    // mryt233 改：遮挡和分面遮挡不走动态轮廓，也不读取桌面高度。
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter world, BlockPos pos) {
+        return Shapes.empty();
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        VoxelShape frame = frameShape(state);
-        if (!(world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack) || rack.isRemoved()) return frame;
-        // mryt233 改：陈列净空只参与射线；顶层和挂件可以伸出架体，不扩大实体碰撞。
-        for (int i = 0; i < kind.slots(); i++) {
-            if (!rack.itemAt(i).isEmpty()) frame = Shapes.or(frame, slotShape(state, i, 0));
-        }
-        // 桌面偏移由 BlockState 的通用选中框逻辑应用一次。
-        return frame;
+        int mask = world.getBlockEntity(pos) instanceof PrepRackBlockEntity rack && !rack.isRemoved()
+            ? rack.occupiedSlots() : 0;
+        // mryt233 改：只有选中轮廓包含陈列净空；通用选中框逻辑负责唯一一次桌面偏移。
+        return outline(kind, mountOf(state), state.getValue(FACING), mask);
     }
 
     private VoxelShape slotShape(BlockState state, int slot, double lift) {
         return PrepRackGeometry.shape(PrepRackGeometry.cell(kind, state.getValue(MOUNT), slot), state.getValue(FACING), lift);
     }
 
+    private Mount mountOf(BlockState state) {
+        return kind == Kind.HANGING ? state.getValue(MOUNT) : Mount.WALL;
+    }
+
     private VoxelShape frameShape(BlockState state) {
-        return PrepRackFrames.get(kind, kind == Kind.HANGING ? state.getValue(MOUNT) : Mount.WALL, state.getValue(FACING));
+        return PrepRackFrames.get(kind, mountOf(state), state.getValue(FACING));
+    }
+
+    static VoxelShape outline(Kind kind, Mount mount, Direction facing, int mask) {
+        VoxelShape[][] table = switch (kind) {
+            case MULTI_TIER -> Outlines.MULTI;
+            case DESKTOP -> Outlines.DESKTOP;
+            case HANGING -> mount == Mount.CEILING ? Outlines.CEILING : Outlines.WALL;
+        };
+        return table[facing.get2DDataValue()][mask & ((1 << kind.slots()) - 1)];
+    }
+
+    /** 私有数组只在初始化时写入；六格架四向各 64 态，较小的两款只建有效位。 */
+    private static final class Outlines {
+        private static final VoxelShape[][] MULTI = build(Kind.MULTI_TIER, Mount.WALL);
+        private static final VoxelShape[][] DESKTOP = build(Kind.DESKTOP, Mount.WALL);
+        private static final VoxelShape[][] WALL = build(Kind.HANGING, Mount.WALL);
+        private static final VoxelShape[][] CEILING = build(Kind.HANGING, Mount.CEILING);
+
+        private static VoxelShape[][] build(Kind kind, Mount mount) {
+            VoxelShape[][] rows = new VoxelShape[4][1 << kind.slots()];
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                VoxelShape[] row = rows[facing.get2DDataValue()];
+                row[0] = PrepRackFrames.get(kind, mount, facing);
+                VoxelShape[] slots = new VoxelShape[kind.slots()];
+                for (int i = 0; i < slots.length; i++) {
+                    slots[i] = PrepRackGeometry.shape(PrepRackGeometry.cell(kind, mount, i), facing, 0);
+                }
+                for (int mask = 1; mask < row.length; mask++) {
+                    int bit = Integer.highestOneBit(mask);
+                    row[mask] = Shapes.or(row[mask ^ bit], slots[Integer.numberOfTrailingZeros(bit)]);
+                }
+            }
+            return rows;
+        }
     }
 
     @Override
@@ -307,7 +347,8 @@ public class PrepRackBlock extends Block implements EntityBlock, PartOutline {
             Player player = PlateHolderBlock.pickPlayer.get();
             int slot = player == null ? -1 : aimedItem(state,world,pos,player,rack);
             if (slot >= 0) return rack.itemAt(slot).copyWithCount(1);
-            if (rack.materials().hasAny()) stack.set(HotPotContent.TABLE_MATERIALS,rack.materials());
+            TableMaterialData snapshot = rack.materials();
+            if (snapshot.hasAny()) stack.set(HotPotContent.TABLE_MATERIALS, snapshot);
         }
         return stack;
     }

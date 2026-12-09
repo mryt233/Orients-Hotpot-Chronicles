@@ -32,10 +32,15 @@ final class HotPotSlots implements Container {
     * 只有它为 true 时服务端 tick 才逐格比较找变化，不再每刻扫 81 格（mryt233 2026-11-01，代码检查 W4）。
     */
     private boolean slotsTouched = true;
+    // mryt233 改：候选与当前库存、熟旗标同源，不存盘，不绑定某一种锅型。
+    private boolean candidatesDirty = true;
+    private final long[] rawCandidates = new long[2];
+    private final long[] cookedCandidates = new long[2];
 
     HotPotSlots(HotPotBlockEntity pot) {
         this.pot = pot;
         Arrays.fill(tracked, ItemStack.EMPTY);
+        ingredients.addListener(ignored -> touch());
     }
 
     SimpleContainer ingredients() { return ingredients; }
@@ -60,7 +65,57 @@ final class HotPotSlots implements Container {
     float pendingXp() { return pendingXp; }
     void pendingXp(float value) { pendingXp = value; }
 
-    void touch() { slotsTouched = true; }
+    void touch() {
+        slotsTouched = true;
+        candidatesDirty = true;
+    }
+
+    private void collectCandidates() {
+        Arrays.fill(rawCandidates, 0L);
+        Arrays.fill(cookedCandidates, 0L);
+        for (int slot = 0; slot < SLOTS; slot++) {
+            long bit = 1L << (slot & 63);
+            if (cooked[slot]) cookedCandidates[slot >>> 6] |= bit;
+            else if (!ingredients.getItem(slot).isEmpty()) rawCandidates[slot >>> 6] |= bit;
+        }
+        candidatesDirty = false;
+    }
+
+    void replaceCooked(int slot, ItemStack stored) {
+        boolean wasDirty = candidatesDirty;
+        ingredients.setItem(slot, stored);
+        tracked[slot] = stored.copy();
+        cooked[slot] = true;
+        if (!wasDirty) {
+            int word = slot >>> 6;
+            long bit = 1L << (slot & 63);
+            rawCandidates[word] &= ~bit;
+            cookedCandidates[word] |= bit;
+            candidatesDirty = false;
+        }
+    }
+
+    boolean candidatesDirty() { return candidatesDirty; }
+
+    long cookCandidates(PotLayout layout, int wetSides, int word, boolean canCookRaw) {
+        if (candidatesDirty) collectCandidates();
+        return cookedCandidates[word] | (canCookRaw ? rawCandidates[word] & layout.wetSlots(wetSides, word) : 0L);
+    }
+
+    boolean hasRawIn(PotLayout layout, int wetSides) {
+        if (wetSides == 0) return false;
+        if (candidatesDirty) collectCandidates();
+        for (int word = 0; word < rawCandidates.length; word++) {
+            long bits = rawCandidates[word] & layout.wetSlots(wetSides, word);
+            while (bits != 0) {
+                int slot = (word << 6) + Long.numberOfTrailingZeros(bits);
+                // Container 栈可原地耗尽；过期的正命中不能点火。
+                if (!cooked[slot] && !ingredients.getItem(slot).isEmpty()) return true;
+                bits &= bits - 1;
+            }
+        }
+        return false;
+    }
     @Override
     public void setChanged() { pot.setChanged(); }
 
@@ -90,6 +145,7 @@ final class HotPotSlots implements Container {
     }
 
     void resetSlot(int slot, ItemStack stack) {
+        candidatesDirty = true;
         tracked[slot] = stack.copy();
         doneness[slot] = 0;
         fraction[slot] = 0;

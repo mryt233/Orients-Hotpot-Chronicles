@@ -27,7 +27,7 @@ public final class ConfigEditController {
     }
 
     public void startEdit(Font font, Field f, int x, int y, int w, int h) {
-        if (!f.isNumeric()) {
+        if (!f.isNumeric() || !values.enabled(f)) {
             return;
         }
         commitEdit();

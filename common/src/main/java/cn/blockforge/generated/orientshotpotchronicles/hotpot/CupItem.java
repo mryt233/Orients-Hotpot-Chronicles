@@ -1,4 +1,5 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -201,7 +203,7 @@ public class CupItem extends Item implements TableItem {
     }
 
     /**
-     * 碰杯（干杯）：清脆的双层碰杯声 + 一小捧粒子，两支杯子都记上 CHEERED 组件，
+     * 碰杯（干杯）：玻璃杯碰杯声 + 一小捧粒子，两支杯子都记上 CHEERED 组件，
      * 双方各得幸运与生命恢复（时长与等级由 Config.cheers* 控制），ActionBar 报「干杯！」，并触发 cheers 进度。
      * partner / partnerCup 为 null 表示一个人举杯（对空气干杯）或者跟桌上摆着的那杯相碰时由调用方传进来。
      * 只在服务端调用：声音、粒子、组件、效果都由服务端决定（r136b，2026-11-05 用户，新增）。
@@ -214,10 +216,8 @@ public class CupItem extends Item implements TableItem {
             return;
         }
         player.getCooldowns().addCooldown(cupStack.getItem(), Math.max(1, Config.cheersCooldownTicks()));
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.AMETHYST_BLOCK_CHIME,
-            SoundSource.PLAYERS, 1.0F, 1.5F);
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.GLASS_PLACE,
-            SoundSource.PLAYERS, 0.6F, 1.7F);
+        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, HotPotSounds.CUP_CHEERS,
+            SoundSource.PLAYERS, 0.8F, 1.0F);
         if (world instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, effectPos.x, effectPos.y, effectPos.z, 8, 0.25, 0.25, 0.25, 0.0);
             server.sendParticles(ParticleTypes.NOTE, effectPos.x, effectPos.y, effectPos.z, 4, 0.2, 0.2, 0.2, 0.0);
@@ -253,6 +253,11 @@ public class CupItem extends Item implements TableItem {
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return kind == null ? UseAnim.NONE : UseAnim.DRINK;
+    }
+
+    @Override
+    public SoundEvent getEatingSound() {
+        return getDrinkingSound(); // mryt233 改：标准 eat 的完成声仍是喝，不是咀嚼。
     }
 
     @Override

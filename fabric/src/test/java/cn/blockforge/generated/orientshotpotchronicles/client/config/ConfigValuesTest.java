@@ -62,6 +62,56 @@ class ConfigValuesTest {
         values.nudge(REAL, -1, true); assertEquals(0.55, values.value(REAL));
         values.setValue(INTEGER, 95); values.nudge(INTEGER, 1, true); assertEquals(100, values.value(INTEGER));
     }
+    @Test void rackCapacityFieldsFollowThePendingPolicyWithoutChangingInactiveValues() {
+        var rule = new Field(new String[]{"rack", "rack_default_max_stack"}, true, 1, 64, 1, Unit.PLAIN, null, "", null);
+        var override = new Field(new String[]{"rack", "override_max_stack"}, true, 1, 64, 1, Unit.PLAIN, null, "", null);
+        var rack = ConfigValues.node(edited.get(), rule.path(), 1);
+        rack.addProperty("override_max_stack", 17);
+        rack.addProperty("rack_default_max_stack", 12);
+        assertTrue(values.enabled(rule));
+        assertFalse(values.enabled(override));
+        values.nudge(override, 1, false);
+        assertEquals(17, values.value(override));
+        values.setValue(rule, 8);
+        rack.addProperty("capacity_policy", "override");
+        assertFalse(values.enabled(rule));
+        assertTrue(values.enabled(override));
+        values.setValue(rule, 2);
+        values.nudge(override, 1, false);
+        assertEquals(8, values.value(rule));
+        assertEquals(18, values.value(override));
+        rack.addProperty("capacity_policy", "rules");
+        assertTrue(values.enabled(rule));
+        assertFalse(values.enabled(override));
+        assertEquals(18, values.value(override));
+    }
+
+    @Test void densityRowHasTheServerRangeAndSupportsLocalEditButNotRemoteEdit() {
+        // mryt233 改：取实际界面分组的字段，不在测试里重造倍率行。
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var config = cn.blockforge.generated.orientshotpotchronicles.hotpot.Config.defaultsCopy();
+        var schema = new ConfigSchema(id -> net.minecraft.world.item.ItemStack.EMPTY);
+        var field = schema.sections(config).stream().flatMap(section -> section.fields().stream())
+            .filter(f -> f.key().equals("worldgen.wild_crop_density_multiplier")).findFirst().orElseThrow();
+        var local = new ConfigValues(() -> config, cn.blockforge.generated.orientshotpotchronicles.hotpot.Config::defaultsCopy);
+        assertEquals(1.0, local.value(field));
+        assertEquals(0.0, ConfigValues.parse(field, "0"));
+        assertEquals(4.0, ConfigValues.parse(field, "4"));
+        assertNull(ConfigValues.parse(field, "4.01"));
+        local.nudge(field, 1, false);
+        assertEquals(1.1, local.value(field));
+        local.setValue(field, 4);
+        var remote = new ConfigValues(() -> config, cn.blockforge.generated.orientshotpotchronicles.hotpot.Config::defaultsCopy,
+            key -> !field.key().equals(key));
+        assertFalse(remote.enabled(field));
+        remote.nudge(field, -1, true);
+        remote.resetField(field);
+        assertEquals(4.0, remote.value(field));
+        local.resetField(field);
+        assertEquals(1.0, local.value(field));
+    }
+
     @Test void displayFormattingKeepsOriginalRoundingAndTrailingZeroRules() {
         assertEquals("0.85", ConfigValues.formatValue(REAL, 0.85));
         assertEquals("5", ConfigValues.formatValue(REAL, 5));

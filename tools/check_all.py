@@ -1,8 +1,8 @@
 """多加载器工程自检。
 
-十项（mryt233 改（2026-11-10））：未引用模型/语言键警告、生成物哈希/合并关系、条凳预览与 Java 参数、显式 --jar 最终单包验收；原有六项源码检查与产物检查。
-原有：分层 / 架构 / 内容（模型父链、贴图、语言、配方、指南）/ 清单 / 数值 / 贴图（尺寸、动画、半透明、居中、原版风格；mryt233 2026-11-01 加）/ 产物。
-产物缺失或早于源码时标为「未验证」，不自动打包，也不声称十项全绿（--source-only 为九项；mryt233 改，2026-11-10）。
+--source-only 运行十项源码检查（mryt233 改：新增模型网格、冻结基线与独立碰撞源检查）。
+其他检查：分层 / 架构 / 内容 / 清单 / 数值 / 贴图 / 未引用模型和语言键 / 生成物哈希 / 条凳预览与 Java 参数。
+产物缺失或早于源码时标为「未验证」，不自动打包；最终包须用 --jar 显式指定。
 --strict：有失败或未验证返回 1。--source-only：显式只验源码，不做产物验收。
 
 用法（mod 目录下）：
@@ -146,6 +146,7 @@ def main() -> int:
         ("内容", lambda: run_script("check_content.py", "--strict")),
         ("清单", lambda: run_script("gen_content_manifest.py", "--check")),
         ("数值", lambda: run_script("gen_food_numbers.py", "--strict")),
+        ("模型网格/碰撞源", lambda: run_script("check_models.py", "--strict")),
         ("贴图", lambda: run_script("check_textures.py", "--strict")),
         ("未引用模型/语言键", check_unused),
         ("生成物哈希/合并关系", check_manifest),

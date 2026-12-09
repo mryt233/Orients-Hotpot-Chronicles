@@ -242,34 +242,25 @@ MINCED = {
 
 
 def minced_zhe_er_gen():
-    """折耳根碎：一小堆米白色的细碎末，颗粒一颗颗分明，中间夹着几点浅绿。"""
+    """折耳根碎：与作者定稿逐像素一致的米白细碎末夹红褐茎节与浅绿嫩芽（mryt233 改）。"""
+    pal = {
+        "o": (0x4f, 0x48, 0x3c, 255), "d": (0x9e, 0x94, 0x7e, 255),
+        "m": (0xcf, 0xc6, 0xb0, 255), "w": (0xf0, 0xea, 0xd8, 255),
+        "r": (0xb5, 0x57, 0x5b, 255), "g": (0x4a, 0x87, 0x38, 255),
+    }
+    rows = [
+        "................", "................", "................", "......oooo......",
+        ".....owrmwo.....", "....owmdgmwo....", "...odwrmwwmdo...", "..owmmdgwrwmwo..",
+        "..odwrmwmdwmmdo.", ".odmwmdgmrwmddo.", ".odddmwwrmddddo.", "..oddddddddddo..",
+        "...oooooooooo...", "................", "................", "................",
+    ]
     im = blank()
     px = im.load()
-    for y in range(H):
-        for x in range(W):
-            dx = (x + 0.5 - 8.0) / 5.7
-            dy = (y + 0.5 - 10.7) / 3.6
-            if y >= 5 and dx * dx + dy * dy <= 1.0:
-                px[x, y] = MINCED["dark"]
-    rnd = random.Random(139)
-    for gy in range(5, 15):
-        half = 5.4 * min(1.0, ((15.4 - gy) / 9.6) ** 0.42)
-        for gx in (int(round(8.0 - half)), int(round(8.0 - half / 2)), 8,
-                   int(round(8.0 + half / 2)), int(round(8.0 + half))):
-            gx += rnd.randint(-1, 1)
-            if not (0 <= gx < W and 0 <= gy < H) or not px[gx, gy][3]:
-                continue
-            top = rnd.choice([MINCED["hi"], MINCED["light"], MINCED["mid"], MINCED["straw"]])
-            px[gx, gy] = top
-            if gx + 1 < W and px[gx + 1, gy][3] and rnd.random() < 0.65:
-                px[gx + 1, gy] = MINCED["light"]
-            if gy + 1 < H and px[gx, gy + 1][3]:
-                px[gx, gy + 1] = MINCED["dark"]
-    # 几点浅绿：切碎时混进去的嫩芽，粒很小
-    for gx, gy in ((6, 8), (9, 7), (7, 11), (10, 10), (11, 8), (5, 10)):
-        if px[gx, gy][3]:
-            px[gx, gy] = MINCED["green"] if (gx + gy) % 3 else MINCED["green_d"]
-    return finish(im, MINCED["out"])
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = pal[ch]
+    return im
 
 
 # ------------------------------------------------------------------ 布围裙（物品图标）

@@ -4697,6 +4697,9 @@ ALPHA031_PHASE5_PLACEHOLDERS = {
 
 # mryt233 改（2026-11-16，0.3.1-alpha Phase 4）：统一可换材质火锅桌与三种备菜架英文占位，留待统一翻译。
 ALPHA031_PHASE4_PLACEHOLDERS = {
+    # mryt233 改：备菜架重载回执先保留英文占位，待统一翻译。
+    "text.orients_hotpot_chronicles.msg.rack_rules_reloaded": "Prep rack rules reloaded and synced (revision %s).",
+    "text.orients_hotpot_chronicles.msg.rack_rules_kept": "Prep rack rules did not update (still at revision %s). See the server log.",
     "text.orients_hotpot_chronicles.config.group.rack": "Prep Racks",
     "text.orients_hotpot_chronicles.config.prop.rack_default_max_stack": "Default Slot Capacity",
     "text.orients_hotpot_chronicles.config.help.rack_default_max_stack": "Fallback slot capacity for items without a specific rule (1–64, limited by the item stack size)",
@@ -4824,6 +4827,47 @@ BETA_PATCH_PLACEHOLDERS = {
 }
 
 
+# mryt233 改：批 2B 的方块名称与声音字幕；其余语种只用英文占位。
+_BATCH2B_SOUNDS = {
+    "board_pound": ("擀面杖捣食材", "Rolling pin pounds ingredients"),
+    "cup_cheers": ("玻璃杯碰响", "Glasses clink"),
+}
+# mryt233 改：底部储物和手动灶火，只给简中与初始英文。
+_BATCH2B_UI = {
+    "screen.sauce.storage": ("底部储物", "Lower Storage"),
+    "screen.stove.extinguish": ("熄火", "Put Out"),
+    "screen.stove.extinguish.hint": ("立即熄火；保留槽内未燃的燃料。", "Put out the fire now. Unused fuel stays in the slot."),
+    "screen.stove.light": ("点火", "Light"),
+    "screen.stove.light.hint": ("恢复自动点火和烧煮。", "Allow the stove to light and cook automatically again."),
+}
+_BATCH2B_STATION_MATERIALS = {
+    "oak": ("橡木", "Oak"), "spruce": ("云杉木", "Spruce"), "birch": ("白桦木", "Birch"),
+    "jungle": ("丛林木", "Jungle"), "acacia": ("金合欢木", "Acacia"), "dark_oak": ("深色橡木", "Dark Oak"),
+    "mangrove": ("红树木", "Mangrove"), "cherry": ("樱花木", "Cherry"), "bamboo": ("竹制", "Bamboo"),
+    "crimson": ("绯红木", "Crimson"), "warped": ("诡异木", "Warped"), "iron": ("铁质", "Iron"),
+}
+
+
+def batch2b_source_text(code):
+    zh = code == "zh_cn"
+    return {
+        **{f"subtitles.{MODID}.{event}": pair[0 if zh else 1] for event, pair in _BATCH2B_SOUNDS.items()},
+        **{full_key(key): pair[0 if zh else 1] for key, pair in _BATCH2B_UI.items()},
+        **{f"block.{MODID}.{body}_open_sauce_station": (
+            f"{cn}开放式蘸料架" if zh else f"Open {en} Sauce Station"
+        ) for body, (cn, en) in _BATCH2B_STATION_MATERIALS.items()},
+    }
+
+
+# mryt233 改：密度倍率只提供中英初稿，其余语言先沿用英文占位。
+_WILD_CROP_DENSITY_TEXT = {
+    full_key("config.prop.wild_crop_density_multiplier"): ("野生植株生成倍率", "Wild Crop Density"),
+    full_key("config.help.wild_crop_density_multiplier"): (
+        "只影响新区块中九种野生植株开簇的机会：0 = 不生成，1 = 默认，最高 4。不影响旧区块、橙树或打草。",
+        "Changes how often the nine wild crops start a patch in new chunks. 0 disables them, 1 is the default, and 4 is the maximum. Existing chunks, orange trees, and grass drops are unchanged."),
+}
+
+
 def sync_source_languages(only=False):
     cauldron_key = full_key("block.drink_cauldron")
     for code in ("zh_cn", "en_us"):
@@ -4843,6 +4887,11 @@ def sync_source_languages(only=False):
         for k, v in BOARD_MSG_TEXT[code].items():
             if values.get(k) != v:
                 values[k] = v
+                changed = True
+        density_text = {key: pair[0 if code == "zh_cn" else 1] for key, pair in _WILD_CROP_DENSITY_TEXT.items()}
+        for key, value in {**batch2b_source_text(code), **density_text}.items():
+            if key not in values:
+                values[key] = value
                 changed = True
         if changed or only:
             write(source, values, ensure_ascii=False)
@@ -4896,6 +4945,26 @@ def main():
         by_full.update(ALPHA031_PHASE4_PLACEHOLDERS)
         by_full.update(ALPHA031_PHASE5_PLACEHOLDERS)
         by_full.update(BETA_PATCH_PLACEHOLDERS)
+        # mryt233 改：木桶暂停提示在其余语言暂用初始英文，正式翻译可覆盖。
+        vat_paused_key = full_key("msg.vat_recipe_paused")
+        by_full[vat_paused_key] = en[vat_paused_key]
+        by_full.update({key: en[key] for key in batch2b_source_text("en_us")})
+        by_full.update({key: en[key] for key in _WILD_CROP_DENSITY_TEXT})
+        # mryt233 改：批 4C 只用初始英文占位，正式审定值仍由覆写表优先。
+        by_full.update({key: en[key] for key in (
+            "item.orients_hotpot_chronicles.filefish",
+            "item.orients_hotpot_chronicles.cooked_filefish",
+            "item.orients_hotpot_chronicles.peeled_filefish",
+            "item.orients_hotpot_chronicles.cooked_peeled_filefish",
+            "text.orients_hotpot_chronicles.tooltip.red_broth_filefish",
+            "text.orients_hotpot_chronicles.config.prop.filefish_pairing",
+            "text.orients_hotpot_chronicles.config.help.filefish_pairing",
+            "text.orients_hotpot_chronicles.config.prop.filefish_regen_ticks",
+            "text.orients_hotpot_chronicles.config.help.filefish_regen_ticks",
+            "text.orients_hotpot_chronicles.config.prop.filefish_regen_level",
+            "text.orients_hotpot_chronicles.config.help.filefish_regen_level",
+            "text.orients_hotpot_chronicles.config.help.loot_filefish_fishing_weight",
+        )})
         by_full.update(dict(zip(TAG_KEYS, TAG_TEXT[code])))
         by_full.update(language_entries(code))
         by_full[cauldron_key] = DRINK_CAULDRON_TEXT[code]

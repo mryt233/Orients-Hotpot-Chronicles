@@ -54,10 +54,21 @@ def ingredient(group: str) -> dict[str, str]:
     return {"tag": tag_ref(group)[1:]}
 
 
+# mryt233 改：只用于当前配方图，不额外生成游戏语言键。
+RECIPE_ONLY_ICONS = {
+    "peeled_shrimp": (f"{MODID}:peeled_shrimp", ("生虾仁", "Raw Peeled Shrimp", "生蝦仁")),
+    "pounding_raw_fish": ("minecraft:cod", ("生鱼候选", "Raw Fish Candidates", "生魚候選")),
+    # 原版鳕鱼由自己的固定配方处理，是外部差集明确扣除的一员。
+    "not_pounding_raw_fish": ("minecraft:cod", ("不走公共生鱼配方", "Not a Fallback Fish", "不走共用生魚配方")),
+}
+
+
 def recipe_icons(lang: str) -> dict[str, tuple[str, str]]:
     index = {"zh_cn": 0, "en_us": 1, "zh_tw": 2}.get(lang, 1)
-    return {f"{MODID}:{tag_path(key)}": (f"{MODID}:{group.representative}", group.labels[index])
-            for key, group in GROUPS.items()}
+    canonical = {f"{MODID}:{tag_path(key)}": (f"{MODID}:{group.representative}", group.labels[index])
+                 for key, group in GROUPS.items()}
+    canonical.update({f"{MODID}:ingredients/{key}": (item, labels[index]) for key, (item, labels) in RECIPE_ONLY_ICONS.items()})
+    return canonical
 
 
 LEGACY_TAG_NAMES = {
@@ -78,7 +89,8 @@ LEGACY_TAG_NAMES = {
 def language_entries(lang: str) -> dict[str, str]:
     index = {"zh_cn": 0, "en_us": 1, "zh_tw": 2}.get(lang, 1)
     names = {f"tag.item.{ref.replace(':', '.').replace('/', '.')}": label
-             for ref, (_, label) in recipe_icons(lang).items()}
+             for ref, (_, label) in recipe_icons(lang).items()
+             if ref.rsplit("/", 1)[-1] not in RECIPE_ONLY_ICONS}
     names.update({f"tag.item.{key}": labels[index] for key, labels in LEGACY_TAG_NAMES.items()})
     return names
 

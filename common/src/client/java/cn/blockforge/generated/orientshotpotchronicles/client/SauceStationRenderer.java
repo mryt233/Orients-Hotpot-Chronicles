@@ -5,14 +5,13 @@ import static cn.blockforge.generated.orientshotpotchronicles.client.RenderSprit
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlockEntity;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.Seasoning;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationGeometry;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SeasoningDef;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.Seasonings;
+import cn.blockforge.orient.framework.client.BakedQuadRemap;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -21,51 +20,71 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import com.mojang.math.Axis;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * 蘸料台小碗里的调料面（2026-10-23 用户改成碗不固定后，新增）：每个碗装什么由方块实体决定，方块状态表示不了，
- * 所以台身和空碗是方块模型，碗里的调料面在这里画。几何和 tools/gen_sauce_station.py 的物品模型（九种都装满）一致：
- * 液体调料一张面（碗口下 0.5 像素），葱花 / 香菜碎末四层错开的碎末（碗口下 1.3 / 0.95 / 0.6 / 0.25）。
+ * 所以台身和空碗是方块模型，碗里的调料面在这里画。
+ * mryt233 改：按款式读取与满碗模型共源的碗内坐标；葱花与香菜仍是四层透明碎末。
  * 网页预览 viewer/animations.js 的 sauce_station 场景与本类对应。
  * 作者：mryt233 */
-public class SauceStationRenderer implements BlockEntityRenderer<SauceStationBlockEntity> {
-    /** 葱花 / 香菜碎末每一层：高度（碗口往下）、贴图取的范围、贴图转几个 90°。 */
-    private static final float[][] GARNISH_LAYERS = {
-        {1.3F, 2, 2, 14, 14, 0}, {0.95F, 0, 4, 12, 16, 1}, {0.6F, 4, 0, 16, 12, 2}, {0.25F, 3, 3, 13, 13, 3}};
+public class SauceStationRenderer implements PartBoundedRenderer<SauceStationBlockEntity> {
+    // mryt233 改：只开放式需要拟合储物模型，空九碗不阻断底层展示。
+    private final SauceShelfRenderer shelf;
+    private final SurfaceSprites<TextureAtlasSprite> surfaceSprites = new SurfaceSprites<>();
 
     public SauceStationRenderer(BlockEntityRendererProvider.Context ctx) {
+        shelf = new SauceShelfRenderer(ctx.getItemRenderer());
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(SauceStationBlockEntity be) {
+        if (!(be.getBlockState().getBlock() instanceof SauceStationBlock station)) return new AABB(be.getBlockPos());
+        float top = 16F;
+        for (int i = 0; i < SauceStationBlockEntity.BOWLS; i++) {
+            var bowl = station.geometry().bowl(i);
+            top = Math.max(top, bowl.surface().y());
+            for (var layer : bowl.garnish()) top = Math.max(top, layer.y());
+        }
+        return PartLighting.extended(be.getBlockPos(), 0, top / 16.0, Direction.NORTH, 0);
     }
 
     @Override
     public void render(SauceStationBlockEntity be, float tickDelta, PoseStack matrices, MultiBufferSource consumers,
                        int light, int overlay) {
         BlockState state = be.getBlockState();
-        if (!(state.getBlock() instanceof SauceStationBlock) || !state.hasProperty(SauceStationBlock.FACING)) {
+        if (!(state.getBlock() instanceof SauceStationBlock station)) {
             return;
         }
+        SauceStationGeometry geometry = station.geometry();
         Direction facing = state.getValue(SauceStationBlock.FACING);
         SeasoningDef[] kinds = new SeasoningDef[SauceStationBlockEntity.BOWLS];
         TextureAtlasSprite[] sprites = new TextureAtlasSprite[SauceStationBlockEntity.BOWLS];
         boolean hasAtlas = false;
         boolean hasFallback = false;
+        surfaceSprites.begin(BakedQuadRemap.spriteGeneration());
         for (int i = 0; i < SauceStationBlockEntity.BOWLS; i++) {
             SeasoningDef s = be.kindDef(i);
             if (s == null || be.available(i) == 0) {
                 continue;
             }
             kinds[i] = s;
-            sprites[i] = surfaceSprite(s, s.garnish());
+            sprites[i] = surfaceSprites.get(s.id(), s.garnish(), SauceStationRenderer::surfaceSprite);
             if (sprites[i] != null) {
                 hasAtlas = true;
             } else {
                 hasFallback = true;
             }
         }
-        if (!hasAtlas && !hasFallback) {
+        boolean hasShelf = geometry.shelf() != null && !be.shelfDisplay().isEmpty();
+        if (!hasAtlas && !hasFallback && !hasShelf) {
             return;
         }
         matrices.pushPose();
@@ -79,7 +98,7 @@ public class SauceStationRenderer implements BlockEntityRenderer<SauceStationBlo
             VertexConsumer atlasConsumer = consumers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
             for (int i = 0; i < SauceStationBlockEntity.BOWLS; i++) {
                 if (kinds[i] != null && sprites[i] != null) {
-                    drawBowl(atlasConsumer, e, light, sprites[i], i, kinds[i], 0xFFFFFF);
+                    drawBowl(be, facing, atlasConsumer, e, light, sprites[i], geometry.bowl(i), kinds[i].garnish(), 0xFFFFFF);
                 }
             }
         }
@@ -87,26 +106,32 @@ public class SauceStationRenderer implements BlockEntityRenderer<SauceStationBlo
             VertexConsumer fallbackConsumer = consumers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
             for (int i = 0; i < SauceStationBlockEntity.BOWLS; i++) {
                 if (kinds[i] != null && sprites[i] == null) {
-                    drawBowl(fallbackConsumer, e, light, null, i, kinds[i], kinds[i].color() & 0xFFFFFF);
+                    drawBowl(be, facing, fallbackConsumer, e, light, null, geometry.bowl(i), kinds[i].garnish(), kinds[i].color() & 0xFFFFFF);
                 }
             }
         }
+        if (hasShelf) shelf.render(be.shelfDisplay(), geometry.shelf(), matrices, consumers, light);
         matrices.popPose();
     }
 
-    private static void drawBowl(VertexConsumer into, PoseStack.Pose e, int light, TextureAtlasSprite sprite,
-                                 int bowlIndex, SeasoningDef s, int rgb) {
-        int tier = 2 - bowlIndex / 3, col = bowlIndex % 3;
-        float cx = 16 - 16F / 3 * (col + 0.5F), cz = 16F / 3 * (tier + 0.5F);
-        float rim = (float) (SauceStationBlock.TIER_TOPS[tier] + SauceStationBlock.BOWL_H);
-        float half = (float) (SauceStationBlock.BOWL / 2 - SauceStationBlock.WALL);
-        if (s.garnish()) {
-            for (float[] l : GARNISH_LAYERS) {
-                quad(into, e, light, sprite, cx - half, rim - l[0], cz - half, cx + half, cz + half, l[1], l[2], l[3], l[4], (int) l[5], rgb);
+    private static void drawBowl(SauceStationBlockEntity be, Direction facing, VertexConsumer into, PoseStack.Pose e, int light, TextureAtlasSprite sprite,
+                                 SauceStationGeometry.Bowl bowl, boolean garnish, int rgb) {
+        if (garnish) {
+            for (SauceStationGeometry.Surface layer : bowl.garnish()) {
+                drawSurface(be, facing, into, e, light, sprite, bowl, layer, rgb);
             }
         } else {
-            quad(into, e, light, sprite, cx - half, rim - 0.5F, cz - half, cx + half, cz + half, 2, 2, 14, 14, 0, rgb);
+            drawSurface(be, facing, into, e, light, sprite, bowl, bowl.surface(), rgb);
         }
+    }
+
+    private static void drawSurface(SauceStationBlockEntity be, Direction facing, VertexConsumer into, PoseStack.Pose e, int light, TextureAtlasSprite sprite,
+                                    SauceStationGeometry.Bowl bowl, SauceStationGeometry.Surface layer, int rgb) {
+        var origin = be.getBlockPos();
+        var at = PartLighting.local(origin, facing, (bowl.x0() + bowl.x1()) * .5, layer.y(), (bowl.z0() + bowl.z1()) * .5);
+        int actualLight = PartLighting.at(be.getLevel(), origin, at, light);
+        quad(into, e, actualLight, sprite, bowl.x0(), layer.y(), bowl.z0(), bowl.x1(), bowl.z1(),
+            layer.u0(), layer.v0(), layer.u1(), layer.v1(), layer.turns(), rgb);
     }
 
     /** 方块状态里 facing 对应的模型 y 旋转（north 0 / east 90 / south 180 / west 270，同 gen_sauce_station.py 的 ROT）。 */
@@ -130,22 +155,53 @@ public class SauceStationRenderer implements BlockEntityRenderer<SauceStationBlo
      * mryt233 改：r137 / r139 的新调料当初就没有 sauce_&lt;id&gt;，台上 5 个碗是粉黑格子。
      * 原版图集对缺图统一返回同一个缺失精灵实例（{@code getOrDefault(id, missingSprite)}），用它来判定。
      */
-    private static TextureAtlasSprite surfaceSprite(SeasoningDef s, boolean garnish) {
-        if (s == null) {
-            return null;
+    // mryt233 改：贴图 ID 跨图集稳定，精灵（包括缺失）只在当前图集代次可用。
+    static final class SurfaceSprites<T> {
+        private static final int MAX = 128;
+        private final Map<String, Cached<T>> solids = new HashMap<>();
+        private final Map<String, Cached<T>> garnishes = new HashMap<>();
+        private long generation = Long.MIN_VALUE;
+
+        private static final class Cached<T> {
+            final ResourceLocation id;
+            boolean resolved;
+            T sprite;
+            Cached(ResourceLocation id) { this.id = id; }
+            void invalidate() { resolved = false; sprite = null; }
         }
-        ResourceLocation texId = sauceTextureId(s.id(), garnish);
-        if (texId == null) {
-            return null;
+
+        void begin(long next) {
+            if (next == generation) return;
+            generation = next;
+            solids.values().forEach(Cached::invalidate);
+            garnishes.values().forEach(Cached::invalidate);
         }
+
+        T get(String seasoning, boolean garnish, BiFunction<String, ResourceLocation, T> lookup) {
+            Map<String, Cached<T>> entries = garnish ? garnishes : solids;
+            Cached<T> entry = entries.get(seasoning);
+            if (entry == null) {
+                if (entries.size() >= MAX) entries.clear();
+                entry = new Cached<>(sauceTextureId(seasoning, garnish));
+                entries.put(seasoning, entry);
+            }
+            if (!entry.resolved) {
+                entry.sprite = entry.id == null ? null : lookup.apply(seasoning, entry.id);
+                entry.resolved = true;
+            }
+            return entry.sprite;
+        }
+    }
+
+    private static TextureAtlasSprite surfaceSprite(String seasoning, ResourceLocation texId) {
         TextureAtlasSprite sp = sprite(texId);
         if (sp == null || sp.contents() == null) {
             return null;
         }
         TextureAtlasSprite missing = sprite(MissingTextureAtlasSprite.getLocation());
         if (missing != null && sp.contents() == missing.contents()) {
-            if (WARNED.add(s.id())) {
-                HotPot.LOGGER.warn("sauce station: no texture for seasoning {}（补跑 tools/gen_sauce_station.py）", s.id());
+            if (WARNED.add(seasoning)) {
+                HotPot.LOGGER.warn("sauce station: no texture for seasoning {}（补跑 tools/gen_sauce_station.py）", seasoning);
             }
             return null;
         }
@@ -166,18 +222,18 @@ public class SauceStationRenderer implements BlockEntityRenderer<SauceStationBlo
      * 一张朝上的面（模型像素坐标），贴图取精灵的 [u0,v0]..[u1,v1]（0..16），转 rot 个 90°；rgb 是顶点色。
      * sp 为 null 时按白贴图那条路画：UV 直接取 0..1（整张纯白，取哪块都一样）。
      */
-    private static void quad(VertexConsumer vc, PoseStack.Pose e, int light, TextureAtlasSprite sp, float x0, float y, float z0,
-                             float x1, float z1, float u0, float v0, float u1, float v1, int rot, int rgb) {
-        float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};   // 西北、东北、东南、西南四个角
-        float[][] pos = {{x0, z0}, {x1, z0}, {x1, z1}, {x0, z1}};
-        int[] order = {3, 2, 1, 0};   // 从上往下看逆时针：西南、东南、东北、西北
-        for (int k : order) {
-            float[] t = uv[(k + rot) % 4];
-            float tu = sp == null ? t[0] / 16F : sp.getU(t[0] / 16F);
-            float tv = sp == null ? t[1] / 16F : sp.getV(t[1] / 16F);
-            vc.addVertex(e, pos[k][0] / 16F, y / 16F, pos[k][1] / 16F).setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255)
-                .setUv(tu, tv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                .setNormal(e, 0, 1, 0);
+    static void quad(VertexConsumer vc, PoseStack.Pose e, int light, TextureAtlasSprite sp, float x0, float y, float z0,
+                     float x1, float z1, float u0, float v0, float u1, float v1, int rot, int rgb) {
+        // mryt233 改：保留西南→东南→东北→西北和相同贴图角映射；不分配顶点数组。
+        for (int k = 3; k >= 0; k--) {
+            int uvCorner = (k + rot) & 3;
+            float u = ((uvCorner == 1 || uvCorner == 2) ? u1 : u0) / 16F;
+            float v = (uvCorner >= 2 ? v1 : v0) / 16F;
+            float x = (k == 1 || k == 2) ? x1 : x0;
+            float z = k >= 2 ? z1 : z0;
+            vc.addVertex(e, x / 16F, y / 16F, z / 16F).setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255)
+                .setUv(sp == null ? u : sp.getU(u), sp == null ? v : sp.getV(v))
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, 0, 1, 0);
         }
     }
 }

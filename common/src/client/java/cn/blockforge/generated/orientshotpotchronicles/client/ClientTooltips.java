@@ -77,6 +77,10 @@ public final class ClientTooltips {
             lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.cooked_in_soup"), soupName)
                 .withStyle(soup.spicy() ? ChatFormatting.RED : ChatFormatting.GOLD));
             appendSoupEffects(soup, spicy, food, lines);
+            if (FilefishPairing.active(food)) { // mryt233 改：仅标记熟耗儿鱼显示趣味小字。
+                lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.red_broth_filefish"))
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            }
         } else if (soupKey != null && !soupKey.isEmpty()) {
             lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.cooked_in_soup"),
                 Component.translatable("text.orients_hotpot_chronicles.soup.unknown").append(" (" + soupKey + ")"))

@@ -11,13 +11,16 @@ import net.minecraft.core.BlockPos;
 
 /**
  * 灶膛界面：像熔炉一样只有一个燃料槽，可放入任何原版熔炉燃料。
- * 燃烧进度通过两个同步属性（余燃 / 总燃）送到客户端画火苗。
+ * 炉火状态独立于有界余燃比例，两个值都适合原版的有符号短整型同步。
  */
 // mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
 public class StoveScreenHandler extends PlayerInventoryMenu {
-    /** 燃料槽相对屏幕的位置。 */
-    public static final int FUEL_X = 112;
+    /** 燃料槽相对屏幕的位置（mryt233 改：三件套居中，给右侧炉火开关留出对称呼吸间距）。 */
+    public static final int FUEL_X = 90;
     public static final int FUEL_Y = 35;
+    public static final int BUTTON_EXTINGUISH = 0;
+    public static final int BUTTON_LIGHT = 1;
+    private static final int FIRE_STATE = 0, BURN_PROGRESS = 1;
 
     private final Container fuel;
     /** 服务端的灶台（客户端为 null）：判断界面是否还有效用。 */
@@ -45,7 +48,9 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
         addSlot(new FuelSlot(fuel, 0, FUEL_X, FUEL_Y));
         addPlayerInventory(playerInventory, 8, 84, 142);
 
-        properties = bindData(clientData, be == null ? null : index -> index == 0 ? be.displayBurnTicks() : be.displayBurnTotal());
+        // mryt233 改：空烧不借用刻数或进度作标记，最后一刻也由火态独立表示。
+        properties = bindData(clientData, be == null ? null : index ->
+            index == FIRE_STATE ? be.menuFireState() : be.menuBurnProgress());
     }
 
     private static Container clientFuel(Inventory playerInventory, BlockPos pos) {
@@ -57,22 +62,37 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
 
     // ------------------------------------------------------------------ UI 数据
 
-    public int burnTicks() {
-        return properties[0].get();
+    private int fireState() {
+        return properties[FIRE_STATE].get();
     }
 
-    public int burnTotal() {
-        return properties[1].get();
+    /** 已投入一份燃料在烧；空烧不算余燃。 */
+    public boolean hasBurningFuel() {
+        return fireState() == MenuFire.FUEL;
+    }
+
+    /** 空烧仍显示亮炉面，但不开亮余燃条。 */
+    public boolean hasHearthFlame() {
+        return MenuFire.lit(fireState());
     }
 
     /** 剩余燃烧比例 [0..1]。 */
     public float burnRatio() {
-        int total = Math.max(1, burnTotal());
-        return Math.max(0F, Math.min(1F, burnTicks() / (float) total));
+        return hasBurningFuel() ? MenuFire.decodeProgress(properties[BURN_PROGRESS].get()) : 0F;
     }
 
     public boolean hasFuelInSlot() {
         return fuel.getItem(0) != null && !fuel.getItem(0).isEmpty();
+    }
+
+    public boolean manualOff() { return fireState() == MenuFire.MANUAL_OFF; }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if ((id != BUTTON_EXTINGUISH && id != BUTTON_LIGHT) || stove == null
+                || player.containerMenu != this || !stillValid(player)) return false;
+        stove.setManualOff(id == BUTTON_EXTINGUISH);
+        return true;
     }
 
     // ------------------------------------------------------------------ 行为

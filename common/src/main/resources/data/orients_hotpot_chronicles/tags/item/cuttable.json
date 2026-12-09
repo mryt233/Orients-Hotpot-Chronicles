@@ -14,6 +14,9 @@
     "#orients_hotpot_chronicles:ingredients/lotus_root",
     "orients_hotpot_chronicles:raw_squid",
     "#orients_hotpot_chronicles:ingredients/zhe_er_gen",
-    "orients_hotpot_chronicles:chicken_feet"
+    "orients_hotpot_chronicles:chicken_feet",
+    "#orients_hotpot_chronicles:ingredients/butchers_delight_cuts",
+    "#orients_hotpot_chronicles:ingredients/butchery_cuts",
+    "orients_hotpot_chronicles:filefish"
   ]
 }

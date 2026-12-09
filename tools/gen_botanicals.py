@@ -3,6 +3,8 @@
 用法：
     python mod/tools/gen_botanicals.py          # 生成 16x16 预览图版 tools/out/botanicals/sheet.png
     python mod/tools/gen_botanicals.py install  # 写入 common/ 与 neoforge/ 全部贴图、模型、方块状态、战利品表、世界生成、标签与配方
+    python mod/tools/gen_botanicals.py --wild-worldgen-only --root <目录>  # 只在隔离目录生成九种野生植株 JSON
+    python mod/tools/gen_botanicals.py --install-wild-worldgen  # 只刷新项目内对应 JSON 及生成物登记
 
 说明：不改动 tools/gen_tables.py 等已登记哈希的 mineable/axe.json；橙木靠加入 minecraft:logs_that_burn
 自动继承原版 #minecraft:logs 的斧头挖掘与木炭烧炼规则。
@@ -44,9 +46,23 @@ CROPS = [
     "zhe_er_gen",
 ]
 
-TEMPERATE_CROPS = ["scallion", "cilantro", "soybean", "garlic", "greens"]
-WARM_CROPS = ["tomato", "chili_pepper", "peanut"]
-HUMID_CROPS = ["zhe_er_gen"]
+# mryt233 改：按作物生成挂载标签与放置参数；温度及排除规则由双端共用的 WildCropEcology 执行。
+SAVANNAS = ("savanna", "savanna_plateau", "windswept_savanna")
+BIRCH_FORESTS = ("birch_forest", "old_growth_birch_forest")
+WILD_WORLDGEN = {
+    # 作物: (base_chance, tries, 原版群系, 可选外部标签)
+    "scallion": (60, 20, ("plains", "sunflower_plains", "meadow"), ("c:is_plains",)),
+    "greens": (64, 20, ("plains", "sunflower_plains", "flower_forest"), ("c:is_flower_forest",)),
+    "soybean": (60, 24, ("forest", *BIRCH_FORESTS), ("minecraft:is_forest",)),
+    "cilantro": (52, 24, ("flower_forest", *BIRCH_FORESTS, "river"), ()),
+    "garlic": (48, 24, ("taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "meadow", "cherry_grove",
+                        "windswept_forest"), ("c:is_tree/coniferous",)),
+    "tomato": (56, 22, SAVANNAS, ()),
+    "chili_pepper": (52, 22, ("jungle", "bamboo_jungle", "wooded_badlands"), ()),
+    "peanut": (52, 20, (*SAVANNAS, "sparse_jungle"), ()),
+    "zhe_er_gen": (44, 24, ("swamp", "mangrove_swamp", "dark_forest", "jungle", "bamboo_jungle", "river"),
+                  ("c:is_swamp", "c:is_wet/overworld")),
+}
 
 
 def blank() -> Image.Image:
@@ -1028,14 +1044,12 @@ def wild_crop_loot(crop_id: str) -> dict:
     }
 
 
-def write_wild_placements() -> None:
-    for crop in CROPS:
-        rarity = 18 if crop in TEMPERATE_CROPS else (22 if crop in WARM_CROPS else 16)
-        write_json(DATA / "worldgen/placed_feature" / f"wild_{crop}.json", {
+def write_wild_placements(data: Path = DATA) -> None:
+    for crop, (chance, _, _, _) in WILD_WORLDGEN.items():
+        write_json(data / "worldgen/placed_feature" / f"wild_{crop}.json", {
             "feature": f"{MODID}:wild_{crop}",
             "placement": [
-                {"type": f"{MODID}:wild_crop_config", "crop": crop},
-                {"type": "minecraft:rarity_filter", "chance": rarity},
+                {"type": f"{MODID}:wild_crop_config", "crop": crop, "base_chance": chance},
                 {"type": "minecraft:in_square"},
                 {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
                 {"type": "minecraft:biome"},
@@ -1149,45 +1163,9 @@ def generate_datapack() -> None:
         ],
     })
 
-    # 世界生成：9 种野生植株
-    for crop in CROPS:
-        write_json(DATA / "worldgen/configured_feature" / f"wild_{crop}.json", {
-            "type": "minecraft:random_patch",
-            "config": {
-                "tries": 36,
-                "xz_spread": 5,
-                "y_spread": 2,
-                "feature": {
-                    "feature": {
-                        "type": "minecraft:simple_block",
-                        "config": {
-                            "to_place": {
-                                "type": "minecraft:simple_state_provider",
-                                "state": {"Name": f"{MODID}:wild_{crop}"},
-                            }
-                        },
-                    },
-                    "placement": [
-                        {
-                            "type": "minecraft:block_predicate_filter",
-                            "predicate": {
-                                "type": "minecraft:all_of",
-                                "predicates": [
-                                    {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
-                                    {
-                                        "type": "minecraft:would_survive",
-                                        "state": {"Name": f"{MODID}:wild_{crop}"},
-                                    },
-                                ],
-                            },
-                        }
-                    ],
-                },
-            },
-        })
-    write_wild_placements()
+    write_wild_worldgen(DATA, NEO_DATA)
 
-    # 生物群系标签（Fabric BiomeSelectors.tag 与 NeoForge biome_modifier 共用）
+    # 橙树群系标签：保持旧生态、频率及两端挂载不变。
     write_json(DATA / "tags/worldgen/biome/has_orange_tree.json", {
         "replace": False,
         "values": [
@@ -1199,40 +1177,6 @@ def generate_datapack() -> None:
             "minecraft:jungle",
         ],
     })
-    write_json(DATA / "tags/worldgen/biome/has_wild_temperate_crops.json", {
-        "replace": False,
-        "values": [
-            "minecraft:plains",
-            "minecraft:sunflower_plains",
-            "minecraft:meadow",
-            "minecraft:forest",
-            "minecraft:flower_forest",
-            "minecraft:birch_forest",
-        ],
-    })
-    write_json(DATA / "tags/worldgen/biome/has_wild_warm_crops.json", {
-        "replace": False,
-        "values": [
-            "minecraft:savanna",
-            "minecraft:savanna_plateau",
-            "minecraft:windswept_savanna",
-            "minecraft:plains",
-            "minecraft:sparse_jungle",
-            "minecraft:jungle",
-            "minecraft:river",
-        ],
-    })
-    write_json(DATA / "tags/worldgen/biome/has_wild_humid_crops.json", {
-        "replace": False,
-        "values": [
-            "minecraft:forest",
-            "minecraft:dark_forest",
-            "minecraft:birch_forest",
-            "minecraft:river",
-            "minecraft:swamp",
-            "minecraft:bamboo_jungle",
-        ],
-    })
 
     # NeoForge biome modifiers
     write_json(NEO_DATA / "neoforge/biome_modifier/add_orange_tree.json", {
@@ -1241,24 +1185,47 @@ def generate_datapack() -> None:
         "features": f"{MODID}:orange_tree_checked",
         "step": "vegetal_decoration",
     })
-    write_json(NEO_DATA / "neoforge/biome_modifier/add_wild_temperate_crops.json", {
-        "type": "neoforge:add_features",
-        "biomes": f"#{MODID}:has_wild_temperate_crops",
-        "features": [f"{MODID}:wild_{c}" for c in TEMPERATE_CROPS],
-        "step": "vegetal_decoration",
-    })
-    write_json(NEO_DATA / "neoforge/biome_modifier/add_wild_warm_crops.json", {
-        "type": "neoforge:add_features",
-        "biomes": f"#{MODID}:has_wild_warm_crops",
-        "features": [f"{MODID}:wild_{c}" for c in WARM_CROPS],
-        "step": "vegetal_decoration",
-    })
-    write_json(NEO_DATA / "neoforge/biome_modifier/add_wild_humid_crops.json", {
-        "type": "neoforge:add_features",
-        "biomes": f"#{MODID}:has_wild_humid_crops",
-        "features": [f"{MODID}:wild_{c}" for c in HUMID_CROPS],
-        "step": "vegetal_decoration",
-    })
+
+
+def write_wild_worldgen(data: Path, neo_data: Path) -> None:
+    write_wild_placements(data)
+    for crop, (_, tries, biomes, extra_tags) in WILD_WORLDGEN.items():
+        feature = f"{MODID}:wild_{crop}"
+        plant = {"Name": feature}
+        write_json(data / "worldgen/configured_feature" / f"wild_{crop}.json", {
+            "type": "minecraft:random_patch",
+            "config": {
+                "tries": tries,
+                "xz_spread": 5,
+                "y_spread": 2,
+                "feature": {
+                    "feature": {
+                        "type": "minecraft:simple_block",
+                        "config": {"to_place": {"type": "minecraft:simple_state_provider", "state": plant}},
+                    },
+                    "placement": [{
+                        "type": "minecraft:block_predicate_filter",
+                        "predicate": {
+                            "type": "minecraft:all_of",
+                            "predicates": [
+                                {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                                {"type": "minecraft:would_survive", "state": plant},
+                            ],
+                        },
+                    }],
+                },
+            },
+        })
+        write_json(data / "tags/worldgen/biome" / f"has_wild_{crop}.json", {
+            "replace": False,
+            "values": [*(f"minecraft:{name}" for name in biomes),
+                       *({"id": f"#{name}", "required": False} for name in extra_tags)],
+        })
+        write_json(neo_data / "neoforge/biome_modifier" / f"add_wild_{crop}.json", {
+            "type": f"{MODID}:wild_crop_ecology",
+            "crop": crop,
+            "feature": feature,
+        })
 
 
 def sheet(style: str = ORANGE_LEAVES_STYLE) -> None:
@@ -1289,7 +1256,20 @@ def sheet(style: str = ORANGE_LEAVES_STYLE) -> None:
 
 
 def main() -> int:
-    if sys.argv[1:] == ["--wild-placements-only"]:
+    args = sys.argv[1:]
+    if args == ["--install-wild-worldgen"]:
+        start_session(MOD, RES)
+        write_wild_worldgen(DATA, NEO_DATA)
+        return 0
+    if args and args[0] == "--wild-worldgen-only":
+        if len(args) != 3 or args[1] != "--root":
+            raise SystemExit("用法：gen_botanicals.py --wild-worldgen-only --root <隔离目录>")
+        root = Path(args[2]).resolve()
+        if root == MOD:
+            raise SystemExit("隔离生成不能覆盖主工程，请改用 --install-wild-worldgen")
+        write_wild_worldgen(root / DATA.relative_to(MOD), root / NEO_DATA.relative_to(MOD))
+        return 0
+    if args == ["--wild-placements-only"]:
         start_session(MOD, RES)
         write_wild_placements()
         return 0

@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchersdelightfoods"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchersdelightfoods:sheeprack"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "butchersdelightfoods"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "butchersdelightfoods:sheeprack"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:sheeprack"
+  },
+  "result": {
+    "id": "minecraft:mutton",
+    "count": 5
+  }
+}

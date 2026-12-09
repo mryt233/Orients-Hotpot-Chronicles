@@ -169,38 +169,9 @@ def paste_texture(meat):
     return im
 
 
-# 3D 丸子（2026-10-23 用户：丸子在锅里浮起来的样子做成 3D）：物品模型用几块长方体拼成一个 8 像素的圆球，
-# 贴图就用这颗丸子的物品贴图中间那块（香菜点也带上）。锅里、手里、盘子里、物品栏都是立体的小球。
-# r106 用户：太大、不圆 → 直径 6 像素，三根十字 + 一个削角的芯，棱角少一点
-BALL_BOXES = [([6, 5, 6], [10, 11, 10]), ([5, 6, 6], [11, 10, 10]), ([6, 6, 5], [10, 10, 11]),
-              ([5.5, 5.5, 5.5], [10.5, 10.5, 10.5])]
-BALL_DISPLAY = {
-    "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [1.6, 1.6, 1.6]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.6, 0.6, 0.6]},
-    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
-    "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
-    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.6, 0.6, 0.6]},
-    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 2, 0], "scale": [0.7, 0.7, 0.7]},
-    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 2, 0], "scale": [0.7, 0.7, 0.7]},
-}
-
-
+# mryt233 改：裸物品沿用平面贴图，摆放或夹住时由 FoodBallRenderer 绘制立体球。
 def ball_model(name):
-    els = []
-    for f, t in BALL_BOXES:
-        faces = {}
-        for d in ("north", "south", "east", "west", "up", "down"):
-            if d in ("north", "south"):
-                uv = [f[0], 16 - t[1], t[0], 16 - f[1]]
-            elif d in ("east", "west"):
-                uv = [f[2], 16 - t[1], t[2], 16 - f[1]]
-            else:
-                uv = [f[0], f[2], t[0], t[2]]
-            faces[d] = {"texture": "#ball", "uv": uv}
-        els.append({"from": f, "to": t, "faces": faces})
-    return {"parent": "minecraft:block/block", "textures": {"ball": f"{MODID}:item/{name}", "particle": f"{MODID}:item/{name}"},
-            "elements": els, "display": BALL_DISPLAY}
-
+    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}}
 
 
 def ball_id(meat, cilantro, cooked):

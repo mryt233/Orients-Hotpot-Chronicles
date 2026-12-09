@@ -15,6 +15,14 @@
     {
       "id": "#kaleidoscope_cookery:kitchen_knife",
       "required": false
+    },
+    {
+      "id": "butchersdelight:cleaver",
+      "required": false
+    },
+    {
+      "id": "#orients_hotpot_chronicles:ingredients/butchery_knives",
+      "required": false
     }
   ]
 }

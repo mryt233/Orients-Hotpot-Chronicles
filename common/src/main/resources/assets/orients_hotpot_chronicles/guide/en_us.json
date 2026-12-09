@@ -13,7 +13,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). The previous version (0.4.0-beta) introduced aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework and zero-hard-dependency third-party ecosystem compatibility (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters beta."
+        "This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric (also supporting 1.21.1 NeoForge, 1.20.1 Fabric / Forge, 1.16.5 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3; 1.16.5 omits copper hotpots and the 40 legacy preset tables because vanilla 1.16.5 has no copper — see Downloads, Installation & Feedback). This release adds cutting board knife storage, bare-hand hot food scalding with the \"Too Hot to Handle\" advancement, prep rack capacity policy, 2×2 cube display & auto-overflow toggle, 8 redrawn item textures, and save/multiplayer reliability fixes, building on the frozen block, item, component, datapack contracts and zero-hard-dependency ecosystem compatibility introduced in 0.4.0-beta."
        ],
        "s": "tip"
       },
@@ -120,7 +120,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:hotpot_guide",
-       "t": "Supported versions and downloads　0.4.0-beta simultaneously supports…",
+       "t": "Supported versions and downloads　0.4.1-beta simultaneously supports…",
        "go": [
         0,
         3
@@ -188,7 +188,7 @@
       },
       {
        "k": "p",
-       "t": "Shapelessly craft Iron Kitchen Knife + Book to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press Ctrl + F / /) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows Full Mode or Simple Mode, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 64 core entries, tables, and recipes directly from this web book source."
+       "t": "Shapelessly craft Iron Kitchen Knife + Book to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press Ctrl + F / /) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows Full Mode or Simple Mode, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 69 core entries, tables, and recipes directly from this web book source."
       }
      ]
     },
@@ -198,13 +198,13 @@
      "blocks": [
       {
        "k": "p",
-       "t": "0.4.0-beta simultaneously supports Minecraft 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 26.1.x (Fabric, NeoForge), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge); this guide demonstrates 1.21.1 Fabric. See Downloads, Installation & Feedback for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group)."
+       "t": "0.4.1-beta simultaneously supports 6 Minecraft version lines (12 packages): Minecraft 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 1.16.5 (Fabric, Forge, Java 8+), 26.1.x (Fabric, NeoForge), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge); this guide demonstrates 1.21.1 Fabric. See Downloads, Installation & Feedback for download links (CurseForge, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group)."
       },
       {
        "k": "note",
        "t": "Note",
        "b": [
-        "This mod has entered beta, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from 0.3.2-alpha / 0.3.1-alpha / 0.3.0-alpha / 0.2.2-alpha to 0.4.0-beta fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, while smoothly migrating legacy preset tables and deprecated config keys; however, if upgrading from very early builds such as 0.1.0-alpha.1, always back up your world first."
+        "This mod has entered beta, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from 0.2.2-alpha–0.4.0-beta to 0.4.1-beta automatically cleans up retired plain water in Open Wooden Vats while keeping existing soymilk, press lids, finished tofu, and unknown data intact, preserves stack counts/names/components on legacy preset tables, fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, supports the new cutting board knife slot on existing saves, and silently prunes deprecated config keys; still back up your world before upgrading, and make sure both client and server run 0.4.1-beta in multiplayer."
        ],
        "s": "warn"
       },
@@ -595,6 +595,15 @@
       {
        "k": "p",
        "t": "The firebox screen has no temperature bar or countdown timer — watch the flame size to see how strongly it burns."
+      },
+      {
+       "k": "note",
+       "t": "Development Preview (not released yet; names and values may change)",
+       "b": [
+        "The flame toggle beside the fuel slot shows three states: a lit flame when actively burning fuel, a dim flame on automatic standby, and a slashed flame when manually put out. During idle simmer the firebox front may glow while lower embers stay unlit and no coal is drained. Clicking \"Put Out\" clears current burn progress, stops cooking and bubbling, and stops refreshing Pot Warmth; unused fuel in the slot stays intact. Adding raw food will not auto-relight until you click \"Light\" to resume automatic cooking (without replaying the loud ignition boom).",
+        "Development Preview: two players clicking the same action at once will not accidentally flip the fire back on. In Yuanyang and Four-Grid pots, only compartments containing valid broth can cook. Pots with broth but no cookable raw food stay on idle simmer or burn down existing embers only; pots with no broth at all let any already-lit burn finish naturally without drawing more coal from the slot."
+       ],
+       "s": "dev"
       }
      ]
     },
@@ -1351,7 +1360,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:shrimp",
-       "t": "Shrimp, peeled shrimp & shrimp paste　Shrimp: caught by fishing (~1/6 we…",
+       "t": "Shrimp, peeled shrimp & shrimp paste　Development preview: Raw shrimp wi…",
        "go": [
         2,
         6
@@ -1360,7 +1369,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:ham_sausage_slice",
-       "t": "Minced pork & ham sausage　Cut raw porkchop once on a cutting…",
+       "t": "Greenfin filefish & peeled filefish　Any water where fishing works norm…",
        "go": [
         2,
         7
@@ -1368,8 +1377,8 @@
       },
       {
        "k": "tr",
-       "icon": "orients_hotpot_chronicles:stone_mill",
-       "t": "Soybeans & tofu　Soybeans: grow directly on farmlan…",
+       "icon": "orients_hotpot_chronicles:minced_pork",
+       "t": "Minced pork & ham sausage　Cut raw porkchop once on a cutting…",
        "go": [
         2,
         8
@@ -1378,7 +1387,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:crispy_pork",
-       "t": "Crispy pork　Crisp golden bites that always dis…",
+       "t": "Soybeans & tofu　Development Preview: if a datapack…",
        "go": [
         2,
         9
@@ -1387,7 +1396,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:dried_tofu",
-       "t": "Tofu products & noodles　Arrange cold tofu or potato slices…",
+       "t": "Crispy pork　Crisp golden bites that always dis…",
        "go": [
         2,
         10
@@ -1396,7 +1405,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:enoki_mushroom",
-       "t": "Mushrooms, greens & seafood　Enoki mushroom: craft from 2 brown…",
+       "t": "Tofu products & noodles　Arrange cold tofu or potato slices…",
        "go": [
         2,
         11
@@ -1405,7 +1414,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:egg_fried_rice",
-       "t": "Egg fried rice　Shapelessly craft 1 wheat + 1 egg …",
+       "t": "Mushrooms, greens & seafood　Enoki mushroom: craft from 2 brown…",
        "go": [
         2,
         12
@@ -1414,7 +1423,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:chili_pepper",
-       "t": "Chili pepper　Source: grow on farmland or harves…",
+       "t": "Egg fried rice　Shapelessly craft 1 wheat + 1 egg …",
        "go": [
         2,
         13
@@ -1423,7 +1432,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:zhe_er_gen",
-       "t": "Houttuynia root　Source: grow on farmland or gather…",
+       "t": "Chili pepper　Source: grow on farmland or harves…",
        "go": [
         2,
         14
@@ -1432,7 +1441,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:chicken_feet",
-       "t": "Chicken feet & boneless chicken feet　Source: killing adult chickens has…",
+       "t": "Houttuynia root　Source: grow on farmland or gather…",
        "go": [
         2,
         15
@@ -1441,7 +1450,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:orange_sapling",
-       "t": "Standalone orange trees & 9 crops　Standalone orange trees: naturally…",
+       "t": "Chicken feet & boneless chicken feet　Source: killing adult chickens has…",
        "go": [
         2,
         16
@@ -1450,7 +1459,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:scallion",
-       "t": "Scallions & cilantro　Source: scallions, cilantro, garli…",
+       "t": "Standalone orange trees & 9 crops　Standalone orange trees: naturally…",
        "go": [
         2,
         17
@@ -1459,10 +1468,19 @@
       {
        "k": "tr",
        "icon": "minecraft:cooked_beef",
-       "t": "Hunger restoration reference　Unsure how long something cooks? R…",
+       "t": "Scallions & cilantro　Source: scallions, cilantro, garli…",
        "go": [
         2,
         18
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+       "t": "Hunger restoration reference　Unsure how long something cooks? R…",
+       "go": [
+        2,
+        19
        ]
       },
       {
@@ -1471,7 +1489,7 @@
        "t": "Common ingredient tags & wild plant toggles　This mod's ingredients and Iron Ki…",
        "go": [
         2,
-        19
+        20
        ]
       },
       {
@@ -1480,7 +1498,7 @@
        "t": "Optional cutting, broth & nutrition compatibility　With Farmer's Delight or Kaleidosc…",
        "go": [
         2,
-        20
+        21
        ]
       }
      ]
@@ -1838,6 +1856,10 @@
      "title": "Shrimp, peeled shrimp & shrimp paste",
      "blocks": [
       {
+       "k": "p",
+       "t": "Development preview: Raw shrimp with a shared tag can be peeled on a Farmer’s Delight or Kaleidoscope Cookery cutting board. Tagged raw peeled shrimp can be pounded with a Rolling Pin. Eligible raw fish from other mods make fish balls; cooked fish, pufferfish, and tropical fish do not."
+      },
+      {
        "k": "icons",
        "ids": [
         "orients_hotpot_chronicles:shrimp",
@@ -1876,6 +1898,40 @@
     },
     {
      "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+     "title": "Greenfin filefish & peeled filefish",
+     "blocks": [
+      {
+       "k": "note",
+       "t": "Development Preview (not released yet; names and values may change)",
+       "b": [
+        "Any water where fishing works normally gives you a chance to catch Greenfin Filefish; Expert fishermen may sell 1 for 3 emeralds, and Master fishermen may sell 2 for 5 emeralds. These are candidate vanilla trades and are not guaranteed on every fisherman.",
+        "• Whole fish can be roasted or simmered in the hotpot. Slice once on a cutting board with a kitchen knife to head and peel it into Peeled Filefish; stonecutters and Farmer's Delight / Kaleidoscope Cookery cutting boards work too.",
+        "• Either raw fish can be pounded 3 times with a rolling pin to yield 3 fish balls; neither cooked fish can be pounded. Both raw fish restore 2 hunger each, cooked whole filefish restores 5, and cooked peeled filefish restores 6.",
+        "• Red Broth Pairing: only Peeled Filefish simmered to doneness in Spicy Red Broth gains an extra tooltip line and grants 5 seconds of Regeneration I by default when eaten. Whole fish, other broths, and roasting do not trigger this bonus. Fishing weight and the pairing bonus can be adjusted or disabled by server admins in Config."
+       ],
+       "s": "dev"
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:minced_pork",
      "title": "Minced pork & ham sausage",
      "blocks": [
       {
@@ -1939,9 +1995,13 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:stone_mill",
+     "icon": "orients_hotpot_chronicles:crispy_pork",
      "title": "Soybeans & tofu",
      "blocks": [
+      {
+       "k": "p",
+       "t": "Development Preview: if a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses. Right-click with an empty hand to see why and handle the contents using normal container rules; processing can resume once a matching recipe is restored."
+      },
       {
        "k": "bul",
        "t": "Soybeans: grow directly on farmland or harvest wild soybean clusters, with a fallback grass drop (2% default; restores 15% in Simple Mode).",
@@ -2026,7 +2086,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:crispy_pork",
+     "icon": "orients_hotpot_chronicles:dried_tofu",
      "title": "Crispy pork",
      "blocks": [
       {
@@ -2083,7 +2143,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:dried_tofu",
+     "icon": "orients_hotpot_chronicles:enoki_mushroom",
      "title": "Tofu products & noodles",
      "blocks": [
       {
@@ -2166,7 +2226,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:enoki_mushroom",
+     "icon": "orients_hotpot_chronicles:egg_fried_rice",
      "title": "Mushrooms, greens & seafood",
      "blocks": [
       {
@@ -2232,7 +2292,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:egg_fried_rice",
+     "icon": "orients_hotpot_chronicles:chili_pepper",
      "title": "Egg fried rice",
      "blocks": [
       {
@@ -2268,7 +2328,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:chili_pepper",
+     "icon": "orients_hotpot_chronicles:zhe_er_gen",
      "title": "Chili pepper",
      "blocks": [
       {
@@ -2319,7 +2379,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:zhe_er_gen",
+     "icon": "orients_hotpot_chronicles:chicken_feet",
      "title": "Houttuynia root",
      "blocks": [
       {
@@ -2385,7 +2445,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:chicken_feet",
+     "icon": "orients_hotpot_chronicles:orange_sapling",
      "title": "Chicken feet & boneless chicken feet",
      "blocks": [
       {
@@ -2423,7 +2483,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:orange_sapling",
+     "icon": "orients_hotpot_chronicles:scallion",
      "title": "Standalone orange trees & 9 crops",
      "blocks": [
       {
@@ -2456,6 +2516,14 @@
       },
       {
        "k": "note",
+       "t": "Tip",
+       "b": [
+        "Development Preview · Where to find wild crops: look for Scallions in Plains and Meadows, and Bok Choy in Plains or Flower Forests; Soybeans in regular Forests and both Birch Forests, with Cilantro also in Flower Forests and regular Rivers. Garlic favors non-snowy Taigas, Meadows, and Cherry Groves; Tomatoes grow in Savannas and Peanuts also appear in Sparse Jungles; Chili Peppers grow in regular Jungles, Bamboo Jungles, and Wooded Badlands (no need to search bare Red Sand). Houttuynia grows in Swamps, Mangrove Swamps, lush forests, and regular Rivers. Newly generated wild crops are sparser; if you cannot find them right away, breaking grass still offers a fallback. Already-explored chunks are unaffected."
+       ],
+       "s": "tip"
+      },
+      {
+       "k": "note",
        "t": "Simple Mode",
        "b": [
         "Crops Replace Grass Drops is disabled: breaking short/tall grass uses the classic higher drop rates (15%-25%), while farming and wild crops still work."
@@ -2467,7 +2535,7 @@
      ]
     },
     {
-     "icon": "orients_hotpot_chronicles:scallion",
+     "icon": "minecraft:cooked_beef",
      "title": "Scallions & cilantro",
      "blocks": [
       {
@@ -2493,7 +2561,7 @@
      ]
     },
     {
-     "icon": "minecraft:cooked_beef",
+     "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
      "title": "Hunger restoration reference",
      "blocks": [
       {
@@ -2702,6 +2770,18 @@
        "s": "tip"
       },
       {
+       "k": "note",
+       "t": "Development Preview (not released yet; names and values may change)",
+       "b": [
+        "Butcher's Delight integration: cleavers from Butcher's Delight Reborn can slice ingredients on the hotpot cutting board and hang on the two-hook rack, though they cannot be planted in the board's knife slot. Raw meat cuts come from the standalone food add-on rather than Reborn itself. With that food add-on installed, raw meat cuts can simmer in the pot into the add-on's original cooked meats, or be sliced on the cutting board into raw beef, porkchop, or mutton to use however you like. Neither mod is a required dependency.",
+        "Minced Pork",
+        "Butchery integration: this is a separate mod. Five beef cuts, five pork cuts, and five mutton cuts can be sliced on the hotpot cutting board into minced beef, Minced Pork, and minced mutton. Its cleavers and skinning knives can slice ingredients and hang on the two-hook rack, though not in the cutting board's knife slot. Its meat cuts simmer in the pot using their existing cooked recipes, and edible cuts can also be displayed on prep racks like other ingredients.",
+        "Tofu (Cold)、Tofu (Hot)、Soymilk Bucket",
+        "TofuCraftReload integration: Onigiri and Ceramic Bowls combined with Cold Tofu or Hot Tofu craft Tofu Rice, while Soymilk Buckets, glass bottles, and apples craft Apple Soymilk and return the empty bucket. Both recipes craft in a crafting table using TofuCraftReload's own methods and do not appear when that mod is absent."
+       ],
+       "s": "dev"
+      },
+      {
        "k": "p",
        "t": "0.4.1-beta"
       },
@@ -2847,12 +2927,46 @@
       },
       {
        "k": "sub",
+       "t": "◆ Two styles",
+       "l": 3
+      },
+      {
+       "k": "bul",
+       "t": "Cabinet Sauce Station: previously placed sauce stations convert in place into double-door cabinets with recessed porcelain bowls — no need to recraft or empty ingredients, and the original recipes stay unchanged.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Open Sauce Station: a standalone block with an open lower frame whose shelves display stored items. Wood variants use matching planks and fences, while the iron variant uses iron ingots and iron bars. Dark slate tops only the bowl steps, keeping the three tiers flush with the outer legs and uniting the rear first tier with the side panels across all 11 wood variants plus iron.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Same usage: both occupy two blocks; right-click the top counter or guard board for the overview, and hold a bowl aiming directly at a stocked porcelain bowl to scoop sauce. Targeting a bowl outlines only that bowl; open stations do not treat shelf gaps or rear fence openings as solid faces. Breaking either block emits one burst of regular break particles, and ladling or dipping no longer plays sound effects.",
+       "d": 0
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
        "t": "◆ Restocking the bowls",
        "l": 3
       },
       {
        "k": "p",
-       "t": "Right-click the sauce station with an empty hand to open its restocking screen:"
+       "t": "Right-click the sauce station's top counter with an empty hand to view the nine-bowl overview first, then click \"Restock\" to open the restocking screen:"
       },
       {
        "k": "bul",
@@ -2886,6 +3000,19 @@
         "The ingredient reference uses a single paginated column. Clicking ? opens a narrow panel matching the main GUI width with wrapped names and effects; page via bottom arrows or mouse wheel, and reopening remembers your last page. JEI and REI automatically keep clear of the combined panel area."
        ],
        "s": "tip"
+      },
+      {
+       "k": "sub",
+       "t": "◆ Lower storage",
+       "l": 3
+      },
+      {
+       "k": "p",
+       "t": "Right-click the cabinet doors or open shelves, or click \"Lower Storage\" in the top overview screen. Underneath are two independent rows (18 slots) that store any item and support Shift-click quick-move. Sneak while holding a block to build against the station normally."
+      },
+      {
+       "k": "p",
+       "t": "Open shelves display the first four non-empty slots in a 2×2 layout. Full blocks and large 3D items show 1 copy; meatballs and shrimp paste show up to 3 side-by-side per slot; thin items like wooden bowls or meat slices lie flat and stagger up to 3 layers. This is purely visual and does not affect storage capacity. Cabinet stations do not render items behind closed doors. Breaking the station drops both unmixed seasoning ingredients and all lower storage contents."
       }
      ]
     },
@@ -3407,6 +3534,11 @@
       },
       {
        "k": "bul",
+       "t": "Development Preview: when replacing the support beneath plates, their selection outline and hitbox update immediately to match the table height. If a legacy save is missing one tableware type, other items in the same block continue working normally while unrecognized entries remain preserved in the save.",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "Plates hug the tabletop automatically (5 px lower on low tables, 7 px higher on tall tables), and items placed on every plate size — including five-slot long plates, eight-slot platters, and small dishes — render cleanly layered without z-fighting or sinking under shaders.",
        "d": 0
       },
@@ -3610,6 +3742,11 @@
       },
       {
        "k": "bul",
+       "t": "Development Preview: nutritious bottled/cupped drinks and Soymilk Buckets resolve eating via vanilla food mechanics, and each sip of a bottled drink also triggers matching drinking advancements. Water, milk, and soymilk keep their existing effects.",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "Craft Orange Drink from oranges, Plant Protein Drink from soybeans, and Orient Cola from cocoa beans and honey.",
        "d": 0
       },
@@ -3692,7 +3829,11 @@
       },
       {
        "k": "p",
-       "t": "A crisp double chime plays alongside rim splashes and cheerful music notes. Both players receive Luck I for 30 s + Regeneration I for 5 s, and the cup records +1 bonus hunger on its next sip (tooltip reads \"Toasted · Restores +1 bonus Hunger when drunk\")."
+       "t": "When you toast, a small ring of splashes rises from the cup rims alongside cheerful music notes. Both players receive Luck I for 30 s + Regeneration I for 5 s, and the cup records +1 bonus hunger on its next sip (tooltip reads \"Toasted · Restores +1 bonus Hunger when drunk\")."
+      },
+      {
+       "k": "p",
+       "t": "（Development Preview） In the development preview, toasting plays once using one of two finalized glass-clink recordings; toast buffs, cooldown, and particles are unchanged."
       },
       {
        "k": "p",
@@ -3905,6 +4046,10 @@
        "d": 0
       },
       {
+       "k": "p",
+       "t": "（Development Preview） Picking up cooked food from pots/bowls/plates, placing food onto plates, and dipping with chopsticks no longer play sound cues; placing chopsticks on tables, resting them on rims, and picking them back up still play vanilla bamboo sounds."
+      },
+      {
        "k": "bul",
        "t": "Rest on bowl or plate rims: Shift + right-click the rim to perch chopsticks inward from that side (carrying held food along); clicking the center empty-handed rests on your facing side, snapped to 22.5° steps (empty-hand right-click picks back up; breaking drops both).",
        "d": 0
@@ -4073,7 +4218,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
-       "t": "Three prep racks　All three prep racks support GUI-l…",
+       "t": "Three prep racks　Development Preview: placing or ta…",
        "go": [
         5,
         5
@@ -4308,6 +4453,10 @@
      "title": "Three prep racks",
      "blocks": [
       {
+       "k": "p",
+       "t": "Development Preview: placing or taking an item updates the selection outline, and displayed items on racks never block player movement; desktop racks still keep their outline and frame flush with the table."
+      },
+      {
        "k": "icons",
        "ids": [
         "orients_hotpot_chronicles:multi_tier_prep_rack",
@@ -4478,6 +4627,10 @@
        "d": 0
       },
       {
+       "k": "p",
+       "t": "Development Preview: stacking upwards follows vanilla placement permissions at the top target slot. Adventure mode requires an item permitted on the top supporting block, and protected-area denials never consume a bench."
+      },
+      {
        "k": "num",
        "t": "Mining removes one bench at a time and drops anyone sitting on it safely.",
        "n": 5,
@@ -4568,6 +4721,15 @@
        "k": "bul",
        "t": "Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.",
        "d": 0
+      },
+      {
+       "k": "note",
+       "t": "Development Preview (not released yet; names and values may change)",
+       "b": [
+        "Choosing a prep rack capacity policy: most foods and blocks already have datapack-defined limits, so in \"Data Pack Rules\" mode, \"Default Slot Capacity\" only fills in for items without a limit. To apply one limit across all regular shelves, switch to \"Server Override\". The inactive setting is grayed out while keeping its saved value. After editing datapacks, run /reload or /orientshotpot reload to refresh; hanging hooks still follow hanging rules.",
+        "Reloading only mod config on a server: use /orientshotpot reload config to sync config and loaded rhythm tracks without reloading all server datapacks. When changing recipes, tags, prep rack rules, or datapack rhythm tracks, use the full /orientshotpot reload."
+       ],
+       "s": "dev"
       }
      ]
     }
@@ -5012,6 +5174,28 @@
       {
        "k": "recipes",
        "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:acacia_open_sauce_station",
+        "orients_hotpot_chronicles:bamboo_open_sauce_station",
+        "orients_hotpot_chronicles:birch_open_sauce_station",
+        "orients_hotpot_chronicles:cherry_open_sauce_station",
+        "orients_hotpot_chronicles:crimson_open_sauce_station",
+        "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station",
+        "orients_hotpot_chronicles:jungle_open_sauce_station",
+        "orients_hotpot_chronicles:mangrove_open_sauce_station",
+        "orients_hotpot_chronicles:spruce_open_sauce_station",
+        "orients_hotpot_chronicles:warped_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "Sauce Station (12 types)",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
         "orients_hotpot_chronicles:oak_sauce_station",
         "orients_hotpot_chronicles:acacia_sauce_station",
         "orients_hotpot_chronicles:bamboo_sauce_station",
@@ -5376,7 +5560,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "Stonecutter (15 types)",
+       "t": "Stonecutter (16 types)",
        "l": 3
       },
       {
@@ -5393,6 +5577,7 @@
         "orients_hotpot_chronicles:millet_chili",
         "orients_hotpot_chronicles:minced_pork",
         "orients_hotpot_chronicles:mutton_roll",
+        "orients_hotpot_chronicles:peeled_filefish",
         "orients_hotpot_chronicles:peeled_shrimp",
         "orients_hotpot_chronicles:potato_slice",
         "orients_hotpot_chronicles:squid_roll",
@@ -5448,7 +5633,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peeled_shrimp",
-       "t": "Shrimp Paste ×1 (pound 3× on board)"
+       "t": "Raw Peeled Shrimp → Shrimp Paste ×1 (pound 3× on board)"
       },
       {
        "k": "tr",
@@ -5566,7 +5751,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "Raw → Cooked (32 types)",
+       "t": "Raw → Cooked (34 types)",
        "l": 3
       },
       {
@@ -5636,6 +5821,11 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Cooked Greenfin Filefish　Furnace 10 s　Smoker 5 s　Campfire 30 s"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:fish_ball",
        "t": "Cooked Fish Ball　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
       },
@@ -5663,6 +5853,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:mutton_roll",
        "t": "Cooked Mutton Roll　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "Cooked Peeled Filefish　Furnace 10 s　Smoker 5 s　Campfire 30 s"
       },
       {
        "k": "tr",
@@ -6116,8 +6311,13 @@
       },
       {
        "k": "sub",
-       "t": "Sauce Stations (12 types)",
+       "t": "Sauce Stations (24 types)",
        "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_open_sauce_station",
+       "t": "Open Acacia Sauce Station（Development Preview）　acacia_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6126,8 +6326,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_open_sauce_station",
+       "t": "Open Bamboo Sauce Station（Development Preview）　bamboo_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:bamboo_sauce_station",
        "t": "Bamboo Sauce Station　bamboo_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_open_sauce_station",
+       "t": "Open Birch Sauce Station（Development Preview）　birch_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6136,8 +6346,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cherry_open_sauce_station",
+       "t": "Open Cherry Sauce Station（Development Preview）　cherry_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cherry_sauce_station",
        "t": "Cherry Sauce Station　cherry_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_open_sauce_station",
+       "t": "Open Crimson Sauce Station（Development Preview）　crimson_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6146,8 +6366,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+       "t": "Open Dark Oak Sauce Station（Development Preview）　dark_oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:dark_oak_sauce_station",
        "t": "Dark Oak Sauce Station　dark_oak_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_open_sauce_station",
+       "t": "Open Iron Sauce Station（Development Preview）　iron_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6156,8 +6386,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_open_sauce_station",
+       "t": "Open Jungle Sauce Station（Development Preview）　jungle_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:jungle_sauce_station",
        "t": "Jungle Sauce Station　jungle_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mangrove_open_sauce_station",
+       "t": "Open Mangrove Sauce Station（Development Preview）　mangrove_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6166,13 +6406,28 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_open_sauce_station",
+       "t": "Open Oak Sauce Station（Development Preview）　oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:oak_sauce_station",
        "t": "Oak Sauce Station　oak_sauce_station"
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_open_sauce_station",
+       "t": "Open Spruce Sauce Station（Development Preview）　spruce_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:spruce_sauce_station",
        "t": "Spruce Sauce Station　spruce_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_open_sauce_station",
+       "t": "Open Warped Sauce Station（Development Preview）　warped_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6451,7 +6706,7 @@
       },
       {
        "k": "sub",
-       "t": "Ingredients (89 types)",
+       "t": "Ingredients (93 types)",
        "l": 2
       },
       {
@@ -6586,6 +6841,11 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_filefish",
+       "t": "Cooked Greenfin Filefish　cooked_filefish"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_fish_ball",
        "t": "Cooked Fish Ball　cooked_fish_ball"
       },
@@ -6618,6 +6878,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_mutton_roll",
        "t": "Cooked Mutton Roll　cooked_mutton_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_peeled_filefish",
+       "t": "Cooked Peeled Filefish　cooked_peeled_filefish"
       },
       {
        "k": "tr",
@@ -6703,6 +6968,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:fatty_beef_roll",
        "t": "Fatty Beef Roll　fatty_beef_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Greenfin Filefish　filefish"
       },
       {
        "k": "tr",
@@ -6793,6 +7063,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peanut",
        "t": "Peanut　peanut"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "Peeled Filefish　peeled_filefish"
       },
       {
        "k": "tr",

@@ -24,3 +24,11 @@ Creative Commons license.
 Minecraft assets and any third-party materials not owned by the project
 copyright holder are excluded from this grant and remain subject to their
 respective rights and licenses.
+
+The third-party recordings in assets/orients_hotpot_chronicles/sounds/
+are licensed under CC0 1.0. See tools/CC0_AUDIO_PROVENANCE.json in the
+source tree for the original recordings and their license details.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+上述第三方音轨使用 CC0 1.0，不受本项目原创美术许可证约束。
+正式音轨的来源清单随源码保存。

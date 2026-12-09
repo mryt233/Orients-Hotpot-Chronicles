@@ -36,6 +36,12 @@ If the pot has broth and the firebox has fuel but there is no raw food, the fire
 
 The firebox screen has no temperature bar or countdown timer — watch the flame size to see how strongly it burns.
 
+:::dev
+The flame toggle beside the fuel slot shows three states: a **lit flame** when actively burning fuel, a **dim flame** on automatic standby, and a **slashed flame** when manually put out. During idle simmer the firebox front may glow while lower embers stay unlit and no coal is drained. Clicking "**Put Out**" clears current burn progress, stops cooking and bubbling, and stops refreshing Pot Warmth; **unused fuel in the slot stays intact**. Adding raw food will not auto-relight until you click "**Light**" to resume automatic cooking (without replaying the loud ignition boom).
+
+**Development Preview**: two players clicking the same action at once will not accidentally flip the fire back on. In Yuanyang and Four-Grid pots, only compartments containing valid broth can cook. Pots with broth but no cookable raw food stay on idle simmer or burn down existing embers only; pots with no broth at all let any already-lit burn finish naturally without drawing more coal from the slot.
+:::
+
 ## Pots {#pot}
 
 ### Types

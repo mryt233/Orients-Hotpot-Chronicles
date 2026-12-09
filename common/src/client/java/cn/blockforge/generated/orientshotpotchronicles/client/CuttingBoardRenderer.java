@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import com.mojang.math.Axis;
 
 /**
@@ -34,8 +35,11 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
     @Override
     public void render(CuttingBoardBlockEntity be, float tickDelta, PoseStack matrices, MultiBufferSource consumers,
                        int light, int overlay) {
-        if (!be.item().isEmpty()) renderFood(be, matrices, consumers, light);
+        ItemStack food = be.item();
         ItemStack knife = be.storedKnife();
+        // mryt233 改：阶段 0 不做配方查询，空板仍允许显示存放的刀。
+        if (food.isEmpty() && knife.isEmpty()) return;
+        if (!food.isEmpty()) renderFood(be, food, matrices, consumers, light);
         if (!knife.isEmpty()) {
             matrices.pushPose();
             try {
@@ -47,8 +51,12 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
         }
     }
 
-    private static void renderFood(CuttingBoardBlockEntity be, PoseStack matrices, MultiBufferSource consumers, int light) {
-        ItemStack stack = Pounding.display(be.getLevel(), be.item(), be.cuts());
+    static ItemStack displayFood(Level level, ItemStack food, int stage) {
+        return stage <= 0 || food.isEmpty() ? food : Pounding.display(level, food, stage);
+    }
+
+    private static void renderFood(CuttingBoardBlockEntity be, ItemStack food, PoseStack matrices, MultiBufferSource consumers, int light) {
+        ItemStack stack = displayFood(be.getLevel(), food, be.cuts());
         matrices.pushPose();
         try {
             matrices.translate(0.5, CuttingBoardBlock.TOP + 0.02, 0.5);
@@ -56,8 +64,8 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
             matrices.mulPose(Axis.YP.rotationDegrees(-away.toYRot()));
             matrices.mulPose(Axis.XP.rotationDegrees(90));
             matrices.scale(0.5F, 0.5F, 0.5F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light,
-                OverlayTexture.NO_OVERLAY, matrices, consumers, be.getLevel(), 0);
+            FoodBallRenderer.renderFood(Minecraft.getInstance().getItemRenderer(), stack, ItemDisplayContext.FIXED,
+                light, matrices, consumers, be.getLevel(), 0);
         } finally { matrices.popPose(); }
     }
 }

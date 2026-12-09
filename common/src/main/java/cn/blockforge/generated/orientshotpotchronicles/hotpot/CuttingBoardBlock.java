@@ -1,4 +1,5 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
@@ -254,6 +255,7 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
             Map.entry(HotPotContent.COLD_TOFU, new ItemStack(HotPotContent.COLD_TOFU_CUBE, 3)),
             Map.entry(HotPotContent.HOT_TOFU, new ItemStack(HotPotContent.HOT_TOFU_CUBE, 3)),
             Map.entry(HotPotContent.SHRIMP, new ItemStack(HotPotContent.PEELED_SHRIMP, 1)),
+            Map.entry(HotPotContent.FILEFISH, new ItemStack(HotPotContent.PEELED_FILEFISH, 1)), // mryt233 改
             Map.entry(HotPotContent.HAM_SAUSAGE, new ItemStack(HotPotContent.HAM_SAUSAGE_SLICE, 3)),
             // mryt233 改（2026-11-06，r137）：辣椒一刀切成 2 份小米辣；莲藕切 3 刀、每刀 1 片藕片（和土豆一样
             // 记在 cut_piece_by_piece 标签里）；生鱿鱼一刀切成 3 份鱿鱼卷。
@@ -469,8 +471,8 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
                 board.setPounds(hits);
             }
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            world.playSound((Player) null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 0.7F);
-            world.playSound((Player) null, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.6F, 0.9F);
+            world.playSound(null, pos, HotPotSounds.BOARD_POUND, SoundSource.BLOCKS,
+                0.75F, HotPotSounds.pitch(world, 0.06F));
             ItemParticleOption meatParticle = StoneMillBlockEntity.itemParticle(meat);
             if (meatParticle != null) {
                 ((ServerLevel) world).sendParticles(meatParticle,

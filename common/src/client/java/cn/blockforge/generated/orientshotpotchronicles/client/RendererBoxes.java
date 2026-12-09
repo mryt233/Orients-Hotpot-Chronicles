@@ -16,17 +16,56 @@ final class RendererBoxes {
 
     static void box(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite sprite, int light,
                     float x0, float y0, float z0, float x1, float y1, float z1, int argb) {
-        drawBox(matrices, vc, sprite, light, x0, y0, z0, x1, y1, z1, argb, false);
+        drawBox(matrices, vc, sprite, light, x0, y0, z0, x1, y1, z1, argb, false, null, true);
+    }
+
+    /** mryt233 改：落浆与上方流束抵接，接合处不再画内部顶盖。 */
+    static void fallingBox(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite sprite, int light,
+                           float x0, float y0, float z0, float x1, float y1, float z1, int argb) {
+        drawBox(matrices, vc, sprite, light, x0, y0, z0, x1, y1, z1, argb, false, null, false);
     }
 
     // mryt233 改：复用原版 BlockElement 的默认裁图坐标，让运行时上盘和 JSON 同一格对齐。
     static void modelBox(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite sprite, int light,
                          float x0, float y0, float z0, float x1, float y1, float z1, int argb) {
-        drawBox(matrices, vc, sprite, light, x0, y0, z0, x1, y1, z1, argb, true);
+        drawBox(matrices, vc, sprite, light, x0, y0, z0, x1, y1, z1, argb, true, null, true);
+    }
+
+    /** mryt233 改：流束不改盒体与 UV；沿局部流向给顶点两端不同亮度。 */
+    static void flowBox(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite sprite, int near, int far,
+                        float x0, float y0, float z0, float x1, float y1, float z1, int argb) {
+        LightRamp ramp = near == far ? null : new LightRamp(z0 / 16F, z1 / 16F, near, far);
+        drawBox(matrices, vc, sprite, near, x0, y0, z0, x1, y1, z1, argb, false, ramp, true);
+    }
+
+    private record LightRamp(float begin, float end, int near, int far) {
+        int at(float z) { return PartLighting.between(near, far, (z - begin) / (end - begin)); }
+    }
+
+    record UvSpan(float min, float max) { }
+
+    /** mryt233 改：先回绕起点，再把整段放回同一贴图片；不能分别钳位两个端点。 */
+    static UvSpan uvSpan(float min, float max) {
+        float start = min / 16F;
+        float end = max / 16F;
+        if (max <= min) {
+            float point = Math.max(0F, Math.min(1F, start));
+            return new UvSpan(point, point);
+        }
+        // 保留至少一个可作 1-u 镜像的浮点间隔，避免极窄面归一化后重合。
+        float width = Math.min(1F, Math.max(Math.ulp(1F), (max - min) / 16F));
+        if (min >= 0F && max <= 16F && end - start >= Math.ulp(1F)) {
+            return new UvSpan(start, end);
+        }
+        float localStart = start % 1F;
+        if (localStart < 0F) localStart += 1F;
+        localStart = Math.min(localStart, 1F - width);
+        return new UvSpan(localStart, localStart + width);
     }
 
     private static void drawBox(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite sprite, int light,
-                                float x0, float y0, float z0, float x1, float y1, float z1, int argb, boolean modelUv) {
+                                float x0, float y0, float z0, float x1, float y1, float z1, int argb,
+                                boolean modelUv, LightRamp ramp, boolean drawTop) {
         PoseStack.Pose e = matrices.last();
         float a = x0 / 16F, b = y0 / 16F, c = z0 / 16F;
         float d = x1 / 16F, f = y1 / 16F, g = z1 / 16F;
@@ -34,39 +73,28 @@ final class RendererBoxes {
         int gr = (argb >> 8) & 0xFF;
         int bl = argb & 0xFF;
         int al = (argb >> 24) & 0xFF;
-        float u0x = Math.max(0F, Math.min(16F, x0)) / 16F;
-        float u1x = Math.max(0F, Math.min(16F, x1)) / 16F;
-        float u0z = Math.max(0F, Math.min(16F, z0)) / 16F;
-        float u1z = Math.max(0F, Math.min(16F, z1)) / 16F;
-        float vy0;
-        float vy1;
-        if (y1 > 16F && (y1 - y0) <= 16F) {
-            float h = y1 - y0;
-            vy0 = ((16F - y1) % 16F + 16F) % 16F;
-            if (vy0 + h > 16F) {
-                vy0 = Math.max(0F, 16F - h);
-            }
-            vy1 = Math.min(16F, vy0 + h);
-        } else {
-            vy0 = Math.max(0F, Math.min(16F, 16F - y1));
-            vy1 = Math.max(0F, Math.min(16F, 16F - y0));
-        }
-        float v0y = vy0 / 16F;
-        float v1y = vy1 / 16F;
+        UvSpan xUv = uvSpan(x0, x1), zUv = uvSpan(z0, z1);
+        // 极窄的 Y 面在 16-y 中也可能丢掉宽度；-y 与 16-y 的周期相同。
+        UvSpan yUv = y1 > y0 && 16F - y1 == 16F - y0 ? uvSpan(-y1, -y0) : uvSpan(16F - y1, 16F - y0);
+        float u0x = xUv.min(), u1x = xUv.max();
+        float u0z = zUv.min(), u1z = zUv.max();
+        float v0y = yUv.min(), v1y = yUv.max();
 
-        quad(vc, e, sprite, light, r, gr, bl, al, 0, 0, -1,
+        quad(vc, e, sprite, light, ramp, r, gr, bl, al, 0, 0, -1,
             modelUv ? 1F - u1x : u0x, v0y, modelUv ? 1F - u0x : u1x, v1y,
             d, f, c, a, f, c, a, b, c, d, b, c);
-        quad(vc, e, sprite, light, r, gr, bl, al, 0, 0, 1, u0x, v0y, u1x, v1y,
+        quad(vc, e, sprite, light, ramp, r, gr, bl, al, 0, 0, 1, u0x, v0y, u1x, v1y,
             a, f, g, d, f, g, d, b, g, a, b, g);
-        quad(vc, e, sprite, light, r, gr, bl, al, -1, 0, 0, u0z, v0y, u1z, v1y,
+        quad(vc, e, sprite, light, ramp, r, gr, bl, al, -1, 0, 0, u0z, v0y, u1z, v1y,
             a, f, c, a, f, g, a, b, g, a, b, c);
-        quad(vc, e, sprite, light, r, gr, bl, al, 1, 0, 0,
+        quad(vc, e, sprite, light, ramp, r, gr, bl, al, 1, 0, 0,
             modelUv ? 1F - u1z : u0z, v0y, modelUv ? 1F - u0z : u1z, v1y,
             d, f, g, d, f, c, d, b, c, d, b, g);
-        quad(vc, e, sprite, light, r, gr, bl, al, 0, 1, 0, u0x, u0z, u1x, u1z,
-            a, f, c, d, f, c, d, f, g, a, f, g);
-        quad(vc, e, sprite, light, r, gr, bl, al, 0, -1, 0,
+        if (drawTop) {
+            quad(vc, e, sprite, light, ramp, r, gr, bl, al, 0, 1, 0, u0x, u0z, u1x, u1z,
+                a, f, c, d, f, c, d, f, g, a, f, g);
+        }
+        quad(vc, e, sprite, light, ramp, r, gr, bl, al, 0, -1, 0,
             u0x, modelUv ? 1F - u1z : u0z, u1x, modelUv ? 1F - u0z : u1z,
             a, b, g, d, b, g, d, b, c, a, b, c);
     }
@@ -78,16 +106,15 @@ final class RendererBoxes {
         int gr = (argb >> 8) & 0xFF;
         int bl = argb & 0xFF;
         int al = (argb >> 24) & 0xFF;
-        float u0 = Math.max(0F, Math.min(16F, x0)) / 16F;
-        float u1 = Math.max(0F, Math.min(16F, x1)) / 16F;
-        float v0 = Math.max(0F, Math.min(16F, z0)) / 16F;
-        float v1 = Math.max(0F, Math.min(16F, z1)) / 16F;
+        UvSpan xUv = uvSpan(x0, x1), zUv = uvSpan(z0, z1);
+        float u0 = xUv.min(), u1 = xUv.max();
+        float v0 = zUv.min(), v1 = zUv.max();
         float ax = x0 / 16F, bx = x1 / 16F, fy = y / 16F, cz = z0 / 16F, dz = z1 / 16F;
-        quad(vc, e, sprite, light, r, gr, bl, al, 0, 1, 0, u0, v0, u1, v1,
+        quad(vc, e, sprite, light, null, r, gr, bl, al, 0, 1, 0, u0, v0, u1, v1,
             ax, fy, cz, bx, fy, cz, bx, fy, dz, ax, fy, dz);
     }
 
-    private static void quad(VertexConsumer vc, PoseStack.Pose e, TextureAtlasSprite s, int light,
+    private static void quad(VertexConsumer vc, PoseStack.Pose e, TextureAtlasSprite s, int light, LightRamp ramp,
                              int r, int g, int b, int a, float nx, float ny, float nz,
                              float uMin, float vMin, float uMax, float vMax,
                              float x0, float y0, float z0, float x1, float y1, float z1,
@@ -96,11 +123,20 @@ final class RendererBoxes {
         float u1 = s.getU(uMax);
         float v0 = s.getV(vMin);
         float v1 = s.getV(vMax);
+        // 大图集上的浮点精度也可能把极窄但有效的局部 UV 合并；只在精灵内部留一格浮点间隔。
+        if (uMax > uMin && u0 == u1) {
+            if (u1 < s.getU1()) u1 = Math.nextUp(u1);
+            else if (u0 > s.getU0()) u0 = Math.nextDown(u0);
+        }
+        if (vMax > vMin && v0 == v1) {
+            if (v1 < s.getV1()) v1 = Math.nextUp(v1);
+            else if (v0 > s.getV0()) v0 = Math.nextDown(v0);
+        }
         // mryt233 改：统一按 OpenGL / 原版 FaceBakery 逆时针正面（CCW）绕序发射顶点，避免光影下法线反相或背面剔除。
-        vertex(vc, e, x0, y0, z0, u0, v0, r, g, b, a, light, nx, ny, nz);
-        vertex(vc, e, x3, y3, z3, u0, v1, r, g, b, a, light, nx, ny, nz);
-        vertex(vc, e, x2, y2, z2, u1, v1, r, g, b, a, light, nx, ny, nz);
-        vertex(vc, e, x1, y1, z1, u1, v0, r, g, b, a, light, nx, ny, nz);
+        vertex(vc, e, x0, y0, z0, u0, v0, r, g, b, a, ramp == null ? light : ramp.at(z0), nx, ny, nz);
+        vertex(vc, e, x3, y3, z3, u0, v1, r, g, b, a, ramp == null ? light : ramp.at(z3), nx, ny, nz);
+        vertex(vc, e, x2, y2, z2, u1, v1, r, g, b, a, ramp == null ? light : ramp.at(z2), nx, ny, nz);
+        vertex(vc, e, x1, y1, z1, u1, v0, r, g, b, a, ramp == null ? light : ramp.at(z1), nx, ny, nz);
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v,

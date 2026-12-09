@@ -86,7 +86,9 @@ class BatchOneMigrationTest {
         edited.getAsJsonObject("rack").addProperty("override_max_stack", 31);
         assertTrue(Config.hasAuthorityChanges(Config.editedChanges(before, edited)));
         var wire = Config.clientSyncSnapshot();
-        assertFalse(wire.has("worldgen")); assertFalse(wire.has("client"));
+        assertFalse(wire.has("client"));
+        if (wire.has("worldgen")) assertEquals(java.util.Set.of("wild_crop_density_multiplier"),
+            wire.getAsJsonObject("worldgen").keySet());
         if (wire.has("rack")) assertFalse(wire.getAsJsonObject("rack").has("rack_max_visual_items"));
     }
 

@@ -45,6 +45,7 @@ public final class HotPotClientContent {
         client.menu(HotPotContent.HOT_POT_SCREEN, HotPotScreen::new);
         client.menu(HotPotContent.STOVE_SCREEN, StoveScreen::new);
         client.menu(HotPotContent.SAUCE_STATION_SCREEN, SauceStationScreen::new);
+        client.menu(HotPotContent.SAUCE_STORAGE_SCREEN, SauceStorageScreen::new); // mryt233 改
         client.blockEntityRenderer(HotPotContent.HOT_POT_BE, HotPotBlockEntityRenderer::new);
         client.blockEntityRenderer(HotPotContent.STOVE_BE, HotPotBlockEntityRenderer::new);
         client.blockEntityRenderer(HotPotContent.SAUCE_STATION_BE, SauceStationRenderer::new);
@@ -58,6 +59,8 @@ public final class HotPotClientContent {
         client.armorModels((entity, stack, slot, original) -> ApronModel.get(), HotPotContent.CLOTH_APRONS.toArray(Item[]::new));
         client.tooltip((stack, context, flag, lines) -> ClientTooltips.append(stack, lines));
         client.cutout(HotPotContent.SAUCE_STATIONS.toArray(Block[]::new));
+        // mryt233 改：开放式和旧柜式共享补货菜单、方块实体渲染器与透明图层。
+        client.cutout(HotPotContent.OPEN_SAUCE_STATIONS.toArray(Block[]::new));
         client.cutout(HotPotContent.CUTOUT_BLOCKS.toArray(Block[]::new));
         client.screens((screen, add) -> {
             if (!(screen instanceof CreativeModeInventoryScreen creative)) return null;

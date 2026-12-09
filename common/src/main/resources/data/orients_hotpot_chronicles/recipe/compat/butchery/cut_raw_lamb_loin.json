@@ -1,0 +1,40 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchery"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchery:raw_lamb_loin",
+        "butchery:raw_lamb_mince"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "butchery"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "butchery:raw_lamb_loin"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "butchery:raw_lamb_mince"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_lamb_loin"
+  },
+  "result": {
+    "id": "butchery:raw_lamb_mince",
+    "count": 1
+  }
+}

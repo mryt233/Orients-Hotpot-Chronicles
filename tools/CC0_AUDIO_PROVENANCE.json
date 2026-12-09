@@ -1,0 +1,44 @@
+{
+  "license_policy": "All audio files below are strictly verified CC0 1.0 Universal (Public Domain) recordings from Freesound.org. Free for commercial and non-commercial distribution without attribution required; provenance kept for audit.",
+  "audio_format": "44100 Hz, 1 channel (mono), OGG Vorbis",
+  "ingame_sfx": [
+    {
+      "event_suggested": "board_pound",
+      "files": [
+        "sfx_ingame/board_pound_1.ogg"
+      ],
+      "usage": "擀面杖捣肉泥 / 拍虾滑（CuttingBoardBlock.java 拍打分支，替代原 WOOD_HIT + SLIME_SQUISH_SMALL）",
+      "sources": [
+        {
+          "title": "Greasy Meat Slap by Christopherderp",
+          "url": "https://freesound.org/people/Christopherderp/sounds/266890/",
+          "license": "CC0 1.0 Universal"
+        }
+      ]
+    },
+    {
+      "event_suggested": "cup_cheers",
+      "files": [
+        "sfx_ingame/cup_cheers_1.ogg",
+        "sfx_ingame/cup_cheers_2.ogg"
+      ],
+      "usage": "玻璃杯干杯碰杯（CupBlock.java / CupItem.java 干杯交互）",
+      "sources": [
+        {
+          "file": "sfx_ingame/cup_cheers_1.ogg",
+          "title": "glasses clinking by waheegle",
+          "url": "https://freesound.org/people/waheegle/sounds/738633/",
+          "license": "CC0 1.0 Universal",
+          "sha256": "c9f9539852ab37398bdc1413db8a3804dba04d4bd74a0ee3eb223d7aacad971f"
+        },
+        {
+          "file": "sfx_ingame/cup_cheers_2.ogg",
+          "title": "Glass Ding / Toast with champagne glasses by Breviceps",
+          "url": "https://freesound.org/people/Breviceps/sounds/458408/",
+          "license": "CC0 1.0 Universal",
+          "sha256": "483194a463b52c8a445ec8e12d9c1e15e6d4fc9ac0df4914c7bfd5eb2a0e1c9d"
+        }
+      ]
+    }
+  ]
+}

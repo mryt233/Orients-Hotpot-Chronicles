@@ -7,7 +7,11 @@ import cn.blockforge.generated.orientshotpotchronicles.network.HotPotNetwork;
 import cn.blockforge.orient.framework.loader.Framework;
 import cn.blockforge.orient.framework.loader.RuntimeHooks;
 import cn.blockforge.orient.framework.pure.ConfigStore;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -111,18 +115,7 @@ public final class HotPotRuntime {
         });
         events.onCommands((dispatcher, context, selection) -> dispatcher.register(
             Commands.literal("orientshotpot")
-                .then(Commands.literal("reload")
-                    .requires(source -> source.hasPermission(2)).executes(command -> {
-                        var result = Config.reload();
-                        HotPotNetwork.broadcast(command.getSource().getServer());
-                        HotPotNetwork.broadcastTracks(command.getSource().getServer());
-                        command.getSource().sendSuccess(() -> Component.translatable(
-                            HotPotBlockEntity.key("msg.config_reloaded"), result.warnings().size()), true);
-                        for (var warning : result.warnings()) {
-                            command.getSource().sendSuccess(() -> Config.describe(warning), false);
-                        }
-                        return 1;
-                    }))
+                .then(reloadCommand(command -> reload(command.getSource()), command -> reloadConfig(command.getSource())))
                 .then(Commands.literal("mode")
                     .requires(source -> source.hasPermission(2))
                     .executes(command -> showMode(command.getSource()))
@@ -168,6 +161,8 @@ public final class HotPotRuntime {
             events.flammable(HotPotContent.BENCHES.get(i), 5, 20);
             events.flammable(HotPotContent.TALL_BENCHES.get(i), 5, 20);
             events.flammable(HotPotContent.SAUCE_STATIONS.get(i), 5, 20);
+            // mryt233 改：开放式同材质沿用既有蘸料台的燃烧规则。
+            events.flammable(HotPotContent.OPEN_SAUCE_STATIONS.get(i), 5, 20);
         }
         events.flammable(HotPotContent.CUTTING_BOARD, 5, 20);
         events.flammable(HotPotContent.ORANGE_LOG, 5, 5);
@@ -181,6 +176,56 @@ public final class HotPotRuntime {
         // 砧板由加载器在保护监听之后分件处理，避免同一格处理两次。
         events.beforeBlockBreak((world, player, pos, state, entity) -> !(state.getBlock() instanceof CuttingBoardBlock)
             && HotPotBreaking.redirect(world, player, pos, state, entity));
+    }
+
+    // mryt233 改：两个入口共用权限；轻量重载只刷新配置并同步现有曲谱。
+    static LiteralArgumentBuilder<CommandSourceStack> reloadCommand(Command<CommandSourceStack> full,
+                                                                   Command<CommandSourceStack> configOnly) {
+        return Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(full)
+            .then(Commands.literal("config").executes(configOnly));
+    }
+
+    private static int reloadConfig(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        var result = Config.reload();
+        HotPotNetwork.broadcast(server);
+        HotPotNetwork.broadcastTracks(server);
+        source.sendSuccess(() -> Component.translatable(HotPotBlockEntity.key("msg.config_reloaded"),
+            result.warnings().size()), true);
+        for (var warning : result.warnings()) source.sendSuccess(() -> Config.describe(warning), false);
+        return 1;
+    }
+
+    // mryt233 改：跟原版 /reload 使用同一套资源、标签与规则提交链；只报告实际已落地的版本。
+    private static int reload(CommandSourceStack source) {
+        reloadConfig(source);
+        MinecraftServer server = source.getServer();
+        var repo = server.getPackRepository();
+        var selected = new LinkedHashSet<>(repo.getSelectedIds());
+        repo.reload();
+        var packs = reloadPackIds(selected, repo.getAvailableIds(), server.getWorldData().getDataConfiguration().dataPacks().getDisabled());
+        long before = RackRules.serverRevision();
+        server.reloadResources(packs).whenCompleteAsync((none, error) -> {
+            if (error != null) {
+                HotPot.LOGGER.warn("[hotpot] datapack reload failed", error);
+                source.sendFailure(Component.translatable("commands.reload.failure"));
+            } else {
+                long updated = RackRules.serverRevision();
+                if (updated > before) {
+                    source.sendSuccess(() -> Component.translatable(HotPotBlockEntity.key("msg.rack_rules_reloaded"), updated), false);
+                } else {
+                    source.sendFailure(Component.translatable(HotPotBlockEntity.key("msg.rack_rules_kept"), updated));
+                }
+            }
+        }, server);
+        return 1;
+    }
+
+    static Collection<String> reloadPackIds(Collection<String> selected, Collection<String> available,
+                                             Collection<String> disabled) {
+        var ids = new LinkedHashSet<>(selected);
+        for (String id : available) if (!disabled.contains(id)) ids.add(id);
+        return ids;
     }
 
     private static int showMode(CommandSourceStack source) {

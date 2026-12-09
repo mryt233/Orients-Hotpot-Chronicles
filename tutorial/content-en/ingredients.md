@@ -118,6 +118,8 @@ Combine 2 raw meatballs + 1 {{i:cilantro}} shapelessly for **2** cilantro meatba
 
 ## Shrimp, peeled shrimp & shrimp paste {#shrimp}{{since:0.1.4-alpha}}
 
+Development preview: Raw shrimp with a shared tag can be peeled on a Farmer’s Delight or Kaleidoscope Cookery cutting board. Tagged raw peeled shrimp can be pounded with a Rolling Pin. Eligible raw fish from other mods make fish balls; cooked fish, pufferfish, and tropical fish do not.
+
 {{icons:shrimp,peeled_shrimp,shrimp_paste}}
 
 - **Shrimp**: caught by fishing (~1/6 weight).
@@ -126,6 +128,20 @@ Combine 2 raw meatballs + 1 {{i:cilantro}} shapelessly for **2** cilantro meatba
 - All three restore **1** raw, or **3 / 3 / 4** cooked (cooked shrimp & peeled shrimp carry fun tooltip lines).
 
 {{recipe:peeled_shrimp,cooked_shrimp_paste}}
+
+## Greenfin filefish & peeled filefish {#filefish}
+
+:::dev
+Any water where fishing works normally gives you a chance to catch **Greenfin Filefish**; Expert fishermen may sell 1 for 3 emeralds, and Master fishermen may sell 2 for 5 emeralds. These are candidate vanilla trades and are not guaranteed on every fisherman.
+
+- Whole fish can be roasted or simmered in the hotpot. Slice once on a cutting board with a kitchen knife to head and peel it into **Peeled Filefish**; stonecutters and Farmer's Delight / Kaleidoscope Cookery cutting boards work too.
+- Either raw fish can be pounded 3 times with a rolling pin to yield 3 fish balls; neither cooked fish can be pounded. Both raw fish restore 2 hunger each, cooked whole filefish restores 5, and cooked peeled filefish restores 6.
+- **Red Broth Pairing**: only Peeled Filefish simmered to doneness in Spicy Red Broth gains an extra tooltip line and grants 5 seconds of Regeneration I by default when eaten. Whole fish, other broths, and roasting do not trigger this bonus. Fishing weight and the pairing bonus can be adjusted or disabled by server admins in Config.
+:::
+
+{{icons:filefish,cooked_filefish,peeled_filefish,cooked_peeled_filefish}}
+
+{{recipe:peeled_filefish,cooked_filefish,cooked_peeled_filefish}}
 
 <!-- mryt233 改，2026-11-02：0.2.0-alpha 发布，火腿肠链并入正文。 -->
 ## Minced pork & ham sausage {#sausage}{{since:0.2.0-alpha}}
@@ -145,6 +161,8 @@ Chain order: **Raw Porkchop → Minced Pork → Raw Ham Sausage → Ham Sausage 
 :::
 
 ## Soybeans & tofu {#tofu}{{since:0.1.2-alpha}}
+
+**Development Preview**: if a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses. Right-click with an empty hand to see why and handle the contents using normal container rules; processing can resume once a matching recipe is restored.
 
 - **Soybeans**: [grow directly on farmland or harvest wild soybean clusters](#crops_trees), with a fallback grass drop (2% default; restores 15% in Simple Mode).
 <!--guide-flag:mode.detailed_tofu_processing-->
@@ -285,6 +303,10 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 - **9 plantable farmland crops**: {{i:scallion}}, {{i:cilantro}}, {{i:soybean}}, {{i:garlic}}, {{i:tomato}}, {{i:chili_pepper}}, {{i:peanut}}, {{i:greens}}, and {{i:zhe_er_gen}} **require no separate seeds** — recolored into vanilla moss/olive-green palettes with clear `stage 2 → stage 3` mature silhouettes (umbels, exposed peanut pods, garlic bulbs, leafy bok choy heads), simply right-click farmland with the crop itself (bonemeal supported; drops 2–4 upon maturity; growth rate & bonemeal toggled in Config under "Crops & Fruit Trees").
 - **Wild plants & grass fallback**: **wild** clusters spawn naturally across plains/forest/savanna/jungle/riverbank biomes with vanilla small-flower tags for grass blending and shader waving, dropping 1–2 starter crops (shears / Silk Touch collect the decorative bush). With "Crops Replace Grass Drops" active (default on), breaking grass acts only as a sparse fallback (**2%** each); disabling it or switching to Simple Mode restores legacy grass drop rates (15%–25%). Enoki (mushrooms) and lotus root (lily pads) keep their original gathering methods.
 
+:::tip
+**Development Preview · Where to find wild crops**: look for Scallions in Plains and Meadows, and Bok Choy in Plains or Flower Forests; Soybeans in regular Forests and both Birch Forests, with Cilantro also in Flower Forests and regular Rivers. Garlic favors non-snowy Taigas, Meadows, and Cherry Groves; Tomatoes grow in Savannas and Peanuts also appear in Sparse Jungles; Chili Peppers grow in regular Jungles, Bamboo Jungles, and Wooded Badlands (no need to search bare Red Sand). Houttuynia grows in Swamps, Mangrove Swamps, lush forests, and regular Rivers. Newly generated wild crops are sparser; if you cannot find them right away, breaking grass still offers a fallback. Already-explored chunks are unaffected. <!--清单#248-->
+:::
+
 <!--guide-fallback:crops_grass_fallback-->
 
 ## Scallions & cilantro {#garnish}{{since:0.1.2-alpha}}
@@ -351,6 +373,16 @@ With Farmer's Delight or Kaleidoscope Cookery installed, external knives work on
 
 :::tip
 All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts.
+:::
+
+:::dev
+**Butcher's Delight integration**: cleavers from Butcher's Delight Reborn can slice ingredients on the hotpot cutting board and hang on the two-hook rack, though they cannot be planted in the board's knife slot. Raw meat cuts come from the standalone food add-on rather than Reborn itself. With that food add-on installed, raw meat cuts can simmer in the pot into the add-on's original cooked meats, or be sliced on the cutting board into raw beef, porkchop, or mutton to use however you like. Neither mod is a required dependency.
+
+**Butchery integration**: this is a separate mod. Five beef cuts, five pork cuts, and five mutton cuts can be sliced on the hotpot cutting board into minced beef, {{i:minced_pork}}, and minced mutton. Its cleavers and skinning knives can slice ingredients and hang on the two-hook rack, though not in the cutting board's knife slot. Its meat cuts simmer in the pot using their existing cooked recipes, and edible cuts can also be displayed on prep racks like other ingredients.
+
+{{icons:cold_tofu,hot_tofu,soymilk_bucket}}
+
+**TofuCraftReload integration**: Onigiri and Ceramic Bowls combined with Cold Tofu or Hot Tofu craft Tofu Rice, while Soymilk Buckets, glass bottles, and apples craft Apple Soymilk and return the empty bucket. Both recipes craft in a crafting table using TofuCraftReload's own methods and do not appear when that mod is absent.
 :::
 
 

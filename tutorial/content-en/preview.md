@@ -2,7 +2,7 @@
 # Development Preview
 
 :::tip
-See the [0.4.1-beta changelog](changelog.html#v041) for this update.
+See the [0.4.2-beta changelog](changelog.html#v042). The following changes are in development after 0.4.2-beta.
 :::
 
-No new development preview yet.
+(No unreleased changes yet.)

@@ -180,7 +180,7 @@ public final class TableObjects {
         Direction.Axis axis = HotPotBlock.handleAxisFor(context.getHorizontalDirection());
         if (!be.tryAdd(plate, axis, hx, hz, stack, keepSelf, context.getHorizontalDirection())) {
             context.getPlayer().displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.plate_no_room")), true);
-            if (be.plates().isEmpty()) {
+            if (be.canRemoveWhenEmpty()) {
                 world.removeBlock(target, false);
             }
             return UseOutcome.FAIL;

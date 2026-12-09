@@ -2,26 +2,86 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import cn.blockforge.orient.framework.loader.RegistrationApi;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** 配方查询统一使用调用方世界；旧无世界参数入口保留当前环境的回退。 */
 public final class HotPotRecipes {
     private static volatile MinecraftServer server;
     private static volatile Supplier<Level> clientLevel = () -> null;
-    // 只缓存当前配方代次的排序结果；弱键不阻止旧世界与旧 manager 回收。
-    private record Snapshot(Object generation, Map<RecipeType<?>, List<?>> types) { }
+    // mryt233 改：索引和排序表同代、同锁；不跨数据包重载保留产物。
+    private static final class Snapshot {
+        final Object generation;
+        final Map<RecipeType<?>, List<?>> types = new HashMap<>();
+        Map<Item, PotBoilingRecipe> overcooking;
+        CookingRecipeIndex cooking;
+
+        Snapshot(Object generation) { this.generation = generation; }
+
+        @SuppressWarnings("unchecked")
+        <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> sorted(RecipeManager manager, RecipeType<T> type) {
+            return (List<RecipeHolder<T>>) types.computeIfAbsent(type, ignored ->
+                manager.getAllRecipesFor(type).stream()
+                    .sorted(Comparator.comparing(holder -> holder.id().toString())).toList());
+        }
+
+        PotBoilingRecipe overcooking(RecipeManager manager, Item cooked) {
+            if (overcooking == null) {
+                // ItemStack.is(Item) 比较物品身份；第三方 Item 自定义 equals 也不能合并两个配方键。
+                Map<Item, PotBoilingRecipe> index = new IdentityHashMap<>();
+                for (var holder : sorted(manager, PotBoilingRecipe.TYPE)) {
+                    var recipe = holder.value();
+                    if (!recipe.overcookResult().isEmpty()) index.putIfAbsent(recipe.result().getItem(), recipe);
+                }
+                overcooking = Collections.unmodifiableMap(index);
+            }
+            return overcooking.get(cooked);
+        }
+    }
     private static final Map<RecipeManager, Snapshot> SNAPSHOTS = new WeakHashMap<>();
+    private static Predicate<Ingredient> nativeIngredient = ingredient -> true;
+
+    /** 平台启动时声明哪种原料可按物品穷举；其余原料继续使用真实谓词。 */
+    public static void installNativeIngredientCheck(Predicate<Ingredient> check) {
+        synchronized (SNAPSHOTS) {
+            nativeIngredient = java.util.Objects.requireNonNull(check);
+            invalidateCookingIndex();
+        }
+    }
+
+    static void invalidateCookingIndex() {
+        synchronized (SNAPSHOTS) {
+            SNAPSHOTS.values().forEach(snapshot -> snapshot.cooking = null);
+        }
+    }
+
+    static CookingRecipeIndex cooking(Level world) {
+        var manager = world.getRecipeManager();
+        synchronized (SNAPSHOTS) {
+            var current = snapshot(manager);
+            if (current.cooking == null) {
+                current.cooking = new CookingRecipeIndex(manager, current.sorted(manager, PotBoilingRecipe.TYPE), world, nativeIngredient);
+            }
+            return current.cooking;
+        }
+    }
+
+    public static List<Item> cookingCandidates(Level world) { return cooking(world).candidates(); }
+
     private HotPotRecipes() { }
     public static void register(RegistrationApi registration) {
         registration.recipeTypes().register(HotPot.id("pot_boiling"), PotBoilingRecipe.TYPE);
@@ -54,34 +114,38 @@ public final class HotPotRecipes {
         return client != null ? client : active == null ? null : active.overworld();
     }
     /** 同原料多条配方按完整 ID 排序，避免加载器或重载顺序改变选择结果。 */
-    @SuppressWarnings("unchecked")
     public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> all(Level level, RecipeType<T> type) {
         if (level == null) return List.of();
         RecipeManager manager = level.getRecipeManager();
         synchronized (SNAPSHOTS) {
-            Snapshot snapshot = SNAPSHOTS.get(manager);
-            // 客户端 replaceRecipes 会原地换表，不能只检查 manager 身份。
-            Object generation = manager.getRecipes();
-            if (snapshot == null || snapshot.generation != generation) {
-                snapshot = new Snapshot(generation, new HashMap<>());
-                SNAPSHOTS.put(manager, snapshot);
-            }
-            return (List<RecipeHolder<T>>) snapshot.types.computeIfAbsent(type, ignored ->
-                manager.getAllRecipesFor(type).stream()
-                    .sorted(Comparator.comparing(holder -> holder.id().toString())).toList());
+            return snapshot(manager).sorted(manager, type);
         }
     }
+
+    // 调用方持有 SNAPSHOTS；弱键不阻止旧世界和 manager 回收。
+    private static Snapshot snapshot(RecipeManager manager) {
+        Snapshot snapshot = SNAPSHOTS.get(manager);
+        // 客户端 replaceRecipes 会原地换表，不能只检查 manager 身份。
+        Object generation = manager.getRecipes();
+        if (snapshot == null || snapshot.generation != generation) {
+            snapshot = new Snapshot(generation);
+            SNAPSHOTS.put(manager, snapshot);
+        }
+        return snapshot;
+    }
     public static PotBoilingRecipe boiling(Level level, ItemStack input) {
-        if (input.isEmpty()) return null;
-        return all(level, PotBoilingRecipe.TYPE).stream().map(RecipeHolder::value)
-            .filter(recipe -> recipe.ingredient().test(input)).findFirst().orElse(null);
+        return input.isEmpty() || level == null ? null : cooking(level).boiling(input);
     }
     public static PotBoilingRecipe overcooking(Level level, ItemStack cooked) {
-        if (cooked.isEmpty()) return null;
-        return all(level, PotBoilingRecipe.TYPE).stream().map(RecipeHolder::value)
-            .filter(recipe -> !recipe.overcookResult().isEmpty()
-                && recipe.result().is(cooked.getItem()))
-            .findFirst().orElse(null);
+        return cooked.isEmpty() ? null : overcookingItem(level, cooked.getItem());
+    }
+
+    static PotBoilingRecipe overcookingItem(Level level, Item cooked) {
+        if (level == null) return null;
+        RecipeManager manager = level.getRecipeManager();
+        synchronized (SNAPSHOTS) {
+            return snapshot(manager).overcooking(manager, cooked);
+        }
     }
     public static PoundingRecipe pounding(Level level, ItemStack input) {
         if (input.isEmpty()) return null;

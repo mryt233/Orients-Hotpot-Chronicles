@@ -2,6 +2,7 @@
 package cn.blockforge.generated.orientshotpotchronicles.neoforge;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.ShrimpFishing;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishFishing;
 import cn.blockforge.generated.orientshotpotchronicles.mixin.LootTableAccessor;
 import cn.blockforge.generated.orientshotpotchronicles.mixin.LootPoolAccessor;
 import net.neoforged.neoforge.common.NeoForge;
@@ -24,6 +25,7 @@ public final class NeoForgeLootListeners {
         var pool = (LootPoolAccessor) pools.getFirst();
         var entries = new ArrayList<>(pool.hotpot$getEntries());
         entries.add(ShrimpFishing.entry().build());
+        entries.add(new FilefishFishing.Builder().build()); // mryt233 改：同次抽取，不加掉落池。
         pool.hotpot$setEntries(entries);
     }
 }

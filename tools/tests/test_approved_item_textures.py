@@ -22,15 +22,23 @@ HAS_LEGACY = all((TOOLS / (name + '.py')).is_file() for name in ('gen_r137_meats
 class ApprovedItemTests(unittest.TestCase):
     @unittest.skipUnless(HAS_LEGACY, '仅本地历史安装器存在时验证其写入入口')
     def test_no_legacy_writer_touches_approved_pngs(self):
+        import gen_garden as garden
+        import gen_ingredients as ing
         import gen_r137_meats_tofu as meat
         import gen_r137_veggies_seafood as veg
-        all_names = veg.ITEMS.keys() | {name for name, _ in meat.ITEMS}
-        with patch.object(veg.io, 'save_png') as save, patch.object(veg.io, 'write_json'), redirect_stdout(io.StringIO()):
+        ing_names = set(ing.POTATO) | {'soybean'} | set(ing.TOFU)
+        all_names = veg.ITEMS.keys() | {name for name, _ in meat.ITEMS} | garden.ITEMS.keys() | ing_names
+        with (patch.object(veg.io, 'save_png') as save, patch.object(veg.io, 'write_json'),
+              patch.object(garden, 'write_json'), patch.object(ing, 'write'), redirect_stdout(io.StringIO())):
             veg.install()
             meat.main()
+            garden.install()
+            ing.main()
         self.assertEqual({call.args[1].stem for call in save.call_args_list}, all_names - APPROVED.keys())
         self.assertTrue({'enoki_mushroom', 'cooked_enoki_mushroom', 'cooked_squid_roll', 'raw_squid',
-                         'peanut', 'tofu_skin', 'cooked_tofu_skin'} <= APPROVED.keys() <= all_names)
+                         'peanut', 'tofu_skin', 'cooked_tofu_skin',
+                         'chili_pepper', 'orange', 'soybean', 'lotus_root_slice', 'cooked_lotus_root_slice'}
+                        <= APPROVED.keys() <= all_names)
 
     def test_locked_textures_match_tutorial_icons(self):
         verify_approved(TEX, APPROVED)

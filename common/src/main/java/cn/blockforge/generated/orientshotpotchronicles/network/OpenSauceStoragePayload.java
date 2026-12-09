@@ -1,0 +1,35 @@
+// 作者：mryt233
+package cn.blockforge.generated.orientshotpotchronicles.network;
+
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlockEntity;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.api.HotpotScreens;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+
+/** 只允许打开当前维度、可交互距离内仍在原位的蘸料台；不为请求读取未加载区块。 */
+public record OpenSauceStoragePayload(BlockPos pos) implements CustomPacketPayload {
+    public static final Type<OpenSauceStoragePayload> ID = new Type<>(HotPot.id("open_sauce_storage"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenSauceStoragePayload> CODEC =
+        BlockPos.STREAM_CODEC.<RegistryFriendlyByteBuf>cast().map(OpenSauceStoragePayload::new, OpenSauceStoragePayload::pos);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() { return ID; }
+
+    public void handle(ServerPlayer player) {
+        var level = player.serverLevel();
+        if (!level.isInWorldBounds(pos) || player.distanceToSqr(pos.getCenter()) > 64 || !level.hasChunkAt(pos)) return;
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof SauceStationBlock
+            && level.getBlockEntity(pos) instanceof SauceStationBlockEntity station
+            && !station.isRemoved() && station.getBlockState().is(state.getBlock())
+            && Container.stillValidBlockEntity(station, player)) {
+            HotpotScreens.openSauceStorage(player, station);
+        }
+    }
+}

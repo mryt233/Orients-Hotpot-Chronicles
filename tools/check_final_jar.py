@@ -29,7 +29,8 @@ def registered_ids():
     materials = ids("woods") + ids("stone_tables")
     tables = {m + "_" + kind for m in materials for kind in ("hotpot_table", "tall_hotpot_table")}
     benches = {m + "_" + kind for m in ids("woods") for kind in ("stool", "bench")}
-    stations = {m + "_sauce_station" for m in ids("woods") + ["iron"]}
+    # mryt233 改：柜式与开放式均有独立块、物品和资源；也检查后续成品是否漏入开放式模型。
+    stations = {m + suffix for m in ids("woods") + ["iron"] for suffix in ("_sauce_station", "_open_sauce_station")}
     plates = {m + "_" + kind for m in ids("plates") for kind in (
         "small_dish", "two_slot_plate", "three_slot_long_plate", "four_slot_square_plate", "five_slot_long_plate", "eight_slot_platter")}
     # 枚举的锅 ID 与各直接注册 ID，名单来源均为源码，不以模型文件反推注册表。

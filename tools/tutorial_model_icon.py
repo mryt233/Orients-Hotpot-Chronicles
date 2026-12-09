@@ -63,7 +63,7 @@ def render_icon(ref, size=96):
         if element.get('rotation', {}).get('angle'):
             raise ValueError(f'{ref} 使用了未支持的元素旋转')
         for side, face in element['faces'].items():
-            if face.get('rotation'):
+            if face.get('rotation', 0) not in (0, 90, 180, 270):
                 raise ValueError(f'{ref} 使用了未支持的贴面旋转')
             tl, tr, bl, default_uv = face_geometry(side, element['from'], element['to'])
             x, y, z = project(tl)
@@ -78,7 +78,13 @@ def render_icon(ref, size=96):
                     break
                 key = bindings[key[1:]]
             tex = texture(key)
+            # mryt233 改：贴面按原版顺时针旋转；不改变没有旋转的旧图标。
             u, v, U, V = face.get('uv', default_uv)
+            corners = [(u, v), (U, v), (U, V), (u, V)]
+            turns = (face.get('rotation', 0) // 90) % 4
+            u0, v0 = corners[-turns % 4]
+            u1, v1 = corners[(1 - turns) % 4]
+            u2, v2 = corners[(3 - turns) % 4]
             shade = SHADE[side] if element.get('shade', True) else 1
             xs = (x, x+ax, x+bx, x+ax+bx)
             ys = (y, y+ay, y+by, y+ay+by)
@@ -89,8 +95,8 @@ def render_icon(ref, size=96):
                     d = z+a*az+b*bz
                     at = iy*n+ix
                     if 0 <= a < 1 and 0 <= b < 1 and d > depth[at]:
-                        rgb = tex.getpixel((int((u+a*(U-u))*tex.width/16) % tex.width,
-                                            int((v+b*(V-v))*tex.width/16) % tex.width))
+                        rgb = tex.getpixel((int((u0+a*(u1-u0)+b*(u2-u0))*tex.width/16) % tex.width,
+                                            int((v0+a*(v1-v0)+b*(v2-v0))*tex.width/16) % tex.width))
                         if rgb[3]:
                             pixels[ix,iy] = tuple(round(c*shade) for c in rgb[:3]) + (rgb[3],)
                             depth[at] = d

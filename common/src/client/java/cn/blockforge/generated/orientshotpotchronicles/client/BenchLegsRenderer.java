@@ -8,20 +8,20 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.Direction;
 import com.mojang.math.Axis;
+import net.minecraft.world.phys.AABB;
 
 /**
  * 条凳的四条斜腿：每头两条，上端在凳面下（y=14、z 6.5 / 9.5），到地面各往前后岔开 2 像素，像「A」字。
  * 单独一张腿在两头；连成长凳时两头的腿往里收 3 像素，中间没有腿（同凳面模型的规则）。
  * 坐标按朝北的模型算，再按 FACING 转（和 blockstate 的 y 旋转一致）。查看器 animations.js 的 benchLegs 是同一份算法。
  */
-public final class BenchLegsRenderer implements BlockEntityRenderer<BenchBlockEntity> {
+public final class BenchLegsRenderer implements PartBoundedRenderer<BenchBlockEntity> {
     private static final float LEG_W = 2F;
     private static final float LEG_T = 1.5F;
 
@@ -32,6 +32,14 @@ public final class BenchLegsRenderer implements BlockEntityRenderer<BenchBlockEn
     public void render(BenchBlockEntity be, float tickDelta, PoseStack matrices,
                        MultiBufferSource vertexConsumers, int light, int overlay) {
         renderLegs(be.getBlockState(), matrices, vertexConsumers, light);
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(BenchBlockEntity be) {
+        var state = be.getBlockState();
+        boolean hasLegs = state.getBlock() instanceof BenchBlock && !(state.getValue(BenchBlock.LEFT) && state.getValue(BenchBlock.RIGHT));
+        double foot = hasLegs ? -LEG_T / 2 * BenchBlock.LEG_SPREAD / Math.hypot(BenchBlock.LEG_TOP, BenchBlock.LEG_SPREAD) / 16 : 0;
+        return PartLighting.extended(be.getBlockPos(), foot, 1, Direction.NORTH, 0);
     }
 
     public static void renderLegs(BlockState state, PoseStack matrices, MultiBufferSource vertexConsumers, int light) {
@@ -82,27 +90,16 @@ public final class BenchLegsRenderer implements BlockEntityRenderer<BenchBlockEn
     private static void box(PoseStack matrices, VertexConsumer vc, TextureAtlasSprite s, int light,
                             float x0, float y0, float z0, float x1, float y1, float z1) {
         PoseStack.Pose e = matrices.last();
-        float a = x0 / 16F, b = y0 / 16F, c = z0 / 16F, d = x1 / 16F, f = y1 / 16F, g = z1 / 16F;
-        float w = x1 - x0, h = y1 - y0, t = z1 - z0;
-        quad(vc, e, s, light, 0, 0, -1, w, h, d, f, c, a, f, c, a, b, c, d, b, c);   // north
-        quad(vc, e, s, light, 0, 0, 1, w, h, a, f, g, d, f, g, d, b, g, a, b, g);    // south
-        quad(vc, e, s, light, -1, 0, 0, t, h, a, f, c, a, f, g, a, b, g, a, b, c);   // west
-        quad(vc, e, s, light, 1, 0, 0, t, h, d, f, g, d, f, c, d, b, c, d, b, g);    // east
-        quad(vc, e, s, light, 0, 1, 0, w, t, a, f, c, d, f, c, d, f, g, a, f, g);    // up
-        quad(vc, e, s, light, 0, -1, 0, w, t, a, b, g, d, b, g, d, b, c, a, b, c);   // down
-    }
-
-    /** 四个角按 左上、右上、右下、左下（从外面看）给出；贴图取 sprite 左上角 uw × vh 像素。 */
-    private static void quad(VertexConsumer vc, PoseStack.Pose e, TextureAtlasSprite s, int light,
-                             float nx, float ny, float nz, float uw, float vh,
-                             float x0, float y0, float z0, float x1, float y1, float z1,
-                             float x2, float y2, float z2, float x3, float y3, float z3) {
-        float u0 = s.getU(0F), u1 = s.getU(Math.min(1F, uw / 16F));
-        float v0 = s.getV(0F), v1 = s.getV(Math.min(1F, vh / 16F));
-        vertex(vc, e, x0, y0, z0, u0, v0, light, nx, ny, nz);
-        vertex(vc, e, x1, y1, z1, u1, v0, light, nx, ny, nz);
-        vertex(vc, e, x2, y2, z2, u1, v1, light, nx, ny, nz);
-        vertex(vc, e, x3, y3, z3, u0, v1, light, nx, ny, nz);
+        // mryt233 改：方块和条凳物品共用这一套外向面；各原角仍取原 UV。
+        OutwardBoxFaces.emit(x0, y0, z0, x1, y1, z1,
+            (nx, ny, nz, uw, vh, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) -> {
+                float u0 = s.getU(0F), u1 = s.getU(Math.min(1F, uw / 16F));
+                float v0 = s.getV(0F), v1 = s.getV(Math.min(1F, vh / 16F));
+                vertex(vc, e, ax / 16F, ay / 16F, az / 16F, u0, v0, light, nx, ny, nz);
+                vertex(vc, e, bx / 16F, by / 16F, bz / 16F, u0, v1, light, nx, ny, nz);
+                vertex(vc, e, cx / 16F, cy / 16F, cz / 16F, u1, v1, light, nx, ny, nz);
+                vertex(vc, e, dx / 16F, dy / 16F, dz / 16F, u1, v0, light, nx, ny, nz);
+            });
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v,

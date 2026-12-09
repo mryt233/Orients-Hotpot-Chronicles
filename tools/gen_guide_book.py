@@ -551,6 +551,8 @@ def recipe_sections(lang="zh_cn"):
             r = r.get("recipe", r)
             t = r["type"].split(":")[1]
         if t == "pounding":
+            if bt.is_pounding_fish_compat(k):
+                continue
             raw, label = bt.ing_ref(r["ingredient"])
             pounding.append((raw, label if "tag" in r["ingredient"] else "", bt.result_id(r),
                              bt.result_count(r), r.get("hits", 3)))
@@ -947,13 +949,15 @@ def estimate_pages(book):
 def main():
     btb.use_release_recipes()      # 配方照已发布版画（和网页教程一致）
     vanilla = vanilla_ids()
+    # mryt233 改：校对阶段可只写当前简体，不覆盖其他语种已审的书稿。
+    active = LANGS[:1] if "--zh-cn-only" in sys.argv[1:] else LANGS
     books = {}
-    for lang_json, lang in LANGS:
+    for lang_json, lang in active:
         book = build_lang(lang)
         check(book, vanilla)
         books[lang_json] = book
     btb.set_lang("zh_cn")
-    for lang_json, _ in LANGS:
+    for lang_json, _ in active:
         book = books[lang_json]
         out = os.path.join(ROOTS[0], "guide", lang_json + ".json")
         os.makedirs(os.path.dirname(out), exist_ok=True)

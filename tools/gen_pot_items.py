@@ -12,6 +12,7 @@ from pixkit.materials import ids
 from pixkit.paths import RES
 from pixkit.io import write_legacy_json
 import os
+import sys
 
 ROOT = str(RES)
 COPIES = [os.path.join(ROOT, 'assets', 'orients_hotpot_chronicles')]
@@ -29,30 +30,37 @@ def save(base, rel, data):
     write_legacy_json(os.path.join(base, rel), data, ensure_ascii=False, trailing=False)
 
 
-for base in COPIES:
-    for metal in METALS:
-        item_rel = f'models/item/{metal}_nine_grid_hotpot.json'   # 物品 ID（r102 改）；汤底变体模型名没改
-        item = load(base, item_rel)
-        shell = load(base, f'models/block/{metal}_hot_pot_shell.json')
-        overrides = []
-        for i, soup in enumerate(SOUPS):
-            surface = load(base, f'models/block/standalone_soup_{soup}.json')
-            textures = dict(shell['textures'])
-            textures['soup'] = surface['textures']['soup']
-            model = {
-                'credit': "Orient's Hotpot Chronicles",
-                'texture_size': shell.get('texture_size', [16, 16]),
-                'textures': textures,
-                'elements': shell['elements'] + surface['elements'],
-                'display': item['display'],
-            }
-            name = f'{metal}_hot_pot_{soup}'
-            save(base, f'models/item/{name}.json', model)
-            overrides.append({'predicate': {f'{NS}:soup': round((i + 1) / 10, 2)},
-                              'model': f'{NS}:item/{name}'})
-        if metal == 'iron':
-            overrides.append({'predicate': {'custom_model_data': 1},
-                              'model': f'{NS}:item/iron_hot_pot_tab_icon'})
-        item['overrides'] = overrides
-        save(base, item_rel, item)
-print('ok')
+# mryt233 改：汤面与锅壳使用同源网格；只重生模型时不写主物品的既有条件表。
+def main(models_only=False):
+    for base in COPIES:
+        for metal in METALS:
+            item_rel = f'models/item/{metal}_nine_grid_hotpot.json'   # 物品 ID（r102 改）；汤底变体模型名没改
+            item = load(base, item_rel)
+            shell = load(base, f'models/block/{metal}_hot_pot_shell.json')
+            overrides = []
+            for i, soup in enumerate(SOUPS):
+                surface = load(base, f'models/block/standalone_soup_{soup}.json')
+                textures = dict(shell['textures'])
+                textures['soup'] = surface['textures']['soup']
+                model = {
+                    'credit': "Orient's Hotpot Chronicles",
+                    'texture_size': shell.get('texture_size', [16, 16]),
+                    'textures': textures,
+                    'elements': shell['elements'] + surface['elements'],
+                    'display': item['display'],
+                }
+                name = f'{metal}_hot_pot_{soup}'
+                save(base, f'models/item/{name}.json', model)
+                overrides.append({'predicate': {f'{NS}:soup': round((i + 1) / 10, 2)},
+                                  'model': f'{NS}:item/{name}'})
+            if metal == 'iron':
+                overrides.append({'predicate': {'custom_model_data': 1},
+                                  'model': f'{NS}:item/iron_hot_pot_tab_icon'})
+            item['overrides'] = overrides
+            if not models_only:
+                save(base, item_rel, item)
+    print('ok')
+
+
+if __name__ == "__main__":
+    main(models_only="--models-only" in sys.argv[1:])

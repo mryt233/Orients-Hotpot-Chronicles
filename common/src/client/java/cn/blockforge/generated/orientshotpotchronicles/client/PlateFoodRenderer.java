@@ -2,7 +2,6 @@ package cn.blockforge.generated.orientshotpotchronicles.client;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PlateFoodLayout;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PlateSize;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -52,7 +51,7 @@ public final class PlateFoodRenderer {
             matrices.mulPose(Axis.YP.rotationDegrees(pose.spinDeg()));
             matrices.mulPose(Axis.XP.rotationDegrees(90F));
             matrices.scale(scale, scale, scale);
-            itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
+            FoodBallRenderer.renderFood(itemRenderer, stack, ItemDisplayContext.FIXED, light,
                 matrices, consumers, world, seed + i);
             matrices.popPose();
         }

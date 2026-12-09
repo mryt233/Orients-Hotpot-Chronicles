@@ -584,7 +584,8 @@ def install_cut_tags():
     tags = DATA / MODID / "tags/item"
     for name, exact, groups in (
         ("cuttable", ["minecraft:beef", "minecraft:mutton", "minecraft:porkchop", "minecraft:potato",
-                      *(f"{MODID}:{item}" for item in ("beef_loin", "ham_sausage", "hot_tofu", "raw_squid", "chicken_feet"))],
+                      *(f"{MODID}:{item}" for item in ("beef_loin", "ham_sausage", "hot_tofu", "raw_squid", "chicken_feet", "filefish")),
+                      f"#{MODID}:ingredients/butchery_cuts"],  # mryt233 改：可选的 Butchery 牛、猪、羊肉块。
          ("chili_pepper", "lotus_root", "shrimp", "tofu", "zhe_er_gen")),
         ("cut_piece_by_piece", ["minecraft:potato"], ("lotus_root",)),
     ):

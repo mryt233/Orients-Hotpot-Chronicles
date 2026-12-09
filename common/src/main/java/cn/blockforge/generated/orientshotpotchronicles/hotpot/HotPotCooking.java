@@ -1,8 +1,6 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.IntSupplier;
 import net.minecraft.core.registries.Registries;
@@ -14,11 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -60,7 +55,7 @@ public final class HotPotCooking {
         // 快熟：肥牛卷、羊肉卷、土豆片、冷豆腐块、火腿肠片、虾仁（5 秒）
         // r137 追加藕片、鱿鱼卷、腐竹、苕皮
         putItemCookTicks(100, "fatty_beef_roll", "mutton_roll", "potato_slice", "cold_tofu_cube",
-            "ham_sausage_slice", "peeled_shrimp",
+            "ham_sausage_slice", "peeled_shrimp", "filefish", "peeled_filefish",
             "lotus_root_slice", "squid_roll", "tofu_skin", "sweet_potato_skin",
             "boneless_chicken_feet");
         // 中等：带壳虾、虾滑、生火腿肠（7.5 秒）；r137 追加豆干、宽粉、生酥肉、酥肉；鸡爪 7.5 秒
@@ -98,7 +93,7 @@ public final class HotPotCooking {
     }
 
     public static void reviseCookTimes() {
-        cachedOutputsManager = null;
+        HotPotRecipes.invalidateCookingIndex();
         COOK_REVISION.incrementAndGet();
     }
 
@@ -118,114 +113,44 @@ public final class HotPotCooking {
      * 是加辣，不能被当成生食材塞进锅槽。
      */
     public static boolean acceptable(Level world, ItemStack stack) {
-        // mryt233 改（2026-11-11）：数据包标签优先于配方与子模组放行钩子。
-        if (stack.isEmpty() || stack.is(NOT_POT_INGREDIENT)) {
-            return false;
+        // mryt233 改：标签与桌面物拒绝优先；同一次判定只取一次原料对应的烹饪配方。
+        if (stack.isEmpty() || stack.is(NOT_POT_INGREDIENT)
+                || Soups.fromStack(stack) != null || TableObjects.item(stack) != null) return false;
+        CookingRecipeIndex index = world == null ? null : HotPotRecipes.cooking(world);
+        var item = stack.getItem();
+        if (index != null && index.boiling(stack) != null) return true;
+        boolean legacyInput = POT_RESULTS.containsKey(item);
+        boolean food = foodFurnaceInput(stack);
+        boolean heatChecked = false;
+        if (!legacyInput) {
+            if (POT_RESULTS.containsValue(item) || (index != null && index.potOutput(item))) return false;
+            if (index != null && index.vanillaOutput(item)) {
+                if (index.heating(world, stack, food).isEmpty()) return false;
+                heatChecked = true;
+            }
         }
-        // mryt233 改（4H）：所有桌面物件（盘子、碗、汤碗、蘸料碗、饮料/空瓶、杯子、蘸料瓶、竹筷等）均不可进锅涮煮
-        if (Soups.fromStack(stack) != null || TableObjects.item(stack) != null) {
-            return false;   // 汤底原料；碗、汤碗、橙子饮料等桌面物件（r99）
-        }
-        // 熟牛肉、烤土豆这类已经熟了的东西没有自己的熔炉配方，以前会掉进“无配方兜底”
-        // 被当成焯菜再煮一遍（重新读条、还能重复刷经验），这里直接拒收。
-        if (isCookedFood(world, stack)) {
-            return false;
-        }
-        // 原版与第三方食物优先读取 FOOD 组件；肉/鱼标签作为没有组件时的兜底，
-        // 这样常见火锅食材不会因为模组配方注册方式不同而完全放不进去。
-        // 0.1.2-alpha 后用户报：对着锅右键什么都能下锅（木头煮成木炭、铁器煮成铁粒）——以前「熔炉能烧」也算。
-        // 改成照烟熏炉：只收能吃的东西，或者有烟熏炉 / 营火配方的东西。
-        return stack.is(IngredientTags.TOMATO) || HotPotRecipes.boiling(world, stack) != null
-            || stack.has(DataComponents.FOOD)
-            || stack.is(ItemTags.MEAT)
-            || stack.is(ItemTags.FISHES)
-            || foodRecipe(world, stack, RecipeType.SMOKING).isPresent()
-            || foodRecipe(world, stack, RecipeType.CAMPFIRE_COOKING).isPresent()
-            || HotPotHooks.extraCookable(stack);   // 其他模组声明「这个也能涮」
+        // 热源可支持没有 FOOD 组件的营火原料；熔炉仍只能作为食物分支的后备。
+        return stack.is(IngredientTags.TOMATO) || food || heatChecked
+            || (index != null && index.heating(world, stack, false).isPresent()) || HotPotHooks.extraCookable(stack);
     }
 
-    /**
-     * 锅里用的烹饪配方，用来取熟食产出、耗时与经验：先烟熏炉、再营火（这两种只有食物）；
-     * 熔炉配方只给食物用（熔炉还会烧木头、矿石，锅不能当熔炉，0.1.2-alpha 后 调整）。
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    static boolean foodFurnaceInput(ItemStack stack) {
+        return stack.has(DataComponents.FOOD) || stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES);
+    }
+
+    /** 烟熏、营火、食物熔炉按原版同类顺序选择，不扫描无关物品配方。 */
     public static Optional<RecipeHolder<? extends AbstractCookingRecipe>> smeltingRecipe(Level world, ItemStack stack) {
-        if (world == null || stack.isEmpty()) {
-            return Optional.empty();
-        }
-        for (RecipeType type : new RecipeType[]{RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING}) {
-            Optional entry = foodRecipe(world, stack, type);
-            if (entry.isPresent()) {
-                return entry;
-            }
-        }
-        if (stack.has(DataComponents.FOOD) || stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES)) {
-            return (Optional) foodRecipe(world, stack, RecipeType.SMELTING);
-        }
-        return Optional.empty();
+        return world == null || stack.isEmpty() ? Optional.empty()
+            : HotPotRecipes.cooking(world).heating(world, stack, foodFurnaceInput(stack));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Optional<RecipeHolder<? extends AbstractCookingRecipe>> foodRecipe(Level world, ItemStack stack, RecipeType type) {
-        if (world == null || stack.isEmpty()) {
-            return Optional.empty();
-        }
-        return world.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(stack.copyWithCount(1)), world);
-    }
-
-    /**
-     * mryt233 改（2026-11-07）：烹饪配方产物集合缓存。
-     * <p>以前 isCookedFood 对没有原版烹饪配方的物品要线性扫烧炼 / 烟熏 / 营火三张表，
-     * 而漏斗的 canPlaceItem、面板的 mayPlace 都会调它，等于每刻扫几百条配方。
-     * 这里按 RecipeManager 实例缓存成集合：/reload 会换一个新 manager，缓存自动作废。</p>
-     */
-    private static volatile RecipeManager cachedOutputsManager;
-    private static volatile Set<Item> cachedOutputs = Set.of();
-
-    private static Set<Item> cookedOutputs(RecipeManager manager, Level world) {
-        if (cachedOutputsManager == manager) {
-            return cachedOutputs;
-        }
-        synchronized (HotPotCooking.class) {
-            if (cachedOutputsManager == manager) {
-                return cachedOutputs;
-            }
-            Set<Item> out = new HashSet<>();
-            collectOutputs(out, manager, RecipeType.SMELTING, world);
-            collectOutputs(out, manager, RecipeType.SMOKING, world);
-            collectOutputs(out, manager, RecipeType.CAMPFIRE_COOKING, world);
-            cachedOutputs = Set.copyOf(out);
-            cachedOutputsManager = manager;
-            return cachedOutputs;
-        }
-    }
-
-    private static <T extends AbstractCookingRecipe> void collectOutputs(
-            Set<Item> out, RecipeManager manager, RecipeType<T> type, Level world) {
-        for (RecipeHolder<T> entry : manager.getAllRecipesFor(type)) {
-            out.add(entry.value().getResultItem(world.registryAccess()).getItem());
-        }
-    }
-
-    /**
-     * 已经熟了的食物：它是某个熔炉/烟熏炉/营火配方的产物，自身却没有烹饪配方。
-     * mryt233 改（2026-11-07）：改为查缓存集合，不再每次线性遍历配方表；数据包 reload 后自动失效。
-     */
     public static boolean isCookedFood(Level world, ItemStack stack) {
-        // mryt233 改（2026-11-06，r137）：酥肉二次下锅。酥肉（crispy_pork）是烧炼配方的产物，按下面那条会被判成
-        // 「已经熟了的食物」而不能下锅；但它登记在 POT_RESULTS 里还能继续涮成煮酥肉，所以先放行。
-        // 煮酥肉在 POT_RESULTS.values() 里，紧接着的 containsValue 会把它拦下，不会无限往下煮。
-        if (HotPotRecipes.boiling(world, stack) != null || POT_RESULTS.containsKey(stack.getItem())) {
-            return false;
-        }
-        if (POT_RESULTS.containsValue(stack.getItem()) || HotPotRecipes.all(world, PotBoilingRecipe.TYPE).stream()
-            .anyMatch(e -> e.value().result().is(stack.getItem()))) {
-            return true;   // 锅专用产物（熟海带、煮酥肉）也是熟的，不能再下锅
-        }
-        if (world == null || stack.isEmpty() || smeltingRecipe(world, stack).isPresent()) {
-            return false;
-        }
-        return cookedOutputs(world.getRecipeManager(), world).contains(stack.getItem());
+        var item = stack.getItem();
+        var index = world == null ? null : HotPotRecipes.cooking(world);
+        if ((index != null && !stack.isEmpty() && index.boiling(stack) != null) || POT_RESULTS.containsKey(item)) return false;
+        if (POT_RESULTS.containsValue(item) || (index != null && index.potOutput(item))) return true;
+        return index != null && !stack.isEmpty() && index.vanillaOutput(item)
+            && index.heating(world, stack, foodFurnaceInput(stack)).isEmpty();
     }
 
     /**
@@ -269,7 +194,7 @@ public final class HotPotCooking {
     /** mryt233 改（2026-11-11）：运行期保留配方产物组件，旧 Item 返回入口继续兼容。 */
     public static ItemStack overcookResult(Level world, Item cooked) {
         if (cooked == null) return ItemStack.EMPTY;
-        PotBoilingRecipe recipe = HotPotRecipes.overcooking(world, new ItemStack(cooked));
+        PotBoilingRecipe recipe = HotPotRecipes.overcookingItem(world, cooked);
         if (recipe != null) return recipe.overcookResult();
         Item legacy = OVERCOOK.get(cooked);
         return legacy == null ? ItemStack.EMPTY : new ItemStack(legacy);
@@ -288,7 +213,7 @@ public final class HotPotCooking {
         if (happyCooked == HotPotContent.HOT_TOFU && Config.has("cooking.tofu_overcook_ticks")) {
             return Config.tofuOvercookTicks(DEFAULT_OVERCOOK_TICKS);
         }
-        PotBoilingRecipe recipe = HotPotRecipes.overcooking(world, new ItemStack(happyCooked));
+        PotBoilingRecipe recipe = HotPotRecipes.overcookingItem(world, happyCooked);
         return recipe == null ? DEFAULT_OVERCOOK_TICKS : recipe.overcookTicks().orElse(DEFAULT_OVERCOOK_TICKS);
     }
 

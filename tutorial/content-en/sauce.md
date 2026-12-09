@@ -19,9 +19,19 @@ Crafts 1 station per recipe. Swap planks with iron ingots for iron, or use match
 
 {{recipe:oak_sauce_station,iron_sauce_station}}
 
+### Two styles {{dev}}
+
+<!-- mryt233 改：柜式外观与开放式新方块均为批 2B 开发预览。 -->
+- **Cabinet Sauce Station**: previously placed sauce stations convert in place into double-door cabinets with recessed porcelain bowls — **no need to recraft or empty ingredients**, and the original recipes stay unchanged.
+- **Open Sauce Station**: a standalone block with an open lower frame whose shelves display stored items. Wood variants use matching planks and fences, while the iron variant uses iron ingots and iron bars. Dark slate tops only the bowl steps, keeping the three tiers flush with the outer legs and uniting the rear first tier with the side panels across all 11 wood variants plus iron.
+- **Same usage**: both occupy two blocks; right-click the top counter or guard board for the overview, and hold a bowl aiming directly at a stocked porcelain bowl to scoop sauce. Targeting a bowl outlines only that bowl; open stations do not treat shelf gaps or rear fence openings as solid faces. Breaking either block emits one burst of regular break particles, and ladling or dipping no longer plays sound effects.
+
+{{icons:oak_open_sauce_station,iron_open_sauce_station}}
+{{recipe:oak_open_sauce_station,iron_open_sauce_station}}
+
 ### Restocking the bowls {#restock}
 
-**Right-click the sauce station with an empty hand** to open its restocking screen:
+**Right-click the sauce station's top counter with an empty hand** to view the nine-bowl overview first, then click "**Restock**" to open the restocking screen:
 
 - **9 slots** map to the 9 bowls on the station (**15 seasonings** exist in total; stock up to 9 kinds at once).
 - **Each slot holds one ingredient type** (multiple slots can repeat the same seasoning).
@@ -33,6 +43,12 @@ Crafts 1 station per recipe. Swap planks with iron ingots for iron, or use match
 **{{since:0.3.0-alpha}}The ingredient reference uses a single paginated column.** Clicking **?** opens a narrow panel matching the main GUI width with wrapped names and effects; page via bottom arrows or mouse wheel, and reopening remembers your last page. JEI and REI automatically keep clear of the combined panel area.<!--清单#140-->
 :::
 
+
+### Lower storage {#storage}{{dev}}
+
+Right-click the cabinet doors or open shelves, or click "**Lower Storage**" in the top overview screen. Underneath are two independent rows (**18 slots**) that store any item and support Shift-click quick-move. Sneak while holding a block to build against the station normally.
+
+Open shelves display the first four non-empty slots in a 2×2 layout. Full blocks and large 3D items show 1 copy; meatballs and shrimp paste show up to 3 side-by-side per slot; thin items like wooden bowls or meat slices lie flat and stagger up to 3 layers. This is purely visual and does not affect storage capacity. Cabinet stations do not render items behind closed doors. Breaking the station drops both unmixed seasoning ingredients and all lower storage contents.
 
 ## 15 seasonings {#seasoning}
 

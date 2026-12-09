@@ -434,7 +434,7 @@ def embed_imgs(body):
 
 # ---------------- 合成表大全（同一类的配方合成一张卡，材料自动轮换，点材料看做出来的东西） ----------------
 BASE_RES = bt.RES   # mryt233 改，2026-11-22：0.3.1-alpha 正式版 = 当前主工程
-BASE_VERSION = "0.4.1-beta"  # mryt233 改：教程跟随本轮五线归档。
+BASE_VERSION = "0.4.2-beta"  # mryt233 改：教程跟随 0.4.2-beta 六线归档。
 VARIANT_PREFIXES = sorted(bt.WOODS + ["quartz", "bamboo", "terracotta", "copper", "iron", "cut_copper", "smooth_stone",
                                       "polished_andesite", "polished_blackstone", "polished_deepslate", "polished_diorite", "polished_granite"],
                           key=len, reverse=True)
@@ -581,6 +581,9 @@ def recipe_book_entries():
             cutting.append({"cells": [src], "out": ikey(rid) + [bt.result_count(r)], "dev": dev, "mat": src, "note": note})
             continue
         if t == "pounding":
+            # mryt233 改：同一个外部鱼规则的两端条件副本不重复画卡；食材章解释安全标签。
+            if bt.is_pounding_fish_compat(k):
+                continue
             src = ref_key(bt.ing_ref(r["ingredient"]))
             hits = r.get("hits", 3)
             pounding.append({"cells": [src], "out": ikey(rid) + [bt.result_count(r)], "dev": dev, "mat": src,

@@ -5,6 +5,8 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveScreenHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,15 +24,12 @@ import static cn.blockforge.generated.orientshotpotchronicles.client.GuiKit.*;
 
 /**
  * 灶膛界面：像熔炉一样只有一个燃料槽，左边是砌砖灶膛。不显示温度和剩余秒数，火的状态全靠画面：
- * 在烧是火舌，有燃料没点火是一点明灭的余烬，什么都没有就只剩炉灰。
- * 火苗是几簇各自跳动的火舌（多层正弦叠加，非线性闪烁），火舌逐行收窄、尖端摆动；
- * 炭床明暗起伏，火星缓出上飘渐隐。燃料槽下方的火焰图标像原版熔炉一样随燃料烧尽。
+ * 炉口沿用方块正面贴图；燃烧、自动待机、手动熄火由开关灯区分。
+ * 空烧仍亮炉口，但燃料槽下方的余燃条不把未燃燃料画成满格。
  * 只负责显示，燃料能否放入、烧多久都由 {@link StoveScreenHandler} 决定。
  * 网页预览 viewer/screens.js 的 stove 与本类一一对应，改这里要同步改那边。
  */
 public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
-    // 灶膛砖面直接用原版砖块贴图，和灶台方块一致
-    private static final ResourceLocation STOVE_SIDE = ResourceLocation.withDefaultNamespace("textures/block/bricks.png");
     /**
      * 灶台正面贴图（和方块用的同一张）：没烧 / 烧着（竖排 16 帧动画）；方块正面看得见的是最下面 11 行。
      * mryt233 改（2026-11-04）：一律从方块图集取精灵，不再直接 blit 贴图文件。
@@ -44,15 +43,34 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
 
     private static final int W = 176;
     private static final int H = 166;
-    // 灶膛（相对面板）
-    // 灶膛 + 箭头 + 燃料槽作为一组，在面板里水平居中
-    private static final int HX = 44;
+    // 灶膛 + 箭头 + 燃料槽 + 炉火开关作为一组在面板内水平居中（mryt233 改）
+    private static final int HX = 20;
     private static final int HY = 23;
     private static final int HW = 52;
     private static final int HH = 46;
+    private static final int BTN_W = 42;
+    private static final int BTN_X = W - HX - BTN_W;
+    private static final int BTN_Y = 28;
+    private static final int BTN_H = 36;
     private static final int INV_X = 8;
     private static final int INV_Y = 84;
     private static final int HOTBAR_Y = 142;
+    private Button fireButton; // mryt233 改：两种操作、三态指示，位置与查看器同步。
+    private Boolean displayedOff;
+
+    /** 9x10 迷你火苗图标（用于开关上半区状态灯）：'#' 外焰，'o' 内焰。 */
+    private static final String[] MINI_FLAME = {
+        "    #    ",
+        "   ##    ",
+        "   ###   ",
+        "  #### # ",
+        " ##o#### ",
+        "##ooo####",
+        "##oooo###",
+        "##oooo###",
+        " #ooo### ",
+        "  #####  ",
+    };
 
     /** 14x14 火焰图标：'#' 外焰，'o' 内焰。 */
     private static final String[] FLAME = {
@@ -72,12 +90,92 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
         "  ##########  ",
     };
 
-    /** 三层火舌：高度倍率、最大半宽、颜色（外焰 → 焰心）。 */
-
     public StoveScreen(StoveScreenHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, Component.translatable(HotPotBlockEntity.key("screen.stove")));
         this.imageWidth = W;
         this.imageHeight = H;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        fireButton = addRenderableWidget(new Button(leftPos + BTN_X, topPos + BTN_Y, BTN_W, BTN_H,
+            Component.empty(), button -> {
+                if (minecraft != null && minecraft.gameMode != null) {
+                    // mryt233 改：发送当前所显示动作的目标，不让服务端反转状态。
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+                        Boolean.TRUE.equals(displayedOff) ? StoveScreenHandler.BUTTON_LIGHT : StoveScreenHandler.BUTTON_EXTINGUISH);
+                }
+            }, java.util.function.Supplier::get) {
+            @Override
+            protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
+                renderFireSwitch(g, getX(), getY(), getWidth(), getHeight(),
+                    menu.manualOff(), menu.hasBurningFuel(), isHoveredOrFocused(), getMessage());
+            }
+        });
+        displayedOff = null;
+        updateFireButton();
+    }
+
+    /** mryt233 改：木框黄铜双态炉火开关，开火/待机/手动熄火三态一眼区分。 */
+    private void renderFireSwitch(GuiGraphics g, int x, int y, int w, int h,
+                                  boolean manualOff, boolean burning, boolean hover, Component label) {
+        int border = manualOff ? (hover ? BRASS : 0xFF5A493C) : (hover ? BRASS_HI : BRASS);
+        int borderDark = manualOff ? 0xFF2E2620 : BRASS_DARK;
+        int bodyBg = manualOff
+            ? (hover ? 0xFF473322 : 0xFF2A231F)
+            : (burning ? (hover ? 0xFF8C481B : 0xFF6B3514) : (hover ? 0xFF75421D : 0xFF563015));
+        int topBevel = manualOff ? (hover ? 0xFF785838 : 0xFF443931) : (hover ? 0xFFE5A44D : 0xFFB87426);
+        int bottomBevel = manualOff ? 0xFF191411 : 0xFF3A1C0A;
+
+        // 外框与双层黄铜斜角
+        g.fill(x, y, x + w, y + h, RIM_LINE);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, borderDark);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, border);
+        g.fill(x + 1, y + 1, x + 2, y + h - 1, border);
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, bodyBg);
+        g.fill(x + 2, y + 2, x + w - 2, y + 3, topBevel);
+        g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, bottomBevel);
+
+        // 上半区暗凹铭牌槽 + 迷你火苗状态灯
+        int wellX = x + 5, wellY = y + 5, wellW = w - 10, wellH = 14;
+        g.fill(wellX, wellY, wellX + wellW, wellY + wellH, SLOT_LIGHT);
+        g.fill(wellX, wellY, wellX + wellW - 1, wellY + wellH - 1, SLOT_SHADOW);
+        g.fill(wellX + 1, wellY + 1, wellX + wellW - 1, wellY + wellH - 1, manualOff ? 0xFF1A1614 : 0xFF24140A);
+
+        int outer = manualOff ? 0xFF473E38 : (burning ? 0xFFE2582B : 0xFFB55D26);
+        int inner = manualOff ? 0xFF63574F : (burning ? 0xFFFBE08A : 0xFFE8B05A);
+        int fx = x + (w - 9) / 2, fy = wellY + 2;
+        for (int ry = 0; ry < MINI_FLAME.length; ry++) {
+            String row = MINI_FLAME[ry];
+            for (int rx = 0; rx < row.length(); rx++) {
+                char ch = row.charAt(rx);
+                if (ch == ' ') continue;
+                g.fill(fx + rx, fy + ry, fx + rx + 1, fy + ry + 1, ch == 'o' ? inner : outer);
+            }
+        }
+        // 手动熄火态在火苗上划一道细斜线，强化“已关闸”识别
+        if (manualOff) {
+            for (int d = 0; d < 9; d++) {
+                g.fill(fx + d, fy + 8 - d, fx + d + 1, fy + 9 - d, hover ? 0xFFC47A42 : 0xFF8C5343);
+            }
+        }
+
+        // 刻槽分隔线 + 底部文字
+        g.fill(x + 4, y + 21, x + w - 4, y + 22, RIM_LINE);
+        g.fill(x + 4, y + 22, x + w - 4, y + 23, topBevel);
+        int textColor = manualOff ? (hover ? 0xFFFFDF96 : 0xFFCFC2B4) : (hover ? 0xFFFFF4D2 : TITLE);
+        fittedText(g, font, label, x + w / 2, y + 24, w - 6, textColor, 0F);
+    }
+
+    private void updateFireButton() {
+        boolean off = menu.manualOff();
+        if (displayedOff != null && displayedOff == off) return;
+        displayedOff = off;
+        fireButton.setMessage(Component.translatable(HotPotBlockEntity.key(
+            off ? "screen.stove.light" : "screen.stove.extinguish")));
+        fireButton.setTooltip(Tooltip.create(Component.translatable(HotPotBlockEntity.key(
+            off ? "screen.stove.light.hint" : "screen.stove.extinguish.hint"))));
     }
 
     @Override
@@ -101,7 +199,7 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
         context.fill(ax + 5, ay + 1, ax + 8, ay + 8, BRASS);
         context.fill(ax + 3, ay + 3, ax + 8, ay + 6, BRASS_HI);
         context.fill(ax + 1, ay + 4, ax + 8, ay + 5, BRASS_HI);
-        drawFlameGauge(context, fx + 1, fy + 22, menu.burnTicks() > 0 ? menu.burnRatio() : 0);
+        drawFlameGauge(context, fx + 1, fy + 22, menu.burnRatio());
         inventoryFrames(context, INV_X, INV_Y, HOTBAR_Y);
 
         context.pose().popPose();
@@ -115,11 +213,10 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
     private void drawHearth(GuiGraphics c) {
         // 窗口就是灶台正面那一块（16×11 放大 3 倍），不再另外铺砖——砖纹和贴图里的砖对不上，拼在一起很怪（用户截图）
         // mryt233 改（2026-11-04）：用方块图集里的精灵，只取下面 11/16 那一截；动画由图集按实际帧数处理。
-        boolean burning = menu.burnTicks() > 0;
         int s = 3, w = 16 * s, h = FRONT_ROWS * s;
         int x = HX + (HW - w) / 2, y = HY + (HH - h) / 2;
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-            .apply(burning ? FRONT_LIT : FRONT);
+            .apply(menu.hasHearthFlame() ? FRONT_LIT : FRONT);
         // 按精灵在图集里的像素位置只切下面 11/16 那一截来画（高清资源包的 32、64 像素贴图也按比例切）。
         // 不用 blit(..., sprite, 四个小数) ——那是染色的重载；也不用裁剪框——这里坐标已平移到窗口左上角。
         int sw = sprite.contents().width(), sh = sprite.contents().height();
@@ -162,6 +259,7 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
     /** 原版 AbstractContainerScreen.render 不画悬停提示，要子类自己调（漏了这步，格子里的东西指上去看不到名字和属性；2026-10-23 用户报，补充）。 */
     @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        updateFireButton();
         super.render(context, mouseX, mouseY, delta);
         renderTooltip(context, mouseX, mouseY);
     }
@@ -170,18 +268,25 @@ public class StoveScreen extends AbstractContainerScreen<StoveScreenHandler> {
     @Override
     protected void renderTooltip(GuiGraphics context, int mouseX, int mouseY) {
         Slot focused = this.hoveredSlot;
-        if (focused == null || focused.index != 0 || focused.hasItem() || !menu.getCarried().isEmpty()) {
+        if (focused == null || focused.index != 0 || !menu.getCarried().isEmpty()) {
             super.renderTooltip(context, mouseX, mouseY);
+            return;
+        }
+        // mryt233 改：燃料悬停向面板左边展开，避免从燃料槽向右盖住火闸。
+        int tipX = leftPos - 8;
+        int wrap = BTN_X - 12;
+        if (focused.hasItem()) {
+            super.renderTooltip(context, tipX, mouseY);
             return;
         }
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add(Component.translatable(HotPotBlockEntity.key("screen.stove.fuel")).withStyle(ChatFormatting.GOLD).getVisualOrderText());
         lines.addAll(this.font.split(
-            Component.translatable(HotPotBlockEntity.key("screen.stove.hint")).withStyle(ChatFormatting.GRAY), 140));
-        if (menu.burnTicks() <= 0 && !menu.hasFuelInSlot()) {
+            Component.translatable(HotPotBlockEntity.key("screen.stove.hint")).withStyle(ChatFormatting.GRAY), wrap));
+        if (!menu.manualOff() && !menu.hasBurningFuel() && !menu.hasFuelInSlot()) {
             lines.addAll(this.font.split(
-                Component.translatable(HotPotBlockEntity.key("screen.stove.waiting")).withStyle(ChatFormatting.DARK_GRAY), 140));
+                Component.translatable(HotPotBlockEntity.key("screen.stove.waiting")).withStyle(ChatFormatting.DARK_GRAY), wrap));
         }
-        context.renderTooltip(this.font, lines, mouseX, mouseY);
+        context.renderTooltip(this.font, lines, tipX, mouseY);
     }
 }

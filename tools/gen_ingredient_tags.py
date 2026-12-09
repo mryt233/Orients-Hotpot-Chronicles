@@ -29,7 +29,10 @@ COOKED_MEATS = {
 }
 RAW_SHRIMP = ("shrimp", "peeled_shrimp", "shrimp_paste")
 RAW_SQUID = ("raw_squid", "squid_roll")
-SEAFOOD = (*RAW_SHRIMP, *RAW_SQUID, *(f"cooked_{item}" for item in (*RAW_SHRIMP, "squid_roll")))
+# mryt233 改：新鲜马面鲀不是公共标签中需要从捣制扣除的旧加工品。
+RAW_FILEFISH = ("filefish", "peeled_filefish")
+SEAFOOD = (*RAW_SHRIMP, *RAW_SQUID, *RAW_FILEFISH,
+           *(f"cooked_{item}" for item in (*RAW_SHRIMP, "squid_roll", *RAW_FILEFISH)))
 RAW_FISH = (*RAW_SHRIMP, *RAW_SQUID, "fish_ball", "cilantro_fish_ball")
 COOKED_FISH = (*(item for item in SEAFOOD if item.startswith("cooked_")), "cooked_fish_ball", "cooked_cilantro_fish_ball")
 
@@ -51,6 +54,9 @@ def tag_values() -> tuple[dict[str, set[str]], dict[str, list]]:
         aliases = [f"c:{name}" for name in group.community] + list(extra)
         inward[tag_path(key)] = [f"{MODID}:{group.representative}", *(
             {"id": f"#{foreign}", "required": False} for foreign in aliases)]
+        if key == "tools/knives":
+            # mryt233 改：只接受 Butchery 两类真实刀具，不纳入其他屠宰工具。
+            inward[tag_path(key)].append({"id": f"#{MODID}:ingredients/butchery_knives", "required": False})
         for path in group.community:
             outward[path].add(group.representative)
     # 豆腐的内向标签用于切冷豆腐块，热豆腐仅列入通用食品，不广播回冷切配。
@@ -75,10 +81,20 @@ def tag_values() -> tuple[dict[str, set[str]], dict[str, list]]:
             if species != "chicken" or stage == "raw":
                 outward[f"{stage}_{species}"].update(ids)
     outward["foods/seafood"].update(SEAFOOD)
-    outward["foods/raw_fish"].update(RAW_FISH)
+    outward["foods/raw_fish"].update((*RAW_FISH, *RAW_FILEFISH))
     outward["foods/cooked_fish"].update(COOKED_FISH)
     outward["foods/squid"].update(RAW_SQUID + ("cooked_squid_roll",))
     # 公共生虾别名是剥壳入口；已剥、已熟、虾滑不广播回同一个可剥标签。
+    # mryt233 改：剥好的虾仁只能进入捣制，不回接带壳虾；公共鱼标签内的加工品须另行排除。
+    def optional(*names):
+        return [{"id": "#" + name, "required": False} for name in names]
+    inward["ingredients/peeled_shrimp"] = [f"{MODID}:peeled_shrimp", *optional("c:foods/peeled_shrimp", "c:foods/raw_peeled_shrimp")]
+    inward["ingredients/pounding_raw_fish"] = ["#minecraft:fishes", *optional("c:foods/raw_fish")]
+    inward["ingredients/not_pounding_raw_fish"] = [
+        *("minecraft:" + item for item in ("cod", "salmon", "cooked_cod", "cooked_salmon", "pufferfish", "tropical_fish")),
+        *(f"{MODID}:{item}" for item in (*RAW_FISH, *COOKED_FISH)),
+        *optional("c:foods/cooked_fish", "c:foods/poisonous_fish", "c:foods/venomous_fish"),
+    ]
     return outward, inward
 
 
@@ -87,6 +103,8 @@ def generate() -> None:
     for base, values in sorted(outward.items()):
         write_json(DATA_ROOT / f"c/tags/item/{base}.json", {
             "replace": False, "values": [f"{MODID}:{item}" for item in sorted(values)]})
+    write_json(DATA_ROOT / "minecraft/tags/item/fishes.json", {
+        "replace": False, "values": [f"{MODID}:{item}" for item in RAW_FILEFISH]})
     for base, values in sorted(inward.items()):
         write_json(DATA_ROOT / f"{MODID}/tags/item/{base}.json", {"replace": False, "values": values})
 

@@ -21,6 +21,7 @@ from ingredient_tags import ingredient
 from PIL import Image, ImageDraw
 
 from pixkit import canvas, io, model as pm
+from pixkit.approved_items import APPROVED, verify_approved
 from pixkit.canvas import iso_cube as cube, outline_inner as outline
 from pixkit.color import shade_floor as shade
 from pixkit.paths import MODID, RES, ROOTS
@@ -134,16 +135,21 @@ def item_model(root, name):
 
 
 def main():
+    names = tuple(POTATO) + ("soybean",) + tuple(TOFU)
     for root in ROOTS:
         tex = root / "textures/item"
         tex.mkdir(parents=True, exist_ok=True)
+        verify_approved(tex, names)
         for i, (name, cols) in enumerate(POTATO.items()):
-            potato_texture(*cols, seed=3).save(tex / f"{name}.png")
+            if name not in APPROVED:
+                io.save_png(potato_texture(*cols, seed=3), tex / f"{name}.png")
             item_model(root, name)
-        soybean_texture().save(tex / "soybean.png")
+        if "soybean" not in APPROVED:
+            io.save_png(soybean_texture(), tex / "soybean.png")
         item_model(root, "soybean")
         for name in TOFU:
-            tofu_texture(name).save(tex / f"{name}.png")
+            if name not in APPROVED:
+                io.save_png(tofu_texture(name), tex / f"{name}.png")
             item_model(root, name)
     print("ok")
 

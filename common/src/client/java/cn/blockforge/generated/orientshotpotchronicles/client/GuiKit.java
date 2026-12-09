@@ -47,16 +47,37 @@ public final class GuiKit {
 
     /** 居中画一行字；宽度超过 max 就等比缩小，不截断成看不懂的残字。 */
     public static void fittedText(GuiGraphics g, Font font, Component text, int centerX, int y, int max, int color) {
+        fittedText(g, font, text, centerX, y, max, color, 0.6F);
+    }
+
+    // mryt233 改：宽度固定的控件可关闭缩放下限，完整文字仍由原版悬停提示朗读和显示。
+    public static void fittedText(GuiGraphics g, Font font, Component text, int centerX, int y, int max, int color,
+                                  float minScale) {
         int w = font.width(text);
         if (w <= max) {
             g.drawCenteredString(font, text, centerX, y, color);
             return;
         }
-        float scale = Math.max(0.6F, max / (float) w);
+        float scale = Math.max(minScale, max / (float) w);
         g.pose().pushPose();
         g.pose().translate(centerX, y + 4, 0);
         g.pose().scale(scale, scale, 1F);
         g.drawCenteredString(font, text, 0, -4, color);
+        g.pose().popPose();
+    }
+
+    /** mryt233 改：总览文字按左边界收字；短字保留原位置、字号和阴影。 */
+    public static void fittedTextLeft(GuiGraphics g, Font font, Component text, int x, int y, int max, int color) {
+        int width = font.width(text);
+        if (width <= max) {
+            g.drawString(font, text, x, y, color, true);
+            return;
+        }
+        float scale = max / (float) width;
+        g.pose().pushPose();
+        g.pose().translate(x, y + 4, 0);
+        g.pose().scale(scale, scale, 1F);
+        g.drawString(font, text, 0, -4, color, true);
         g.pose().popPose();
     }
 

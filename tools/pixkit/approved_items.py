@@ -24,6 +24,11 @@ APPROVED = {
     "cooked_dried_tofu": "e55c2766937096d644e93a65c5031f25ebeeb6f2a89f37c0953e51214b872ef5",
     "tofu_skin": "9422b32a13bb3b0d5a48a76036a170feccb475c17d93f6b208637247a2a066ab",
     "cooked_tofu_skin": "73b771991fa268d0d5781a7ec0e343acfc1671c0f136ba1c77259e0da2cac612",
+    "chili_pepper": "dde6d3ce82778ee046caea2fa11c5238f96dccef071559274ff09b689779249f",
+    "orange": "7cfead4492324d92e2bdb51cdadbbe769328aab08eaa4a8964181a72dd156fda",
+    "soybean": "ddb984ca1bc9fc669e7f00e206c6289a75c764993ca282c64259708ed35dcc53",
+    "lotus_root_slice": "fde4e667039d294e2a9f2ffe053e0af0c3e9170c4694334e339acde2031bd1de",
+    "cooked_lotus_root_slice": "cd1e7d1fff144499d1ebe5d14c49217f05d431b9f8944bda51fab044dd0e549c",
 }
 
 

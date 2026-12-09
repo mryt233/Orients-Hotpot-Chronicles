@@ -47,16 +47,27 @@ public class SauceStationTopBlock extends TopProxyBlock<SauceStationTopBlock.Bel
      * 下面蘸料台的朝向，记在自己的方块状态里（mryt233 2026-11-01）。以前形状现读下面方块、还开了 dynamicShape，
      * 光照线程调 getShape 读世界会和主线程互等，整服卡死（同 {@link StoveTopBlock.Below}）。
      */
+    // mryt233 改：旧柜式状态值和值序不变；只追加开放式上半截的四个朝向。
     public enum Below implements StringRepresentable {
         NONE("none", null), NORTH("north", Direction.NORTH), EAST("east", Direction.EAST),
-        SOUTH("south", Direction.SOUTH), WEST("west", Direction.WEST);
+        SOUTH("south", Direction.SOUTH), WEST("west", Direction.WEST),
+        OPEN_NORTH("open_north", Direction.NORTH, SauceStationGeometry.Style.OPEN),
+        OPEN_EAST("open_east", Direction.EAST, SauceStationGeometry.Style.OPEN),
+        OPEN_SOUTH("open_south", Direction.SOUTH, SauceStationGeometry.Style.OPEN),
+        OPEN_WEST("open_west", Direction.WEST, SauceStationGeometry.Style.OPEN);
 
         private final String name;
         private final Direction facing;
+        private final SauceStationGeometry.Style style;
 
         Below(String name, Direction facing) {
+            this(name, facing, SauceStationGeometry.Style.CABINET);
+        }
+
+        Below(String name, Direction facing, SauceStationGeometry.Style style) {
             this.name = name;
             this.facing = facing;
+            this.style = style;
         }
 
         @Override
@@ -65,14 +76,15 @@ public class SauceStationTopBlock extends TopProxyBlock<SauceStationTopBlock.Bel
         }
 
         static Below of(BlockState station) {
-            if (!(station.getBlock() instanceof SauceStationBlock)) {
+            if (!(station.getBlock() instanceof SauceStationBlock block)) {
                 return NONE;
             }
+            boolean open = block.style() == SauceStationGeometry.Style.OPEN;
             return switch (station.getValue(SauceStationBlock.FACING)) {
-                case EAST -> EAST;
-                case SOUTH -> SOUTH;
-                case WEST -> WEST;
-                default -> NORTH;
+                case EAST -> open ? OPEN_EAST : EAST;
+                case SOUTH -> open ? OPEN_SOUTH : SOUTH;
+                case WEST -> open ? OPEN_WEST : WEST;
+                default -> open ? OPEN_NORTH : NORTH;
             };
         }
     }
@@ -91,8 +103,8 @@ public class SauceStationTopBlock extends TopProxyBlock<SauceStationTopBlock.Bel
 
     static {
         for (Below b : Below.values()) {
-            OUTLINES[b.ordinal()] = b.facing == null ? Shapes.empty() : SauceStationBlock.outline(b.facing).move(0, -1, 0);
-            COLLISIONS[b.ordinal()] = b.facing == null ? Shapes.empty() : SauceStationBlock.collision(b.facing).move(0, -1, 0);
+            OUTLINES[b.ordinal()] = b.facing == null ? Shapes.empty() : b.style.layout().outline(b.facing, true);
+            COLLISIONS[b.ordinal()] = b.facing == null ? Shapes.empty() : b.style.layout().collision(b.facing, true);
         }
     }
 

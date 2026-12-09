@@ -85,6 +85,7 @@
       "ao_strength": 0.08,
       "wrap_uv": false,
       "emissive": 255,
+      "height_reference": "stove_front",
       "emissive_mask": {
         "uv_rect": [0.25, 0.625, 0.75, 0.9375],
         "min_r": 160,
@@ -105,6 +106,7 @@
       "ao_strength": 0.38,
       "wrap_uv": false,
       "emissive": 255,
+      "height_reference": "stove_socket",
       "emissive_mask": {
         "uv_rect": [0.25, 0.25, 0.75, 0.75],
         "min_r": 120,
@@ -212,15 +214,22 @@
       "emissive": 255
     },
     "broth_rich_oil": {
-      "label": "红油 / 番茄 / 高汤 / 豆浆 / 液体蘸料油面",
-      "f0": 14,
-      "smoothness": [208, 240],
-      "porosity": 155,
-      "height": [216, 255],
-      "normal_strength": 1.35,
-      "ao_strength": 0.12,
+      "label": "油汤／液体蘸料，弱法线并保留低起伏",
+      "f0": 10,
+      "smoothness": [
+        170,
+        211
+      ],
+      "porosity": 123,
+      "height": [
+        236,
+        255
+      ],
+      "normal_strength": 0.25,
+      "ao_strength": 0.05,
       "wrap_uv": true,
-      "emissive": 255
+      "emissive": 255,
+      "height_contrast": 0.8
     },
     "bucket_soup": {
       "label": "盛汤 / 盛豆浆铁桶（铁壁金属 + 顶口汤液混合分色）",
@@ -240,6 +249,211 @@
         "fallback_smoothness": [212, 236],
         "fallback_porosity": 145
       }
+    },
+    "milk_glass": {
+      "label": "牛奶杯：精确标注液面",
+      "f0": 12,
+      "smoothness": [
+        224,
+        248
+      ],
+      "porosity": 0,
+      "height": [
+        210,
+        255
+      ],
+      "normal_strength": 1.1,
+      "ao_strength": 0.14,
+      "wrap_uv": false,
+      "emissive": 255,
+      "split_rule": {
+        "kind": "glass_or_liquid",
+        "max_chroma": 34,
+        "min_luma": 0.42,
+        "liquid_f0": 11,
+        "liquid_smoothness": [
+          196,
+          224
+        ],
+        "liquid_porosity": 122,
+        "liquid_rect_px": [
+          16,
+          0,
+          22,
+          6
+        ],
+        "rect_f0": 8,
+        "rect_smoothness": [
+          137,
+          177
+        ],
+        "rect_porosity": 116
+      }
+    },
+    "protein_glass": {
+      "label": "植物蛋白饮品杯：精确标注液面",
+      "f0": 12,
+      "smoothness": [
+        224,
+        248
+      ],
+      "porosity": 0,
+      "height": [
+        210,
+        255
+      ],
+      "normal_strength": 1.1,
+      "ao_strength": 0.14,
+      "wrap_uv": false,
+      "emissive": 255,
+      "split_rule": {
+        "kind": "glass_or_liquid",
+        "max_chroma": 34,
+        "min_luma": 0.42,
+        "liquid_f0": 11,
+        "liquid_smoothness": [
+          196,
+          224
+        ],
+        "liquid_porosity": 122,
+        "liquid_rect_px": [
+          16,
+          0,
+          22,
+          6
+        ],
+        "rect_f0": 9,
+        "rect_smoothness": [
+          130,
+          170
+        ],
+        "rect_porosity": 105
+      }
+    },
+    "sauce_paste": {
+      "label": "浓稠糊酱，低反光且不作为油膜",
+      "f0": 8,
+      "smoothness": [
+        74,
+        112
+      ],
+      "porosity": 28,
+      "height": [
+        221,
+        255
+      ],
+      "normal_strength": 0.34,
+      "ao_strength": 0.08,
+      "wrap_uv": true,
+      "emissive": 255,
+      "height_contrast": 0.87
+    },
+    "soymilk_liquid": {
+      "label": "流动豆浆，低起伏漫反射与轻微散射",
+      "f0": 9,
+      "smoothness": [
+        136,
+        164
+      ],
+      "porosity": 115,
+      "height": [
+        232,
+        255
+      ],
+      "normal_strength": 0.24,
+      "ao_strength": 0.05,
+      "wrap_uv": true,
+      "emissive": 255,
+      "height_contrast": 0.8
+    },
+    "orange_grain_side": {
+      "label": "橙木侧纹，不抛光",
+      "f0": 8,
+      "smoothness": [
+        34,
+        71
+      ],
+      "porosity": 34,
+      "height": [
+        174,
+        253
+      ],
+      "normal_strength": 0.78,
+      "ao_strength": 0.22,
+      "wrap_uv": true,
+      "emissive": 255,
+      "height_contrast": 1.45
+    },
+    "orange_grain_end": {
+      "label": "橙木端纹，较弱高度和反光",
+      "f0": 8,
+      "smoothness": [
+        29,
+        65
+      ],
+      "porosity": 37,
+      "height": [
+        185,
+        253
+      ],
+      "normal_strength": 0.61,
+      "ao_strength": 0.19,
+      "wrap_uv": true,
+      "emissive": 255,
+      "height_contrast": 1.45
+    },
+    "sauce_dry_pieces": {
+      "label": "干蘸料的温和颗粒",
+      "f0": 6,
+      "smoothness": [
+        29,
+        75
+      ],
+      "porosity": 25,
+      "height": [
+        211,
+        252
+      ],
+      "normal_strength": 0.52,
+      "ao_strength": 0.12,
+      "wrap_uv": false,
+      "emissive": 255,
+      "height_contrast": 1.45
+    },
+    "sauce_fresh_pieces": {
+      "label": "青葱／香菜碎叶，保留透明边，低反光",
+      "f0": 7,
+      "smoothness": [
+        37,
+        74
+      ],
+      "porosity": 92,
+      "height": [
+        224,
+        254
+      ],
+      "normal_strength": 0.29,
+      "ao_strength": 0.07,
+      "wrap_uv": false,
+      "emissive": 255,
+      "height_contrast": 1.45
+    },
+    "flat_item_matte": {
+      "label": "普通平面物品哑光定稿，平法线与静默透明边",
+      "f0": 5,
+      "smoothness": [
+        22,
+        48
+      ],
+      "porosity": 18,
+      "height": [
+        255,
+        255
+      ],
+      "normal_strength": 0,
+      "ao_strength": 0,
+      "wrap_uv": false,
+      "emissive": 255
     }
   },
   "textures": {
@@ -281,10 +495,10 @@
 
     "block/cup": "glass_vessel",
     "block/cup_water": "glass_vessel",
-    "block/cup_milk": "glass_vessel",
+    "block/cup_milk": "milk_glass",
     "block/cup_orange_drink": "glass_vessel",
     "block/cup_orient_cola": "glass_vessel",
-    "block/cup_plant_protein_drink": "glass_vessel",
+    "block/cup_plant_protein_drink": "protein_glass",
     "block/orange_drink": "glass_vessel",
     "block/orange_drink_empty": "glass_vessel",
     "block/orient_cola": "glass_vessel",
@@ -305,7 +519,7 @@
     "block/hot_pot_top_tomato_boiling": "broth_rich_oil",
     "block/hot_pot_top_rich_stock": "broth_rich_oil",
     "block/hot_pot_top_rich_stock_boiling": "broth_rich_oil",
-    "block/soymilk_still": "broth_rich_oil",
+    "block/soymilk_still": "soymilk_liquid",
     "block/orange_drink_cauldron_still": "broth_clear",
     "block/orient_cola_cauldron_still": "broth_clear",
     "block/plant_protein_drink_cauldron_still": "broth_clear",
@@ -313,17 +527,126 @@
     "item/tomato_soup_bucket": "bucket_soup",
     "item/three_fresh_soup_bucket": "bucket_soup",
 
+    "block/sauce_porcelain_outer": "glazed_ceramic",
+    "block/sauce_porcelain_inner": "glazed_ceramic",
+    "block/sauce_porcelain_spoon": "glazed_ceramic",
+    "block/sauce_copper_handle": "copper_metal",
     "block/sauce_chili_oil": "broth_rich_oil",
     "block/sauce_sesame_oil": "broth_rich_oil",
     "block/sauce_vinegar": "broth_clear",
     "block/sauce_honey": "broth_rich_oil",
     "block/sauce_sweet_sour_sauce": "broth_rich_oil",
     "block/sauce_oyster_sauce": "broth_rich_oil",
-    "block/sauce_sesame_paste": "broth_rich_oil",
-    "block/sauce_garlic_paste": "broth_rich_oil"
+    "block/sauce_sesame_paste": "sauce_paste",
+    "block/sauce_garlic_paste": "sauce_paste",
+    "block/orange_log": "orange_grain_side",
+    "block/orange_log_top": "orange_grain_end",
+    "block/stripped_orange_log": "orange_grain_side",
+    "block/stripped_orange_log_top": "orange_grain_end",
+    "block/sauce_msg": "sauce_dry_pieces",
+    "block/sauce_sugar": "sauce_dry_pieces",
+    "block/sauce_crushed_peanuts": "sauce_dry_pieces",
+    "block/sauce_millet_chili": "sauce_dry_pieces",
+    "block/sauce_minced_zhe_er_gen": "sauce_dry_pieces",
+    "block/chopped_scallion": "sauce_fresh_pieces",
+    "block/minced_cilantro": "sauce_fresh_pieces",
+    "item/beef_loin": "flat_item_matte",
+    "item/beef_loin_slice": "flat_item_matte",
+    "item/beef_meatball": "flat_item_matte",
+    "item/blue_print_cloth_apron": "flat_item_matte",
+    "item/boiled_crispy_pork": "flat_item_matte",
+    "item/boneless_chicken_feet": "flat_item_matte",
+    "item/brown_trim_cloth_apron": "flat_item_matte",
+    "item/chicken_feet": "flat_item_matte",
+    "item/chili_pepper": "flat_item_matte",
+    "item/cilantro": "flat_item_matte",
+    "item/cilantro_beef_meatball": "flat_item_matte",
+    "item/cilantro_fish_ball": "flat_item_matte",
+    "item/cilantro_mutton_meatball": "flat_item_matte",
+    "item/cilantro_pork_meatball": "flat_item_matte",
+    "item/cloth_apron": "flat_item_matte",
+    "item/cold_tofu": "flat_item_matte",
+    "item/cold_tofu_cube": "flat_item_matte",
+    "item/cooked_beef_loin": "flat_item_matte",
+    "item/cooked_beef_loin_slice": "flat_item_matte",
+    "item/cooked_beef_meatball": "flat_item_matte",
+    "item/cooked_boneless_chicken_feet": "flat_item_matte",
+    "item/cooked_chicken_feet": "flat_item_matte",
+    "item/cooked_cilantro_beef_meatball": "flat_item_matte",
+    "item/cooked_cilantro_fish_ball": "flat_item_matte",
+    "item/cooked_cilantro_mutton_meatball": "flat_item_matte",
+    "item/cooked_cilantro_pork_meatball": "flat_item_matte",
+    "item/cooked_dried_tofu": "flat_item_matte",
+    "item/cooked_enoki_mushroom": "flat_item_matte",
+    "item/cooked_fatty_beef_roll": "flat_item_matte",
+    "item/cooked_fish_ball": "flat_item_matte",
+    "item/cooked_filefish": "flat_item_matte",
+    "item/cooked_greens": "flat_item_matte",
+    "item/cooked_ham_sausage_slice": "flat_item_matte",
+    "item/cooked_kelp": "flat_item_matte",
+    "item/cooked_lotus_root_slice": "flat_item_matte",
+    "item/cooked_mutton_meatball": "flat_item_matte",
+    "item/cooked_mutton_roll": "flat_item_matte",
+    "item/cooked_peeled_filefish": "flat_item_matte",
+    "item/cooked_peeled_shrimp": "flat_item_matte",
+    "item/cooked_pork_meatball": "flat_item_matte",
+    "item/cooked_potato_slice": "flat_item_matte",
+    "item/cooked_shrimp": "flat_item_matte",
+    "item/cooked_shrimp_paste": "flat_item_matte",
+    "item/cooked_squid_roll": "flat_item_matte",
+    "item/cooked_sweet_potato_skin": "flat_item_matte",
+    "item/cooked_tofu_skin": "flat_item_matte",
+    "item/cooked_tripe": "flat_item_matte",
+    "item/cooked_wide_noodles": "flat_item_matte",
+    "item/cooked_zhe_er_gen_slice": "flat_item_matte",
+    "item/crispy_pork": "flat_item_matte",
+    "item/crushed_peanuts": "flat_item_matte",
+    "item/dried_tofu": "flat_item_matte",
+    "item/egg_fried_rice": "flat_item_matte",
+    "item/enoki_mushroom": "flat_item_matte",
+    "item/fatty_beef_roll": "flat_item_matte",
+    "item/filefish": "flat_item_matte",
+    "item/fish_ball": "flat_item_matte",
+    "item/garlic": "flat_item_matte",
+    "item/garlic_paste": "flat_item_matte",
+    "item/greens": "flat_item_matte",
+    "item/ham_sausage": "flat_item_matte",
+    "item/ham_sausage_slice": "flat_item_matte",
+    "item/hot_tofu": "flat_item_matte",
+    "item/hot_tofu_cube": "flat_item_matte",
+    "item/hotpot_guide": "flat_item_matte",
+    "item/lotus_root": "flat_item_matte",
+    "item/lotus_root_slice": "flat_item_matte",
+    "item/millet_chili": "flat_item_matte",
+    "item/minced_pork": "flat_item_matte",
+    "item/minced_zhe_er_gen": "flat_item_matte",
+    "item/mutton_meatball": "flat_item_matte",
+    "item/mutton_roll": "flat_item_matte",
+    "item/orange": "flat_item_matte",
+    "item/peanut": "flat_item_matte",
+    "item/peeled_filefish": "flat_item_matte",
+    "item/peeled_shrimp": "flat_item_matte",
+    "item/pork_meatball": "flat_item_matte",
+    "item/potato_slice": "flat_item_matte",
+    "item/raw_crispy_pork": "flat_item_matte",
+    "item/raw_ham_sausage": "flat_item_matte",
+    "item/raw_squid": "flat_item_matte",
+    "item/scallion": "flat_item_matte",
+    "item/shrimp": "flat_item_matte",
+    "item/shrimp_paste": "flat_item_matte",
+    "item/soybean": "flat_item_matte",
+    "item/squid_roll": "flat_item_matte",
+    "item/sweet_potato_skin": "flat_item_matte",
+    "item/three_fresh_hotpot_base": "flat_item_matte",
+    "item/tofu_skin": "flat_item_matte",
+    "item/tomato": "flat_item_matte",
+    "item/tomato_hotpot_base": "flat_item_matte",
+    "item/tripe": "flat_item_matte",
+    "item/wide_noodles": "flat_item_matte",
+    "item/zhe_er_gen": "flat_item_matte",
+    "item/zhe_er_gen_slice": "flat_item_matte"
   },
   "excluded_categories": [
-    "普通扁平食材与底料物品贴图（控制包体与显存，Phase 6 暂不生成）",
     "田间作物阶段、野生植株、橙树枝叶、捣肉贴花、围裙装备、GUI 界面贴图"
   ]
 }

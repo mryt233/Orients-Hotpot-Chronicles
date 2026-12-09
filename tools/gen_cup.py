@@ -24,6 +24,7 @@ from pixkit.materials import materials, tuples
 
 from pixkit import anim, io, model as pm
 from pixkit.color import lerp, rgba
+from pixkit.model_faces import trim
 from pixkit.paths import MOD, MODID, RES, ROOTS as ASSET_ROOTS
 
 G_TOP = (210, 224, 230, 255)
@@ -180,6 +181,10 @@ def model(tex, kind=None):
         {"from": [x0 + WALL_T, 0, z0 + WALL_T], "to": [x1 - WALL_T, BOTTOM_H, z1 - WALL_T],
          "faces": {"up": {"uv": [8, 4, 11, 7], "texture": t}, "down": {"uv": bottom, "texture": t}}},
     ]
+    # mryt233 改：只把共面的杯底发一次。先保留四面主壁和连续底板，
+    # 再裁四角露出的部分；每片沿原 UV 投影，不把可透视的杯壁当实心裁掉。
+    els = trim(els, selected=lambda i, side, face: side == "down", duplicates=True,
+               priority=[0, 1, 2, 3, 8, 4, 5, 6, 7])
     if kind:
         els.append({
             "from": [x0 + WALL_T, BOTTOM_H, z0 + WALL_T],
@@ -211,6 +216,12 @@ def assets(root):
 
 
 def main():
+    if "--models-only" in sys.argv[1:]:
+        for root in ASSET_ROOTS:
+            write(root / "models/block/cup.json", model("cup"))
+            for kind in KINDS:
+                write(root / f"models/block/cup_{kind}.json", model(f"cup_{kind}", kind))
+        return
     if "preview" in sys.argv:
         root = MOD / "build/preview_assets" / MODID
         assets(root)

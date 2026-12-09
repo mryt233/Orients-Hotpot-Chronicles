@@ -73,6 +73,8 @@ The **9 stone and metal styles** introduced in 0.1.4-alpha (smooth stone, polish
 
 ## Three prep racks {#prep_racks}{{since:0.3.1-alpha}}
 
+**Development Preview**: placing or taking an item updates the selection outline, and displayed items on racks never block player movement; desktop racks still keep their outline and frame flush with the table.
+
 {{icons:multi_tier_prep_rack,desktop_prep_rack,hanging_prep_rack}}
 
 All three prep racks support **GUI-less slot-targeted direct placement and retrieval**, and starting in **0.3.2-alpha** they are no longer restricted to ingredients and plates — **any non-empty item** can be placed on display with per-category stacking styles:
@@ -118,6 +120,8 @@ Each bench is 1 block tall, so stacked benches double as climbable stairs.
 2. Stacks of **2 or more layers** turn into a **climbable ladder** from any side by walking forward or jumping (single benches never climb accidentally).
 3. **Top bench remains sittable** with an empty hand; covered middle benches cannot be sat on.
 4. Stacking onto an occupied bench gently dismounts the seated player first.
+
+**Development Preview**: stacking upwards follows vanilla placement permissions at the top target slot. Adventure mode requires an item permitted on the top supporting block, and protected-area denials never consume a bench.
 5. Mining removes one bench at a time and drops anyone sitting on it safely.
 
 {{icons:oak_bench,bamboo_bench}}
@@ -146,3 +150,9 @@ Recommended pairings: **benches + tall tables + tall stoves**, and **stools + lo
 - Shelves follow Data Pack Rules by default, or a Server Override target of 1–64 per slot (default 12), never exceeding the item's stack limit. Hooks keep their hanging rules; lowering capacity never deletes existing items.
 - Auto-overflow on full slots is enabled by default; turning it off places strictly into the targeted slot and keeps the item in hand if it cannot fit.
 - Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.
+
+:::dev
+**Choosing a prep rack capacity policy**: most foods and blocks already have datapack-defined limits, so in "Data Pack Rules" mode, "Default Slot Capacity" only fills in for items without a limit. To apply one limit across all regular shelves, switch to "Server Override". The inactive setting is grayed out while keeping its saved value. After editing datapacks, run `/reload` or `/orientshotpot reload` to refresh; hanging hooks still follow hanging rules.
+
+**Reloading only mod config on a server**: use `/orientshotpot reload config` to sync config and loaded rhythm tracks without reloading all server datapacks. When changing recipes, tags, prep rack rules, or datapack rhythm tracks, use the full `/orientshotpot reload`.
+:::

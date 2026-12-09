@@ -3,11 +3,8 @@
   "placement": [
     {
       "type": "orients_hotpot_chronicles:wild_crop_config",
-      "crop": "tomato"
-    },
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 22
+      "crop": "tomato",
+      "base_chance": 56
     },
     {
       "type": "minecraft:in_square"

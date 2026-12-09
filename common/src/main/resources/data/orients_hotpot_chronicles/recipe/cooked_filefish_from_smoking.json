@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:filefish"
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:cooked_filefish"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

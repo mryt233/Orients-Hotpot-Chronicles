@@ -10,7 +10,6 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.Chopsticks;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotContent;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PlateItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
@@ -94,7 +93,7 @@ public final class HeldFoodItemRenderer {
             items.renderStatic(base, ItemDisplayContext.NONE, light, overlay, matrices, consumers, null, 0);
             matrices.popPose();
             matrices.translate(HAND_TIP_X - 0.5F, HAND_TIP_Y - 0.5F, 0.03F);
-            items.renderStatic(food, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(items, food, ItemDisplayContext.NONE, light, matrices, consumers, null, 0);
             matrices.popPose();
             return;
         }
@@ -105,8 +104,8 @@ public final class HeldFoodItemRenderer {
             matrices.pushPose();
             matrices.translate(TIP_X, TIP_Y, 0.5F + 0.04F);
             matrices.scale(HELD_SCALE, HELD_SCALE, HELD_SCALE);
-            Minecraft.getInstance().getItemRenderer().renderStatic(food, ItemDisplayContext.NONE,
-                light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(Minecraft.getInstance().getItemRenderer(), food, ItemDisplayContext.NONE,
+                light, matrices, consumers, null, 0);
             matrices.popPose();
         });
     }

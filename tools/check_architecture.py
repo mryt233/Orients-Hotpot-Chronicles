@@ -23,6 +23,8 @@ import re
 import sys
 from pathlib import Path
 
+from pixkit.source_guards import check_public_credits, check_regressions
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # mryt233 改（2026-11-11）：移除重复键，规则不变。
@@ -128,14 +130,18 @@ def check_client_isolation() -> list[str]:
 def main() -> int:
     strict = "--strict" in sys.argv
     projects = includes()
-    problems = check_edges(projects) + check_framework_sources() + check_client_isolation()
+    # mryt233 改：在依赖图之外，检查动态轮廓的光照边界、关键用例与公开文本。
+    credits_scanned, credit_errors = check_public_credits(ROOT)
+    problems = (check_edges(projects) + check_framework_sources() + check_client_isolation()
+                + check_regressions(ROOT) + credit_errors)
     print(f"工程 {len(projects)} 个：{', '.join(projects)}")
+    print(f"公开文本扫描 {credits_scanned} 份；署名问题 {len(credit_errors)} 项。")
     if problems:
         for line in problems[:20]:
             print("  ! " + line)
         print(f"架构检查失败：{len(problems)} 项")
         return 1 if strict else 0
-    print("依赖方向与环检查通过；framework 源码无内容/加载器 import。")
+    print("依赖方向、动态轮廓光照隔离、关键回归声明和公开署名检查均通过。")
     return 0
 
 

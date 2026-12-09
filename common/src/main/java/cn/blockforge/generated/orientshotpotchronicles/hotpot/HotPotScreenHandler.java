@@ -65,6 +65,7 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
         this.world = playerInventory.player.level();
         // 客户端在服务端属性包到达前也应显示“无汤”，而不是误显示为第一种汤底。
         clientData[0] = -1;
+        clientData[HotPotBlockEntity.PROP_FUEL] = -1;
         for (int i = HotPotBlockEntity.PROP_EXTRA_BASES; i < HotPotBlockEntity.PROP_COUNT; i++) {
             clientData[i] = -1;
         }
@@ -138,15 +139,23 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
     }
 
     public int fuelId() {
-        return properties[1].get();
+        return properties[HotPotBlockEntity.PROP_FUEL].get();
     }
 
-    public int burnTicks() {
-        return properties[2].get();
+    private int fireState() {
+        return properties[HotPotBlockEntity.PROP_FIRE_STATE].get();
     }
 
-    public int burnTotal() {
-        return properties[3].get();
+    public boolean hasHearthFlame() {
+        return MenuFire.lit(fireState());
+    }
+
+    public float burnRatio() {
+        return switch (fireState()) {
+            case MenuFire.IDLE, MenuFire.OPEN_FIRE -> 1F;
+            case MenuFire.FUEL -> MenuFire.decodeProgress(properties[HotPotBlockEntity.PROP_BURN_PROGRESS].get());
+            default -> 0F;
+        };
     }
 
     public int doneness(int slot) {
@@ -192,18 +201,18 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
             return -1F;
         }
         SoupDef soup = Soups.byIndex(soupOfSlot(slot));
+        if (soup == null) return Float.POSITIVE_INFINITY;
         float power;
-        if (fuelId() == HotPotBlockEntity.FUEL_OPEN_FIRE) {
+        if (fireState() == MenuFire.OPEN_FIRE) {
             power = HotPotBlockEntity.OPEN_FIRE_POWER;   // 篝火上的锅（代码检查 B6）
         } else {
             HotPotFuel fuel = HotPotFuel.byId(fuelId());
-            if (fuel == null || burnTicks() <= 0) {
+            if (fuel == null || fireState() != MenuFire.FUEL) {
                 return Float.POSITIVE_INFINITY;
             }
             power = fuel.power();
         }
-        float mul = soup == null ? 1F : soup.speedMul();
-        int perTick = HotPotCooking.progressPerTick(HotPotCooking.cookTicks(world, stack), power, mul);
+        int perTick = HotPotCooking.progressPerTick(HotPotCooking.cookTicks(world, stack), power, soup.speedMul());
         return (HotPotCooking.FULL_DONE - d) / (float) perTick / 20F;
     }
 

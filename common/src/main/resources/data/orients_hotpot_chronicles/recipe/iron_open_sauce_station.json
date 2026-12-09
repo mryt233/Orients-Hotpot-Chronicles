@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "orients_hotpot_chronicles:open_sauce_station",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP",
+    "F F"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bowl"
+    },
+    "P": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:iron_open_sauce_station",
+    "count": 1
+  }
+}

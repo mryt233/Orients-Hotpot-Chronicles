@@ -44,9 +44,25 @@ def generate():
                       "stage2": {"id": own("pounded_meat"), "components": {"minecraft:custom_model_data": model + 1}}}
         key = raw.removeprefix(MODID + ":")
         source = ingredient(key) if raw != key and key in GROUPS else {"item": raw}
+        if name == "peeled_shrimp":
+            source = {"tag": own("ingredients/peeled_shrimp")}
         write(DATA / f"recipe/pounding/{name}.json", {
             "type": own("pounding"), "ingredient": source,
             "result": {"id": own(result), "count": count}, **stages})
+    # mryt233 改：保留鳕鱼、鲑鱼各自的精确原配方；外部兼容采用加载器实际支持的差集。
+    # 两个加载器只读各自的条件键，双向屏蔽不认识的序列化器。
+    neo = {"type": "neoforge:mod_loaded", "modid": "neoforge"}
+    for target, fabric_mod, gate in (("fabric", "fabric-api", {"type": "neoforge:not", "value": neo}),
+                                     ("neoforge", "neoforge", neo)):
+        write(DATA / f"recipe/pounding/zz_public_raw_fish_{target}.json", {
+            "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [fabric_mod]}],
+            "neoforge:conditions": [gate], "type": own("pounding"),
+            "ingredient": {("fabric:type" if target == "fabric" else "type"): f"{target}:difference",
+                           "base": {"tag": own("ingredients/pounding_raw_fish")},
+                           "subtracted": {"tag": own("ingredients/not_pounding_raw_fish")}},
+            "result": {"id": own("fish_ball"), "count": 3},
+            **{f"stage{i - 6}": {"id": own("pounded_meat"), "components": {"minecraft:custom_model_data": i}} for i in (7, 8)},
+        })
     write(DATA / "recipe/zhe_er_gen_slice_from_stonecutting.json", {
         "type": "minecraft:stonecutting", "ingredient": ingredient("zhe_er_gen"),
         "result": {"id": own("zhe_er_gen_slice"), "count": 3}})

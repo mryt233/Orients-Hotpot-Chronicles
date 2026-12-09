@@ -116,7 +116,20 @@ const PLAYER_ITEMS = {
 // ===================================================================== stove
 
 const FUELS = { coal: 1600, charcoal: 1600, oak_log: 300, lava_bucket: 20000 };
-const ST = { W: 176, H: 166, HX: 44, HY: 23, HW: 52, HH: 46, FUEL_X: 112, FUEL_Y: 35, INV_X: 8, INV_Y: 84, HOTBAR_Y: 142 };
+const ST = { W: 176, H: 166, HX: 20, HY: 23, HW: 52, HH: 46, FUEL_X: 90, FUEL_Y: 35, BTN_Y: 28, BTN_W: 42, BTN_H: 36, INV_X: 8, INV_Y: 84, HOTBAR_Y: 142 };
+const FIRE_X = ST.W - ST.HX - ST.BTN_W;
+const MINI_FLAME = [
+  "    #    ",
+  "   ##    ",
+  "   ###   ",
+  "  #### # ",
+  " ##o#### ",
+  "##ooo####",
+  "##oooo###",
+  "##oooo###",
+  " #ooo### ",
+  "  #####  ",
+];
 // 14x14 flame like the vanilla furnace; '#' outline body, 'o' core
 const FLAME = [
   "      #       ",
@@ -141,10 +154,11 @@ const stove = {
   blocks: ["brick_stove"],
   open: "右键灶台：没装锅时点哪里都行；装了锅时点砖砌的灶身（或手里拿着跟锅无关的东西点锅）",
   size: [ST.W, ST.H],
-  textures: ["minecraft:block/bricks", `${NS}:block/stove_front`, `${NS}:block/stove_front_lit`],
+  textures: [`${NS}:block/stove_front`, `${NS}:block/stove_front_lit`],
   params: [
     { key: "fuel", label: "燃料槽", options: [["minecraft:coal", "煤炭"], ["minecraft:oak_log", "原木"], ["minecraft:lava_bucket", "岩浆桶"], ["", "空"]], default: "minecraft:coal" },
-    { key: "burning", label: "灶火", options: [["on", "正在烧"], ["off", "没点火"]], default: "on" },
+    { key: "burning", label: "灶火", options: [["on", "正在烧"], ["off", "没点火"], ["warm", "空烧（不耗燃料）"]], default: "on" },
+    { key: "manual", label: "手动火闸", options: [["auto", "自动"], ["off", "手动熄灭"]], default: "auto" },
     { key: "ratio", label: "剩余燃烧", range: [0.05, 1, 0.05], default: 0.7 },
   ],
 
@@ -154,15 +168,19 @@ const stove = {
     return [fuel, ...playerInventory(ST.INV_X, ST.INV_Y, ST.HOTBAR_Y, PLAYER_ITEMS)];
   },
 
+  // mryt233 改：预览控件各自选择火态与余燃；不由归零的余燃条猜测火焰状态。
   derive(s) {
     const total = FUELS[(s.fuel || "minecraft:coal").split(":")[1]] || 1600;
-    const burnTicks = s.burning === "on" ? Math.round(total * s.ratio) : 0;
-    return { burnTicks, burnRatio: burnTicks > 0 ? s.ratio : 0, hasFuelInSlot: !!s.fuel };
+    const auto = s.manual !== "off";
+    const burnTicks = auto && s.burning === "on" ? Math.round(total * s.ratio) : 0;
+    return {
+      burnTicks, burnRatio: burnTicks > 0 ? Math.round(32767 * burnTicks / total) / 32767 : 0,
+      hearthLit: auto && (s.burning === "on" || (s.burning === "warm" && !!s.fuel)),
+    };
   },
 
-  background(g, s, w, h, time) {
+  background(g, s, w, h) {
     const d = this.derive(s);
-    const t = time / 1000;
     frame(g, w, h, 3, false);
     this.hearth(g, d);
     // fuel slot: brass ring around a recessed slot
@@ -188,8 +206,8 @@ const stove = {
   hearth(g, d) {
     const { HX, HY, HW, HH } = ST;
     const rows = 11, k = 3, w = 16 * k, h = rows * k;
-    const x = HX + (HW - w) / 2, y = HY + (HH - h) / 2;
-    const img = g.textures.get(d.burnTicks > 0 ? `${NS}:block/stove_front_lit` : `${NS}:block/stove_front`);
+    const x = HX + Math.floor((HW - w) / 2), y = HY + Math.floor((HH - h) / 2);
+    const img = g.textures.get(d.hearthLit ? `${NS}:block/stove_front_lit` : `${NS}:block/stove_front`);
     if (img) g.g.drawImage(img, 0, 16 - rows, 16, rows, (g.ox + x) * g.s, (g.oy + y) * g.s, w * g.s, h * g.s);
     g.fill(x - 1, y - 1, x + w + 1, y, RIM_LINE);
     g.fill(x - 1, y + h, x + w + 1, y + h + 1, RIM_LINE);
@@ -210,17 +228,86 @@ const stove = {
     });
   },
 
-  foreground(g, s, w) {
+  // mryt233 改：与 StoveScreen.java 黄铜双态炉火开关 1:1 同步。
+  click(s, x, y) {
+    if (!inRect([x, y], FIRE_X, ST.BTN_Y, ST.BTN_W, ST.BTN_H)) return false;
+    if (s.manual === "off") {
+      s.manual = "auto";
+      if (!s.fuel) s.burning = "off"; // 已熄掉的余燃不会凭空回来。
+    } else {
+      s.manual = "off";
+    }
+    return true;
+  },
+
+  foreground(g, s, w, slots, time, mouse) {
+    const d = this.derive(s);
+    const manualOff = s.manual === "off";
+    const burning = d.burnTicks > 0;
+    const bx = FIRE_X, by = ST.BTN_Y, bw = ST.BTN_W, bh = ST.BTN_H;
+    const hover = inRect(mouse, bx, by, bw, bh);
+    const action = manualOff ? "light" : "extinguish";
+
+    const border = manualOff ? (hover ? BRASS : 0xff5a493c) : (hover ? BRASS_HI : BRASS);
+    const borderDark = manualOff ? 0xff2e2620 : BRASS_DARK;
+    const bodyBg = manualOff
+      ? (hover ? 0xff473322 : 0xff2a231f)
+      : (burning ? (hover ? 0xff8c481b : 0xff6b3514) : (hover ? 0xff75421d : 0xff563015));
+    const topBevel = manualOff ? (hover ? 0xff785838 : 0xff443931) : (hover ? 0xffe5a44d : 0xffb87426);
+    const bottomBevel = manualOff ? 0xff191411 : 0xff3a1c0a;
+
+    g.fill(bx, by, bx + bw, by + bh, RIM_LINE);
+    g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, borderDark);
+    g.fill(bx + 1, by + 1, bx + bw - 1, by + 2, border);
+    g.fill(bx + 1, by + 1, bx + 2, by + bh - 1, border);
+    g.fill(bx + 2, by + 2, bx + bw - 2, by + bh - 2, bodyBg);
+    g.fill(bx + 2, by + 2, bx + bw - 2, by + 3, topBevel);
+    g.fill(bx + 2, by + bh - 3, bx + bw - 2, by + bh - 2, bottomBevel);
+
+    const wellX = bx + 5, wellY = by + 5, wellW = bw - 10, wellH = 14;
+    g.fill(wellX, wellY, wellX + wellW, wellY + wellH, SLOT_LIGHT);
+    g.fill(wellX, wellY, wellX + wellW - 1, wellY + wellH - 1, SLOT_SHADOW);
+    g.fill(wellX + 1, wellY + 1, wellX + wellW - 1, wellY + wellH - 1, manualOff ? 0xff1a1614 : 0xff24140a);
+
+    const outer = manualOff ? 0xff473e38 : (burning ? 0xffe2582b : 0xffb55d26);
+    const inner = manualOff ? 0xff63574f : (burning ? 0xfffbe08a : 0xffe8b05a);
+    const fx = bx + Math.floor((bw - 9) / 2), fy = wellY + 2;
+    MINI_FLAME.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+        const ch = row[rx];
+        if (ch === " ") continue;
+        g.fill(fx + rx, fy + ry, fx + rx + 1, fy + ry + 1, ch === "o" ? inner : outer);
+      }
+    });
+    if (manualOff) {
+      for (let k = 0; k < 9; k++) {
+        g.fill(fx + k, fy + 8 - k, fx + k + 1, fy + 9 - k, hover ? 0xffc47a42 : 0xff8c5343);
+      }
+    }
+
+    g.fill(bx + 4, by + 21, bx + bw - 4, by + 22, RIM_LINE);
+    g.fill(bx + 4, by + 22, bx + bw - 4, by + 23, topBevel);
+    const textColor = manualOff ? (hover ? 0xffffdf96 : 0xffcfc2b4) : (hover ? 0xfffff4d2 : TITLE);
+    fittedText(g, g.tr(key(`screen.stove.${action}`)), bx + Math.floor(bw / 2), by + 24, bw - 6, textColor, 0);
+
     g.text(g.tr(key("screen.stove")), 12, 7, TITLE, true);
     g.fill(12, 17, w - 12, 18, BRASS_DARK);
     g.text(g.tr(key("screen.inventory")), ST.INV_X, ST.INV_Y - 11, LABEL, true);
+    if (hover) g.tooltip(g.wrap(g.tr(key(`screen.stove.${action}.hint`)), 170), mouse[0], mouse[1], w, ST.H);
+    const fuel = slots[0];
+    if (inRect(mouse, fuel.x - 1, fuel.y - 1, 18, 18)) {
+      g.tooltip(this.fuelTooltip(g, fuel, s), -8, mouse[1], w, ST.H);
+    }
   },
 
-  tooltip(g, slot, s) {
-    if (slot.kind !== "fuel" || slot.item) return null;
-    const d = this.derive(s);
-    const lines = [{ text: g.tr(key("screen.stove.fuel")), color: F.GOLD }, ...g.wrap(g.tr(key("screen.stove.hint")), 140).map((l) => ({ text: l, color: F.GRAY }))];
-    if (d.burnTicks <= 0 && !d.hasFuelInSlot) lines.push({ text: g.tr(key("screen.stove.waiting")), color: F.DARK_GRAY });
+  // mryt233 改：燃料提示在左侧单独绘制，不让查看器再在指针右侧叠画一份。
+  tooltip(g, slot) { return slot.kind === "fuel" ? [] : null; },
+
+  fuelTooltip(g, slot, s) {
+    if (slot.item) return [g.itemName(slot.item), { text: slot.item, color: F.DARK_GRAY }];
+    const wrap = FIRE_X - 12;
+    const lines = [{ text: g.tr(key("screen.stove.fuel")), color: F.GOLD }, ...g.wrap(g.tr(key("screen.stove.hint")), wrap).map((l) => ({ text: l, color: F.GRAY }))];
+    if (s.manual !== "off" && this.derive(s).burnTicks <= 0) lines.push(...g.wrap(g.tr(key("screen.stove.waiting")), wrap).map((l) => ({ text: l, color: F.DARK_GRAY })));
     return lines;
   },
 };
@@ -823,20 +910,23 @@ function woodPanel(g, w, h, x = 0, y = 0) {
   g.translate(-x, -y);
 }
 // vanilla ButtonWidget look (12×12 "?")
-function vanillaButton(g, x, y, w, h, label) {
+function vanillaButton(g, x, y, w, h, label, fitLabel = false) {
   g.fill(x, y, x + w, y + h, 0xff000000);
   g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xff6f6f6f);
   g.fill(x + 1, y + 1, x + w - 1, y + 2, 0xffaaaaaa);
   g.fill(x + 1, y + 1, x + 2, y + h - 1, 0xffaaaaaa);
   g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0xff4a4a4a);
-  g.text(label, x + w / 2 - g.width(label) / 2, y + (h - 8) / 2, 0xffffffff, true);
+  if (fitLabel) fittedText(g, label, x + w / 2, y + Math.floor((h - 9) / 2) + 1, w - 4, 0xffffffff, 0);
+  else g.text(label, x + w / 2 - g.width(label) / 2, y + (h - 8) / 2, 0xffffffff, true);
 }
 
 const sauceStation = {
   id: "sauce_station",
   name: "蘸料台补货界面",
-  blocks: ["oak_sauce_station", "spruce_sauce_station", "birch_sauce_station", "jungle_sauce_station", "acacia_sauce_station", "dark_oak_sauce_station", "mangrove_sauce_station", "cherry_sauce_station", "bamboo_sauce_station", "crimson_sauce_station", "warped_sauce_station", "iron_sauce_station"],
-  open: "右键蘸料台先打开「蘸料台总览」，点「补充蘸料台」进到这里（11 种木头 + 铁台都一样）；拿碗右键台上的小碗才是打蘸料。9 格排成 3×3 = 台上 9 个小碗（第一行是最上层，从左到右），空碗放什么原料都行。右上角「?」打开原料表",
+  // mryt233 改：柜式与开放式都接同一总览和补货界面。
+  blocks: ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped", "iron"]
+    .flatMap(body => [`${body}_sauce_station`, `${body}_open_sauce_station`]),
+  open: "右键柜式蘸料台或开放式蘸料架先打开总览，点「补充蘸料台」进到这里。拿碗右键台上的小碗才是打蘸料。9 格排成 3×3（第一行是最上层，从左到右），空碗放什么原料就是什么。右上角「?」打开原料表。",
   // mryt233 改（r146f）：原料表与主面板等宽，组合宽 354。
   size: (s) => [s.guide === "open" ? SS.W + SG.GAP + SG.W : SS.W, SS.H],
   textures: [],
@@ -975,7 +1065,7 @@ const sauceOverview = {
   id: "sauce_overview",
   name: "蘸料台总览",
   blocks: sauceStation.blocks,
-  open: "空手右键蘸料台先打开这里：九张卡片和台上的九个碗一一对应，指着卡片看调料和效果；点「补充蘸料台」进补货界面",
+  open: "右键台面打开总览。九张卡片对应九个小碗；下方可选「补充蘸料台」或「底部储物」。",
   size: [SO.W, SO.H],
   textures: [],
   params: sauceStation.params.filter((p) => p.key !== "guide" && p.key !== "raw"),
@@ -988,9 +1078,9 @@ const sauceOverview = {
   background(g, s) {
     const d = sauceStation.derive({ ...s, raw: "yes" });
     woodPanel(g, SO.W, SO.H);
-    g.text("橡木蘸料台", 12, 7, TITLE, true);
+    fittedTextLeft(g, g.tr(`block.${NS}.oak_sauce_station`), 12, 7, SO.W - 24, TITLE);
     g.fill(12, 17, SO.W - 12, 18, BRASS_DARK);
-    g.text(g.tr(SAUCE_KEY("screen.sauce.overview_hint")), 12, 20, S_HINT, true);
+    fittedTextLeft(g, g.tr(SAUCE_KEY("screen.sauce.overview_hint")), 12, 20, SO.W - 24, S_HINT);
     d.kinds.forEach((k, i) => {
       const cx = SO.CARD_X + (i % 3) * SO.STEP_X, cy = SO.CARD_Y + Math.floor(i / 3) * SO.STEP_Y;
       const left = Math.min(SS.MAX, d.portions[i] + d.raws[i] * 4);
@@ -1010,7 +1100,51 @@ const sauceOverview = {
         g.text(t, cx + SO.CARD_W / 2 - g.width(t) / 2, cy + SO.CARD_H / 2 - 4, S_HINT, true);
       }
     });
-    vanillaButton(g, SO.W / 2 - 50, SO.H - 26, 100, 20, g.tr(SAUCE_KEY("screen.sauce.restock")));
+    // mryt233 改：总览两按钮按原版两侧内边距收字，不改变点击区。
+    vanillaButton(g, 8, SO.H - 26, 78, 20, g.tr(SAUCE_KEY("screen.sauce.restock")), true);
+    vanillaButton(g, 90, SO.H - 26, 78, 20, g.tr(SAUCE_KEY("screen.sauce.storage")), true);
+  },
+  click(s, x, y) {
+    if (y < SO.H - 26 || y >= SO.H - 6) return false;
+    const id = x >= 8 && x < 86 ? "sauce_station" : x >= 90 && x < 168 ? "sauce_storage" : null;
+    if (id) {
+      const route = new URLSearchParams(location.hash.slice(1));
+      route.set("id", id);
+      location.hash = route.toString();
+    }
+    return false;
+  },
+};
+
+// mryt233 改：与 SauceStorageMenu / SauceStorageScreen 共用的布局口径。
+const SR = { W: 176, H: 158, X: 8, Y: 25, INV: 76, BAR: 134 };
+const STORAGE_SAMPLE = [
+  ["minecraft:oak_planks", 16], null, [`${NS}:beef_meatball`, 3], null,
+  ["minecraft:bowl", 8], [`${NS}:shrimp_paste`, 2], null, ["minecraft:iron_ingot", 10],
+];
+const sauceStorage = {
+  id: "sauce_storage",
+  name: "蘸料台底部储物",
+  blocks: sauceStation.blocks,
+  open: "右键蘸料台下方，或从总览点「底部储物」。两行各九格，支持 Shift 转移。",
+  size: [SR.W, SR.H],
+  params: [{ key: "stock", label: "储物", options: [["sample", "样例物品"], ["empty", "全空"]], default: "sample" }],
+  slots(s) {
+    const storage = Array.from({ length: 18 }, (_, i) => {
+      const value = s.stock === "sample" && STORAGE_SAMPLE[i];
+      return { x: SR.X + i % 9 * 18, y: SR.Y + Math.floor(i / 9) * 18, item: value && value[0], count: value && value[1] };
+    });
+    return [...storage, ...playerInventory(SR.X, SR.INV, SR.BAR, PLAYER_ITEMS)];
+  },
+  background(g, s, w, h) {
+    frame(g, w, h, 3, false);
+    for (let i = 0; i < 18; i++) slotFrame(g, SR.X + i % 9 * 18, SR.Y + Math.floor(i / 9) * 18);
+    inventoryFrames(g, SR.X, SR.INV, SR.BAR);
+  },
+  foreground(g, s, w) {
+    g.text(g.tr(SAUCE_KEY("screen.sauce.storage")), 12, 7, TITLE, true);
+    g.fill(12, 17, w - 12, 18, BRASS_DARK);
+    g.text(g.tr(key("screen.inventory")), SR.X, SR.INV - 11, LABEL, true);
   },
 };
 
@@ -1595,6 +1729,10 @@ const CF_HELP = {
   loot_looting_bonus: "击杀牛或哞菇时，抢夺附魔每级追加多少掉落概率（修改后需 /reload 生效）。",
   loot_chicken_chance: "击杀成年鸡掉落鸡爪的基础概率（修改后需 /reload 生效）。",
   loot_shrimp_fishing_weight: "钓鱼获得带壳虾的权重，0 = 钓不到（修改后需 /reload 生效）。",
+  loot_filefish_fishing_weight: "原版鱼池中钓得绿鳍马面鲀的权重；0 = 不出，配置重载立即生效。",
+  filefish_pairing: "只在去皮耗儿鱼用原生麻辣红汤涮熟时触发；关闭后已有成品也不结算。",
+  filefish_regen_ticks: "食用红汤绝配成品得到的再生时长；0 = 不施加。",
+  filefish_regen_level: "1 = 再生 I，2 = 再生 II。",
   mode_preset: "模组游玩模式预设：完整模式体验全部细化工序，精简模式跳过惩罚、使用快捷配方。",
   mode_detailed_tofu_processing: "开启后豆腐走细化工序，关闭后使用工作台快捷直合配方。",
   mode_penalties_enabled: "开启冷锅反胃、特辣饥饿与嘴上冒火等负面效果；关闭后全部跳过。",
@@ -1604,13 +1742,14 @@ const CF_HELP = {
   mode_simple_ui_collapse: "开启后在指南与配方查看中折叠复杂工序，优先展示常用基础用法。",
   crops_growth_rate: "9 种独立作物、橙子树苗与橙叶挂果的自然生长速度倍率；0 = 暂停自然生长（仍可用骨粉）。范围 0～10。",
   crops_bonemeal_enabled: "开启后允许对 9 种火锅作物、橙子树苗与橙叶使用骨粉催熟。",
+  wild_crop_density_multiplier: "只影响新区块中九种野生植株开簇的机会：0 = 不生成，1 = 默认，最高 4。不影响旧区块、橙树或打草。",
   processing_mill_turns: "小石磨研磨所需推动圈数倍率；调高更偏写实，调低更省力。范围 0.25～5。",
   processing_vat_time: "开口大木桶豆腐压制的耗时倍率；越小越快。范围 0.1～5。",
   processing_mill_water_uses: "向小石磨倒入一桶水后可连续用于湿磨的次数（水瓶固定 +1 次）。范围 1～16。",
-  rack_capacity_policy: "普通架板按数据包匹配物品、标签、类别或用兜底；统一时使用服主目标容量，双钩仍按规则。",
+  rack_capacity_policy: "按数据包规则：食物和方块通常已有容量上限，按内置或自定义规则放置；没有上限的物品才用默认单格容量。想让所有普通架板统一容量，选「服主统一容量」。双钩始终按挂架规则。",
   rack_override_max_stack: "仅统一策略生效，1～64，仍受物品自身上限约束。调低不删除现有库存。",
   rack_auto_overflow: "开启时瞄准格放不下才尝试邻格；关闭时拒绝且不扣手中物品。",
-  rack_default_max_stack: "按规则时，无容量规则的格使用此兜底，仍受物品原生上限约束。",
+  rack_default_max_stack: "选择「按数据包规则」时，只有没有匹配到容量上限的物品才用这个值。食物和方块通常已有内置规则；想统一普通架板的容量，请切换到「服主统一容量」。",
   rack_max_visual_items: "本机每格最多绘制几件（1～16），普通立方体最多四件，不改变实际库存。",
   table_materials_mode: "火锅桌与备菜架换材质规则：any_solid = 任何完整不透明非容器固体方块（受黑/白名单标签控制），tag_only = 仅允许白名单标签，off = 关闭换材质。",
   minigame_allow_virtual_plate: "开启后允许开局切换「虚拟练习盘」不消耗锅内真实熟食。",
@@ -1654,6 +1793,8 @@ const CF_ITEMS = [
   ["cold_tofu_cube", 100],
   ["ham_sausage_slice", 100],
   ["peeled_shrimp", 100],
+  ["filefish", 100],
+  ["peeled_filefish", 100],
   ["lotus_root_slice", 100],
   ["squid_roll", 100],
   ["tofu_skin", 100],
@@ -1705,6 +1846,10 @@ const CF_FOODS = [
   ["cooked_peeled_shrimp", 3, 0.6],
   ["shrimp_paste", 1, 0.2],
   ["cooked_shrimp_paste", 4, 0.6],
+  ["filefish", 2, 0.2],
+  ["cooked_filefish", 5, 0.6],
+  ["peeled_filefish", 2, 0.2],
+  ["cooked_peeled_filefish", 6, 0.6],
   ["raw_ham_sausage", 1, 0.3],
   ["ham_sausage", 3, 0.6],
   ["ham_sausage_slice", 1, 0.3],
@@ -1806,6 +1951,7 @@ const CF_LOOTS = [
   [["loot", "chicken", "chicken_feet", "chance"], "chicken_feet", "鸡爪 · 杀成年鸡基础掉落概率", 0.5, "loot_chicken_chance"],
   [["loot", "chicken", "chicken_feet", "looting_bonus"], "chicken_feet", "鸡爪 · 抢夺每级额外概率", 0.1, "loot_looting_bonus"],
   [["loot", "shrimp_fishing", "weight"], "shrimp", "带壳虾 · 钓鱼权重", 20, "loot_shrimp_fishing_weight", 1000, 5],
+  [["loot", "filefish_fishing", "weight"], "filefish", "绿鳍马面鲀 · 钓鱼权重", 8, "loot_filefish_fishing_weight", 1000, 1],
 ];
 // 高级页的分组（= Java sections()）
 function cfGroupDefs() {
@@ -1820,6 +1966,7 @@ function cfGroupDefs() {
     { id: "crops", title: "作物与果树", fields: [
       { path: ["crops", "growth_rate"], name: "作物与果树生长倍率", def: 1.0, min: 0, max: 10, step: 0.1, unit: "multiplier", help: "crops_growth_rate" },
       { path: ["crops", "bonemeal_enabled"], name: "允许骨粉催熟", kind: "toggle", def: true, help: "crops_bonemeal_enabled" },
+      { path: ["worldgen", "wild_crop_density_multiplier"], name: "野生植株生成倍率", def: 1.0, min: 0, max: 4, step: 0.1, unit: "multiplier", help: "wild_crop_density_multiplier" },
     ] },
     { id: "processing", title: "食材加工（石磨 / 木桶）", fields: [
       { path: ["processing", "mill_turns_multiplier"], name: "石磨研磨圈数倍率", def: 1.0, min: 0.25, max: 5, step: 0.25, unit: "multiplier", help: "processing_mill_turns" },
@@ -1917,12 +2064,20 @@ function cfGroupDefs() {
       { path: ["spicy", "hunger_top_bonus"], name: "变态辣饥饿加时", def: 40, min: 0, max: 10000, step: 20, unit: "tick", help: "spicy_hunger_top_bonus" },
       { path: ["spicy", "mouth_fire_ticks"], name: "嘴上冒火时长", def: 40, min: 0, max: 1200, step: 10, unit: "tick", help: "spicy_mouth_fire_ticks" },
       { path: ["spicy", "mouth_fire_from_level"], name: "嘴上冒火档位", def: 3, min: 1, max: 4, step: 1, unit: "level", help: "spicy_mouth_fire_from_level" },
+      // mryt233 改：复用设置页的服务端字段权限、重置与提示。
+      { path: ["filefish", "red_broth_enabled"], name: "红汤绝配彩蛋", kind: "toggle", def: true, help: "filefish_pairing" },
+      { path: ["filefish", "red_broth_regen_ticks"], name: "绝配再生时长", def: 100, min: 0, max: 600, step: 20, unit: "tick", integer: true, help: "filefish_regen_ticks" },
+      { path: ["filefish", "red_broth_regen_level"], name: "绝配再生等级", def: 1, min: 1, max: 2, step: 1, unit: "level", integer: true, help: "filefish_regen_level" },
     ] },
     { id: "loot", title: "战利品掉率", fields: CF_LOOTS.map(([path, itemId, name, def, help, max = 1, step = 0.05]) => ({
       path, name, def, min: 0, max, step, unit: "", item: NS + ":" + itemId, help })) },
   ];
 }
 const cfFieldKey = (f) => f.path.join(".");
+// mryt233 改：预览的远程连接固定展示示例服务端值，不继承本机编辑中的倍率。
+// mryt233 改：服务端同步的耗儿鱼键与生态倍率都只读。
+const cfRemoteReadOnly = (s, key) => s.connection === "remote" && (
+  key === "worldgen.wild_crop_density_multiplier" || key === "loot.filefish_fishing.weight" || key.startsWith("filefish."));
 // Java formatValue：整数项不留小数，小数项去掉尾零
 function cfFormat(f, v) {
   let s = (Math.round(v * 100) / 100).toFixed(f.step < 1 ? 2 : 0);
@@ -1963,7 +2118,7 @@ function cfApplyModePreset(s, preset) {
 }
 function cfValue(s, f) {
   const key = cfFieldKey(f);
-  return key in s.values ? s.values[key] : f.def;
+  return !cfRemoteReadOnly(s, key) && key in s.values ? s.values[key] : f.def;
 }
 function cfFormatAny(f, v) {
   if (f.kind === "toggle") return v ? "已开启" : "已关闭";
@@ -2053,10 +2208,17 @@ function cfCentre(g, text, cx, y, color, shadow) {
   g.text(text, cx - g.width(text) / 2, y, color, shadow !== false);
 }
 // 超宽就等比缩小（= GuiKit.fittedText）
-function fittedText(g, text, cx, y, max, color) {
-  if (g.width(text) <= max) { cfCentre(g, text, cx, y, color); return; }
-  const k = Math.max(0.6, max / g.width(text));
-  g.textScaled(text, cx - (g.width(text) * k) / 2, y + (1 - k) * 4, k, color, true);
+function fittedText(g, text, cx, y, max, color, minScale = 0.6) {
+  const width = g.width(text);
+  if (width <= max) { g.text(text, cx - width / 2, y, color, true); return; }
+  const k = Math.max(minScale, max / width);
+  g.textScaled(text, cx - width * k / 2, y + (1 - k) * 4, k, color, true);
+}
+function fittedTextLeft(g, text, x, y, max, color) {
+  const width = g.width(text);
+  if (width <= max) { g.text(text, x, y, color, true); return; }
+  const scale = max / width;
+  g.textScaled(text, x, y + (1 - scale) * 4, scale, color, true);
 }
 function cfHeaderRow(g, s, el, lx, y, lw, mouse) {
   const drawerHeader = el.grp.id === "__mode_drawer__";
@@ -2079,6 +2241,10 @@ function cfHeaderRow(g, s, el, lx, y, lw, mouse) {
 }
 function cfFieldRow(g, s, el, lx, y, lw, mouse) {
   const f = el.f, key = cfFieldKey(f);
+  const policyOverrides = s.values["rack.capacity_policy"] === "override";
+  const enabled = !cfRemoteReadOnly(s, key) && (key === "rack.override_max_stack" ? policyOverrides
+    : key === "rack.rack_default_max_stack" ? !policyOverrides : true);
+  const inactive = { bg: 0xff292929, edge: 0xff555555, text: 0xff989898 };
   const area = cfListArea(s);
   const hover = inRect(mouse, lx, y, lw, el.h);
   g.fill(lx, y, lx + lw, y + el.h - 1, hover ? 0x30ffffff : CF_COL.stripe);
@@ -2089,7 +2255,7 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
     labelX = lx + 24;
   }
   let textY = y + Math.floor((el.h - el.lines.length * 10) / 2);
-  for (const line of el.lines) { g.text(line, labelX, textY, CF_COL.text); textY += 10; }
+  for (const line of el.lines) { g.text(line, labelX, textY, enabled ? CF_COL.text : inactive.text); textY += 10; }
   const vw = cfValueWidth(CF.W);
   const resetX = lx + lw - 6 - CF.RESET_W;
   const plusX = resetX - CF.CTRL_GAP - CF.BTN;
@@ -2106,16 +2272,20 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
     fittedText(g, cfFormatAny(f, cur), minusX + pillW / 2, by + 4, pillW - 8, activeVisual ? TITLE : CF_COL.muted);
     if (visible(by, CF.BTN)) {
       s._acts.push({ x: minusX, y: by, w: pillW, h: CF.BTN, run: () => {
-        s.values[key] = f.kind === "toggle" ? !cur : (cur === "simple" ? "full" : "simple");
+        s.values[key] = f.kind === "toggle" ? !cur : f.options[(f.options.indexOf(cur) + 1) % f.options.length];
+        if (key === "rack.capacity_policy") {
+          delete s.bad[s.values[key] === "override" ? "rack.rack_default_max_stack" : "rack.override_max_stack"];
+        }
         s._tip = f.name + "：" + cfFormatAny(f, s.values[key]);
       } });
     }
   } else {
     [[minusX, "-", -1], [plusX, "+", 1]].forEach(([bx, mark, dir]) => {
-      const hot = inRect(mouse, bx, by, CF.BTN, CF.BTN);
-      copperButton(g, bx, by, CF.BTN, CF.BTN, hot ? CF_COL.hover : CF_COL.panel, BRASS);
-      cfCentre(g, mark, bx + CF.BTN / 2, by + 4, hot ? TITLE : CF_COL.text);
-      if (!visible(by, CF.BTN)) return;
+      const hot = enabled && inRect(mouse, bx, by, CF.BTN, CF.BTN);
+      copperButton(g, bx, by, CF.BTN, CF.BTN,
+        !enabled ? inactive.bg : hot ? CF_COL.hover : CF_COL.panel, enabled ? BRASS : inactive.edge);
+      cfCentre(g, mark, bx + CF.BTN / 2, by + 4, !enabled ? inactive.text : hot ? TITLE : CF_COL.text);
+      if (!enabled || !visible(by, CF.BTN)) return;
       s._acts.push({ x: bx, y: by, w: CF.BTN, h: CF.BTN, run: () => {
         const step = f.step * (s.shift === "on" ? 10 : 1) * dir;
         s.values[key] = Math.round(Math.max(f.min, Math.min(f.max, cfValue(s, f) + step)) * 100) / 100;
@@ -2125,19 +2295,21 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
       } });
     });
     const valueY = y + Math.floor((el.h - 16) / 2);
-    const vHover = inRect(mouse, valueX, valueY, vw, 16);
-    const editing = s.editing === key;
-    valueBox(g, valueX, valueY, vw, 16, editing ? CF_COL.typedBg : (vHover ? CF_COL.valueBgHover : CF_COL.valueBg), vHover || editing ? BRASS_HI : BRASS_DARK);
+    const vHover = enabled && inRect(mouse, valueX, valueY, vw, 16);
+    const editing = enabled && s.editing === key;
+    valueBox(g, valueX, valueY, vw, 16,
+      !enabled ? inactive.bg : editing ? CF_COL.typedBg : vHover ? CF_COL.valueBgHover : CF_COL.valueBg,
+      !enabled ? inactive.edge : vHover || editing ? BRASS_HI : BRASS_DARK);
     if (editing) {
       const typed = String(s.typed == null ? "" : s.typed);
       const ok = cfParse(f, typed) != null;
       cfCentre(g, typed + "|", valueX + vw / 2, valueY + 4, ok ? TITLE : CF_COL.bad);
-    } else if (s.bad[key] != null) {
+    } else if (enabled && s.bad[key] != null) {
       cfCentre(g, s.bad[key], valueX + vw / 2, valueY + 4, CF_COL.bad);
     } else {
-      cfCentre(g, cfValueText(g, s, f, vw), valueX + vw / 2, valueY + 4, RIVET);
+      cfCentre(g, cfValueText(g, s, f, vw), valueX + vw / 2, valueY + 4, enabled ? RIVET : inactive.text);
     }
-    if (visible(valueY, 16)) {
+    if (enabled && visible(valueY, 16)) {
       s._acts.push({ x: valueX, y: valueY, w: vw, h: 16, run: () => {
         s.editing = key;
         s.typed = key in s.bad ? s.bad[key] : cfFormat(f, cfValue(s, f));
@@ -2148,10 +2320,11 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
     ? cfValue(s, f) !== f.def
     : Math.abs(cfValue(s, f) - f.def) >= 5e-4 || s.bad[key] != null;
   if (isDiff) {
-    const hot = inRect(mouse, resetX, by, CF.RESET_W, CF.BTN);
-    copperButton(g, resetX, by, CF.RESET_W, CF.BTN, hot ? CF_COL.hover : CF_COL.panel, BRASS);
-    cfCentre(g, "\u21BA", resetX + CF.RESET_W / 2, by + 3, hot ? TITLE : CF_COL.muted);
-    if (visible(by, CF.BTN)) {
+    const hot = enabled && inRect(mouse, resetX, by, CF.RESET_W, CF.BTN);
+    copperButton(g, resetX, by, CF.RESET_W, CF.BTN,
+      !enabled ? inactive.bg : hot ? CF_COL.hover : CF_COL.panel, enabled ? BRASS : inactive.edge);
+    cfCentre(g, "\u21BA", resetX + CF.RESET_W / 2, by + 3, !enabled ? inactive.text : hot ? TITLE : CF_COL.muted);
+    if (enabled && visible(by, CF.BTN)) {
       s._acts.push({ x: resetX, y: by, w: CF.RESET_W, h: CF.BTN, run: () => {
         s.values[key] = f.def;
         delete s.bad[key];
@@ -2433,4 +2606,4 @@ const configScreen = {
   },
 };
 
-export default [hotpot, stove, sauceOverview, sauceStation, guideBook, configScreen];
+export default [hotpot, stove, sauceOverview, sauceStation, sauceStorage, guideBook, configScreen];

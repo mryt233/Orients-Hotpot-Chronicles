@@ -97,9 +97,9 @@ class CheckImageTest(unittest.TestCase):
         from PIL import Image
         import gen_pbr
         cfg = json.loads((Path(__file__).resolve().parents[1] / "pbr_materials.json").read_text(encoding="utf-8"))
-        # 验证普通扁平生肉/熟肉不在 PBR 映射中（控制包体与显存）
+        # mryt233 改：阶段 2 定稿后，普通平面物品都用统一的哑光预设。
         for flat in ("item/beef_loin", "item/cooked_beef_loin", "item/tomato", "item/greens"):
-            self.assertNotIn(flat, cfg["textures"])
+            self.assertEqual(cfg["textures"][flat], "flat_item_matte")
         # 验证动画火焰与复合铁菜刀生成结果通过 check_image 且自发光只作用火焰区
         tex_root = Path(__file__).resolve().parents[2] / "common/src/main/resources/assets/orients_hotpot_chronicles/textures"
         stove_base = tex_root / "block/stove_front_lit.png"

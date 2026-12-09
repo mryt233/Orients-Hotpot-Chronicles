@@ -52,7 +52,14 @@ def ingredient_refs(body):
 class IngredientL1Test(unittest.TestCase):
     def test_two_layers_are_generated_optional_and_acyclic(self):
         outward, inward = tag_values()
-        self.assertEqual(14, len(inward))
+        # mryt233 改：三份海鲜专用内部标签各自验证可选外部引用及定向生成。
+        extra = {'ingredients/peeled_shrimp', 'ingredients/pounding_raw_fish', 'ingredients/not_pounding_raw_fish'}
+        self.assertEqual(set(inward), {tag_path(group) for group in GROUPS} | extra)
+        for path in extra:
+            body = read(DATA / f"{MODID}/tags/item/{path}.json")
+            self.assertFalse(body["replace"])
+            self.assertEqual(body["values"], inward[path])
+            self.assertTrue(all(entry["required"] is False for entry in body["values"] if isinstance(entry, dict)))
         for path, ids in outward.items():
             body = read(DATA / f"c/tags/item/{path}.json")
             self.assertFalse(body["replace"])
@@ -65,8 +72,11 @@ class IngredientL1Test(unittest.TestCase):
             self.assertEqual(body["values"], inward[path])
             self.assertEqual(f"{MODID}:{spec.representative}", body["values"][0])
             permitted = {"#c:"} if group != "tools/knives" else {"#c:", "#farmersdelight:", "#kaleidoscope_cookery:"}
-            self.assertTrue(all(any(entry["id"].startswith(ns) for ns in permitted) and entry["required"] is False
-                                for entry in body["values"][1:]))
+            # mryt233 改：砧板和挂架共用同一个仅含精确外部刀具 ID 的叶标签。
+            butchery = f"#{MODID}:ingredients/butchery_knives"
+            self.assertTrue(all((any(entry["id"].startswith(ns) for ns in permitted)
+                                 or group == "tools/knives" and entry["id"] == butchery)
+                                and entry["required"] is False for entry in body["values"][1:]))
             self.assertIn(f"{MODID}:{spec.representative}", flat(f"{MODID}:{path}"))
         self.assertNotIn("bell_pepper", " ".join(outward))
         self.assertNotIn("black_pepper", " ".join(outward))
@@ -111,8 +121,11 @@ class IngredientL1Test(unittest.TestCase):
         crops = "scallion cilantro soybean garlic tomato chili_pepper peanut greens zhe_er_gen".split()
         for crop in crops:
             recipe = read(DATA / f"{MODID}/worldgen/placed_feature/wild_{crop}.json")
-            self.assertEqual({"type":f"{MODID}:wild_crop_config", "crop":crop}, recipe["placement"][0])
-            self.assertEqual("minecraft:rarity_filter", recipe["placement"][1]["type"])
+            # mryt233 改：各作物仍先认原配置键；稀有度移入同一个过滤器。
+            gate, *following = recipe["placement"]
+            self.assertEqual((f"{MODID}:wild_crop_config", crop), (gate["type"], gate["crop"]))
+            self.assertGreater(gate["base_chance"], 0)
+            self.assertFalse(any(step["type"] == "minecraft:rarity_filter" for step in following))
 
     def test_three_language_labels_and_icon_files(self):
         for lang in ("zh_cn", "en_us", "zh_tw"):

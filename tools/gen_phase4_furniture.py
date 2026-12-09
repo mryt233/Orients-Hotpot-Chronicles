@@ -14,6 +14,7 @@ import sys
 from PIL import Image, ImageDraw
 
 from pixkit.io import save_png, write_json
+from pixkit.model_faces import trim
 from pixkit.paths import ASSETS, DATA, MOD, MODID
 from render_preview import draw_model, load_model
 
@@ -353,6 +354,37 @@ def _rack_hooks(stem_z: float, tip_z: float) -> list[dict]:
     return elements
 
 
+def _hanging_parts():
+    # mryt233 改：这里的原盒同时供服务端形状，不能用绘制切片替换。
+    wall_elements = [
+        _solid_box([1.0, 12.6, 0.0], [15.0, 14.8, 4.5], "#top_cap", "#top_side"),
+        _solid_box([1.5, 10.6, 0.0], [2.4, 15.0, 1.0], "#metal", "#metal"),
+        _solid_box([13.6, 10.6, 0.0], [14.5, 15.0, 1.0], "#metal", "#metal"),
+        _solid_box([1.6, 11.2, 1.0], [2.4, 12.6, 3.3], "#metal", "#metal"),
+        _solid_box([13.6, 11.2, 1.0], [14.4, 12.6, 3.3], "#metal", "#metal"),
+        _solid_box([1.5, 10.6, 2.3], [14.5, 11.4, 3.3], "#metal", "#metal"),
+    ]
+    wall_elements.extend(_rack_hooks(3.0, 4.0))
+    ceiling_elements = [
+        _solid_box([2.0, 10.8, 7.5], [3.0, 16.0, 8.5], "#metal", "#metal"),
+        _solid_box([13.0, 10.8, 7.5], [14.0, 16.0, 8.5], "#metal", "#metal"),
+        _solid_box([1.0, 11.4, 6.5], [15.0, 13.2, 9.5], "#top_cap", "#top_side"),
+        _solid_box([1.5, 10.6, 7.5], [14.5, 11.4, 8.5], "#metal", "#metal"),
+    ]
+    ceiling_elements.extend(_rack_hooks(8.0, 8.8))
+    return wall_elements, ceiling_elements
+
+
+def _write_hanging_meshes(wall, ceiling):
+    for mount, source in (("wall", wall), ("ceiling", ceiling)):
+        # 靠墙时两个铁座与木梁背面同平面，交叠区域保留铁座材质。
+        priority = [*range(1, len(source)), 0] if mount == "wall" else None
+        elements = trim(source, opaque=range(len(source)), duplicates=True, priority=priority)
+        write_json(MODELS_BLOCK / f"hanging_prep_rack_{mount}.json", {
+            "parent": "minecraft:block/block", "textures": _rack_textures(), "elements": elements,
+        })
+
+
 def install_prep_racks() -> None:
     # 1. 多层落地菜架（6 格：3 层每层 2 格，facing=SOUTH 为基准朝向）
     multi_elements = [
@@ -410,33 +442,8 @@ def install_prep_racks() -> None:
     })
 
     # 3. 挂架（双态：wall 靠墙 / ceiling 吊顶）
-    wall_elements = [
-        _solid_box([1.0, 12.6, 0.0], [15.0, 14.8, 4.5], "#top_cap", "#top_side"),
-        _solid_box([1.5, 10.6, 0.0], [2.4, 15.0, 1.0], "#metal", "#metal"),
-        _solid_box([13.6, 10.6, 0.0], [14.5, 15.0, 1.0], "#metal", "#metal"),
-        _solid_box([1.6, 11.2, 1.0], [2.4, 12.6, 3.3], "#metal", "#metal"),
-        _solid_box([13.6, 11.2, 1.0], [14.4, 12.6, 3.3], "#metal", "#metal"),
-        _solid_box([1.5, 10.6, 2.3], [14.5, 11.4, 3.3], "#metal", "#metal"),
-    ]
-    wall_elements.extend(_rack_hooks(3.0, 4.0))
-    write_json(MODELS_BLOCK / "hanging_prep_rack_wall.json", {
-        "parent": "minecraft:block/block",
-        "textures": _rack_textures(),
-        "elements": wall_elements,
-    })
-
-    ceiling_elements = [
-        _solid_box([2.0, 10.8, 7.5], [3.0, 16.0, 8.5], "#metal", "#metal"),
-        _solid_box([13.0, 10.8, 7.5], [14.0, 16.0, 8.5], "#metal", "#metal"),
-        _solid_box([1.0, 11.4, 6.5], [15.0, 13.2, 9.5], "#top_cap", "#top_side"),
-        _solid_box([1.5, 10.6, 7.5], [14.5, 11.4, 8.5], "#metal", "#metal"),
-    ]
-    ceiling_elements.extend(_rack_hooks(8.0, 8.8))
-    write_json(MODELS_BLOCK / "hanging_prep_rack_ceiling.json", {
-        "parent": "minecraft:block/block",
-        "textures": _rack_textures(),
-        "elements": ceiling_elements,
-    })
+    wall_elements, ceiling_elements = _hanging_parts()
+    _write_hanging_meshes(wall_elements, ceiling_elements)
     write_json(BLOCKSTATES / "hanging_prep_rack.json", _rack_blockstate("hanging_prep_rack_wall", "hanging_prep_rack_ceiling"))
     hanging_display = dict(BLOCK_DISPLAY, gui={"rotation": [30, 225, 0], "translation": [-2.76, -1.45, 0], "scale": [0.68, 0.68, 0.68]})
     write_json(MODELS_ITEM / "hanging_prep_rack.json", {
@@ -594,22 +601,30 @@ def install_rack_hangables() -> None:
             f"{MODID}:bamboo_chopsticks", f"{MODID}:wooden_press_lid", "minecraft:shears", "minecraft:bucket",
             {"id": "#farmersdelight:tools/knives", "required": False},
             {"id": "#kaleidoscope_cookery:kitchen_knife", "required": False},
+            {"id": "butchersdelight:cleaver", "required": False},
+            # mryt233 改：与砧板切刀标签共用精确的 Butchery 两类刀具。
+            {"id": f"#{MODID}:ingredients/butchery_knives", "required": False},
         ],
     })
 
 
 def main() -> None:
-    if sys.argv[1:] == ["--hangables-only"]:
+    args = sys.argv[1:]
+    # mryt233 改：只有纯标签入口支持隔离输出；其他入口还会写教程图标。
+    if args == ["--hangables-only"] or (len(args) == 3 and args[:2] == ["--hangables-only", "--out"]):
         install_rack_hangables()
         return
-    if sys.argv[1:] == ["--racks-only"]:
+    if args == ["--hanging-models-only"] or (len(args) == 3 and args[:2] == ["--hanging-models-only", "--out"]):
+        _write_hanging_meshes(*_hanging_parts())
+        return
+    if args == ["--racks-only"]:
         install_prep_racks()
         for kind in RACK_KINDS:
             save_png(_draw_tutorial_icon(kind), ICONS_DIR / f"{MODID}__{kind}.png")
         print("三种备菜架模型、架体碰撞和图标已生成。")
         return
-    if len(sys.argv) > 1:
-        raise SystemExit("用法：gen_phase4_furniture.py [--racks-only|--hangables-only]")
+    if args:
+        raise SystemExit("用法：gen_phase4_furniture.py [--racks-only|--hangables-only|--hanging-models-only] [--out 隔离资源目录]")
     textures = install_textures()
     install_tables()
     install_prep_racks()

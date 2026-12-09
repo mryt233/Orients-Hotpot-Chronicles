@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "orients_hotpot_chronicles:open_sauce_station",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP",
+    "F F"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bowl"
+    },
+    "P": {
+      "item": "minecraft:cherry_planks"
+    },
+    "F": {
+      "item": "minecraft:cherry_fence"
+    }
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:cherry_open_sauce_station",
+    "count": 1
+  }
+}

@@ -2,16 +2,49 @@
 <!-- mryt233 改，2026-10-30：补齐 #30–#71 正式版记录；r130 单列开发版。 -->
 # Changelog
 
-This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide covers 0.4.1-beta.**
+This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide covers 0.4.2-beta.**
 
 :::tip
 **Maintenance note (players can skip this):** every game change gets a numbered entry in the unreleased section of `docs/移植同步清单.md`. The `<!--清单#N-->` markers in `preview.md` link to those entries. `python tools/build_tutorial.py` checks for omissions. At release time, move the preview into the release history and start a new preview.
 :::
 
-<!-- mryt233 改，2026-11-29：0.4.0-beta 收口，清单 #186～#202 并入 0.4.0-beta，再开一段空的预览。 -->
+<!-- mryt233 改，2026-12-09：0.4.2-beta 收口，清单 #228～#255 并入 0.4.2-beta，再开一段空的预览。 -->
 ## Development Preview {{dev}} {#unreleased}
 
-No new development preview yet.
+(No unreleased changes yet.)
+
+## 0.4.2-beta{{since:0.4.2-beta}} {#v042}
+
+{{icons:chili_pepper,orange,soybean,lotus_root_slice,cooked_lotus_root_slice,tomato,crushed_peanuts,minced_zhe_er_gen,filefish,cooked_filefish,peeled_filefish,cooked_peeled_filefish}}
+
+- Chili Pepper, Orange, Soybean, Lotus Root Slice, and Cooked Lotus Root Slice have been redrawn as three-dimensional pixel-art icons that better match vanilla Minecraft (item IDs, recipes, stats, and interactions are unchanged). <!--清单#228-->
+- Meatballs (plain and cilantro) and raw/cooked shrimp paste now unify around 2D inventory icons and 3D in-world balls: matching items in pots, plates/bowls, chopsticks, prep racks, cutting boards, and Stone Mills display as small spheres. Recipes and controls are unchanged. <!--清单#229-->
+- Both reload commands refresh prep rack rules; switching shelf capacity policy in Config grays out whichever numeric setting is currently inactive. <!--清单#230-->
+- Butcher's Delight Reborn cleavers can slice on the hotpot cutting board or hang on the two-hook rack; raw meats from its standalone food add-on can simmer or be sliced on the board without requiring any companion mod. <!--清单#231-->
+- TofuCraftReload's Tofu Rice and Apple Soymilk gain alternative recipes using this mod's ingredients, and crafting Apple Soymilk returns the empty bucket. <!--清单#232-->
+- Common beef, pork, and mutton cuts from Butchery can be sliced into minced meat on the hotpot cutting board; its cleavers and skinning knives can slice and hang on racks (not planted in the board knife slot). <!--清单#233-->
+- Nutritious bottled/cupped drinks and Soymilk Buckets resolve nutrition using vanilla eating mechanics; sipping bottled drinks also triggers matching advancements without changing sip counts or container returns. <!--清单#234-->
+- Admins can run `/orientshotpot reload config` to refresh and sync only this mod's config and loaded rhythm tracks; full `/orientshotpot reload` behavior is unchanged. <!--清单#235-->
+- Tidied optional compatibility tags for Butcher's Delight and Butchery so regenerating data never misses existing ingredients or knives. Gameplay is unchanged. <!--清单#236-->
+- Dedicated sound effects are kept only for rolling pin pounding and glass cup toasting; picking/placing food with chopsticks and ladling/dipping sauces are silent, other actions use vanilla sounds, and simmering and Stone Mill pushing stay unchanged. <!--清单#237-->
+- Existing sauce stations upgrade into double-door porcelain stepped cabinets, joined by a newly craftable Open Sauce Station. Both styles come in 12 materials without needing to recraft old stations; open stations align three slate tiers flush with the outer legs, both styles preserve vanilla vertical plank/bar grain, and mining either block half emits one burst of regular particles. <!--清单#238-->
+- Both sauce station styles include 18 storage slots, and Open Sauce Stations display the first four non-empty slots on their shelves: large 3D blocks/items appear singly, meatballs and shrimp paste sit side-by-side, and thin items lie flat in staggered stacks. <!--清单#239-->
+- Both short and tall stoves can now be manually put out or relit in the firebox screen: lit, dim, and slashed flame icons indicate active burning, automatic standby, and manual extinguishment. Unused fuel stays in the slot and relighting no longer plays a loud ignition boom. <!--清单#240-->
+- Two players clicking the stove flame toggle at the same time will not accidentally flip the fire back on. Placing raw food in a dry compartment while another has broth drains no fuel; when the whole pot has no broth, remaining embers burn out naturally without drawing more fuel. Long-burning flames and ember bars update properly in multiplayer. <!--清单#241-->
+- If a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses and keeps both ingredients and liquid until you adjust them or restore a matching recipe. <!--清单#242-->
+- Stacking benches follows vanilla top-slot placement permissions without consuming a bench when denied; fixed soup-serving counts for abnormal cooked food stacks. <!--清单#243-->
+- Plate selection outlines and hitboxes update immediately when the supporting table height changes; prep rack placement/retrieval works as before without displayed items expanding entity collision. Unrecognized tableware in legacy saves stays preserved separately without affecting other items in the same block. <!--清单#244-->
+- Cleaned up duplicate rendering on hanging rack hardware seams, glass cup bottoms, and pot dividers, and adjusted rim texture proportions along the sides of copper and iron pots. Both sauce station styles cull hidden inner faces while keeping bowl positions, hitboxes, and interactions unchanged. <!--清单#245-->
+- Open Sauce Stations refresh their shelf display models after a resource reload; fixed shading on benches and tabletop chopsticks, and lit upper tall stoves, mill pouring streams, and top sauce station bowls from their actual world positions. Fixed vertical mill pouring stream noise and switched ordinary 2D items to matte specular maps. Textures and gameplay are unchanged. <!--清单#246-->
+- Reduced redundant network syncing for wooden vats and Open Sauce Stations, and cut temporary per-frame rendering allocations for hotpots, spice surfaces, and cutting boards. Recipes, stats, looks, and controls are unchanged. <!--清单#247-->
+- Nine wild crops spawn sparsely by biome with a new `0–4` Wild Crop Density setting (`1` by default; `0` disables natural spawning), leaving orange trees and the default 2% grass-drop fallback in Full Mode unchanged. <!--清单#248-->
+- Long labels on the restock and lower storage buttons in the Sauce Station overview now fit without scrolling. Button positions and controls are unchanged. <!--清单#249-->
+- Faster JEI and REI hotpot recipe registration without changing the entries or their order. <!--清单#250-->
+- Shared tags let you cut raw shrimp and pound peeled shrimp. Eligible raw fish from other mods can be pounded into fish balls; cooked fish, pufferfish, and tropical fish are excluded. <!--清单#251-->
+- Long titles and subtitles in the Sauce Station overview scale to fit; short text keeps its size and position. <!--清单#252-->
+- When a modpack adds custom furnace recipes, recipe viewers no longer run furnace matching on non-food items, and cooking recipes with empty ingredients no longer break index building. <!--清单#253-->
+- Greenfin Filefish can be caught by fishing or bought from Expert/Master fishermen; whole fish can be roasted, simmered, or sliced once to head and peel them. Only Peeled Filefish simmered in Spicy Red Broth trigger Red Broth Pairing, and both raw fish can be pounded into fish balls. <!--清单#254-->
+- Tomato, Crushed Peanuts, and Minced Houttuynia use refreshed finalized pixel-art icons with updated matte LabPBR shader maps (recipes and gameplay are unchanged). <!--清单#255-->
 
 ## 0.4.1-beta{{since:0.4.1-beta}} {#v041}
 

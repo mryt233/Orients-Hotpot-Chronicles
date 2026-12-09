@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from PIL import Image  # noqa: E402
 
 import vanilla_ref  # noqa: E402
+from pixkit.material_contracts import check_materials  # noqa: E402
 from pixkit.paths import ASSETS, MOD, MODID, VANILLA  # noqa: E402
 from pixkit.texstats import stats  # noqa: E402
 
@@ -42,7 +43,9 @@ PBR_SUFFIXES = ("_n", "_s")
 LABEL = {"size": "尺寸", "anim": "动画", "anim_meta": "动画", "semi": "半透明", "center": "居中", "gui_center": "居中",
          "colors": "风格", "contrast": "风格", "outline": "描边", "missing_tex": "引用", "unused": "引用",
          "pbr_mode": "PBR", "pbr_orphan": "PBR", "pbr_pair": "PBR", "pbr_size": "PBR", "pbr_meta": "PBR",
-         "pbr_alpha": "PBR", "pbr_normal": "PBR", "pbr_f0": "PBR"}
+         "pbr_alpha": "PBR", "pbr_normal": "PBR", "pbr_f0": "PBR",
+         "locked_base": "定稿底图", "matte_pbr": "哑光定稿", "retained_pbr": "保留副图",
+         "liquid_pbr": "杯液面", "fire_pbr": "炉火帧", "pbr_sentinel": "发光哨兵"}
 
 
 def split_pbr_rel(rel: str):
@@ -254,6 +257,12 @@ def scan():
         if abs(cx) > 0.5 or abs(cy) > 0.5:
             found.append((f"models/item/{item}", WARN, "gui_center",
                           f"物品栏投影中心 ({cx:+.2f}, {cy:+.2f})，超过 0.5 像素就该调 display.gui.translation"))
+    # mryt233 改：定稿合同均为硬错误，不适用风格警告白名单。
+    try:
+        cfg = json.loads((MOD / "tools/pbr_materials.json").read_bytes())
+        found.extend((rel, ERR, code_, msg) for rel, code_, msg in check_materials(TEX, MODELS, MODID, cfg))
+    except (OSError, ValueError, KeyError) as exc:
+        found.append(("tools/texture_guard_baseline.json", ERR, "matte_pbr", f"无法核对材质合同：{exc}"))
     return found
 
 

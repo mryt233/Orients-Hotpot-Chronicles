@@ -1,10 +1,14 @@
 {
   "replace": false,
   "values": [
+    "orients_hotpot_chronicles:cooked_filefish",
+    "orients_hotpot_chronicles:cooked_peeled_filefish",
     "orients_hotpot_chronicles:cooked_peeled_shrimp",
     "orients_hotpot_chronicles:cooked_shrimp",
     "orients_hotpot_chronicles:cooked_shrimp_paste",
     "orients_hotpot_chronicles:cooked_squid_roll",
+    "orients_hotpot_chronicles:filefish",
+    "orients_hotpot_chronicles:peeled_filefish",
     "orients_hotpot_chronicles:peeled_shrimp",
     "orients_hotpot_chronicles:raw_squid",
     "orients_hotpot_chronicles:shrimp",

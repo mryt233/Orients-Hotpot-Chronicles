@@ -12,6 +12,7 @@ CUTS = (
     ("lotus_root", "lotus_root_slice", 3, 3),
     ("chili_pepper", "millet_chili", 2, 1),
     ("shrimp", "peeled_shrimp", 1, 1),
+    ("filefish", "peeled_filefish", 1, 1),  # mryt233 改：去头剥皮只接受生整鱼。
     ("zhe_er_gen", "zhe_er_gen_slice", 3, 1),
     ("beef_loin", "beef_loin_slice", 3, 1),
     ("ham_sausage", "ham_sausage_slice", 3, 1),
@@ -78,7 +79,8 @@ def recipes():
     root = DATA / MODID / "recipe/compat"
     models = RES / "assets" / COOKERY / "models/chopping_board" / MODID
     for raw, output, count, cuts in CUTS:
-        source = {"item": f"{MODID}:{raw}"}
+        # mryt233 改：两个外部砧板和原生切虾共用精确的生虾聚合标签。
+        source = {"tag": f"{MODID}:ingredients/shrimp"} if raw == "shrimp" else {"item": f"{MODID}:{raw}"}
         result = {"id": f"{MODID}:{output}", "count": count}
         write_json(root / FD / f"cutting_{raw}.json", {
             **conditions(FD), "type": f"{FD}:cutting", "ingredients": [source],

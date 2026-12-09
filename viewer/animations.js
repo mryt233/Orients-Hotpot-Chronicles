@@ -26,9 +26,41 @@ const OMEGA = 0.22, AMPLITUDE = 0.022, FOOD_SCALE = 0.24;
 // cold pot: float just above the soup, slow bob (~6 s) — HotPotBlockEntityRenderer COLD_*
 const COLD_OMEGA = 0.05, COLD_AMPLITUDE = 0.004, COLD_FLOAT = 0.009;
 // the mod's own hotpot ingredients (pot only takes food since r108) — mryt233 改 2026-10-23
-const FOODS = ["orients_hotpot_chronicles:fatty_beef_roll", "orients_hotpot_chronicles:potato_slice", "orients_hotpot_chronicles:cooked_beef_meatball",
-  "orients_hotpot_chronicles:tofu_cube", "orients_hotpot_chronicles:mutton_roll", "orients_hotpot_chronicles:beef_loin_slice",
-  "orients_hotpot_chronicles:fish_ball", "orients_hotpot_chronicles:tripe", "orients_hotpot_chronicles:cooked_cilantro_pork_meatball"];
+const FOODS = ["fatty_beef_roll", "potato_slice", "cooked_beef_meatball", "tofu_cube", "mutton_roll",
+  "cooked_shrimp_paste", "fish_ball", "tripe", "cooked_cilantro_pork_meatball", "shrimp_paste", "beef_loin_slice",
+].map(id => `${NS}:${id}`);
+
+// mryt233 改：只给场景里的食材用四盒立体丸子；物品页继续直接读游戏的平面模型。
+const BALL_ITEMS = new Set([
+  ...["", "cooked_"].flatMap(cooked => ["", "cilantro_"].flatMap(cilantro =>
+    ["beef_meatball", "pork_meatball", "mutton_meatball", "fish_ball"].map(id => `${NS}:${cooked}${cilantro}${id}`))),
+  `${NS}:shrimp_paste`, `${NS}:cooked_shrimp_paste`,
+]);
+const BALL_ELEMENTS = [
+  [[6, 5, 6], [10, 11, 10]], [[5, 6, 6], [11, 10, 10]],
+  [[6, 6, 5], [10, 10, 11]], [[5.5, 5.5, 5.5], [10.5, 10.5, 10.5]],
+].map(([from, to]) => {
+  const [[x0, y0, z0], [x1, y1, z1]] = [from, to];
+  const face = uv => ({ texture: "#ball", uv });
+  const xy = face([x0, 16 - y1, x1, 16 - y0]);
+  const zy = face([z0, 16 - y1, z1, 16 - y0]);
+  const xz = face([x0, z0, x1, z1]);
+  return { from, to, faces: { north: xy, south: xy, east: zy, west: zy, up: xz, down: xz } };
+});
+
+async function buildSceneFood(ctx, id, fixed = false) {
+  if (BALL_ITEMS.has(id)) {
+    const model = await ctx.resolveModel(id.replace(":", ":item/"));
+    const textures = { ...model.textures, ball: model.textures.particle ?? "#layer0" };
+    return ctx.buildElements({ textures, elements: BALL_ELEMENTS });
+  }
+  const item = await ctx.buildItem(id);
+  if (!fixed) return item;
+  const transform = new THREE.Group();
+  transform.rotation.y = Math.PI; // 沿用原场景中平面物品的 FIXED 朝向。
+  transform.add(item);
+  return transform;
+}
 
 const PALETTES = {
   clear: { body: 0xc6ccca, hi: 0xf4f4ec, shadow: 0x96a0a2 },   // clear broth recoloured 2026-10-23
@@ -69,7 +101,7 @@ async function buildSoupMesh(ctx, modid, soup, lit, y, innerMin, innerSize, regi
 // Square bubbles: a cube swells out of the soup, floats up, splits from the middle into four
 // smaller cubes that fly apart, then they drop back and sink, leaving a faint ripple.
 // All pure functions of time (same hash / easing as the Java side).
-function boilingEffects(batch, soup, pot, heat, t, salt, keepAt = null) {
+function boilingEffects(batch, soup, pot, heat, t, salt, shape = null, side = 0) {
   if (!soup || soup === "none" || heat < 0.05) return;
   const pal = soupPalette(soup);
   const { innerMin, innerSize } = pot;
@@ -99,7 +131,8 @@ function boilingEffects(batch, soup, pot, heat, t, salt, keepAt = null) {
     const keep = sMax * 1.3 + 0.3 * PX;
     const x = Math.min(innerMin + innerSize - keep, Math.max(innerMin + keep, x0));
     const z = Math.min(innerMin + innerSize - keep, Math.max(innerMin + keep, z0));
-    if (keepAt && !keepAt(x, z)) continue;   // 鸳鸯 / 田字锅：每边只冒自己那边的泡（= BoilingEffects keepAt）
+    // mryt233 改：和游戏一致，区域计算只传数值；相位和边缘缩放不变。
+    if (shape && yySide(shape, (x - innerMin) / innerSize, (z - innerMin) / innerSize) !== side) continue;
     const rise = PX * (0.3 + 0.4 * hash(i, cyc * 5 + 1)); // just clears the surface
     const pop = PX * 0.25;
 
@@ -169,6 +202,7 @@ async function buildScene(ctx, s, kind) {
   const hasSoup = kind !== "stoveOnly";
   // 每边的汤（第 1 边 = 汤底，第 2 边 = 第 2 边汤底，田字锅 3 / 4 边轮流用这两种）
   const sideSoups = shape ? [...Array(shape[2])].map((_, i) => (i % 2 === 0 ? s.soup : s.soup2 || "clear")) : null;
+  const bubblingSides = sideSoups?.flatMap((soup, side) => soup && soup !== "none" ? [side] : []);
   if (customSingleSoup) {
     root.add(await buildSoupMesh(ctx, ctx.modid, s.soup, lit, pot.surface + 0.001, pot.innerMin, pot.innerSize, [[0, 0, 1, 1]]));
   }
@@ -190,12 +224,9 @@ async function buildScene(ctx, s, kind) {
       const count = 1 + ((cell * 2) % 3); // 1, 3, 2, 1, 3, 2 ...
       const items = [];
       for (let j = 0; j < count; j++) {
-        const item = await ctx.buildItem(FOODS[(cell + j * 4) % FOODS.length]);
+        const item = await buildSceneFood(ctx, FOODS[(cell + j * 4) % FOODS.length], true);
         const holder = new THREE.Group();
-        const fixed = new THREE.Group();
-        fixed.rotation.y = Math.PI; // item/generated "fixed" display: rotation [0, 180, 0]
-        fixed.add(item);
-        holder.add(fixed);
+        holder.add(item);
         holder.rotation.order = "YXZ";
         holder.visible = false;
         root.add(holder);
@@ -271,10 +302,9 @@ async function buildScene(ctx, s, kind) {
       const bt = prevBubbleT + partial * (bubbleT - prevBubbleT);
       const baseAngle = prevCycleAngle + partial * (cycleAngle - prevCycleAngle);
       if (hasSoup && !shape) boilingEffects(batch, s.soup, pot, h, bt, salt);
-      if (hasSoup && shape) {
-        for (let side = 0; side < shape[2]; side++) {
-          boilingEffects(batch, sideSoups[side], pot, h, bt, salt + side * 97,   // = HotPotBlockEntityRenderer（2026-11-01 对齐，原来是 101）
-            (x, z) => yySide(shape[0], (x - pot.innerMin) / pot.innerSize, (z - pot.innerMin) / pot.innerSize) === side);
+      if (hasSoup && shape && h >= 0.05) {
+        for (const side of bubblingSides) {
+          boilingEffects(batch, sideSoups[side], pot, h, bt, salt + side * 97, shape[0], side);
         }
       }
       batch.end();
@@ -378,7 +408,7 @@ async function benchLegs(ctx, wood, state) {
       const p = (v) => v / 16;
       // leg hangs down from its pivot at the top centre, then tilts outwards
       // mryt233 改（2026-11-10）：照 BenchLegsRenderer.box()：每个面取木板贴图左上角「面宽 × 面高」像素
-      // （东西两面宽 LEG_T 而不是 LEG_W），并补上底面；以前四个侧面都按 LEG_W 取图、也不画底面，和游戏差一点。
+      // （东西两面宽 LEG_T 而不是 LEG_W），并补上底面。TexBoxBatch 已按 0,3,2,1 发射外向 CCW，和游戏出点顺序一致。
       const a = p(0), b = p(LEG_W), y0 = p(-len), y1 = p(0), z0 = p(-LEG_T / 2), z1 = p(LEG_T / 2);
       const uv = (w, h) => [0, 1, w / 16, 1 - h / 16];
       leg._quad([[a, y1, z0], [b, y1, z0], [b, y1, z1], [a, y1, z1]], uv(LEG_W, LEG_T), 1.0); // up
@@ -450,7 +480,7 @@ async function buildTallRing(ctx, s) {
 // item / block ids of the plate sizes (r102: ids match the display names)
 const PLATE_IDS = { "1x1": "small_dish", "1x2": "two_slot_plate", "1x3": "three_slot_long_plate", "2x2": "four_slot_square_plate", "1x5": "five_slot_long_plate", "2x4": "eight_slot_platter" };
 const PLATE_SIZES = { "1x1": [1, 1, 5, 5], "1x2": [2, 1, 11, 6], "1x3": [3, 1, 14, 6], "2x2": [2, 2, 11, 11], "1x5": [5, 1, 15, 6], "2x4": [4, 2, 15, 8] };
-const PLATE_FOODS = ["minecraft:beef", "minecraft:carrot", "minecraft:cod", "minecraft:potato", "minecraft:mutton", "minecraft:kelp", "minecraft:chicken", "minecraft:salmon"];
+const PLATE_FOODS = ["minecraft:beef", `${NS}:cooked_beef_meatball`, "minecraft:cod", `${NS}:shrimp_paste`, "minecraft:mutton", "minecraft:kelp", "minecraft:chicken", "minecraft:salmon"];
 // what fits in one block (centres in px): the user's examples plus a mixed one
 const PLATE_LAYOUTS = [
   [["2x2", 8, 8]],
@@ -516,12 +546,9 @@ async function buildPlates(ctx, s) {
         const baseCx = 8 - innerL / 2 + innerL / cols * (col + 0.5) + (px - 8);
         let cx = baseCx;
         const cz = 8 - innerW / 2 + innerW / rows * (row + 0.5) + (pz - 8);
-        const item = await ctx.buildItem(PLATE_FOODS[food++ % PLATE_FOODS.length]);
-        const fixed = new THREE.Group();
-        fixed.rotation.y = Math.PI; // item/generated "fixed" display: rotation [0, 180, 0]
-        fixed.add(item);
+        const item = await buildSceneFood(ctx, PLATE_FOODS[food++ % PLATE_FOODS.length], true);
         const holder = new THREE.Group();
-        holder.add(fixed);
+        holder.add(item);
         holder.rotation.order = "YXZ";
         holder.scale.setScalar(foodSize / 16);
         let y = 1 - drop + thickness / 2 + FLOOR_GAP;
@@ -581,7 +608,7 @@ async function buildPlates(ctx, s) {
 // Bowls (r99 preview, mryt233): the vanilla bowl placed like a plate (same plate-holder layer, same drop / lift onto
 // the table top), holding up to 3 foods piled like the 1x1 dish (each turned 15° clockwise), or a bowl of soup.
 // Two shapes to pick from: a = straight walls 6×6, b = flared 6×6 → 8×8. Models from tools/gen_bowls.py.
-const BOWL_FOODS = ["minecraft:beef", "minecraft:carrot", "minecraft:cod"];
+const BOWL_FOODS = ["minecraft:beef", `${NS}:fish_ball`, `${NS}:cooked_shrimp_paste`];
 async function buildBowls(ctx, s) {
   const root = new THREE.Group();
   const lift = s.place === "table" ? -5 : s.place === "tall" ? 7 : 0;
@@ -609,12 +636,9 @@ async function buildBowls(ctx, s) {
       if (s.chop !== "none") await addRestingChopsticks(ctx, root, bx + ox / 16, lift + 3, bz, s.chop === "food", Number(s.yaw));
       if (soup) continue;
       for (let layer = 0; layer < what; layer++) {
-        const item = await ctx.buildItem(BOWL_FOODS[layer]);
-        const fixed = new THREE.Group();
-        fixed.rotation.y = Math.PI;
-        fixed.add(item);
+        const item = await buildSceneFood(ctx, BOWL_FOODS[layer], true);
         const holder = new THREE.Group();
-        holder.add(fixed);
+        holder.add(item);
         holder.rotation.order = "YXZ";
         holder.scale.setScalar(4 / 16);
         holder.rotation.x = Math.PI / 2;
@@ -641,12 +665,12 @@ function chopBox(root, x0, x1, y0, y1, z0, z1, material) {
 async function bambooPair(ctx, root, withFood) {
   for (const side of [-1, 1]) {
     const z = side * (CHOP.gap + CHOP.thick) / 2;
-    // 纹理的两个色区：与 Java 的 u=0.25 / 0.75，v=0.5 相同。
+    // mryt233 改：与 Java 相同的非零 UV 窗，仍全部落在原柄／尖色带内。
     const texture = await ctx.texture(`${ctx.modid}:block/resting_bamboo`);
     for (const [x0, x1, thick, u] of [[0, CHOP.handle, CHOP.thick, 0.25], [CHOP.handle, CHOP.length, CHOP.tip, 0.75]]) {
       const geometry = new THREE.BoxGeometry((x1-x0)/16, thick/16, thick/16);
       const uv = geometry.getAttribute("uv");
-      for (let i=0; i<uv.count; i++) uv.setXY(i, u, 0.5);
+      for (let i=0; i<uv.count; i++) uv.setXY(i, u + (uv.getX(i) - .5) / 16, .5 + (uv.getY(i) - .5) / 16);
       const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({map:texture}));
       mesh.position.set((x0+x1)/32, thick/32, z/16);
       root.add(mesh);
@@ -654,10 +678,7 @@ async function bambooPair(ctx, root, withFood) {
   }
   if (withFood) {
     const food = new THREE.Group();
-    const fixed = new THREE.Group();
-    fixed.rotation.y = Math.PI;
-    fixed.add(await ctx.buildItem("minecraft:cooked_beef"));
-    food.add(fixed);
+    food.add(await buildSceneFood(ctx, `${NS}:cooked_shrimp_paste`, true));
     food.scale.setScalar(0.175);
     food.position.set(CHOP.length/16, (CHOP.tip/2+1.4)/16, 0);
     root.add(food);
@@ -747,8 +768,7 @@ async function buildDrink(ctx, s) {
 // Sauce station (r103, mryt233; tiered 1.5-block version 2026-10-23): three steps, 3 small wooden bowls per step.
 // Bowls are not fixed (user, 2026-10-23): what each bowl holds lives in the block entity, so the block model is the
 // stand + empty bowls and the sauce surfaces are drawn by client/SauceStationRenderer — ported here 1:1:
-// liquids = one face 0.5 px under the rim, chopped scallion / minced cilantro = four offset layers.
-// One per vanilla wood (planks + quartz top) plus iron, 4 × 3. Models from tools/gen_sauce_station.py.
+// mryt233 改：碗内面直接读取与游戏共用的两款布局；填料保留原版四层葱花与香菜。
 // 15 种内置蘸料（与 Seasoning.java 顺序一致）及缺贴图兜底颜色；mryt233 改
 const SAUCE_IDS = [
   "msg", "chili_oil", "sweet_sour_sauce", "honey", "sesame_oil",
@@ -760,9 +780,11 @@ const SAUCE_COLORS = {
   vinegar: 0x462418, sugar: 0xf0eee8, chopped_scallion: 0x6cb03a, minced_cilantro: 0x4e9a2c, garlic_paste: 0xe8d696,
   oyster_sauce: 0x5a321e, sesame_paste: 0xc89e64, crushed_peanuts: 0xdab46e, millet_chili: 0xe2281c, minced_zhe_er_gen: 0xd8d2bc,
 };
-const SAUCE_TIER_TOPS = [11, 15, 19], SAUCE_BOWL = 5, SAUCE_BOWL_H = 2.5, SAUCE_WALL = 0.75;
-// garnish layers: depth under the rim, texture rect (0..16), quarter turns — same as SauceStationRenderer.GARNISH_LAYERS
-const SAUCE_GARNISH = [[1.3, 2, 2, 14, 14, 0], [0.95, 0, 4, 12, 16, 1], [0.6, 4, 0, 16, 12, 2], [0.25, 3, 3, 13, 13, 3]];
+const SAUCE_BODIES = [
+  ["oak", "橡木"], ["spruce", "云杉木"], ["birch", "白桦木"], ["jungle", "丛林木"],
+  ["acacia", "金合欢木"], ["dark_oak", "深色橡木"], ["mangrove", "红树木"], ["cherry", "樱花木"],
+  ["bamboo", "竹"], ["crimson", "绯红木"], ["warped", "诡异木"], ["iron", "铁"],
+];
 const SAUCE_FILLS = {
   each: [0, 1, 2, 3, 4, 5, 6, 7, 8],
   extra: [9, 10, 11, 12, 13, 14, 7, 8, -1],
@@ -787,13 +809,12 @@ function isMissingTex(tex) {
 // one up-facing quad in model pixels, texture rect [u0,v0,u1,v1] (0..16) turned `rot` quarter turns
 function sauceQuad(tex, x0, y, z0, x1, z1, u0, v0, u1, v1, rot, color = 0xffffff) {
   const p = (v) => mc(v / 16);
-  const pos = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  const uv = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  // mryt233 改：同游戏的四角映射；保留网页的索引绕序与 V 翻转。
   const verts = [], uvs = [];
   for (let k = 0; k < 4; k++) {
-    const t = uv[(k + rot) % 4];
-    verts.push(p(pos[k][0]), p(y), p(pos[k][1]));
-    uvs.push(t[0] / 16, 1 - t[1] / 16);
+    const t = (k + rot) & 3;
+    verts.push(p(k === 1 || k === 2 ? x1 : x0), p(y), p(k >= 2 ? z1 : z0));
+    uvs.push((t === 1 || t === 2 ? u1 : u0) / 16, 1 - (t >= 2 ? v1 : v0) / 16);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
@@ -802,7 +823,7 @@ function sauceQuad(tex, x0, y, z0, x1, z1, u0, v0, u1, v1, rot, color = 0xffffff
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color, alphaTest: 0.5, side: THREE.DoubleSide }));
 }
 
-async function sauceSurfaces(ctx, fill) {
+async function sauceSurfaces(ctx, fill, layout) {
   const group = new THREE.Group();
   for (const [i, k] of fill.entries()) {
     if (k < 0 || !SAUCE_IDS[k]) continue;
@@ -814,12 +835,78 @@ async function sauceSurfaces(ctx, fill) {
       tex = await ctx.texture(`${ctx.modid}:misc/white`);
       color = SAUCE_COLORS[id] ?? 0xd4a054;
     }
-    const tier = 2 - Math.floor(i / 3), col = i % 3;
-    const cx = 16 - (16 / 3) * (col + 0.5), cz = (16 / 3) * (tier + 0.5);
-    const rim = SAUCE_TIER_TOPS[tier] + SAUCE_BOWL_H, half = SAUCE_BOWL / 2 - SAUCE_WALL;
-    const layers = garnish ? SAUCE_GARNISH : [[0.5, 2, 2, 14, 14, 0]];
-    for (const [depth, u0, v0, u1, v1, rot] of layers) {
-      group.add(sauceQuad(tex, cx - half, rim - depth, cz - half, cx + half, cz + half, u0, v0, u1, v1, rot, color));
+    const bowl = layout.bowls[i];
+    const [x0, z0, x1, z1] = bowl.inner;
+    for (const [y, u0, v0, u1, v1, rot] of garnish ? bowl.garnish : [bowl.surface]) {
+      group.add(sauceQuad(tex, x0, y, z0, x1, z1, u0, v0, u1, v1, rot, color));
+    }
+  }
+  return group;
+}
+
+// mryt233 改：与 SauceShelfRenderer.plan 1:1 同步：保留相对比例（上限 0.28、单件封顶 3.5px），
+// 丸子/虾滑品字形平铺，薄 2D 物品平躺叠放，3D 方块单件稳放不叠罗汉。
+async function sauceShelf(ctx, shelf, stock) {
+  const group = new THREE.Group();
+  if (!shelf || stock === "empty") return group;
+  const BASE = 0.28, MAX_PX = 3.5, GAP = 0.08, CONTACT = 0.002;
+  const FLAT_YAWS = [0, 11, -9], FLAT_OFFS = [[0, 0], [0.14, -0.10], [-0.12, 0.12]];
+  const samples = [["minecraft:oak_planks", 3], [`${ctx.modid}:beef_meatball`, 3],
+    ["minecraft:bowl", 2], [`${ctx.modid}:shrimp_paste`, 2]];
+  const cellW = (shelf.x1 - shelf.x0) / 2 - 2 * GAP;
+  const cellD = (shelf.z1 - shelf.z0) / 2 - 2 * GAP;
+  const cellH = shelf.ceiling - shelf.floor - CONTACT;
+  if (cellW <= 0 || cellD <= 0 || cellH <= 0) return group;
+  for (const [i, [id, count]] of samples.entries()) {
+    const ball = BALL_ITEMS.has(id);
+    const item = await buildSceneFood(ctx, id);
+    const box = new THREE.Box3().setFromObject(item);
+    const pos = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    if (box.isEmpty()) continue;
+    const { x: bw, y: bh, z: bd } = size;
+    const cx = shelf.x0 + (shelf.x1 - shelf.x0) / 2 * (1.5 - i % 2);
+    const cz = shelf.z0 + (shelf.z1 - shelf.z0) / 2 * (Math.floor(i / 2) + .5);
+    const placements = [];
+    if (ball) {
+      const diam0 = Math.max(bw, bh, bd) * 16;
+      const n = Math.min(3, count);
+      const cw = n === 1 ? 1 : 2.12, cd = n === 1 ? 1 : (n === 2 ? 1.36 : 1.98);
+      const scale = Math.min(BASE, MAX_PX / diam0, cellW / (diam0 * cw), cellD / (diam0 * cd), cellH / diam0);
+      const diam = diam0 * scale, y = shelf.floor + CONTACT + diam / 2;
+      if (n === 1) placements.push([cx, y, cz, scale, false, 0]);
+      else if (n === 2) placements.push([cx - .56 * diam, y, cz + .18 * diam, scale, false, 0], [cx + .56 * diam, y, cz - .18 * diam, scale, false, 0]);
+      else placements.push([cx, y, cz - .52 * diam, scale, false, 0], [cx - .56 * diam, y, cz + .46 * diam, scale, false, 0], [cx + .56 * diam, y, cz + .46 * diam, scale, false, 0]);
+    } else if (bd <= 0.16) {
+      const wPx = bw * 16, dPx = bh * 16, tPx = bd * 16;
+      let scale = Math.min(BASE, MAX_PX / Math.max(wPx, dPx), cellH / tPx);
+      let n = Math.min(3, count, Math.floor((cellH + CONTACT) / (tPx * scale + CONTACT)));
+      while (n > 1 && FLAT_OFFS.slice(1, n).some(([x, z]) => 2 * Math.abs(x) >= cellW || 2 * Math.abs(z) >= cellD)) n--;
+      for (let layer = 0; layer < n; layer++) {
+        const angle = FLAT_YAWS[layer] * Math.PI / 180;
+        const cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle));
+        const [x, z] = FLAT_OFFS[layer];
+        scale = Math.min(scale, (cellW - 2 * Math.abs(x)) / (wPx * cos + dPx * sin),
+          (cellD - 2 * Math.abs(z)) / (wPx * sin + dPx * cos));
+      }
+      const thick = tPx * scale, step = thick + CONTACT;
+      for (let layer = 0; layer < n; layer++) {
+        const [ox, oz] = FLAT_OFFS[layer];
+        placements.push([cx + ox, shelf.floor + CONTACT + thick / 2 + layer * step, cz + oz, scale, true, FLAT_YAWS[layer]]);
+      }
+    } else {
+      const wPx = bw * 16, hPx = bh * 16, dPx = bd * 16;
+      const scale = Math.min(BASE, MAX_PX / Math.max(wPx, hPx, dPx), cellW / wPx, cellH / hPx, cellD / dPx);
+      placements.push([cx, shelf.floor + CONTACT + (hPx * scale) / 2, cz, scale, false, 0]);
+    }
+    for (const [x, y, z, scale, layFlat, yawDeg] of placements) {
+      const holder = new THREE.Group();
+      const model = item.clone();
+      model.position.sub(pos);
+      holder.add(model);
+      holder.scale.setScalar(scale);
+      holder.rotation.set(layFlat ? -Math.PI / 2 : 0, yawDeg * Math.PI / 180, 0, "YXZ");
+      holder.position.set(mc(x * PX), mc(y * PX), mc(z * PX));
+      group.add(holder);
     }
   }
   return group;
@@ -828,15 +915,28 @@ async function sauceSurfaces(ctx, fill) {
 async function buildSauceStation(ctx, s) {
   const root = new THREE.Group();
   const ns = ctx.modid;
-  // 11 woods + iron, 4 × 3 like a shop counter row
-  const bodies = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped", "iron"];
+  const query = new URLSearchParams({ p: ctx.projectId, f: `${ns}/geometry/sauce_stations.json` });
+  const layout = await fetch(`/api/asset?${query}`, { cache: "no-store" }).then(r => {
+    if (!r.ok) throw new Error("未找到蘸料台的共用几何数据");
+    return r.json();
+  });
+  const styles = s.style === "both" ? ["cabinet", "open"] : [s.style || "cabinet"];
+  const bodies = s.body === "all" ? SAUCE_BODIES.map(([id]) => id) : [s.body || "oak"];
   const fill = SAUCE_FILLS[s.fill] || SAUCE_FILLS.each;
-  for (const [i, body] of bodies.entries()) {
+  const columns = Math.min(bodies.length, styles.length === 2 ? 2 : 4) * styles.length;
+  const models = await Promise.all(bodies.flatMap(body => styles.map(async style => {
     const o = new THREE.Group();
-    o.add(await ctx.buildModel(`${ns}:block/${body}_sauce_station_empty`));
-    o.add(await sauceSurfaces(ctx, fill));
-    o.position.set((i % 4) * 1.15 - 1.725, 0, Math.floor(i / 4) * 1.4 - 1.4);
-    root.add(o);
+    const suffix = style === "open" ? "_open_sauce_station" : "_sauce_station";
+    o.add(await ctx.buildModel(`${ns}:block/${body}${suffix}_empty`));
+    o.add(await sauceSurfaces(ctx, fill, layout[style]));
+    if (style === "open") o.add(await sauceShelf(ctx, layout[style].shelf, s.storage));
+    return o;
+  })));
+  const rows = Math.ceil(models.length / columns);
+  for (const [i, model] of models.entries()) {
+    model.position.set((i % columns - (columns - 1) / 2) * 1.32, 0,
+      (Math.floor(i / columns) - (rows - 1) / 2) * 1.52);
+    root.add(model);
   }
   return { object: root, tick() {}, frame() {} };
 }
@@ -848,21 +948,23 @@ async function buildCuttingBoard(ctx, s) {
   // pounding meatballs (Pounding.display): hit 1 = minced, hit 2 = paste — shown as the hidden item pounded_meat
   // (custom model data → pounded_meat_<meat>_<stage>), so it is 3D like any item on the board; hit 3 drops the balls
   const items = { beef: "minecraft:beef", mutton: "minecraft:mutton", potato: "minecraft:potato", loin: `${ctx.modid}:beef_loin`, tofu: `${ctx.modid}:tofu`, empty: null,
-    minced: `${ctx.modid}:pounded_meat_beef_minced`, paste: `${ctx.modid}:pounded_meat_beef_paste`, fish_paste: `${ctx.modid}:pounded_meat_fish_paste` };
-  const lineup = s.show === "all" ? ["beef", "loin", "potato", "tofu", "empty"] : s.show === "pound" ? ["beef", "minced", "paste", "fish_paste"] : [s.show];
+    minced: `${ctx.modid}:pounded_meat_beef_minced`, paste: `${ctx.modid}:pounded_meat_beef_paste`, fish_paste: `${ctx.modid}:pounded_meat_fish_paste`,
+    ball: `${NS}:beef_meatball`, shrimp_paste: `${NS}:shrimp_paste` };
+  const lineup = s.show === "all" ? ["beef", "loin", "potato", "tofu", "empty"]
+    : s.show === "pound" ? ["beef", "minced", "paste", "fish_paste"]
+    : s.show === "balls" ? ["ball", "shrimp_paste"] : [s.show];
   for (const [i, key] of lineup.entries()) {
     const x = (i - (lineup.length - 1) / 2) * 1.1;
     const board = await ctx.buildBlock("cutting_board", {facing:"south"});
     board.position.set(x, 0, 0);
     root.add(board);
     if (s.knife === "stored") root.add(await storedKnife(ctx, x));
-    if (!items[key]) continue;
-    const item = await ctx.buildItem(items[key]);
-    const fixed = new THREE.Group();
-    fixed.rotation.y = Math.PI;
-    fixed.add(item);
+    // mryt233 改：空板不取食材；未切食材直接用原模型，不查中间阶段。
+    const food = items[key];
+    if (!food) continue;
+    const item = await buildSceneFood(ctx, food, true);
     const holder = new THREE.Group();
-    holder.add(fixed);
+    holder.add(item);
     holder.scale.setScalar(0.5);
     holder.rotation.set(Math.PI / 2, s.foodSide === "same" ? Math.PI : 0, 0, "YXZ");
     holder.position.set(x, mc(3 / 16 + 0.02), 0);
@@ -1037,7 +1139,7 @@ function rackHanger(rim, center, grip) {
 }
 
 async function addRackStack(ctx, parent, id, cell, count, layout, cap = 8, mount = null) {
-  const item = await ctx.buildItem(id.includes(':') ? id : `${ctx.modid}:${id}`);
+  const item = await buildSceneFood(ctx, id.includes(':') ? id : `${ctx.modid}:${id}`);
   item.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(item), dims = box.getSize(new THREE.Vector3());
   if (box.isEmpty() || !Number.isFinite(dims.x + dims.y + dims.z)) return;
@@ -1100,8 +1202,11 @@ async function addRackStack(ctx, parent, id, cell, count, layout, cap = 8, mount
   }
 }
 
-async function populateDesktopRack(ctx, parent, cap = 8, compare = false, cubes = false) {
-  const samples = cubes ? [['minecraft:stone',1,'cube'],['minecraft:oak_planks',2,'cube'],['minecraft:stone',3,'cube'],['minecraft:oak_planks',4,'cube']] : compare
+const RACK_BALLS = [['beef_meatball',3,'row'],['cooked_fish_ball',3,'row'],['shrimp_paste',3,'row'],['cooked_shrimp_paste',3,'row']];
+
+async function populateDesktopRack(ctx, parent, cap = 8, mode = 'mixed') {
+  const samples = mode === 'balls' ? RACK_BALLS : mode === 'cubes'
+    ? [['minecraft:stone',1,'cube'],['minecraft:oak_planks',2,'cube'],['minecraft:stone',3,'cube'],['minecraft:oak_planks',4,'cube']] : mode === 'same'
     ? [['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up'],['chicken_feet',1,'row'],['empty_orange_drink_bottle',1,'up']]
     : [['quartz_small_dish',4,'pile'],['orient_cola',3,'up'],['chicken_feet',12,'row'],['lotus_root_slice',12,'row']];
   for (let i = 0; i < samples.length; i++) {
@@ -1131,7 +1236,7 @@ async function buildPrepRacks(ctx, s) {
   const pair = [['quartz_small_dish',1,'pile'],['empty_orange_drink_bottle',1,'up']];
   const samples = s.samples === 'cubes' ? [['minecraft:stone',1,'cube'],['minecraft:stone',2,'cube'],
     ['minecraft:oak_planks',3,'cube'],['minecraft:oak_planks',4,'cube'],['wooden_vat',4,'single'],['iron_kitchen_knife',1,'single']] :
-    s.samples === 'same' ? [...pair,...pair,...pair] :
+    s.samples === 'same' ? [...pair,...pair,...pair] : s.samples === 'balls' ? RACK_BALLS :
     [['quartz_two_slot_plate',4,'pile'],['empty_orange_drink_bottle',3,'up'],['chicken_feet',16,'row'],
       ['beef_loin_slice',16,'row'],['wooden_vat',1,'single'],['iron_kitchen_knife',1,'single']];
   for (let i = 0; i < samples.length; i++) {
@@ -1147,7 +1252,7 @@ async function buildPrepRacks(ctx, s) {
   root.add(table);
   const desktop = await rack('desktop_prep_rack');
   desktop.position.y = desktopLift;
-  await populateDesktopRack(ctx, desktop, cap, s.samples === 'same', s.samples === 'cubes');
+  await populateDesktopRack(ctx, desktop, cap, s.samples);
 
   const ceiling = s.mount === 'ceiling';
   const hanging = await rack('hanging_prep_rack', s.mount);
@@ -1156,6 +1261,7 @@ async function buildPrepRacks(ctx, s) {
   support.position.set(0, ceiling ? 1 : 0, ceiling ? 0 : -1);
   hanging.add(support);
   const hangItems = s.hooks === 'foods' ? [['chicken_feet','single'],['lotus_root_slice','single']]
+    : s.hooks === 'balls' ? [['cooked_fish_ball','single'],['shrimp_paste','single']]
     : s.hooks === 'tools' ? [['rolling_pin','hang'],['minecraft:bucket','hang']]
     : [['cloth_apron','hang'],['iron_kitchen_knife','hang']];
   for (let i = 0; i < 2; i++) {
@@ -1748,13 +1854,14 @@ async function buildStoneMillGame(ctx, s) {
       }
       if (spill > .02) {
         const w = .18 + .61 * spill;
+        // mryt233 改：两段在同一高度接合；预览盒体不画底面，竖段顶面在接合线处没有重叠面。
+        const joinY = intoVat ? Math.max(14.18, y - 0.35) : y - 0.23;
         if (intoVat) {
-          const jetBottom = Math.max(14.18, y - 0.35);
-          box(8 - w, jetBottom, mouthZ - 0.15, 8 + w, y + 0.02, mouthZ + 3.15, color);
-          box(8 - w * 0.82, 14.2 - 2.65 * spill, mouthZ + 2.65, 8 + w * 0.82, Math.max(14.22, y - 0.15), mouthZ + 3.15, color);
+          box(8 - w, joinY, mouthZ - 0.15, 8 + w, y + 0.02, mouthZ + 3.15, color);
+          box(8 - w * 0.82, 14.2 - 2.65 * spill, mouthZ + 2.65, 8 + w * 0.82, joinY, mouthZ + 3.15, color);
         } else {
-          box(8-w, y-.23, mouthZ-.22, 8+w, y+.02, mouthZ+.36, color);
-          box(8-w*.82, y-1.1-3.6*spill, mouthZ+.04, 8+w*.82, y-.16, mouthZ+.36, color);
+          box(8-w, joinY, mouthZ-.22, 8+w, y+.02, mouthZ+.36, color);
+          box(8-w*.82, y-1.1-3.6*spill, mouthZ+.04, 8+w*.82, joinY, mouthZ+.36, color);
         }
       }
       if (!idle && !wetRecipe && age < 9) {
@@ -1880,16 +1987,21 @@ export default [
   },
   {
     id: "sauce_station",
-    name: "蘸料台",
-    desc: "阶梯式（2026-10-23 改）：1.5 格高，三层台阶前低后高，每层一横排 3 个小木碗；碗不固定，空碗放什么原料就装什么（「随便放」看重复和空碗）。11 种原版木头各一个（台身该木头的木板 + 白色石英台面）+ 铁台（原版铁块），4 × 3 排开，正面朝镜头。「九种各一碗」：味精 辣油 酸甜酱 / 蜂蜜 香油 醋 / 白糖 葱花 香菜碎末；「后六种 + 葱花香菜」：蒜泥 蚝油 芝麻酱 / 花生碎 小米辣 折耳根碎 / 葱花 香菜碎末 空",
-    params: [{ key: "fill", label: "碗里", options: [["each", "九种各一碗"], ["extra", "后六种 + 葱花香菜"], ["mixed", "随便放（有重复、有空碗）"], ["empty", "空碗"]], default: "each" }],
+    name: "蘸料台：柜式与开放式",
+    desc: "柜式 A 保留原有方块，双门铜拉手、嵌入式白瓷；开放式 B 是独立方块，下层搁板实时显示前四个非空储物格。两款都用原版材质和磨光深板岩，三层九碗，各自按真实高度显示调料。可切换 11 款木材与铁款。",
+    params: [
+      { key: "style", label: "款式", options: [["both", "两款并排"], ["cabinet", "A · 双开门柜"], ["open", "B · 开放式架"]], default: "both" },
+      { key: "body", label: "材质", options: [...SAUCE_BODIES, ["all", "全材质"]], default: "oak" },
+      { key: "fill", label: "碗里", options: [["each", "九种各一碗"], ["extra", "后六种 + 葱花香菜"], ["mixed", "有重复、有空碗"], ["empty", "空碗"]], default: "each" },
+      { key: "storage", label: "下层", options: [["sample", "2×2 储物展示"], ["empty", "空搁板"]], default: "sample" },
+    ],
     build: buildSauceStation,
   },
   {
     id: "cutting_board",
     name: "砧板",
     desc: "砧板（2026-10-23）：东西放上去平躺在板面中间。铁菜刀：生牛肉 / 生羊肉一刀切 3 卷，牛脊肉一刀切 3 片吊龙，土豆切三下每下一份土豆片，豆腐一刀切 3 块（切石机也能切）。擀面杖：生牛肉 / 猪排 / 羊肉 / 鳕鱼 / 鲑鱼捣三下——第 1 下捶碎、第 2 下肉浆、第 3 下掉 3 个生丸子。空手右键拿回来",
-    params: [{ key: "show", label: "板上", options: [["all", "生牛肉 / 牛脊肉 / 土豆 / 豆腐 / 空"], ["pound", "捣丸子：生肉 → 捶碎 → 肉浆（牛）/ 鱼浆"], ["beef", "生牛肉"], ["mutton", "生羊肉"], ["loin", "牛脊肉"], ["tofu", "豆腐"], ["empty", "空"]], default: "all" },
+    params: [{ key: "show", label: "板上", options: [["all", "生牛肉 / 牛脊肉 / 土豆 / 豆腐 / 空"], ["pound", "捣丸子：生肉 → 捶碎 → 肉浆（牛）/ 鱼浆"], ["balls", "丸子与虾滑"], ["beef", "生牛肉"], ["mutton", "生羊肉"], ["loin", "牛脊肉"], ["tofu", "豆腐"], ["empty", "空"]], default: "all" },
       { key: "knife", label: "右侧刀位", options: [["empty", "空刀位"], ["stored", "插着铁菜刀"]], default: "empty" }],
     build: buildCuttingBoard,
   },
@@ -1938,7 +2050,7 @@ export default [
     name: "开口大木桶 + 3D 木压板（Phase 3.2）",
     desc: "敞口箍铁木桶：支持「豆浆 + 卤水 + 3D 木压板下压成豆腐（冷）」；右侧并排展示独立 3D 木压板（八角倒角拼板 + 双反翘横档 + 拱形木提手，对应 WoodenVatRenderer）",
     params: [
-      { key: "mode", label: "压制状态", options: [["pressing", "木压板压制动画中"], ["done", "压制完成"]], default: "pressing" },
+      { key: "mode", label: "压制状态", options: [["pressing", "木压板压制动画中"], ["paused", "配方不匹配，压制暂停"], ["done", "压制完成"]], default: "pressing" },
       { key: "extra", label: "旁摆对照", options: [["both", "桶 + 独立 3D 木压板"], ["vat", "仅看木桶"], ["lid", "特写 3D 木压板"]], default: "both" },
     ],
     build: async (ctx, s) => {
@@ -1986,7 +2098,8 @@ export default [
         object: root,
         tick() {},
         frame(t) {
-          const cycle = s.mode === "done" ? 1 : (Math.sin(t * 1.4 - Math.PI / 2) + 1) / 2;
+          // mryt233 改：木桶暂停后保持压板和液面高度，不再播放推进动画。
+          const cycle = s.mode === "done" ? 1 : s.mode === "paused" ? 0.5 : (Math.sin(t * 1.4 - Math.PI / 2) + 1) / 2;
           const baseLidY = 11.2 - cycle * 1.4;
           if (lid) {
             lid.position.y = baseLidY * PX;
@@ -2083,10 +2196,10 @@ export default [
     name: "备菜架：桌面对齐、等距层板与双钩",
     desc: "切换支撑、朝向和材质核对贴面；用同物对照等高层板。两种挂法都用真实轮廓贴合双钩。",
     params: [
-      { key: "samples", label: "陈列样例", options: [["mixed","混摆与堆叠"],["same","同物跨层对照"],["cubes","统一容量：方块 1～4 件"]], default: "mixed" },
+      { key: "samples", label: "陈列样例", options: [["mixed","混摆与堆叠"],["same","同物跨层对照"],["cubes","统一容量：方块 1～4 件"],["balls","丸子与虾滑"]], default: "mixed" },
       { key: "visual", label: "每格视觉上限", options: [["1","1 件"],["2","2 件"],["4","4 件"],["8","8 件（默认）"],["16","16 件"]], default: "8" },
       { key: "mount", label: "挂架形态", options: [["wall", "靠墙"], ["ceiling", "吊顶"]], default: "wall" },
-      { key: "hooks", label: "挂钩陈列", options: [["apron", "围裙与铁菜刀"], ["tools", "擀面杖与桶"], ["foods", "鸡爪与藕片"]], default: "apron" },
+      { key: "hooks", label: "挂钩陈列", options: [["apron", "围裙与铁菜刀"], ["tools", "擀面杖与桶"], ["foods", "鸡爪与藕片"], ["balls", "鱼丸与虾滑"]], default: "apron" },
       { key: "table", label: "桌面架摆在", options: [["low", "矮火锅桌上"], ["tall", "高火锅桌上"], ["ground", "实心地面"]], default: "low" },
       { key: "facing", label: "备菜架朝向", options: [["south", "南"],["west", "西"],["north", "北"],["east", "东"]], default: "south" },
       { key: "material", label: "架体材质", options: [["default", "默认木板"],["spruce", "云杉木板"],["stone", "石砖"]], default: "default" },

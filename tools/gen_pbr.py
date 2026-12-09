@@ -49,7 +49,23 @@ def _sample_height(heights: list[list[float]], alpha_ok: list[list[bool]], w: in
     return heights[sy][sx]
 
 
-def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.Image]:
+def _is_emissive(pixel: tuple[int, int, int, int], x: int, y: int, w: int, h: int, mask: dict) -> bool:
+    r, g, b, alpha = pixel
+    u0, v0, u1, v1 = mask["uv_rect"]
+    return (alpha > 0 and u0 <= (x + .5) / w <= u1 and v0 <= (y + .5) / h <= v1
+            and r >= int(mask["min_r"]) and r - b >= int(mask["min_warmth"]))
+
+
+def _emission_code(r: int, mask: dict) -> int:
+    threshold = int(mask["min_r"])
+    mix = max(0., min(1., (r - threshold) / max(1, 255 - threshold)))
+    lo, hi = mask["emissive_range"]
+    # 255 是关闭哨兵，不是比 254 更亮；合法强度包含 0。
+    return _clamp_byte(lo + (hi - lo) * mix, 0, 254)
+
+
+def _render_frame(frame: Image.Image, preset: dict, reference: Image.Image | None = None,
+                  emissive_pixels: frozenset[tuple[int, int]] = frozenset()) -> tuple[Image.Image, Image.Image]:
     """将单帧 W×W RGBA 基础图转为 LabPBR 1.3 的 (_n, _s) 图像对。"""
     w, h = frame.size
     src = frame.load()
@@ -60,16 +76,20 @@ def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.
 
     lumas = [[_luma01(src[x, y][:3]) for x in range(w)] for y in range(h)]
     alpha_ok = [[src[x, y][3] > 0 for x in range(w)] for y in range(h)]
-    opaque_lumas = [lumas[y][x] for y in range(h) for x in range(w) if alpha_ok[y][x]]
+    # mryt233 改：炉火颜色只控制自发光；所有帧共享未点亮砖石基准，
+    # 曾发光的位置也不参与邻域高度与整个砖区均值计算。
+    relief = lumas if reference is None else [[_luma01(reference.getpixel((x,y))[:3]) for x in range(w)] for y in range(h)]
+    relief_ok = alpha_ok if not emissive_pixels else [[alpha_ok[y][x] and (x,y) not in emissive_pixels for x in range(w)] for y in range(h)]
+    opaque_lumas = [relief[y][x] for y in range(h) for x in range(w) if relief_ok[y][x]]
     mean_luma = sum(opaque_lumas) / len(opaque_lumas) if opaque_lumas else 0.5
 
     heights = [[0.0] * w for _ in range(h)]
     for y in range(h):
         for x in range(w):
-            if not alpha_ok[y][x]:
+            if not relief_ok[y][x]:
                 heights[y][x] = 1.0
                 continue
-            centered = 0.5 + (lumas[y][x] - mean_luma) * 1.45
+            centered = 0.5 + (relief[y][x] - mean_luma) * float(preset.get("height_contrast", 1.45))
             heights[y][x] = max(0.0, min(1.0, centered))
 
     norm_img = Image.new("RGBA", (w, h), (128, 128, 255, 255))
@@ -94,14 +114,14 @@ def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.
 
             hc = heights[y][x]
             # 3x3 Sobel 高度导数（wrap 复用平铺边缘，非 wrap 钳位边界并回退透明邻域）
-            h_tl = _sample_height(heights, alpha_ok, w, h, x - 1, y - 1, wrap, hc)
-            h_tc = _sample_height(heights, alpha_ok, w, h, x,     y - 1, wrap, hc)
-            h_tr = _sample_height(heights, alpha_ok, w, h, x + 1, y - 1, wrap, hc)
-            h_ml = _sample_height(heights, alpha_ok, w, h, x - 1, y,     wrap, hc)
-            h_mr = _sample_height(heights, alpha_ok, w, h, x + 1, y,     wrap, hc)
-            h_bl = _sample_height(heights, alpha_ok, w, h, x - 1, y + 1, wrap, hc)
-            h_bc = _sample_height(heights, alpha_ok, w, h, x,     y + 1, wrap, hc)
-            h_br = _sample_height(heights, alpha_ok, w, h, x + 1, y + 1, wrap, hc)
+            h_tl = _sample_height(heights, relief_ok, w, h, x - 1, y - 1, wrap, hc)
+            h_tc = _sample_height(heights, relief_ok, w, h, x,     y - 1, wrap, hc)
+            h_tr = _sample_height(heights, relief_ok, w, h, x + 1, y - 1, wrap, hc)
+            h_ml = _sample_height(heights, relief_ok, w, h, x - 1, y,     wrap, hc)
+            h_mr = _sample_height(heights, relief_ok, w, h, x + 1, y,     wrap, hc)
+            h_bl = _sample_height(heights, relief_ok, w, h, x - 1, y + 1, wrap, hc)
+            h_bc = _sample_height(heights, relief_ok, w, h, x,     y + 1, wrap, hc)
+            h_br = _sample_height(heights, relief_ok, w, h, x + 1, y + 1, wrap, hc)
 
             dx = ((h_tr + 2.0 * h_mr + h_br) - (h_tl + 2.0 * h_ml + h_bl)) * 0.25
             dy = ((h_bl + 2.0 * h_bc + h_br) - (h_tl + 2.0 * h_tc + h_tr)) * 0.25
@@ -120,7 +140,10 @@ def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.
             na = _clamp_byte(h_lo + (h_hi - h_lo) * hc, 1, 255)
             npix[x, y] = (nr, ng, nb, na)
 
-            lum = lumas[y][x]
+            if (x,y) in emissive_pixels:
+                npix[x,y] = (128,128,255,255)
+
+            lum = relief[y][x] if reference is not None else lumas[y][x]
             chroma = max(r, g, b) - min(r, g, b)
             smooth_pair = base_smooth
             f0 = base_f0
@@ -136,22 +159,23 @@ def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.
                     porosity = int(split.get("fallback_porosity", 24))
             elif kind == "glass_or_liquid":
                 is_glass = chroma <= int(split.get("max_chroma", 34)) and lum >= float(split.get("min_luma", 0.4))
-                if not is_glass:
+                # 先按明确的液面像素窗口判定；不把白色牛奶当玻璃。
+                rect = split.get("liquid_rect_px")
+                if rect is not None and rect[0] <= x < rect[2] and rect[1] <= y < rect[3]:
+                    f0 = int(split["rect_f0"])
+                    smooth_pair = split["rect_smoothness"]
+                    porosity = int(split["rect_porosity"])
+                elif not is_glass:
                     f0 = int(split.get("liquid_f0", 11))
                     smooth_pair = split.get("liquid_smoothness", base_smooth)
                     porosity = int(split.get("liquid_porosity", 120))
 
-            if emissive_mask is not None:
-                u0, v0, u1, v1 = emissive_mask["uv_rect"]
-                u = (x + 0.5) / w
-                v = (y + 0.5) / h
-                if u0 <= u <= u1 and v0 <= v <= v1 and r >= int(emissive_mask["min_r"]) and (r - b) >= int(emissive_mask["min_warmth"]):
-                    strength = min(1.0, max(0.0, (r - emissive_mask["min_r"]) / max(1.0, 255.0 - emissive_mask["min_r"])))
-                    elo, ehi = emissive_mask["emissive_range"]
-                    emissive = _clamp_byte(elo + (ehi - elo) * strength, 1, 254)
-                    smooth_pair = emissive_mask.get("fire_smoothness", smooth_pair)
-                    f0 = int(emissive_mask.get("fire_f0", f0))
-                    porosity = int(emissive_mask.get("fire_porosity", porosity))
+            if emissive_mask is not None and _is_emissive((r,g,b,a),x,y,w,h,emissive_mask):
+                emissive = _emission_code(r, emissive_mask)
+                smooth_pair = emissive_mask.get("fire_smoothness", smooth_pair)
+                f0 = int(emissive_mask.get("fire_f0", f0))
+                porosity = int(emissive_mask.get("fire_porosity", porosity))
+                lum = lumas[y][x]
 
             sr = _lerp_range(smooth_pair, lum)
             spix[x, y] = (sr, max(0, min(255, f0)), max(0, min(255, porosity)), max(0, min(255, emissive)))
@@ -161,18 +185,32 @@ def _render_frame(frame: Image.Image, preset: dict) -> tuple[Image.Image, Image.
 
 def generate_pair(base_path: Path, preset: dict) -> tuple[Image.Image, Image.Image]:
     """按单帧或竖叠动画贴图逐帧生成完整的 (_n, _s) LabPBR 对。"""
-    base = Image.open(base_path).convert("RGBA")
-    w, h = base.size
-    if h <= w or h % w != 0:
-        return _render_frame(base, preset)
-    frames = h // w
-    norm_sheet = Image.new("RGBA", (w, h))
-    spec_sheet = Image.new("RGBA", (w, h))
-    for i in range(frames):
-        sub = base.crop((0, i * w, w, (i + 1) * w))
-        fn, fs = _render_frame(sub, preset)
-        norm_sheet.paste(fn, (0, i * w))
-        spec_sheet.paste(fs, (0, i * w))
+    with Image.open(base_path) as image:
+        base = image.convert("RGBA")
+    w,h = base.size
+    frames = h // w if h > w and h % w == 0 else 1
+    frame_h = h // frames
+    source = [base.crop((0,i*frame_h,w,(i+1)*frame_h)) for i in range(frames)]
+    ref_name = preset.get("height_reference")
+    reference = None
+    emissive_pixels = frozenset()
+    if ref_name:
+        with Image.open(base_path.with_name(f"{ref_name}.png")) as image:
+            reference = image.convert("RGBA")
+        if reference.size != (w,frame_h):
+            raise ValueError(f"{base_path} 的稳定高程参考尺寸不匹配：{reference.size}")
+        mask = preset.get("emissive_mask")
+        if mask:
+            emissive_pixels = frozenset((x,y) for frame in source for y in range(frame_h) for x in range(w)
+                                        if _is_emissive(frame.getpixel((x,y)),x,y,w,frame_h,mask))
+    if frames == 1:
+        return _render_frame(source[0], preset, reference, emissive_pixels)
+    norm_sheet = Image.new("RGBA", (w,h))
+    spec_sheet = Image.new("RGBA", (w,h))
+    for i,frame in enumerate(source):
+        fn, fs = _render_frame(frame, preset, reference, emissive_pixels)
+        norm_sheet.paste(fn, (0,i*frame_h))
+        spec_sheet.paste(fs, (0,i*frame_h))
     return norm_sheet, spec_sheet
 
 

@@ -1,5 +1,5 @@
 """生成可选的 Diet 与生存饮水数据标签；不依赖目标模组类。作者：mryt233"""
-from gen_ingredient_tags import COOKED_FISH, COOKED_MEATS, JUICES, RAW_FISH, RAW_MEATS, edible_items
+from gen_ingredient_tags import COOKED_FISH, COOKED_MEATS, JUICES, RAW_FILEFISH, RAW_FISH, RAW_MEATS, edible_items
 from ingredient_tags import MODID
 from pixkit.io import write_json
 from pixkit.paths import RES
@@ -12,7 +12,8 @@ NON_NUTRITIOUS = frozenset({"water_cup", "milk_cup", "glass_cup", "dipping_sauce
 
 def diet_values() -> dict[str, set[str]]:
     # 肉馅属于配料标签，但实际注册为不可直接吃的普通物品，不属于 Diet 食物。
-    meat = set().union(*RAW_MEATS.values(), *COOKED_MEATS.values(), RAW_FISH, COOKED_FISH) - {"minced_pork"}
+    # mryt233 改：两种生马面鲀和熟鱼都计蛋白质，保持标签覆盖所有可吃的鱼。
+    meat = set().union(*RAW_MEATS.values(), *COOKED_MEATS.values(), RAW_FISH, RAW_FILEFISH, COOKED_FISH) - {"minced_pork"}
     plant_protein = {
         "soybean", "peanut", "crushed_peanuts", "sesame_paste", "cold_tofu", "hot_tofu",
         "cold_tofu_cube", "hot_tofu_cube", "dried_tofu", "cooked_dried_tofu", "tofu_skin",

@@ -13,6 +13,10 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import org.jetbrains.annotations.Nullable;
 
 import cn.blockforge.orient.framework.game.PartOutline;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.api.HotpotScreens;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -39,7 +43,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -54,54 +57,16 @@ import net.minecraft.world.level.LevelReader;
  * 作者：mryt233 */
 public class SauceStationBlock extends Block implements PartOutline, EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    /** 三层台面高度（像素，前 → 后），同 gen_sauce_station.py 的 TIER_TOPS。 */
-    public static final double[] TIER_TOPS = {11, 15, 19};   // 0.1.2-alpha 后用户：整体降 3 像素（一个活板门高），调整
-    public static final double BOWL = 5, BOWL_H = 2.5, WALL = 0.75;   // 小碗（a 款直壁碗缩小版），同 gen_sauce_station.py；SauceStationRenderer 也用
-    /** 按 FACING.get2DDataValue() 排：选中框（台阶 + 小碗）、碰撞（只有台阶）。 */
-    private static final VoxelShape[] OUTLINE = new VoxelShape[4];
-    private static final VoxelShape[] COLLISION = new VoxelShape[4];
+    // mryt233 改：旧尺寸字段保留给已编译调用方。两款的实际几何均以各自布局为准。
+    @Deprecated public static final double[] TIER_TOPS = {11, 15, 19};
+    @Deprecated public static final double BOWL = 5, BOWL_H = 2.5, WALL = 0.75;
+    private final SauceStationGeometry.Style style;
+    private final Block particleMaterial;
+    private static final double STORAGE_EDGE = 9.9 / 16.0;
 
-    static {
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            VoxelShape steps = Shapes.empty();
-            VoxelShape bowls = Shapes.empty();
-            for (int tier = 0; tier < 3; tier++) {
-                steps = Shapes.or(steps, rotated(facing, 0, 0, 16 * tier / 3.0, 16, TIER_TOPS[tier], 16 * (tier + 1) / 3.0));
-            }
-            for (int i = 0; i < 9; i++) {
-                int tier = 2 - i / 3, col = i % 3;
-                double cx = 16 - 16 / 3.0 * (col + 0.5), cz = 16 / 3.0 * (tier + 0.5);
-                bowls = Shapes.or(bowls, rotated(facing, cx - BOWL / 2, TIER_TOPS[tier], cz - BOWL / 2,
-                    cx + BOWL / 2, TIER_TOPS[tier] + BOWL_H, cz + BOWL / 2));
-            }
-            COLLISION[facing.get2DDataValue()] = steps.optimize();
-            OUTLINE[facing.get2DDataValue()] = Shapes.or(steps, bowls).optimize();
-        }
-    }
+    public SauceStationGeometry.Style style() { return style; }
 
-    /** 按朝向的选中框 / 碰撞形状（上半截按自己记的朝向取用，不读世界；mryt233 2026-11-01）。 */
-    static VoxelShape outline(Direction facing) {
-        return OUTLINE[facing.get2DDataValue()];
-    }
-
-    static VoxelShape collision(Direction facing) {
-        return COLLISION[facing.get2DDataValue()];
-    }
-
-    /** 模型坐标（正面朝北）的长方块转到 facing 朝向。 */
-    private static VoxelShape rotated(Direction facing, double x0, double y0, double z0, double x1, double y1, double z1) {
-        double[] a = toWorld(facing, x0, z0), b = toWorld(facing, x1, z1);
-        return Block.box(Math.min(a[0], b[0]), y0, Math.min(a[1], b[1]), Math.max(a[0], b[0]), y1, Math.max(a[1], b[1]));
-    }
-
-    private static double[] toWorld(Direction facing, double x, double z) {
-        return switch (facing) {
-            case EAST -> new double[]{16 - z, x};
-            case SOUTH -> new double[]{16 - x, 16 - z};
-            case WEST -> new double[]{z, 16 - x};
-            default -> new double[]{x, z};
-        };
-    }
+    public SauceStationGeometry geometry() { return style.layout(); }
 
     /**
      * 蘸料台的方块属性（mryt233 改，2026-11-05）：以前整份复制原版方块，铁蘸料台照铁块就成了
@@ -122,7 +87,17 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
     }
 
     public SauceStationBlock(BlockBehaviour.Properties settings) {
+        this(settings, SauceStationGeometry.Style.CABINET);
+    }
+
+    SauceStationBlock(BlockBehaviour.Properties settings, SauceStationGeometry.Style style) {
+        this(settings, style, Blocks.OAK_PLANKS);
+    }
+
+    SauceStationBlock(BlockBehaviour.Properties settings, SauceStationGeometry.Style style, Block particleMaterial) {
         super(settings);
+        this.style = style;
+        this.particleMaterial = particleMaterial;
         registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -194,54 +169,32 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return OUTLINE[state.getValue(FACING).get2DDataValue()];
+        return geometry().outline(state.getValue(FACING), false);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return COLLISION[state.getValue(FACING).get2DDataValue()];
+        return geometry().collision(state.getValue(FACING), false);
     }
 
-    /** 第 i 个小碗的选中框（按朝向转好）。 */
-    private static VoxelShape bowlShape(Direction facing, int i) {
-        int tier = 2 - i / 3, col = i % 3;
-        double cx = 16 - 16 / 3.0 * (col + 0.5), cz = 16 / 3.0 * (tier + 0.5);
-        return rotated(facing, cx - BOWL / 2, TIER_TOPS[tier], cz - BOWL / 2, cx + BOWL / 2, TIER_TOPS[tier] + BOWL_H, cz + BOWL / 2);
-    }
-
-    /**
-     * 选中框只框准星对着的那个小碗；对着台阶就框台阶（0.1.2-alpha 后用户：判定显示成了一整个，要指哪个碗框哪个碗）。
-     * 头顶那格的 SauceStationTopBlock 也走这里。
-     */
+    /** 命中小碗时只框选该碗，命中台身则框台身。头顶代理仍转发给下面的蘸料台。 */
     @Override
     public VoxelShape aimedPart(BlockState state, BlockGetter world, BlockPos pos, Player player) {
         HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
         if (!(hit instanceof BlockHitResult b) || hit.getType() != HitResult.Type.BLOCK) {
             return null;
         }
-        int bowl = aimed(state, pos, b);
-        Direction facing = state.getValue(FACING);
-        return bowl < 0 ? COLLISION[facing.get2DDataValue()] : bowlShape(facing, bowl);
+        return geometry().part(state.getValue(FACING), aimed(state, pos, b));
     }
 
-    /** 点到的是第几个小碗（0..8，从最上层到最下层、每层从左到右）：先把点往方块里推一点（点在台阶立面上算后面那层），转回模型坐标，按进深分层、按左右分列；
-     * 点在某层台面以下（台身立面）返回 -1。 */
+    /** 碗号从最高层起、每层从左向右。点在碗外的护板、台阶或碗缝时不误盛相邻碗。 */
     public static int aimed(BlockState state, BlockPos pos, BlockHitResult hit) {
-        Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
-        Vec3 p = hit.getLocation().subtract(n.scale(0.001)).subtract(Vec3.atLowerCornerOf(pos));
-        double wx = p.x, wz = p.z, lx, lz;
-        switch (state.getValue(FACING)) {
-            case EAST -> { lx = wz; lz = 1 - wx; }
-            case SOUTH -> { lx = 1 - wx; lz = 1 - wz; }
-            case WEST -> { lx = 1 - wz; lz = wx; }
-            default -> { lx = wx; lz = wz; }
-        }
-        int tier = Math.min(2, Math.max(0, (int) (lz * 3)));
-        if (p.y * 16 < TIER_TOPS[tier] - 0.01) {
+        if (!(state.getBlock() instanceof SauceStationBlock station)) {
             return -1;
         }
-        int col = Math.min(2, Math.max(0, (int) ((1 - lx) * 3)));
-        return (2 - tier) * 3 + col;
+        Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        Vec3 p = hit.getLocation().subtract(n.scale(0.00001)).subtract(Vec3.atLowerCornerOf(pos)).scale(16);
+        return station.geometry().aimed(state.getValue(FACING), p.x, p.y, p.z);
     }
 
     /** mryt233 改：名称与图标只显示所瞄小碗中仍有存货的调料。 */
@@ -299,9 +252,29 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
         return new ItemStack(state.getBlock());
     }
 
+    /** mryt233 改：只给破坏粒子取整块材质，绝不替换实际方块形状。 */
+    public BlockState destroyParticleState() { return particleMaterial.defaultBlockState(); }
+
+    static boolean isStorageHit(BlockPos base, Vec3 hit) {
+        return hit.y < base.getY() + STORAGE_EDGE;
+    }
+
+    private static void openStorage(Level world, BlockPos pos, Player player) {
+        if (player instanceof ServerPlayer server && world.getBlockEntity(pos) instanceof SauceStationBlockEntity be) {
+            HotpotScreens.openSauceStorage(server, be);
+        }
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos,
                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (isStorageHit(pos, hit.getLocation())) {
+            if (player.isSecondaryUseActive() && stack.getItem() instanceof BlockItem) {
+                return Use.blockItem(UseOutcome.SKIPPED, world.isClientSide);
+            }
+            openStorage(world, pos, player);
+            return Use.blockItem(UseOutcome.SUCCESS_SOFT, world.isClientSide);
+        }
         if (!(stack.is(Items.BOWL) || stack.getItem() instanceof DippingSauceItem)) {
             return Use.blockItem(UseOutcome.PASS_TO_EMPTY, world.isClientSide);
         }
@@ -317,6 +290,11 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        // mryt233 改：台面以下打开储物，台面与九碗继续进总览。
+        if (isStorageHit(pos, hit.getLocation())) {
+            openStorage(world, pos, player);
+            return Use.blockEmpty(UseOutcome.SUCCESS_SOFT, world.isClientSide);
+        }
         // 2026-10-23 用户：右键先看总览（client/SauceOverviewScreen，3×3 和台上的碗一一对应），点「补充蘸料台」再进补货界面
         if (world.isClientSide && world.getBlockEntity(pos) instanceof SauceStationBlockEntity) {
             openOverview.accept(pos, Component.translatable(this.getDescriptionId()));
@@ -331,8 +309,9 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
     /** 挖掉时格子里的原料掉出来（已经化开的份数就没了）。 */
     @Override
     protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && world.getBlockEntity(pos) instanceof SauceStationBlockEntity be) {
-            Containers.dropContents(world, pos, be.rawInventory());
+        if (!world.isClientSide && !state.is(newState.getBlock())
+            && world.getBlockEntity(pos) instanceof SauceStationBlockEntity be) {
+            be.dropInventories(inventory -> Containers.dropContents(world, pos, inventory));
         }
         super.onRemove(state, world, pos, newState, moved);
     }

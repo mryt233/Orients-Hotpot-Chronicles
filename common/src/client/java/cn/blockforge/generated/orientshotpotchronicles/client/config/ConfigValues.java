@@ -9,22 +9,43 @@ import java.util.Locale;
 import java.util.Map;
 
 import cn.blockforge.generated.orientshotpotchronicles.client.config.ConfigField.Field;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.Config;
 
 /** 作者：mryt233；2026-11-11：设置数值读写、默认值与输入校验。 */
 public final class ConfigValues {
     private final java.util.function.Supplier<JsonObject> edited;
     private final java.util.function.Supplier<JsonObject> defaults;
+    private final java.util.function.Predicate<String> editableField;
     private JsonObject defaultsCache;
     private final Map<String, Double> defaultValueCache = new HashMap<>();
     public ConfigValues(java.util.function.Supplier<JsonObject> edited, java.util.function.Supplier<JsonObject> defaults) {
-        this.edited = edited; this.defaults = defaults;
+        this(edited, defaults, key -> true);
+    }
+    // mryt233 改：连接外部服务器时，界面可展示但不编辑该服务器同步的倍率。
+    public ConfigValues(java.util.function.Supplier<JsonObject> edited, java.util.function.Supplier<JsonObject> defaults,
+                        java.util.function.Predicate<String> editableField) {
+        this.edited = edited; this.defaults = defaults; this.editableField = editableField;
     }
     public void clearDefaults() {
         defaultValueCache.clear();
         defaultsCache = null;
     }
 
+    /** mryt233 改：以本页正在编辑的容量策略为准，不等待保存或服务器回包。 */
+    public boolean enabled(Field field) { return enabled(field.key()); }
+
+    public boolean enabled(String key) {
+        if (!editableField.test(key)) return false;
+        if (!"rack.override_max_stack".equals(key) && !"rack.rack_default_max_stack".equals(key)) return true;
+        JsonElement rack = edited.get().get("rack");
+        JsonElement policy = rack != null && rack.isJsonObject() ? rack.getAsJsonObject().get("capacity_policy") : null;
+        boolean override = policy != null && policy.isJsonPrimitive() && policy.getAsJsonPrimitive().isString()
+            && Config.RACK_OVERRIDE.equals(policy.getAsString());
+        return override == "rack.override_max_stack".equals(key);
+    }
+
     public void nudge(Field f, int dir, boolean shift) {
+        if (!enabled(f)) return;
         switch (f.kind()) {
             case BOOLEAN -> setBoolValue(f, !boolValue(f));
             case CHOICE -> {
@@ -113,6 +134,7 @@ public final class ConfigValues {
     }
 
     public void setValue(Field f, double raw) {
+        if (!enabled(f)) return;
         double v = Math.max(f.min(), Math.min(f.max(), raw));
         JsonObject parentNode = node(edited.get(), f.path(), f.path().length - 1);
         String key = f.path()[f.path().length - 1];

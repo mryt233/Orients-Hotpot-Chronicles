@@ -55,7 +55,9 @@ public class HotPotConfigScreen extends Screen {
     private JsonObject edited, atOpen;
     private boolean saving;
     private final ConfigSchema schema = new ConfigSchema(HotPotConfigScreen::stackOf);
-    private final ConfigValues values = new ConfigValues(() -> edited, Config::defaultsCopy);
+    private final ConfigValues values = new ConfigValues(() -> edited, Config::defaultsCopy,
+        key -> !(Config.WILD_CROP_DENSITY_KEY.equals(key) || Config.filefishAuthorityKey(key)) || !remoteConnection());
+    private long remoteReadOnlyRevision = -1;
     private int entryParticle = 100;
     private int tab;
     private boolean modeDrawerOpen;
@@ -194,11 +196,26 @@ public class HotPotConfigScreen extends Screen {
     private int contentHeight() { return ConfigListModel.contentHeight(layout()); }
     private int maxScroll() { return ConfigListModel.maxScroll(contentHeight(), listTop, listBottom); }
 
+    private boolean remoteConnection() {
+        return minecraft != null && minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null;
+    }
+
+    // mryt233 改：只在新同步到达或重置副本时更新远程只读值。
+    private void refreshRemoteReadOnly() {
+        long revision = Config.revision();
+        if (remoteConnection() && remoteReadOnlyRevision != revision) {
+            Config.displaySyncedWildCropDensity(edited);
+            Config.displaySyncedFilefish(edited);
+            remoteReadOnlyRevision = revision;
+        }
+    }
+
     // ------------------------------------------------------------ 画
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.renderBackground(g, mouseX, mouseY, delta);
+        refreshRemoteReadOnly();
         clickRects.clear();
         clickActions.clear();
         resetRectIndex = -1;
@@ -220,7 +237,7 @@ public class HotPotConfigScreen extends Screen {
             painter.drawParticleBlock(g, mouseX, mouseY);
         }
         Component notice = saveNotice;
-        if (notice == null && minecraft != null && minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null) {
+        if (notice == null && remoteConnection()) {
             notice = Component.translatable(k("msg.remote_local_only"));
         }
         List<FormattedCharSequence> noticeLines = notice == null ? List.of() : font.split(notice, panelW - 24);
@@ -254,6 +271,8 @@ public class HotPotConfigScreen extends Screen {
     private void nudge(Field f, int dir) {
         values.nudge(f, dir, hasShiftDown());
         editor.bad.remove(f.key());
+        // 被策略禁用的数值保留上一次合法值，不让该行残留的无效输入阻止保存。
+        if ("rack.capacity_policy".equals(f.key())) editor.bad.keySet().removeIf(key -> !values.enabled(key));
     }
 
     private String activeModePreset() {
@@ -312,6 +331,8 @@ public class HotPotConfigScreen extends Screen {
 
     private void resetAll() {
         edited = Config.defaultsCopy();
+        remoteReadOnlyRevision = -1;
+        refreshRemoteReadOnly();
         editor.bad.clear();
         values.clearDefaults();
         clearLayout();
@@ -331,6 +352,11 @@ public class HotPotConfigScreen extends Screen {
         }
         if (saving) return;
         var changes = Config.editedChanges(atOpen, edited);
+        // mryt233 改：远程同步值或恢复全部默认都不写回本地的对应服主设置。
+        if (remoteConnection()) {
+            changes.remove("worldgen");
+            Config.keepLocalFilefishSettings(changes);
+        }
         var client = minecraft;
         var server = client == null ? null : client.getSingleplayerServer();
         if (server != null) {
