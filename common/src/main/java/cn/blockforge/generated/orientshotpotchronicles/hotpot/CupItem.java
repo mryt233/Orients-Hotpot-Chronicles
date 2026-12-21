@@ -92,16 +92,18 @@ public class CupItem extends Item implements TableItem {
                                             SlotAccess cursorStackReference) {
         DrinkKind bucket = bucketKind(otherStack);
         if (kind != null || clickType != ClickAction.SECONDARY || !(otherStack.getItem() instanceof DrinkItem || bucket != null)
-            || !slot.mayPickup(player)) {
+            || !slot.mayPickup(player) || !slot.mayPlace(stack)) {
             return false;
         }
         ItemStack full;
         if (otherStack.getItem() instanceof DrinkItem drink) {
             full = new ItemStack(HotPotContent.cupFor(drink.kind()));
-            cursorStackReference.set(DrinkItem.pourOne(otherStack));
         } else {
             full = new ItemStack(HotPotContent.cupFor(bucket));   // 桶不变：原版的桶无限倒（用户）
         }
+        // mryt233 改：只读输出槽或不收满杯的目标不消耗光标饮料。
+        if (stack.getCount() == 1 && !slot.mayPlace(full)) return false;
+        if (otherStack.getItem() instanceof DrinkItem && !cursorStackReference.set(DrinkItem.pourOne(otherStack.copy()))) return false;
         if (stack.getCount() == 1) {
             slot.set(full);
         } else {

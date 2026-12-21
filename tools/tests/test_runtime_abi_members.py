@@ -131,9 +131,17 @@ class BinaryGateTest(unittest.TestCase):
 
     def gate(self, classes):
         buf = io.StringIO()
+        types = abi.class_map(abi.read_classes(classes))
+        with zipfile.ZipFile(abi.jdk21()/'jmods/java.base.jmod') as base:
+            types['java/lang/Object'] = abi.parse_class(base.read('classes/java/lang/Object.class'))
         with contextlib.redirect_stdout(buf):
-            code = abi.main([str(self.jar), '--classes', str(classes)])
+            code = 0 if abi.inspect_jar(self.jar, types) else 1
         return code, buf.getvalue()
+
+    def test_unidentified_fixture_cannot_replace_the_locked_runtime_in_cli(self):
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(abi.main([str(self.jar),'--classes',str(self.good)]),2)
+        self.assertIn('不能确定内容包加载器',buf.getvalue())
 
     def test_real_consumer_links_to_original_runtime(self):
         code, output = self.gate(self.good)

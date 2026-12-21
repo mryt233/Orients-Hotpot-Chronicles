@@ -31,7 +31,9 @@ public class WildCropBlock extends BushBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+        // mryt233 改：保留 26.2 拆出的草地、灰化土、菌丝和泥地可存活基底。
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.MUD)
+            || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.FARMLAND);
     }
 
     @Override

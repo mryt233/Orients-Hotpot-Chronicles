@@ -111,7 +111,10 @@ public final class Seasonings {
                 if (exact != null) return exact;
                 // mryt233 改：表只缓存精确物品，不缓存动态标签成员，重载后立即生效。
                 for (SeasoningDef entry : tagged) {
-                    for (var tag : entry.rawTags()) if (stack.is(tag)) return entry;
+                    for (var tag : entry.rawTags()) {
+                        if (tag.equals(IngredientTags.SCALLION) && stack.is(IngredientTags.NOT_SCALLION)) continue;
+                        if (stack.is(tag)) return entry;
+                    }
                 }
                 return null;
             }

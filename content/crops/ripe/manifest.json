@@ -1,0 +1,62 @@
+{
+  "author": "mryt233",
+  "source": "#2-C docs/2c_crop_selection.json",
+  "source_sha256": "8623c8fd8137282bcc4490c75852611b9487848fbb93633190aa449fe242ae84",
+  "stage": 3,
+  "crops": {
+    "scallion": {
+      "original": "scallion_3plus.png",
+      "choice": "3+",
+      "sha256": "1ccd8cc3587b75dfb4590d6c0043f00834e9bef004dcb16a39844591c4caf7cf",
+      "rgba_sha256": "b17f65a88f084147d7d03a19bfebda8a5e8c03b3e69676daf7a9087bca1e4d42"
+    },
+    "cilantro": {
+      "original": "cilantro_3plus.png",
+      "choice": "3+",
+      "sha256": "328b4eec1d9eb4ac48d8394a5bd11895b7a8705400aff421a0e6e4e794321c5a",
+      "rgba_sha256": "443e440a7f04933677a1a0ad7a85c75be7fdabf07d117367f7430d842251f8af"
+    },
+    "soybean": {
+      "original": "soybean_3plus.png",
+      "choice": "3+",
+      "sha256": "64a1671a7066de8c20c33ec4c51d8973af48925ba965a220d71af763481fbc94",
+      "rgba_sha256": "4443abc70161af64c4a6b3a68a929d48dc976ea6ee1b125e18def96390b0a7e6"
+    },
+    "garlic": {
+      "original": "garlic_3plus.png",
+      "choice": "3+",
+      "sha256": "3cf82ffe90ebb952e14fda0007de6f5048385550ac5971e6ac554c0fc5d85012",
+      "rgba_sha256": "19936c0d0e83ead16733d0f43d38adde43d3d4d11a841b76636659e24cf79511"
+    },
+    "tomato": {
+      "original": "tomato_3plus.png",
+      "choice": "3+",
+      "sha256": "28bd9bea5e3f2a6cbefb5531bbf6a564e1a9b8b648ab56db632d30c6fa8caab3",
+      "rgba_sha256": "1a9fe7ba6611237ec05a3490e01a0285d4bb1f0d2be80b60b01486bccfd6662f"
+    },
+    "chili_pepper": {
+      "original": "chili_pepper_3plus.png",
+      "choice": "3+",
+      "sha256": "f9e86d0a2fa7ce43117abba80aa3193368dc7957b08ddb9d0b25b59a4f7397aa",
+      "rgba_sha256": "777efac9805f13190469c2d93ff5664bd467b64d8496ba3d1a327d426516ed92"
+    },
+    "peanut": {
+      "original": "peanut_3plus.png",
+      "choice": "3+",
+      "sha256": "74222b15d2d0088030ffc0f24daa74473cdb6f30c4bfcc98efc87ef8ba89e545",
+      "rgba_sha256": "b011ebca514e5b43def4a4fd5359a329237d7d4fcb4fa0aeda8826e19272273f"
+    },
+    "greens": {
+      "original": "greens_3plus.png",
+      "choice": "3+",
+      "sha256": "375f6b634dc11eeae0d28be9c5eaa2b11a04fdcd69153b5be953663c4140bc2f",
+      "rgba_sha256": "0c6cfda267497508d7d1ff2e0224a601898d22bf085effb8c523e6d702f2b8fd"
+    },
+    "zhe_er_gen": {
+      "original": "zhe_er_gen_2.png",
+      "choice": "2",
+      "sha256": "b81c07f5e37a98fff480f2ab6331db62ad184db7a03352431d6c8b0ed7eb181f",
+      "rgba_sha256": "cfb2fffd88960a4ca2e1c5b3e06d62e10dca8ca5a1d008bba69bb1cafb5c7ecd"
+    }
+  }
+}

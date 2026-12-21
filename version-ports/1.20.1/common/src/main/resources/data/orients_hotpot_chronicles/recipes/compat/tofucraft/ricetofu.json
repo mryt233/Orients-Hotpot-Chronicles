@@ -1,0 +1,58 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tofucraft"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "tofucraft:ricetofu",
+        "tofucraft:onigiri",
+        "tofucraft:ceramic_bowl"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tofucraft:onigiri"
+    },
+    [
+      {
+        "item": "orients_hotpot_chronicles:cold_tofu"
+      },
+      {
+        "item": "orients_hotpot_chronicles:hot_tofu"
+      }
+    ],
+    {
+      "item": "tofucraft:ceramic_bowl"
+    }
+  ],
+  "result": {
+    "item": "tofucraft:ricetofu"
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tofucraft"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "tofucraft:ricetofu"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "tofucraft:onigiri"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "tofucraft:ceramic_bowl"
+    }
+  ]
+}

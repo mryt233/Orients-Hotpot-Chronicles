@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "orient_framework",
+  "version": "${framework_version}",
+  "name": "Orient Framework",
+  "authors": ["mryt233"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["cn.blockforge.orient.framework.platform.fabric.FabricFrameworkRuntime"]},
+  "mixins": ["orient_framework.mixins.json", "orient_framework.client.mixins.json"],
+  "depends": {"minecraft": "1.16.5", "java": ">=8", "fabricloader": ">=${loader_version}", "fabric": ">=${fabric_api_version}"}
+}

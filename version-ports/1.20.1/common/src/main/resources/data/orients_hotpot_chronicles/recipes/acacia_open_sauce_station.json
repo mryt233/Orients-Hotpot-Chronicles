@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "orients_hotpot_chronicles:open_sauce_station",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP",
+    "F F"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bowl"
+    },
+    "P": {
+      "item": "minecraft:acacia_planks"
+    },
+    "F": {
+      "item": "minecraft:acacia_fence"
+    }
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:acacia_open_sauce_station"
+  }
+}

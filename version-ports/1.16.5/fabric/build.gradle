@@ -1,0 +1,78 @@
+// 作者：mryt233
+plugins { id 'dev.architectury.loom' }
+
+final def layers = ['pure', 'loader', 'game', 'client'].collect { project(":framework:${it}") }
+final def shared = project(':common')
+evaluationDependsOn(shared.path)
+layers.each { evaluationDependsOn(it.path) }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    // 单测和开发只使用未重映射的命名空间，玩家包另行执行 remapJar。
+    implementation files(shared.sourceSets.main.output)
+    layers.each { implementation files(it.sourceSets.main.output) }
+}
+sourceSets.main.resources.srcDir shared.file('src/main/resources')
+// 1.16.5 未查到使用这份 Forge 序列化器的 Fabric 农夫乐事发行版。
+sourceSets.main.resources.exclude 'data/orients_hotpot_chronicles/recipes/compat/farmersdelight/**'
+sourceSets.main.java.srcDirs += [shared.file('src/client/java'), shared.file('src/mixin/java'), shared.file('src/compatApi/java')]
+sourceSets.main.java.exclude '**/devtest/**', 'mezz/jei/**'
+
+loom {
+    mixin { defaultRefmapName = 'orients_hotpot_chronicles.refmap.json' }
+    runs {
+        client { runDir 'run-client' }
+        server { runDir 'run-server' }
+    }
+}
+
+final def strings = [version: project.version, framework_version: rootProject.framework_version,
+    loader_version: rootProject.loader_version, fabric_api_version: rootProject.fabric_api_version]
+processResources {
+    inputs.properties(strings)
+    filteringCharset = 'UTF-8'
+    filesMatching('fabric.mod.json') { expand strings }
+}
+
+def frameworkJar = tasks.register('frameworkJar', Jar) {
+    archiveBaseName = 'orient_framework-1.16.5-fabric'
+    archiveVersion = rootProject.framework_version
+    archiveClassifier = 'dev'
+    dependsOn tasks.named('classes')
+    from(sourceSets.main.output.classesDirs) { include 'cn/blockforge/orient/framework/**', 'orient_framework.refmap.json' }
+    layers.each { layer -> from(layer.sourceSets.main.output) }
+    from('src/runtime/resources') {
+        filesMatching('fabric.mod.json') { expand strings }
+    }
+    from(rootProject.file('LICENSE'))
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+def remapFramework = tasks.register('remapFrameworkJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn frameworkJar
+    inputFile = frameworkJar.flatMap { it.archiveFile }
+    archiveBaseName = 'orient_framework-1.16.5-fabric'
+    archiveVersion = rootProject.framework_version
+    archiveClassifier = ''
+    addNestedDependencies = false
+    nestedJars.setFrom([])
+    nestedJars.setBuiltBy([])
+}
+// mryt233 改：旧版内嵌解析器忽略本地文件依赖，将 include 中已重映射的单包显式交给内嵌任务。
+final def frameworkInclude = configurations.include
+dependencies { include files(remapFramework.flatMap { it.archiveFile }) }
+
+tasks.named('jar', Jar) {
+    archiveBaseName = 'orients_hotpot_chronicles-1.16.5-fabric'
+    from(shared.sourceSets.main.output.classesDirs)
+    from(rootProject.file('LICENSE'), rootProject.file('ASSETS_LICENSE'))
+    exclude 'cn/blockforge/orient/framework/**', 'orient_framework.refmap.json', 'mezz/jei/**', 'me/shedaniel/**', 'snownee/jade/**', 'com/terraformersmc/**'
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+tasks.named('remapJar') {
+    dependsOn remapFramework
+    nestedJars.from(frameworkInclude)
+    archiveBaseName = 'orients_hotpot_chronicles-1.16.5-fabric'
+}

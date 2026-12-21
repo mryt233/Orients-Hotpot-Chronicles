@@ -464,6 +464,7 @@
     "block/prep_rack_iron": "iron_forged",
     "block/wooden_vat_hoop": "iron_forged",
     "item/iron_kitchen_knife": "knife_iron_wood",
+    "item/hand/iron_kitchen_knife_in_hand": "knife_iron_wood",
 
     "block/stove_front": "stove_brick_front",
     "block/stove_front_lit": "stove_lit_front",
@@ -606,6 +607,10 @@
     "item/enoki_mushroom": "flat_item_matte",
     "item/fatty_beef_roll": "flat_item_matte",
     "item/filefish": "flat_item_matte",
+    "item/crab": "flat_item_matte",
+    "item/cooked_crab": "flat_item_matte",
+    "item/crab_meat": "flat_item_matte",
+    "item/cooked_crab_meat": "flat_item_matte",
     "item/fish_ball": "flat_item_matte",
     "item/garlic": "flat_item_matte",
     "item/garlic_paste": "flat_item_matte",

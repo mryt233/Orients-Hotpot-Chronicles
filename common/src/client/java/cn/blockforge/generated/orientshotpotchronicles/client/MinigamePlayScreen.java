@@ -121,7 +121,7 @@ public class MinigamePlayScreen extends Screen {
     }
 
     private void renderRhythmLanes(GuiGraphics g, SessionState s) {
-        HotPotTracks.HotPotTrack track = HotPotTracks.get(s.trackId(), true);
+        HotPotTracks.HotPotTrack track = HotPotMinigameClient.playingTrack(s);
         if (track == null) {
             return;
         }

@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.1。
 // mryt233 改：26.1 原版标识符类型。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -6,7 +7,6 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 // mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名与结构不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.StoreChildList;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.StoreReader;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.StoreWriter;
 
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,6 +17,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
@@ -29,6 +31,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 
 /**
  * 一格里摆着的若干个盘子：每个盘子记它是哪种（材质 + 大小）、中心位置（像素）、长边方向和里面的菜。
@@ -126,7 +130,20 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
     }
 
     private final List<Placed> plates = new ArrayList<>();
-    private VoxelShape shape;
+    private static final String PLATES = "Plates";
+    private static final AtomicLong LAST_UNRESOLVED_WARNING = new AtomicLong();
+    private static final long WARNING_INTERVAL = 30_000_000_000L;
+    // mryt233 改：无法解释的记录仍保存到原 Plates 列表；不参与碰撞、摆盘或掉落。
+    private record UnresolvedPlate(int index, CompoundTag raw) { }
+    private final List<UnresolvedPlate> unresolved = new ArrayList<>();
+    private static final VoxelShape EMPTY_OUTLINE = Block.box(6, 0, 6, 10, 1, 10);
+    // mryt233 改：每次改变盘内容时一次性发布零位和两种桌高；形状查询不遍历活的盘列表。
+    private record SurfaceShapes(VoxelShape base, VoxelShape low, VoxelShape tall) {
+        SurfaceShapes(VoxelShape base) {
+            this(base, base.move(0, -PlateSize.TABLE_DROP / 16.0, 0), base.move(0, 7.0 / 16.0, 0));
+        }
+    }
+    private volatile SurfaceShapes shapes = new SurfaceShapes(EMPTY_OUTLINE);
     /** 盘里的菜高出盘子多少像素（选中框 / 碰撞算上它）。 */
     static final double FOOD_H = 2.5;
 
@@ -136,6 +153,10 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
 
     public List<Placed> plates() {
         return plates;
+    }
+
+    boolean canRemoveWhenEmpty() {
+        return plates.isEmpty() && unresolved.isEmpty();
     }
 
     /**
@@ -210,7 +231,7 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
     }
 
     public void changed() {
-        shape = null;
+        refreshShapes();
         setChanged();
         if (level != null && !level.isClientSide()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -237,55 +258,77 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
         return Block.box(p.x - p.halfX(), lift, p.z - p.halfZ(), p.x + p.halfX(), lift + top, p.z + p.halfZ());
     }
 
-    /** 所有盘子的形状拼起来（跟着桌面高低整体上下移）。 */
+    private void refreshShapes() {
+        VoxelShape base = Shapes.empty();
+        for (Placed p : plates) base = Shapes.or(base, partShape(p, 0));
+        shapes = new SurfaceShapes(base.isEmpty() ? EMPTY_OUTLINE : base);
+    }
+
+    /** 支撑高度来自当前 BlockState，不由首次查询顺序决定。lift 的单位是像素。 */
     public VoxelShape shape(double lift) {
-        if (shape == null) {
-            VoxelShape s = Shapes.empty();
-            for (Placed p : plates) {
-                double top = heightOf(p);
-                if (p.items.stream().anyMatch(i -> !i.isEmpty())) {
-                    top += FOOD_H;   // 盘里有菜：菜高出盘沿，准星对着菜也要算选中这个盘子（2026-10-23）
-                }
-                s = Shapes.or(s, Block.box(p.x - p.halfX(), lift, p.z - p.halfZ(),
-                    p.x + p.halfX(), lift + top, p.z + p.halfZ()));
-            }
-            shape = s.isEmpty() ? Block.box(6, lift, 6, 10, lift + 1, 10) : s.optimize();
-        }
-        return shape;
+        SurfaceShapes snapshot = shapes;
+        if (lift == 0) return snapshot.base();
+        if (lift == -PlateSize.TABLE_DROP) return snapshot.low();
+        if (lift == 7) return snapshot.tall();
+        return snapshot.base().move(0, lift / 16.0, 0);
     }
 
     // mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名、结构与兜底值不变。
     @Override
     protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput nbt) {
         super.saveAdditional(nbt);
-        BeIo.write(nbt, w -> {
-            StoreChildList list = w.childList("Plates");
-            for (Placed p : plates) {
-                StoreWriter c = list.addChild();
-                c.putString("Plate", BuiltInRegistries.BLOCK.getKey(p.plate).toString());
-                c.putDouble("X", p.x);
-                c.putDouble("Z", p.z);
-                c.putString("Axis", p.axis.getSerializedName());
-                c.putString("Facing", p.facing.getSerializedName());
-                c.putFloat("ChopsticksYaw", p.chopsticksYaw);
-                c.putItems(p.items);
-                c.putItem("Self", p.self);
-                c.putItem("Chopsticks", p.chopsticks);
+        writePlates(nbt, true);
+    }
+
+    // mryt233 改：通过 ValueOutput 子列表保持原始条目顺序，不重编码未识别字段。
+    private void writePlates(net.minecraft.world.level.storage.ValueOutput out, boolean keepUnresolved) {
+        var list = out.childrenList(PLATES);
+        int unresolvedIndex = 0;
+        int knownIndex = 0;
+        int position = 0;
+        while (knownIndex < plates.size() || (keepUnresolved && unresolvedIndex < unresolved.size())) {
+            if (keepUnresolved && unresolvedIndex < unresolved.size() &&
+                (unresolved.get(unresolvedIndex).index() <= position || knownIndex == plates.size())) {
+                list.addChild().store(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC),
+                    unresolved.get(unresolvedIndex++).raw());
+            } else {
+                Placed p = plates.get(knownIndex++);
+                BeIo.write(list.addChild(), c -> {
+                    c.putString("Plate", BuiltInRegistries.BLOCK.getKey(p.plate).toString());
+                    c.putDouble("X", p.x);
+                    c.putDouble("Z", p.z);
+                    c.putString("Axis", p.axis.getSerializedName());
+                    c.putString("Facing", p.facing.getSerializedName());
+                    c.putFloat("ChopsticksYaw", p.chopsticksYaw);
+                    c.putItems(p.items);
+                    c.putItem("Self", p.self);
+                    c.putItem("Chopsticks", p.chopsticks);
+                });
             }
-        });
+            position++;
+        }
     }
 
     @Override
     protected void loadAdditional(net.minecraft.world.level.storage.ValueInput nbt) {
         super.loadAdditional(nbt);
-        BeIo.read(nbt, r -> {
-            plates.clear();
-            shape = null;
-            for (StoreReader c : r.children("Plates")) {
-                if (!(BuiltInRegistries.BLOCK.getValue(Identifier.parse(c.getString("Plate", "minecraft:air")))
-                        instanceof PlateBlock plate)) {
-                    continue;
-                }
+        loadPlates(nbt.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC))
+            .orElseGet(CompoundTag::new).getListOrEmpty(PLATES), nbt.lookup(),
+            id -> BuiltInRegistries.BLOCK.getOptional(id).orElse(null));
+    }
+
+    void loadPlates(ListTag list, HolderLookup.Provider registries, Function<Identifier, Block> lookup) {
+        plates.clear();
+        unresolved.clear();
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag raw = list.getCompoundOrEmpty(i);
+            String storedId = raw.getStringOr("Plate", "");
+            Identifier id = storedId.isEmpty() ? null : Identifier.tryParse(storedId);
+            if (id == null || !(lookup.apply(id) instanceof PlateBlock plate)) {
+                unresolved.add(new UnresolvedPlate(i, raw.copy()));
+                continue;
+            }
+            BeIo.read(raw, registries, c -> {
                 Direction.Axis axis = "z".equals(c.getString("Axis", "")) ? Direction.Axis.Z : Direction.Axis.X;
                 Placed p = new Placed(plate, c.getDouble("X", 0.0), c.getDouble("Z", 0.0), axis);
                 // mryt233 改：旧档缺字段或字段损坏，使用构造时按 axis 得到的默认值。
@@ -300,8 +343,19 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
                 p.self = c.getItem("Self");
                 p.chopsticks = c.getItem("Chopsticks");
                 plates.add(p);
-            }
-        });
+            });
+        }
+        refreshShapes();
+        if (!unresolved.isEmpty() && (level == null || !level.isClientSide())) warnUnresolvedPlates();
+    }
+
+    private void warnUnresolvedPlates() {
+        long now = System.nanoTime();
+        long last = LAST_UNRESOLVED_WARNING.get();
+        if ((last == 0 || now - last >= WARNING_INTERVAL) && LAST_UNRESOLVED_WARNING.compareAndSet(last, now)) {
+            HotPot.LOGGER.warn("[hotpot] 盘格 {}：{} 条餐具记录无法识别，原数据已保留在 Plates 列表。",
+                worldPosition, unresolved.size());
+        }
     }
 
 
@@ -311,9 +365,10 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return StorageSupport.snapshot(this, registries);
+        var out = StorageSupport.output(registries);
+        writePlates(out, false);
+        return out.buildResult();
     }
-
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level != null) {
@@ -326,4 +381,5 @@ public class PlateHolderBlockEntity extends SyncedBlockEntity {
             plates.clear();
         }
     }
+
 }

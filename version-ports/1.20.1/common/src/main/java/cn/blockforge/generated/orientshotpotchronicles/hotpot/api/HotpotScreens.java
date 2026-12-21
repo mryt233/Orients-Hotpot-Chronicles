@@ -4,6 +4,7 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotScreenHandler;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationScreenHandler;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStorageMenu;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveScreenHandler;
 import cn.blockforge.orient.framework.loader.Framework;
@@ -37,6 +38,12 @@ public final class HotpotScreens {
     public static void openSauce(ServerPlayer player, SauceStationBlockEntity be) {
         open(player, be.getBlockState().getBlock().getName(),
             (syncId, inventory, p) -> new SauceStationScreenHandler(syncId, inventory, be), be.getBlockPos());
+    }
+
+    /** mryt233 改：实物与总览按钮共用同一储物菜单。 */
+    public static void openSauceStorage(ServerPlayer player, SauceStationBlockEntity be) {
+        open(player, title(HotPotBlockEntity.key("screen.sauce.storage")),
+            (syncId, inventory, p) -> new SauceStorageMenu(syncId, inventory, be), be.getBlockPos());
     }
 
     private static Component title(String key) {

@@ -81,12 +81,10 @@ async function buildSoupMesh(ctx, modid, soup, lit, y, innerMin, innerSize, regi
   const pos = [], uv = [];
   for (const [u0, v0, u1, v1] of regions) {
     const X = (u) => innerMin + innerSize * u - 0.5, Z = (v) => innerMin + innerSize * v - 0.5;
-    const quad = [[u0, v1], [u1, v1], [u1, v0], [u0, v0]];
-    for (const t of [0, 1, 2, 0, 2, 3]) {
-      const [u, v] = quad[t];
-      pos.push(X(u), y - 0.5, Z(v));
-      uv.push(u, 1 - v);
-    }
+    // mryt233 改：与 drawRegions 同序，两个三角形直接复用四角坐标，不再逐片建嵌套数组。
+    const x0 = X(u0), x1 = X(u1), z0 = Z(v0), z1 = Z(v1), h = y - 0.5;
+    pos.push(x0, h, z1, x1, h, z1, x1, h, z0, x0, h, z1, x1, h, z0, x0, h, z0);
+    uv.push(u0, 1 - v1, u1, 1 - v1, u1, 1 - v0, u0, 1 - v1, u1, 1 - v0, u0, 1 - v0);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -1912,7 +1910,8 @@ export default [
   {
     id: "stove_pot",
     name: "灶台上煮火锅",
-    desc: "锅坐在灶台上、灶膛点火：汤面大滚（沸腾贴图 + 立体气泡和滚包）、食材在汤面上下翻滚、热气上升、炉口冒火苗。「灶火」切到熄灭：冷锅里的食材浮在汤面上很慢地上下漂（约 6 秒一个来回），随火力平滑过渡",
+    // mryt233 改：预览只展示画面，客户端沸腾声按锅播放，不在网页自动发声。
+    desc: "锅坐在灶台上、灶膛点火：汤面大滚（沸腾贴图 + 立体气泡和滚包）、食材在汤面上下翻滚、热气上升、炉口冒火苗。「灶火」切到熄灭：冷锅里的食材浮在汤面上很慢地上下漂（约 6 秒一个来回），随火力平滑过渡。游戏中每口锅独立播放沸腾声，手动熄火后停声；网页仅预览画面。",
     params: [POT, SHAPE, SOUP, SOUP2, FIRE, FOOD],
     build: (ctx, s) => buildScene(ctx, s, "stove"),
   },

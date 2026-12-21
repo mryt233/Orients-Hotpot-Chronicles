@@ -174,7 +174,7 @@ def _code_text():
     for d in CODE_DIRS:
         if d.is_dir():
             for p in d.rglob("*"):
-                if p.suffix in (".java", ".json", ".js") and "build" not in p.parts:
+                if p.suffix in (".java", ".json", ".js") and "build" not in p.relative_to(d).parts:
                     try:
                         parts.append(p.read_text(encoding="utf-8", errors="replace"))
                     except OSError:

@@ -22,10 +22,7 @@ public record OpenSauceRestockPayload(BlockPos pos) implements CustomPacketPaylo
     }
 
     public void handle(ServerPlayer player) {
-        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 64 || !player.level().hasChunkAt(pos)
-            || !(player.level().getBlockEntity(pos) instanceof SauceStationBlockEntity be)) {
-            return;
-        }
-        HotpotScreens.openSauce(player, be);
+        SauceStationBlockEntity be = OpenSauceStoragePayload.stationAt(player, pos);
+        if (be != null) HotpotScreens.openSauce(player, be);
     }
 }

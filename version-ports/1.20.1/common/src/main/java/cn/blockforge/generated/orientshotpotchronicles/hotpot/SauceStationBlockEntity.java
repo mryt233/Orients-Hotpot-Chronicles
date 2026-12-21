@@ -1,29 +1,33 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
-// mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
 // mryt233 改（2026-11-11）：第三批 3G 存读档改走适配小包，键名与结构不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.StoreReader;
-import cn.blockforge.orient.framework.compat.ItemData;
-import java.util.Arrays;
-import java.util.List;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.StoreWriter;
+
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.BlockPos;
 
 /**
  * 蘸料台的存货（r103，用户定；2026-10-23 用户改成碗不固定，调整）：台上 9 个小碗，每个碗对应补货界面的一个原料格。
@@ -32,10 +36,20 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每个碗装的什么、有没有货同步给客户端，由 client/SauceStationRenderer 画碗里的调料面。
  * 碗的编号 = 阶梯上的位置：从最上层到最下层、每层从左到右（见 SauceStationBlock.aimed）。
  * 作者：mryt233 */
+// mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
 public class SauceStationBlockEntity extends SyncedBlockEntity {
     public static final int BOWLS = 9;
     public static final int PORTIONS_PER_RAW = 4;
     public static final int MAX_RAW = 16;
+    // mryt233 改：底部容器与九格调料分开保存和同步。
+    public static final int STORAGE_SLOTS = 18;
+    static final int DISPLAY_SLOTS = 4;
+    private static final String STORAGE = "Storage";
+    private static final String SHELF_DISPLAY = "ShelfDisplay";
+    private final SimpleContainer storage = newStorage();
+    private List<ItemStack> shelfDisplay = List.of();
+    // mryt233 改：与底仓活栈独立，按渲染顺序比较而不是按物理槽号。
+    private List<ItemStack> lastShelfDisplay = List.of();
 
     private final SimpleContainer raw = new SimpleContainer(BOWLS) {
         @Override
@@ -62,17 +76,65 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         this(HotPotContent.SAUCE_STATION_BE, worldPosition, state);
     }
 
-    SauceStationBlockEntity(BlockEntityType<?> type,
+    SauceStationBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
                             BlockPos worldPosition, BlockState state) {
         super(type, worldPosition, state);
         Arrays.fill(kindIds, "");
         Arrays.fill(rawWasEmpty, true);
         Arrays.fill(lastRaw, ItemStack.EMPTY);
-        raw.addListener(inv -> {
-            if (!loading) {
-                changed();
+        raw.addListener(inv -> { if (!loading) changed(); });
+        storage.addListener(inv -> { if (!loading) changed(false); });
+    }
+
+    static SimpleContainer newStorage() {
+        return new SimpleContainer(STORAGE_SLOTS) {
+            @Override public int getMaxStackSize() { return 64; }
+        };
+    }
+
+    public SimpleContainer storageInventory() { return storage; }
+
+    void dropInventories(Consumer<Container> drop) {
+        drop.accept(raw);
+        drop.accept(storage);
+    }
+
+    /** 客户端只收开放式搁板可见的四个栈；完整库存由菜单同步。 */
+    public List<ItemStack> shelfDisplay() { return shelfDisplay; }
+
+    static List<ItemStack> firstOccupied(Container inventory) {
+        List<ItemStack> visible = new ArrayList<>(DISPLAY_SLOTS);
+        for (int i = 0; i < inventory.getContainerSize() && visible.size() < DISPLAY_SLOTS; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty()) visible.add(stack);
+        }
+        return List.copyOf(visible);
+    }
+
+    boolean displaysShelf() {
+        return getBlockState().getBlock() instanceof SauceStationBlock station
+            && station.style() == SauceStationGeometry.Style.OPEN;
+    }
+
+    private List<ItemStack> copyShelf() {
+        return firstOccupied(storage).stream().map(ItemStack::copy).toList();
+    }
+
+    private boolean refreshShelfSnapshot() {
+        if (!displaysShelf()) return false;
+        int index = 0;
+        for (int slot = 0; slot < storage.getContainerSize() && index < DISPLAY_SLOTS; slot++) {
+            ItemStack stack = storage.getItem(slot);
+            if (stack.isEmpty()) continue;
+            if (index >= lastShelfDisplay.size() || !ItemStack.matches(lastShelfDisplay.get(index), stack)) {
+                lastShelfDisplay = copyShelf();
+                return true;
             }
-        });
+            index++;
+        }
+        if (index == lastShelfDisplay.size()) return false;
+        lastShelfDisplay = copyShelf();
+        return true;
     }
 
     public SimpleContainer rawInventory() {
@@ -90,9 +152,7 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
     }
 
     public SeasoningDef kindDef(int i) {  // mryt233 改：旧公开入口保留枚举签名。
-        if (i < 0 || i >= BOWLS) {
-            return null;
-        }
+        if (i < 0 || i >= BOWLS) return null;
         ItemStack stack = raw.getItem(i);
         SeasoningDef saved = kindIds[i].isEmpty() ? null : SauceIds.def(kindIds[i]);
         if (!kindIds[i].isEmpty() && saved == null && available(i) > 0) return null;
@@ -146,14 +206,16 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         return true;
     }
 
+    static boolean acceptsBowl(ItemStack stack) {
+        return stack.getItem() instanceof DippingSauceItem || (stack.is(Items.BOWL) && !HotPotBlock.isPlate(stack));
+    }
+
     /**
      * 拿碗 / 蘸料对着台上第 i 个小碗右键：往碗里加一份这个小碗里的调料。空碗变成一碗新的蘸料（9 口）；
      * 已经有这种的不重复加（用户：同一种一碗只能加一次）；加到吃了一半的碗里，剩余口数不变。
      */
     public void serve(Player player, InteractionHand hand, int i) {
-        if (player == null || hand == null || i < 0 || i >= BOWLS) {
-            return;
-        }
+        if (player == null || i < 0 || i >= BOWLS || !acceptsBowl(player.getItemInHand(hand))) return;
         SeasoningDef s = kindDef(i);
         if (s == null || available(i) == 0) {
             player.displayClientMessage(Component.translatable(HotPotBlockEntity.key(
@@ -161,9 +223,6 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
             return;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (held == null || held.isEmpty()) {
-            return;
-        }
         boolean sauce = held.getItem() instanceof DippingSauceItem;
         if (sauce && DippingSauceItem.contents(held).has(SauceIds.fullId(s))) {
             player.displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.sauce_has"), Component.translatable(s.nameKey())), true);
@@ -173,34 +232,44 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
             return;
         }
         if (sauce) {
-            ItemData.set(held, HotPotContent.SAUCE, DippingSauceItem.contents(held).with(SauceIds.fullId(s)));
+            cn.blockforge.orient.framework.compat.ItemData.set(held, HotPotContent.SAUCE, DippingSauceItem.contents(held).with(SauceIds.fullId(s)));
             if (SauceIds.hasAllBuiltins(DippingSauceItem.contents(held).ids())) {   // mryt233 改（4E-2）：按内置 15 种算
                 HotPotCriterion.fire(player, "sauce_full");
             }
         } else {
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, DippingSauceItem.createWithId(SauceIds.fullId(s))));
         }
-        if (level != null) {
+        if (level != null && !level.isClientSide) {
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.6F, 1.4F);
         }
     }
 
     /** 存货变了：记下每个碗是哪种、存档、同步给客户端（台上的小碗跟着显示）。 */
-    public void changed() {
+    public void changed() { changed(true); }
+
+    private void changed(boolean bowlsTouched) {
+        // 不把底仓的无关编辑变成每次重发，但保留原来的九碗重载/未知 ID 整理。
+        boolean bowlsChanged = bowlsTouched;
         for (int i = 0; i < BOWLS; i++) {
             ItemStack stack = raw.getItem(i);
             boolean hadRaw = !rawWasEmpty[i];
             boolean hasRaw = !stack.isEmpty();
             boolean sameRaw = hasRaw && sameRawKind(lastRaw[i], stack);
             rawWasEmpty[i] = !hasRaw;
-            lastRaw[i] = stack.copy();
-            SeasoningDef saved = kindIds[i].isEmpty() ? null : SauceIds.def(kindIds[i]);
+            if (!ItemStack.matches(lastRaw[i], stack)) {
+                lastRaw[i] = stack.copy();
+                bowlsChanged = true;
+            }
+            String oldId = kindIds[i];
+            SeasoningDef saved = oldId.isEmpty() ? null : SauceIds.def(oldId);
             SeasoningDef current = hasRaw ? Seasonings.ofRaw(stack) : null;
-            kindIds[i] = updatedKindId(kindIds[i], portions[i], hadRaw, hasRaw,
+            kindIds[i] = updatedKindId(oldId, portions[i], hadRaw, hasRaw,
                 saved != null, current == null ? "" : SauceIds.fullId(current), sameRaw);
+            bowlsChanged |= !oldId.equals(kindIds[i]);
         }
         setChanged();
-        if (level != null && !level.isClientSide) {
+        boolean displayChanged = refreshShelfSnapshot();
+        if ((bowlsChanged || displayChanged) && level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
@@ -229,15 +298,22 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         super.saveAdditional(nbt);
         nbt.remove("Kinds");
         BeIo.write(nbt, w -> {
-            NonNullList<ItemStack> list = NonNullList.withSize(raw.getContainerSize(), ItemStack.EMPTY);
-            for (int i = 0; i < raw.getContainerSize(); i++) {
-                list.set(i, raw.getItem(i));
-            }
-            w.putItems(list);
-            w.putIntArray("Portions", portions);
-            // mryt233：固定九个字符串，旧 Kinds 留待读兼容至下个大版本。
-            w.putStringList("KindIds", Arrays.asList(kindIds.clone()));
+            writeRaw(w);
+            w.child(STORAGE).putItems(slots(storage));
         });
+    }
+
+    private static NonNullList<ItemStack> slots(Container inventory) {
+        NonNullList<ItemStack> list = NonNullList.withSize(inventory.getContainerSize(), ItemStack.EMPTY);
+        for (int i = 0; i < list.size(); i++) list.set(i, inventory.getItem(i));
+        return list;
+    }
+
+    private void writeRaw(StoreWriter w) {
+        w.putItems(slots(raw));
+        w.putIntArray("Portions", portions.clone());
+        // mryt233：固定九个字符串，旧 Kinds 留待读兼容至下个大版本。
+        w.putStringList("KindIds", Arrays.asList(kindIds.clone()));
     }
 
     @Override
@@ -247,15 +323,30 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
             NonNullList<ItemStack> list = NonNullList.withSize(raw.getContainerSize(), ItemStack.EMPTY);
             r.loadItems(list);
             loading = true;
-            for (int i = 0; i < raw.getContainerSize(); i++) {
-                ItemStack loaded = list.get(i);
-                raw.setItem(i, loaded);
-                rawWasEmpty[i] = loaded.isEmpty();
-                lastRaw[i] = loaded.copy();
+            try {
+                for (int i = 0; i < raw.getContainerSize(); i++) {
+                    ItemStack loaded = list.get(i);
+                    raw.setItem(i, loaded);
+                    rawWasEmpty[i] = loaded.isEmpty();
+                    lastRaw[i] = loaded.copy();
+                }
+                NonNullList<ItemStack> stored = readSlots(r, STORAGE, STORAGE_SLOTS);
+                for (int i = 0; i < STORAGE_SLOTS; i++) storage.setItem(i, stored.get(i));
+                lastShelfDisplay = displaysShelf() ? copyShelf() : List.of();
+                shelfDisplay = readSlots(r, SHELF_DISPLAY, DISPLAY_SLOTS).stream()
+                    .filter(stack -> !stack.isEmpty()).toList();
+                readKindIds(r, portions, kindIds);
+            } finally {
+                loading = false;
             }
-            loading = false;
-            readKindIds(r, portions, kindIds);
         });
+    }
+
+
+    private static NonNullList<ItemStack> readSlots(StoreReader r, String key, int size) {
+        NonNullList<ItemStack> stacks = NonNullList.withSize(size, ItemStack.EMPTY);
+        if (r.hasCompound(key)) r.child(key).loadItems(stacks);
+        return stacks;
     }
 
     /** mryt233：新键存在优先，坏类型/空列表不复活旧数据，且只保存 ID。 */
@@ -265,7 +356,7 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         List<String> ids = r.getStringList("KindIds");
         boolean hasIds = r.has("KindIds"), hasKinds = r.has("Kinds");
         for (int i = 0; i < BOWLS; i++) {
-            portions[i] = i < p.length ? p[i] : 0;
+            portions[i] = i < p.length ? Math.max(0, p[i]) : 0;
             if (hasIds) target[i] = i < ids.size() ? ids.get(i) : "";
             else if (hasKinds) target[i] = i < old.length ? SauceIds.legacyId(old[i]) : (portions[i] > 0 ? SauceIds.legacyId(i) : "");
             else target[i] = portions[i] > 0 ? SauceIds.legacyId(i) : "";
@@ -274,12 +365,17 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
 
     /** 保留公开入口，实际更新格式由公共基类提供。 */
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return super.getUpdatePacket();
-    }
+    public Packet<ClientGamePacketListener> getUpdatePacket() { return super.getUpdatePacket(); }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+        CompoundTag tag = new CompoundTag();
+        BeIo.write(tag, w -> {
+            writeRaw(w);
+            if (displaysShelf()) {
+                w.child(SHELF_DISPLAY).putItems(firstOccupied(storage));
+            }
+        });
+        return tag;
     }
 }

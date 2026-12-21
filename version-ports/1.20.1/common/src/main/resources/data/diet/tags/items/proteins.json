@@ -64,6 +64,14 @@
     "orients_hotpot_chronicles:squid_roll",
     "orients_hotpot_chronicles:three_fresh_soup_bowl",
     "orients_hotpot_chronicles:tofu_skin",
-    "orients_hotpot_chronicles:tripe"
+    "orients_hotpot_chronicles:tripe",
+    "orients_hotpot_chronicles:cooked_filefish",
+    "orients_hotpot_chronicles:cooked_peeled_filefish",
+    "orients_hotpot_chronicles:filefish",
+    "orients_hotpot_chronicles:peeled_filefish",
+    "orients_hotpot_chronicles:cooked_crab",
+    "orients_hotpot_chronicles:cooked_crab_meat",
+    "orients_hotpot_chronicles:crab",
+    "orients_hotpot_chronicles:crab_meat"
   ]
 }

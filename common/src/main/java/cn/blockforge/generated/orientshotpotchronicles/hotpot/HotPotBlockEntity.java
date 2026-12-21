@@ -80,6 +80,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     private boolean breakHandled = false;
     /** 这一刻里有改动要同步给客户端：一刻结束时只发一次，不再每熟一样菜就发一次整锅（代码检查 W3）。 */
     boolean syncPending = false;
+    boolean cookingTick; // mryt233 改：进度回调不能在同一个锅上再次启动烹饪刻。
 
     /** 独立火锅的方块实体构造器。 */
     public HotPotBlockEntity(BlockPos blockPos, BlockState state) {
@@ -452,6 +453,12 @@ public class HotPotBlockEntity extends SyncedBlockEntity
         HotPotFoodOps.grantTakeXp(this, player, slot, count);
     }
 
+    // mryt233 改：通知只使用本次取出的食物，不再访问可能被奖励改动的槽位。
+    void notifyTaken(Player player, ItemStack taken) {
+        HotPotCriterion.fire(player, "pot_cooked");
+        HotPotCookingRun.fireTakeCriteria(player, taken);
+    }
+
     public int countCookedForMinigame() {
         return HotPotFoodOps.countCooked(this);
     }
@@ -744,7 +751,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     /** 存进锅物品里的字段名，复制方块（Ctrl+中键）时要从方块实体数据里去掉，免得重复。 */
     private static final String[] POT_DATA_KEYS = {"Soup", "SoupB", "SoupC", "SoupD", "Base", "BaseB", "BaseC", "BaseD",
         "Spicy", "SpicyB", "SpicyC", "SpicyD",   // mryt233 改（2026-11-05）：每边辣度档位也由 pot_contents 打包（r136a）
-        "Doneness", "DonenessFraction", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
+        "Doneness", "DonenessFraction", "CookDuration", "OvercookTotal", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
 
     /** 锅里有没有东西（汤底或食材）。 */
     public boolean hasPotContents() {

@@ -5,23 +5,27 @@
 :root{
   --outline:#340c0a;--leather:#8a221a;--leather-hi:#aa3426;--leather-lo:#6a1812;
   --paper:#f1ead8;--paper-edge:#c4bca8;--paper-line:#dcd3bc;
-  --text:#2a1a0e;--heading:#5a2a10;--muted:#7a6040;--tip:#2e5e1e;--number:#1e6e78;--rule:rgba(96,56,32,.25);--warn:#8a221a;--gold:#9a6a10;
+  --text:#2a1a0e;--heading:#5a2a10;--muted:#7a6040;--tip:#2e5e1e;--number:#175c65;--rule:rgba(96,56,32,.25);--warn:#8a221a;--gold:#9a6a10;
   --bg:#1c1714;
   --pw:400px;          /* 一页正文宽 */
-  --ph:560px;          /* 一页正文高 */
+  --ph:clamp(420px,calc(100vh - 250px),580px); /* 一页正文高（mryt233 改） */
+  --ph:clamp(420px,calc(100dvh - 250px),580px);
   --pad:34px;          /* 纸页内边距（左右） */
   --spine:6px;
   --gap:calc(var(--pad) * 2 + var(--spine));
   --spring:cubic-bezier(.34,1.56,.64,1);     /* 回弹：冲过头一点再回来 */
   --out:cubic-bezier(.22,1,.36,1);           /* 快出慢停 */
   --turn:cubic-bezier(.45,.05,.25,1);        /* 翻页：慢起、加速、慢落 */
+  --book-sprite:url("__SPRITE__");
+  --book-leather:url("__LEATHER__");
 }
 @media (max-width:1080px){:root{--pw:calc((100vw - 200px) / 2 - 70px);--pad:28px}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:radial-gradient(ellipse at 50% 40%,#2e2520 0,var(--bg) 70%) fixed;color:var(--text);
-  font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
-.bar{display:flex;align-items:center;gap:12px;justify-content:center;padding:14px 16px 0;color:#efe2c8;font-weight:700;letter-spacing:.04em}
+  font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","PingFang TC","Microsoft YaHei","Microsoft JhengHei","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;min-height:100vh;min-height:100dvh}
+button:focus-visible,a:focus-visible{outline:2px solid #e0b84a;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:center;padding:12px 16px 0;color:#efe2c8;font-weight:700;letter-spacing:.04em}
 /* 翻页音效开关：和换语言一样的方形原版按钮，里面是像素喇叭；关掉时声波换成红叉（mryt233 改，2026-11-02） */
 .snd .x{display:none}
 .snd.off .x{display:inline}
@@ -37,15 +41,15 @@ body{background:radial-gradient(ellipse at 50% 40%,#2e2520 0,var(--bg) 70%) fixe
 .lang-menu{position:absolute;z-index:60;top:38px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;padding:6px;
   background:rgba(16,0,16,.94);box-shadow:0 0 0 2px #2a0a5c;min-width:130px}
 .lang-menu[hidden]{display:none}
-.lang-menu button{border:0;cursor:pointer;padding:6px 10px;text-align:left;color:#efe2c8;font:600 14px/1.3 inherit;background:#6f6f6f;
+.lang-menu button{border:0;cursor:pointer;padding:6px 10px;text-align:left;color:#efe2c8;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;background:#6f6f6f;
   box-shadow:inset 2px 2px 0 #a8a8a8,inset -2px -2px 0 #4a4a4a;white-space:nowrap}
-.lang-menu button:hover{background:#7c86b8;box-shadow:inset 2px 2px 0 #b6c0ee,inset -2px -2px 0 #4c547c}
+.lang-menu button:hover{background:#36427a;color:#f5ebd6;box-shadow:inset 2px 2px 0 #5b69a8,inset -2px -2px 0 #202852}
 .lang-menu button.on{color:#ffff55}
-.stage{display:flex;justify-content:center;padding:94px 16px 60px 122px}
+.stage{display:flex;justify-content:center;padding:86px 16px 36px 122px}
 
 /* ---------- 书 ---------- */
 .book{position:relative}
-.cover{position:relative;z-index:2;padding:18px 24px 27px;background:var(--leather) url("__LEATHER__") repeat;image-rendering:pixelated;
+.cover{position:relative;z-index:2;padding:18px 24px 27px;background:var(--leather) var(--book-leather) repeat;image-rendering:pixelated;
   box-shadow:inset 3px 3px 0 var(--leather-hi),inset -3px -3px 0 var(--leather-lo),0 0 0 3px var(--outline),12px 12px 0 rgba(0,0,0,.4)}
 .paper{position:relative;width:calc(var(--pw) * 2 + var(--gap) + var(--pad) * 2);padding:26px var(--pad) 48px;image-rendering:auto;
   background:linear-gradient(to right,var(--paper) 0,var(--paper) calc(50% - 36px),#e3d9c2 calc(50% - 3px),var(--outline) calc(50% - 3px),
@@ -57,7 +61,7 @@ body{background:radial-gradient(ellipse at 50% 40%,#2e2520 0,var(--bg) 70%) fixe
   transition:transform .55s var(--out)}
 .flow.noanim{transition:none}
 .paper{touch-action:pan-y}   /* 横着滑交给翻页，竖着滑照常滚动 */
-.paper img{-webkit-user-drag:none;user-drag:none}
+.paper img{-webkit-user-drag:none}
 /* 触摸屏上书页里的字不让长按选中（选字会把滑动手势吃掉）；鼠标照常能选字 */
 @media (pointer:coarse){.paper,.paper *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 .flow{transition:transform .55s var(--out),translate .3s var(--out)}
@@ -65,17 +69,24 @@ body{background:radial-gradient(ellipse at 50% 40%,#2e2520 0,var(--bg) 70%) fixe
 /* ---------- 书签 ---------- */
 /* 书签按贴图 2.5 倍显示（用户 2026-10-27：太小了，放大）；悬停 / 选中用回弹缓动伸出来 */
 .cats{position:absolute;z-index:1;left:-64px;top:22px;display:flex;flex-direction:column;gap:0}
-.cats button,.tabs button{position:relative;border:0;padding:0;cursor:pointer;background:url("__SPRITE__") no-repeat;background-size:1280px 640px;image-rendering:pixelated;
+.cats button,.tabs button{position:relative;border:0;padding:0;cursor:pointer;background:var(--book-sprite) no-repeat;background-size:1280px 640px;image-rendering:pixelated;
   transition:transform .32s var(--spring)}
 .cats button{width:70px;height:60px;background-position:-700px 0}
 .cats button.on{background-position:-700px -60px;transform:translateX(-10px)}
 .cats button:hover{transform:translateX(-10px)}
+.cats button[data-dev="1"]{box-shadow:inset 0 3px 0 #d89b1c,inset 0 0 0 1px rgba(216,155,28,.45)}
+.cats button[data-dev="1"]::after{content:"DEV";position:absolute;right:10px;top:4px;padding:1px 3px;font-family:ui-monospace,Consolas,monospace;font-size:9px;font-weight:700;line-height:1.1;letter-spacing:.03em;color:#fff;background:var(--gold);border:1px solid #d89b1c;pointer-events:none}
 .cats button img{position:absolute;left:12px;top:10px;width:40px;height:40px;transition:transform .32s var(--spring)}
 .cats button:hover img{transform:scale(1.12)}
 /* 书顶条目书签：条目多的时候不再往右顶出书本——限住右边界（给搜索书签留位置），
    超出部分用横向滚动；顶部多留 14px 给选中 / 悬停时 translateY(-8px) 的抬头（mryt233 改，2026-11-06） */
 .tabs{position:absolute;z-index:1;left:30px;right:96px;top:-71px;height:74px;padding-top:14px;display:flex;align-items:flex-end;gap:5px;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+@media (min-width:961px){
+  .tabs.can-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 100%)}
+  .tabs.can-right{-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 28px),transparent 100%)}
+  .tabs.can-left.can-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;width:60px;height:60px;background-position:-780px 0}
 .tabs button.on{background-position:-780px -60px;transform:translateY(-8px)}
@@ -147,7 +158,7 @@ body{background:radial-gradient(ellipse at 50% 40%,#2e2520 0,var(--bg) 70%) fixe
 
 /* ---------- 搜索：右上角放大镜书签（同顶书签贴图），点开在书页上方弹出纸色搜索框 ---------- */
 .find-tab{position:absolute;z-index:1;right:30px;top:-57px;width:60px;height:60px;border:0;padding:0;cursor:pointer;
-  background:url("__SPRITE__") -780px 0/1280px 640px no-repeat;image-rendering:pixelated;transition:transform .32s var(--spring)}
+  background:var(--book-sprite) -780px 0/1280px 640px no-repeat;image-rendering:pixelated;transition:transform .32s var(--spring)}
 .find-tab:hover,.find-tab.on{transform:translateY(-8px)}
 .find-tab.on{background-position:-780px -60px}
 .find-tab .cmp{position:absolute;left:10px;top:10px;width:40px;height:40px;image-rendering:pixelated;transition:transform .32s var(--spring)}
@@ -177,7 +188,7 @@ mark.hit{animation:hitPulse 1.6s var(--out)}
 @keyframes hitPulse{0%{box-shadow:0 0 0 6px rgba(255,213,74,.9)}100%{box-shadow:0 0 0 0 rgba(255,213,74,0)}}
 
 /* 翻页三角、页码 */
-.turn{position:absolute;bottom:16px;width:18px;height:18px;border:0;padding:0;cursor:pointer;background:url("__SPRITE__") no-repeat;background-size:1024px 512px;image-rendering:pixelated}
+.turn{position:absolute;bottom:16px;width:18px;height:18px;border:0;padding:0;cursor:pointer;background:var(--book-sprite) no-repeat;background-size:1024px 512px;image-rendering:pixelated}
 .turn.prev{left:var(--pad);background-position:-720px 0}.turn.prev:hover{background-position:-740px 0}
 .turn.next{right:var(--pad);background-position:-720px -18px}.turn.next:hover{background-position:-740px -18px}
 .turn[hidden]{display:none}
@@ -190,6 +201,8 @@ mark.hit{animation:hitPulse 1.6s var(--out)}
 
 /* ---------- 正文 ---------- */
 .flow img.ic{image-rendering:pixelated}
+img.ic3d{image-rendering:auto !important}
+figure img.pixel-fig{image-rendering:pixelated}
 .flow>*{break-inside:avoid-column}
 .flow p,.flow ul,.flow ol,.flow table,.flow .callout,.flow .toc{break-inside:auto}
 .flow tr,.flow li,.flow .callout>p,.flow .callout li{break-inside:avoid}
@@ -200,21 +213,22 @@ mark.hit{animation:hitPulse 1.6s var(--out)}
 .ehead h1{font-size:24px}
 .flow h2{color:var(--heading);font-size:18.5px;margin:.95em 0 .35em;break-after:avoid}
 .flow h3{color:var(--heading);font-size:16px;margin:.9em 0 .25em;break-after:avoid}
-.flow h3:before{content:"◆ ";color:var(--warn);font-size:11px;vertical-align:2px}
+.flow h3::before{content:"◆ ";color:var(--warn);font-size:11px;vertical-align:2px}
 .flow p{margin:.4em 0}
 .flow ul,.flow ol{margin:.35em 0;padding-left:1.35em}
 .flow ol>li::marker{color:var(--number);font-weight:700}
 .flow b,.flow strong{color:#3a1c08}
 .flow a{color:var(--number)}
 .flow a[data-todo]{color:var(--muted);text-decoration:underline dotted}
-.flow code{background:rgba(96,56,32,.1);padding:1px 5px;font:13.5px Consolas,monospace}
+.flow code{background:rgba(96,56,32,.1);padding:1px 5px;font:13.5px ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 .flow pre{white-space:pre-wrap;font-size:13px;background:rgba(96,56,32,.08);padding:8px 10px}
 .flow blockquote{margin:.6em 0;padding:6px 12px;background:rgba(96,56,32,.06);border-left:3px solid var(--number);color:var(--text)}
 .flow blockquote p{margin:.2em 0}
-.flow table{border-collapse:collapse;margin:.65em 0;font-size:13.5px;line-height:1.45;width:100%;overflow-wrap:break-word;word-break:normal}
-.flow th,.flow td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:left;vertical-align:middle}
+.flow table{border-collapse:collapse;margin:.65em 0;font-size:13.5px;line-height:1.45;width:100%;max-width:100%;overflow-wrap:break-word;word-break:normal}
+.flow th,.flow td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
 .flow th{color:var(--heading);border-bottom:2px solid var(--rule);background:rgba(96,56,32,.04);font-weight:700}
 .flow td a[href^="http"],.flow td code{overflow-wrap:anywhere;word-break:break-all}
+@media (max-width:1120px){.flow table{font-size:12.5px}.flow th,.flow td{padding:3px 4px}}
 .flow hr{border:0;border-top:2px dashed var(--rule)}
 .muted{color:var(--muted)}
 figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);display:block}figcaption{color:var(--muted);font-size:13px}
@@ -223,6 +237,7 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
 .callout.warn{border-color:var(--warn);background:rgba(138,34,26,.05);color:#6a1812}
 .callout.dev{border-color:var(--gold);background:rgba(154,106,16,.06);color:#6a4a08}
 .tag{display:inline-block;font-size:11.5px;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:3px;font-weight:600;border:2px solid}
+.tag:first-child{margin-left:0;margin-right:4px}
 .tag.since{color:var(--tip);border-color:var(--tip)}.tag.dev{color:#fff;background:var(--gold);border-color:var(--gold)}
 .it{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin:0 1px;white-space:nowrap;color:var(--heading);max-width:100%}
 .it .ic{width:22px;height:22px;flex:none}
@@ -238,10 +253,10 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
 .rlabel{font-size:12px;color:var(--muted)}
 .rbody{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(var(--cols),36px)}
-.slot{position:relative;width:36px;height:36px;display:grid;place-items:center;background:url("__SPRITE__") -680px 0/1024px 512px no-repeat;image-rendering:pixelated}
+.slot{position:relative;width:36px;height:36px;display:grid;place-items:center;background:var(--book-sprite) -680px 0/1024px 512px no-repeat;image-rendering:pixelated}
 .slot .ic{width:32px;height:32px}
-.slot .cnt{position:absolute;right:1px;bottom:-2px;font:700 14px/1 Consolas,monospace;color:#fff;text-shadow:2px 2px 0 #3f3f3f}
-.arr{display:block;width:24px;height:16px;background:url("__SPRITE__") -680px -36px/1024px 512px no-repeat;image-rendering:pixelated}
+.slot .cnt{position:absolute;right:1px;bottom:-2px;font:700 14px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;color:#fff;text-shadow:1px 0 0 #2b2b2b,-1px 0 0 #2b2b2b,0 1px 0 #2b2b2b,0 -1px 0 #2b2b2b,2px 2px 0 #2b2b2b}
+.arr{display:block;width:24px;height:16px;background:var(--book-sprite) -680px -36px/1024px 512px no-repeat;image-rendering:pixelated}
 .cks{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);line-height:1.5}
 
 .drawer{display:contents}
@@ -269,7 +284,7 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
 .potviewer{margin:.8em 0 1em;padding:10px;background:rgba(96,56,32,.06);box-shadow:inset 0 0 0 2px var(--rule);break-inside:avoid}
 .pv-static{display:inline-block;margin:4px;text-align:center}.pv-static img{width:96px;height:96px;border:0}.pv-static figcaption{font-size:12px}
 .pv-stage{position:relative;height:190px;display:flex;align-items:center;justify-content:center}
-.pv-stage img{image-rendering:pixelated;cursor:pointer;animation:pop .4s var(--spring)}
+.pv-stage img{image-rendering:auto;cursor:pointer;animation:pop .4s var(--spring)}
 .pv-main{width:180px;height:180px}
 .pv-alt{position:absolute;right:0;bottom:0;width:84px;height:84px;background:var(--paper);box-shadow:0 0 0 2px var(--rule)}
 .pv-info{text-align:center;margin:2px 0 6px}.pv-info b{color:var(--heading);font-size:16px}
@@ -302,43 +317,46 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
 .card .ic{width:32px;height:32px;flex:none}
 .card>div{min-width:0;line-height:1.3}
 .card b{font-size:13.5px;color:var(--heading)}
-.card .tag{font-size:10px;padding:2px 4px;margin-left:4px;vertical-align:1px}
+.card .tag{font-size:11px;padding:2px 4px;margin-left:4px;vertical-align:1px}
 .card code{display:block;background:none;padding:0;font-size:10.5px;color:var(--muted);word-break:break-all}
 
-/* ---------- 手机：单页；书签和电脑版一样，收在左边，点「目录」书签才滑出来 ---------- */
-@media (max-width:820px){
-  :root{--pw:calc(100vw - 16px - 24px - 2 * var(--pad));--ph:calc(100vh - 150px);--pad:18px}
-  .stage{padding:70px 8px 40px}
+/* ---------- 手机 / 窄桌面：单页；书签和电脑版一样，收在左边，点「目录」书签才滑出来（mryt233 改） ---------- */
+@media (max-width:960px){
+  :root{--pw:calc(100vw - 16px - 24px - 2 * var(--pad));--ph:clamp(320px,calc(100vh - 245px),680px);--ph:clamp(320px,calc(100dvh - 245px),680px);--pad:18px}
+  .stage{padding:74px 8px 40px}
   .cover{padding:12px 12px 18px}
   .paper{width:calc(var(--pw) + var(--pad) * 2);background:var(--paper)}
   .view,.flow{width:var(--pw)}
+  /* 窄屏多栏内保持 table 布局以支持跨页分栏，避免 block+overflow-x:auto 截断长表（mryt233 改） */
+  .flow table{display:table;width:100%;max-width:100%;table-layout:auto;font-size:12.5px}
+  .flow th,.flow td{padding:3px 4px;overflow-wrap:anywhere;word-break:break-word}
   .pno{right:50%}
   .spine{display:none}
   .find-tab{display:none}
-  .mfind{display:block;position:relative;flex:none;width:44px;height:44px;border:0;padding:0;cursor:pointer;
-    background:url("__SPRITE__") -572px 0/939px 469px no-repeat;image-rendering:pixelated}
+  .mfind{display:block;position:relative;flex:none;width:48px;height:48px;border:0;padding:0;cursor:pointer;
+    background:var(--book-sprite) -624px 0/1024px 512px no-repeat;image-rendering:pixelated}
   .mfind{transition:transform .3s var(--spring)}
-  .mfind.on{background-position:-572px -44px;transform:translateY(-8px)}
-  .mfind .cmp{position:absolute;left:7px;top:7px;width:30px;height:30px;image-rendering:pixelated}
+  .mfind.on{background-position:-624px -48px;transform:translateY(-8px)}
+  .mfind .cmp{position:absolute;left:8px;top:8px;width:32px;height:32px;image-rendering:pixelated}
   .findbox{top:12px}
   .bar{flex-wrap:wrap;gap:6px 10px;padding:10px 12px 0;font-size:13px}
   .bar .name{flex:1 1 100%;text-align:center}
   /* 书顶一排：最左「三横线」书签固定不动（点了滑出菜单），右边是这个分类的条目小书签，左右滑动 */
-  .mtop{display:flex;align-items:flex-end;gap:4px;position:absolute;z-index:1;left:12px;right:12px;top:-46px;height:48px}
-  .menu-btn{flex:none;display:flex;align-items:center;gap:6px;height:42px;margin-bottom:-2px;padding:0 10px 0 9px;border:0;cursor:pointer;
-    background:var(--leather) url("__LEATHER__");color:#f1ead8;font:700 14px/1 inherit;
+  .mtop{display:flex;align-items:flex-end;gap:4px;position:absolute;z-index:1;left:12px;right:12px;top:-50px;height:52px}
+  .menu-btn{flex:none;display:flex;align-items:center;gap:6px;height:46px;margin-bottom:-2px;padding:0 10px 0 9px;border:0;cursor:pointer;
+    background:var(--leather) var(--book-leather);color:#f1ead8;font-family:inherit;font-size:14px;font-weight:700;line-height:1;
     box-shadow:inset 2px 2px 0 var(--leather-hi),inset -2px 0 0 var(--leather-lo),0 0 0 2px var(--outline)}
   .menu-btn:active{transform:translateY(-3px)}
   .menu-btn .mb-ic img{display:block;width:28px;height:28px;image-rendering:pixelated}
   .burger{display:block;width:20px;height:4px;margin:8px 2px;background:#f1ead8;box-shadow:0 -7px 0 #f1ead8,0 7px 0 #f1ead8,1px 1px 0 var(--outline),1px -6px 0 var(--outline),1px 8px 0 var(--outline)}
-  .mtabs{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;overflow-x:auto;overflow-y:hidden;height:60px;padding-top:14px;margin-top:-12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mtabs{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;overflow-x:auto;overflow-y:hidden;height:64px;padding-top:14px;margin-top:-12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .mtabs::-webkit-scrollbar{display:none}
-  .mtabs button{position:relative;flex:none;width:44px;height:44px;border:0;padding:0;cursor:pointer;background:url("__SPRITE__") -572px 0/939px 469px no-repeat;image-rendering:pixelated;transform:none}
+  .mtabs button{position:relative;flex:none;width:48px;height:48px;border:0;padding:0;cursor:pointer;background:var(--book-sprite) -624px 0/1024px 512px no-repeat;image-rendering:pixelated;transform:none}
   .mtabs button{transition:transform .3s var(--spring)}
-  .mtabs button.on{background-position:-572px -44px;transform:translateY(-8px)}
+  .mtabs button.on{background-position:-624px -48px;transform:translateY(-8px)}
   /* 选中的书签下面接一截同色的「脖子」连到书页上，抬起来也不悬空（用户 2026-10-27：抬起后空隙太大） */
   .mtabs button.on::after,.mfind.on::after{content:"";position:absolute;left:2px;right:2px;top:calc(100% - 3px);height:11px;background:var(--paper);box-shadow:inset 2px 0 0 var(--outline),inset -2px 0 0 var(--outline)}
-  .mtabs button img{position:absolute;left:7px;top:7px;width:30px;height:30px}
+  .mtabs button img{position:absolute;left:8px;top:8px;width:32px;height:32px}
   /* 滑出的菜单：左边一列分类书签、右边是这个分类的条目书签（贴图、悬出、选中样式都和电脑版一样），手机上没有鼠标悬停，所以名字直接写在旁边 */
   .drawer{display:flex;position:fixed;z-index:30;left:0;top:0;bottom:0;width:min(86vw,330px);padding:16px 0 16px 12px;gap:10px;overflow-y:auto;
     background:var(--paper);border-right:12px solid var(--leather);box-shadow:3px 0 0 var(--outline),inset -3px 0 0 var(--paper-edge),12px 0 24px rgba(0,0,0,.5);
@@ -350,6 +368,7 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
   /* 菜单里的书签不做悬停弹出、不带过渡：菜单滑出时书签会一个个从鼠标底下经过，原来每个都弹一下，看着像拖影（用户 2026-10-27） */
   .drawer .cats button{width:56px;height:48px;background-size:1024px 512px;background-position:-560px 0}
   .drawer .cats button.on{background-position:-560px -48px}
+  .drawer .cats button[data-dev="1"]::after{right:4px;top:2px;font-size:8px}
   .drawer .cats button img{left:10px;top:8px;width:32px;height:32px}
   .drawer .cats button,.drawer .cats button:hover{transform:translateX(0);transition:none}
   .drawer .cats button.on{transform:translateX(8px)}
@@ -358,11 +377,11 @@ figure{margin:.8em 0}figure img{width:100%;border:3px solid var(--outline);displ
   /* 高度自适应、竖着照旧能滚、图标靠左对齐，不然 height:74px / overflow-y:hidden / align-items:flex-end 会把这列书签压扁裁掉 */
   .drawer .tabs{position:static;flex:1;flex-direction:column;align-items:stretch;gap:6px;padding:4px 10px 0 0;margin:0;
     height:auto;overflow:visible;scroll-behavior:auto;-webkit-overflow-scrolling:auto}
-  .drawer .tabs button{display:flex;align-items:center;width:auto;height:48px;background:none;transform:none;text-align:left}
-  .drawer .tabs button::before{content:"";flex:none;width:48px;height:48px;background:url("__SPRITE__") -624px 0/1024px 512px no-repeat;image-rendering:pixelated}
+  .drawer .tabs button{position:relative;display:flex;align-items:center;width:auto;height:auto;min-height:48px;padding:6px 0;background:none;transform:none;text-align:left}
+  .drawer .tabs button::before{content:"";flex:none;width:48px;height:48px;background:var(--book-sprite) -624px 0/1024px 512px no-repeat;image-rendering:pixelated}
   .drawer .tabs button.on::before{background-position:-624px -48px}
-  .drawer .tabs button img{left:8px;top:8px;width:32px;height:32px}
-  .drawer .tabs .lbl{display:block;margin-left:8px;color:var(--text);font-size:14px;line-height:1.3}
+  .drawer .tabs button img{left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px}
+  .drawer .tabs .lbl{display:block;margin-left:8px;color:var(--text);font-size:14px;line-height:1.3;overflow-wrap:anywhere}
   .drawer .tabs button.on .lbl{color:var(--heading);font-weight:700}
   .drawer .tabs .ctitle{color:var(--heading);font-weight:700;font-size:16px;padding:12px 0 6px;border-bottom:2px solid var(--rule);margin-bottom:4px}
 }

@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchery"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchery:raw_ham"
+      ]
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_ham"
+  },
+  "result": "orients_hotpot_chronicles:minced_pork",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "butchery"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchery:raw_ham"
+    }
+  ],
+  "count": 1
+}

@@ -30,14 +30,14 @@
   },
   "mixins": [
     "orients_hotpot_chronicles.mixins.json",
-    "orients_hotpot_chronicles.fabric.mixins.json",
-    "orient_framework.fabric.mixins.json"
+    "orients_hotpot_chronicles.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.15.11",
     "minecraft": "1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "orient_framework": ">=0.2.4 <0.3.0"
   },
   "suggests": {
     "farmersdelight": "*",

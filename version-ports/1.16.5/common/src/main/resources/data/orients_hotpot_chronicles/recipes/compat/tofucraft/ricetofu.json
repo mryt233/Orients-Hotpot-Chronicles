@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tofucraft:onigiri"
+    },
+    [
+      {
+        "item": "orients_hotpot_chronicles:cold_tofu"
+      },
+      {
+        "item": "orients_hotpot_chronicles:hot_tofu"
+      }
+    ],
+    {
+      "item": "tofucraft:ceramic_bowl"
+    }
+  ],
+  "result": {
+    "item": "tofucraft:ricetofu"
+  },
+  "hotpot:requires": {
+    "mods": [
+      "tofucraft"
+    ],
+    "items": [
+      "tofucraft:ricetofu",
+      "tofucraft:onigiri",
+      "tofucraft:ceramic_bowl"
+    ]
+  }
+}

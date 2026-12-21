@@ -17,6 +17,7 @@
     "minecraft:torch",
     "minecraft:soul_torch",
     "minecraft:redstone_torch",
-    "orients_hotpot_chronicles:desktop_prep_rack"
+    "orients_hotpot_chronicles:desktop_prep_rack",
+    "#orients_hotpot_chronicles:cookery_dishes"
   ]
 }

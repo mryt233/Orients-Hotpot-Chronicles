@@ -94,8 +94,15 @@ class ArtifactTests(unittest.TestCase):
             jar = libs / "mod.jar"
             jar.write_bytes(b"old")
             os.utime(jar, (1, 1))
-            (root / "build.gradle").write_text("new")
-            self.assertIsNone(check_all.check_jars()[0])
+            (root/'common/src').mkdir(parents=True)
+            (root/'fabric/src/main').mkdir(parents=True)
+            (root/'gradle').mkdir()
+            for rel in ('build.gradle','settings.gradle','gradle.properties','gradle/framework-lock.json',
+                        'gradle/framework.gradle','common/build.gradle','fabric/build.gradle'):
+                (root/rel).write_text('new')
+            runtime=root/'fake.jar';runtime.touch();(root/'manifest.json').touch()
+            with patch.object(check_all,'framework_bundle',return_value={'fabric':(runtime,b'frozen')}):
+                self.assertIsNone(check_all.check_jars()[0])
 
     def test_wrong_metadata_and_devtest(self):
         with tempfile.TemporaryDirectory() as tmp:

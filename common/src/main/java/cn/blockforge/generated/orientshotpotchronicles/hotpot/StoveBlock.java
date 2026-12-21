@@ -21,8 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -342,17 +340,14 @@ public class StoveBlock extends Block implements PartOutline, EntityBlock {
                     // mryt233 改（2026-11-07）：装不上就整件事作废——不读锅内容、不扣锅物品。
                     // 以前 attachPot 是 void，静默失败也照样 loadPotContents + shrink(1)，
                     // 玩家的整锅东西会凭空蒸发。
-                    if (!stove.attachPot(pot.material(), HotPotBlock.handleAxisFor(player.getDirection()))) {
+                    if (!stove.mountPot(pot.material(), HotPotBlock.handleAxisFor(player.getDirection()), stack)) {
                         player.displayClientMessage(
                             Component.translatable(HotPotBlockEntity.key("msg.stove_has_pot")), true);
                         return Use.blockItem(UseOutcome.FAIL, world.isClientSide);
                     }
-                    stove.loadPotContents(stack);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    world.playSound(null, pos, SoundEvents.ANVIL_LAND,
-                        SoundSource.BLOCKS, 0.3F, 1.5F);
                 }
                 return Use.blockItem(UseOutcome.SUCCESS, world.isClientSide);
             }

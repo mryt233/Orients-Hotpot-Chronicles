@@ -57,6 +57,17 @@
     "orients_hotpot_chronicles:crimson_sauce_station",
     "orients_hotpot_chronicles:warped_sauce_station",
     "orients_hotpot_chronicles:cutting_board",
-    "orients_hotpot_chronicles:sauce_station_top"
+    "orients_hotpot_chronicles:sauce_station_top",
+    "orients_hotpot_chronicles:oak_open_sauce_station",
+    "orients_hotpot_chronicles:spruce_open_sauce_station",
+    "orients_hotpot_chronicles:birch_open_sauce_station",
+    "orients_hotpot_chronicles:jungle_open_sauce_station",
+    "orients_hotpot_chronicles:acacia_open_sauce_station",
+    "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+    "orients_hotpot_chronicles:mangrove_open_sauce_station",
+    "orients_hotpot_chronicles:cherry_open_sauce_station",
+    "orients_hotpot_chronicles:bamboo_open_sauce_station",
+    "orients_hotpot_chronicles:crimson_open_sauce_station",
+    "orients_hotpot_chronicles:warped_open_sauce_station"
   ]
 }

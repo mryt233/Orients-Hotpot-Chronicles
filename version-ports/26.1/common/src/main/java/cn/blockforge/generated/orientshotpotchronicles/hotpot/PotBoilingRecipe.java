@@ -90,6 +90,7 @@ public record PotBoilingRecipe(Ingredient ingredient, ItemStackTemplate resultTe
 
     public ItemStack result() { return resultTemplate.create(); }
     public ItemStack overcookResult() { return overcookTemplate.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY); }
+    boolean hasOvercookResult() { return overcookTemplate.isPresent(); }
     @Override public boolean matches(SingleRecipeInput input, Level level) { return ingredient.test(input.item()); }
     @Override public ItemStack assemble(SingleRecipeInput input) { return result(); }
     @Override public boolean isSpecial() { return true; }

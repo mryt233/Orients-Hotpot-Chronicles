@@ -1,0 +1,21 @@
+{
+  "parent": "orients_hotpot_chronicles:block/template/open_sauce_station_full",
+  "textures": {
+    "side": "minecraft:block/mangrove_planks",
+    "vertical": "minecraft:block/mangrove_planks",
+    "particle": "minecraft:block/mangrove_planks",
+    "stone": "minecraft:block/polished_deepslate",
+    "porcelain": "orients_hotpot_chronicles:block/sauce_porcelain_outer",
+    "porcelain_in": "orients_hotpot_chronicles:block/sauce_porcelain_inner",
+    "spoon": "orients_hotpot_chronicles:block/sauce_porcelain_spoon",
+    "s0": "orients_hotpot_chronicles:block/sauce_msg",
+    "s1": "orients_hotpot_chronicles:block/sauce_chili_oil",
+    "s2": "orients_hotpot_chronicles:block/sauce_sweet_sour_sauce",
+    "s3": "orients_hotpot_chronicles:block/sauce_honey",
+    "s4": "orients_hotpot_chronicles:block/sauce_sesame_oil",
+    "s5": "orients_hotpot_chronicles:block/sauce_vinegar",
+    "s6": "orients_hotpot_chronicles:block/sauce_sugar",
+    "s7": "orients_hotpot_chronicles:block/chopped_scallion",
+    "s8": "orients_hotpot_chronicles:block/minced_cilantro"
+  }
+}

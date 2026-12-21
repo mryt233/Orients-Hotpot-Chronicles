@@ -17,10 +17,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * 作者：mryt233 */
 public final class ChopsticksAim {
     /** 各玩家最近报的那一下：哪口锅、哪一小格、报的时候的世界时间。 */
-    private record Aim(BlockPos pos, int slot, long time) {
+    private record Aim(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, BlockPos pos, int slot, long time) {
     }
 
     private static final Map<UUID, Aim> PENDING = new ConcurrentHashMap<>();
+
+    static void leave(UUID player) { PENDING.remove(player); }
+    static void clear() { PENDING.clear(); }
 
     private ChopsticksAim() {
     }
@@ -32,7 +35,7 @@ public final class ChopsticksAim {
         if (PENDING.size() > 32) {
             PENDING.values().removeIf(aim -> now - aim.time() > STALE_TICKS || aim.time() > now);
         }
-        PENDING.put(player.getUUID(), new Aim(pos, slot, now));
+        PENDING.put(player.getUUID(), new Aim(player.level().dimension(), pos.immutable(), slot, now));
     }
 
     /** 记录多久内有效（刻）：客户端报「这一格浮上来的是第几样」到服务端处理之间要容得下网络抖动。
@@ -53,7 +56,7 @@ public final class ChopsticksAim {
             return -1;
         }
         long now = player.level().getGameTime();
-        if (now - aim.time() > AIM_TTL || aim.time() > now) {
+        if (!aim.dimension().equals(player.level().dimension()) || now - aim.time() > AIM_TTL || aim.time() > now) {
             PENDING.remove(id, aim);   // 过时的清掉
             return -1;
         }

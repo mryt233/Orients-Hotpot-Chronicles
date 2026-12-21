@@ -35,10 +35,11 @@ final class MinigameAuthority {
         }
 
         boolean enabled(boolean enabled, Consumer<UUID> notify) {
-            if (!enabled && !(invites.isEmpty() && sessions.isEmpty() && invited.isEmpty() && playing.isEmpty())) {
+            if (!enabled && !(invites.isEmpty() && invited.isEmpty())) {
                 Set<UUID> recipients = new HashSet<>(invited.keySet());
-                recipients.addAll(playing.keySet());
-                clear();
+                recipients.removeAll(playing.keySet());
+                invites.clear();
+                invited.clear();
                 recipients.forEach(notify);
             }
             return enabled;

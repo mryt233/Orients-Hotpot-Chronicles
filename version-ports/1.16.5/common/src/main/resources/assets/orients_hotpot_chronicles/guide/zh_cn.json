@@ -1,0 +1,8603 @@
+{
+ "categories": [
+  {
+   "id": "start",
+   "icon": "orients_hotpot_chronicles:hotpot_guide",
+   "title": "入门",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:hotpot_guide",
+     "title": "欢迎",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove",
+        "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "先别忙着摆满一桌菜。一口锅、一双筷子，就能涮肉吃。"
+      },
+      {
+       "k": "reading",
+       "t": "第一次玩，点上方的「第一锅涮牛肉」。"
+      },
+      {
+       "k": "reading",
+       "t": "左边选分类，上面选条目。找不到时，点右上角的指南针。",
+       "minor": true
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "模组一览",
+       "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+       "go": [
+        0,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "游戏里的火锅指南",
+       "icon": "minecraft:writable_book",
+       "go": [
+        0,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "版本与下载：Minecraft 1.16.5（Fabric / Forge）",
+       "icon": "orients_hotpot_chronicles:hotpot_guide",
+       "go": [
+        0,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "第一锅涮牛肉",
+       "icon": "orients_hotpot_chronicles:brick_stove",
+       "go": [
+        0,
+        4
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+     "title": "模组一览",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "一个人吃，架口锅就够了。朋友多，换成鸳鸯锅，一边清汤，一边红汤。",
+       "marks": [
+        [
+         18,
+         21
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "开饭前"
+      },
+      {
+       "k": "reading",
+       "t": "牛肉可以切成肥牛卷，也可以捣成牛肉丸。想自己做豆腐，就从磨豆浆开始。选精简模式，黄豆加水桶也能做。",
+       "marks": [
+        [
+         35,
+         39
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "围桌吃"
+      },
+      {
+       "k": "reading",
+       "t": "把菜摆进盘里，端上桌。拿空碗去蘸料台挑几样小料，再拿竹筷夹菜蘸着吃。"
+      },
+      {
+       "k": "reading",
+       "t": "想比比谁吃得快？等锅里有了熟菜，对着锅按 G。",
+       "marks": [
+        [
+         21,
+         22
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:writable_book",
+     "title": "游戏里的火锅指南",
+     "blocks": [
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hotpot_guide"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "把铁菜刀和书放进合成格，位置随意。菜刀会用掉。拿着做好的红皮指南，右键打开。",
+       "marks": [
+        [
+         1,
+         6
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "左边选分类，上方选条目。书签太多，用滚轮或点两端的箭头就能看到后面的。"
+      },
+      {
+       "k": "reading",
+       "t": "点右上角的指南针搜关键词，也能按 Ctrl + F 或斜杠键。用箭头、方向键或滚轮翻页。",
+       "marks": [
+        [
+         5,
+         8
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "下次打开会回到上次看的条目。左下角显示当前玩法模式，书里的配方也会跟着变。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:hotpot_guide",
+     "title": "版本与下载",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "0.4.3-beta 对应 Minecraft 1.16.5（Fabric / Forge）。按启动器里选的加载器安装对应的包。"
+      },
+      {
+       "k": "reading",
+       "t": "安装方法看网页教程的「下载、安装与反馈」。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:brick_stove",
+     "title": "第一锅涮牛肉",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "备好水桶、生牛肉和煤。屏幕中间的小十字就是准星。"
+      },
+      {
+       "k": "reading",
+       "t": "1. 用工作台做好灶台，放在地上。空手右键红砖侧面放煤。没汤还不会着火。",
+       "marks": [
+        [
+         21,
+         25
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove"
+       ],
+       "compact": true,
+       "recipe_id": "orients_hotpot_chronicles:brick_stove"
+      },
+      {
+       "k": "break"
+      },
+      {
+       "k": "reading",
+       "t": "2. 拿着铁制九宫格火锅，右键灶台顶面，把锅架上去。",
+       "marks": [
+        [
+         15,
+         19
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+       ],
+       "compact": true,
+       "recipe_id": "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+      },
+      {
+       "k": "reading",
+       "t": "3. 拿水桶右键锅口。倒入清汤后，灶火就着了。",
+       "marks": [
+        [
+         13,
+         15
+        ]
+       ]
+      },
+      {
+       "k": "break"
+      },
+      {
+       "k": "reading",
+       "t": "4. 拿生牛肉对准锅里任意一格，点右键下锅。",
+       "marks": [
+        [
+         11,
+         15
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "5. 趁肉还在煮，用四根竹子做一双竹筷。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ],
+       "compact": true,
+       "recipe_id": "orients_hotpot_chronicles:bamboo_chopsticks"
+      },
+      {
+       "k": "break"
+      },
+      {
+       "k": "reading",
+       "t": "6. 等肉变色，拿竹筷右键那一格夹起熟肉。移开准星，对着空气按住右键吃。",
+       "marks": [
+        [
+         30,
+         34
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想看哪格熟了？拿竹筷，按住 Shift 右键锅。空手捞热锅里的菜会烫手。",
+       "marks": [
+        [
+         14,
+         19
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "木炭、木板也能当燃料。",
+       "minor": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hotpot",
+   "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot#tomato",
+   "title": "火锅",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot#tomato",
+     "title": "灶台与火锅",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "先搭灶，再架锅。没有灶台，点一堆营火也能煮。想同时吃两种口味，就选鸳鸯锅。"
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "灶台",
+       "icon": "orients_hotpot_chronicles:brick_stove",
+       "go": [
+        1,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "锅",
+       "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+       "go": [
+        1,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "火锅界面",
+       "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+       "go": [
+        1,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "用营火煮",
+       "icon": "minecraft:campfire",
+       "go": [
+        1,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "围着锅吃有好处",
+       "icon": "minecraft:golden_apple",
+       "go": [
+        1,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "开吃挑战",
+       "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+       "go": [
+        1,
+        6
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "鸳鸯锅和田字锅",
+       "icon": "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot",
+       "go": [
+        1,
+        7
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "挖掘和拆除",
+       "icon": "minecraft:iron_pickaxe",
+       "go": [
+        1,
+        8
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "别的炉子也能煮吗？",
+       "icon": "orients_hotpot_chronicles:brick_stove",
+       "go": [
+        1,
+        9
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:brick_stove",
+     "title": "灶台",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove",
+        "orients_hotpot_chronicles:tall_brick_stove"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "矮灶台和高灶台"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "矮灶台砖面和矮火锅桌齐平，直接搭矮桌用。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tall_brick_stove"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "高灶台配高桌，放的时候上面要空一格。架好锅后，右键下半截砖身就能添煤。",
+       "marks": [
+        [
+         11,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "什么时候才费煤？"
+      },
+      {
+       "k": "reading",
+       "t": "右键灶台的砖身，放进熔炉能用的燃料。木柴慢，煤炭、木炭适中，熔岩桶最快。"
+      },
+      {
+       "k": "reading",
+       "t": "有汤才点火，有生食才耗煤。 没菜时汤还在滚，不用急着下菜。舀空了汤，正在烧的燃料会烧完，但不会续上下一份。",
+       "marks": [
+        [
+         0,
+         13
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "想把火关掉？"
+      },
+      {
+       "k": "reading",
+       "t": "点燃料槽旁的「熄火」，余火会灭，没烧过的燃料还在。再下菜时，记得先点「点火」。",
+       "marks": [
+        [
+         34,
+         38
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "火苗亮着是在烧，暗着是在等，带斜杠才是手动熄火。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+     "title": "锅",
+     "blocks": [
+      {
+       "k": "sub",
+       "t": "挑一口锅"
+      },
+      {
+       "k": "reading",
+       "t": "把锅架在灶台或点着的营火上，直接放在地上不会热。"
+      },
+      {
+       "k": "reading",
+       "t": "九宫格锅装一种汤。每个大格能放 9 份菜，一锅最多 81 份。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "倒汤、盛汤、换汤"
+      },
+      {
+       "k": "reading",
+       "t": "拿下面的材料右键空锅。用分格锅时，对准想倒的那一边。",
+       "marks": [
+        [
+         6,
+         10
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "拿什么\t汤底\t涮得多快",
+       "widths": [
+        47,
+        29,
+        36
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "水桶\t清汤\t适中",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "奶桶\t高汤\t最慢",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "蘑菇煲\t菌汤\t偏快",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "熔岩桶\t红汤\t最快",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "番茄汤底桶\t番茄汤\t偏快",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "三鲜汤底桶\t三鲜汤\t适中",
+       "widths": [
+        47,
+        29,
+        36
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "做番茄汤或三鲜汤，也可以先倒清汤，再加对应的锅底料。蘑菇煲倒完会留下碗。"
+      },
+      {
+       "k": "reading",
+       "t": "空碗先盛熟菜，最多 3 份。没有熟菜才盛汤，锅里的汤不会少。",
+       "marks": [
+        [
+         0,
+         2
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "空桶舀走这一边的汤，菜会掉出来，辣度归零。菌汤装不回桶里，会直接倒掉。",
+       "marks": [
+        [
+         0,
+         2
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "红汤怎么调辣？"
+      },
+      {
+       "k": "reading",
+       "t": "刚倒进去是微辣。拿辣椒右键红汤，加一档。想降辣，冰降一档，浮冰降两档，蓝冰直接回到微辣。",
+       "marks": [
+        [
+         9,
+         11
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "红汤\t吃完会怎样",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "微辣\t力气大，跑得快",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "中辣\t力量更强，效果更久",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "特辣\t还能抗火，但容易饿",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "变态辣\t抗火更久，嘴边会冒火",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "蜂蜜或醋能解辣。穿上布围裙，吃最辣的菜也不会冒火。"
+      },
+      {
+       "k": "sub",
+       "t": "不同的汤涮出来有什么区别？"
+      },
+      {
+       "k": "cells",
+       "t": "汤底\t吃了这锅菜",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "清汤\t跑得快，稍微顶饿，还能解反胃",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "高汤\t挨打少掉血，还会多一层护盾",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "菌汤\t慢慢回血",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "红汤\t跑得快、力气大。特辣起能抗火，也更容易饿",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "番茄汤\t挖得快，还能解反胃",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "三鲜汤\t能在水下多待一会儿，运气也会变好",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "鼠标指着熟菜或汤碗，能看到汤底、辣度和效果。"
+      },
+      {
+       "k": "sub",
+       "t": "对着锅点右键"
+      },
+      {
+       "k": "cells",
+       "t": "手里拿着\t右键锅",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "生食材\t放进选中的格子",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "一盘或一碗菜\t只倒入能下锅的菜，放不下的留下",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "筷子夹生菜\t把菜下到这一格",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "筷子夹熟菜\t吃掉这口菜",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空竹筷\t夹起一份熟菜",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "竹筷，按住 Shift\t打开火锅界面",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空桶\t清空这一边的汤",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空碗\t先盛熟菜，再盛汤",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空手\t捞熟菜，小心烫手",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空手，按住 Shift\t连汤带菜收起锅",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "空手捞热菜会烫手。 用竹筷夹，或先穿上布围裙。精简模式下不会烫伤。",
+       "marks": [
+        [
+         0,
+         9
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "熟菜能再涮吗？"
+      },
+      {
+       "k": "reading",
+       "t": "多数熟菜不能再下锅。能回锅的换种汤再涮，就换了味道，不会再给经验。热菜从锅里捞出来时，攒够的经验会一起掉出来。"
+      },
+      {
+       "k": "sub",
+       "t": "用漏斗收菜"
+      },
+      {
+       "k": "reading",
+       "t": "上方的漏斗放生食材。锅或灶台下方的漏斗只收熟菜。漏斗装不下时，熟菜留在锅里，熟度和经验不变。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+     "title": "火锅界面",
+     "blocks": [
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿竹筷按住 Shift 右键锅，打开火锅界面。不按 Shift 就是夹菜。",
+       "marks": [
+        [
+         3,
+         15
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "把竹筷拿到鼠标上，左键点熟菜就能吃。双击收起同类熟菜。手里有蘸料碗，吃的时候会自动蘸一口。",
+       "marks": [
+        [
+         9,
+         14
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "锅底没有火，汤就不滚了。吃冷锅里的菜可能反胃，喝清汤、植物蛋白饮料或蘸醋能解。",
+       "requires_flag": "mode.penalties_enabled"
+      },
+      {
+       "k": "reading",
+       "t": "精简模式下吃冷锅不会反胃。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:campfire",
+     "title": "用营火煮",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "把锅放在点着的营火或灵魂营火上。锅底会伸出支架，火力和烧煤一样，不用添燃料。",
+       "marks": [
+        [
+         4,
+         14
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "营火一灭，锅就凉了。空手按住 Shift 右键锅，能连汤带菜收起来。"
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:golden_apple",
+     "title": "围着锅吃有好处",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "锅烧热后，站在锅边 6 格内就能慢慢回血。朋友围坐一桌，大家都有份。",
+       "marks": [
+        [
+         10,
+         14
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+     "title": "开吃挑战",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "等锅里有熟菜，对着锅按 G，或在火锅界面点「开吃挑战」。可以自己玩，也能约 8 格内的朋友。收到邀请，按 G 应战，按 N 拒绝。",
+       "requires_flag": "mode.minigames_enabled",
+       "marks": [
+        [
+         12,
+         13
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "默认会吃掉锅里的菜。只想练手，开局前选虚拟练习盘。",
+       "requires_flag": "mode.minigames_enabled",
+       "marks": [
+        [
+         19,
+         24
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "连打吃菜：10 秒内狂按空格，每按满 5 下吃掉 1 份熟食，全锅吃完有「全锅清盘」加分。",
+       "requires_flag": "mode.minigames_enabled",
+       "marks": [
+        [
+         0,
+         4
+        ],
+        [
+         12,
+         14
+        ],
+        [
+         37,
+         41
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "4 轨音游：默认 D / F / J / K 或方向键（都能在控制设置里改键），内置 3 首曲目。",
+       "requires_flag": "mode.minigames_enabled",
+       "marks": [
+        [
+         0,
+         5
+        ],
+        [
+         9,
+         22
+        ],
+        [
+         43,
+         48
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "按 G 没反应？精简模式下，挑战默认关闭。",
+       "marks": [
+        [
+         8,
+         12
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot",
+     "title": "鸳鸯锅和田字锅",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "用铁制九宫格火锅配铁锭，就能改成分格锅。"
+      },
+      {
+       "k": "reading",
+       "t": "锭放左边是太极鸳鸯锅，下边是圆心鸳鸯锅，上边是直隔鸳鸯锅，左右各一块是田字火锅，上下各一块是方心鸳鸯锅。",
+       "marks": [
+        [
+         2,
+         4
+        ],
+        [
+         11,
+         13
+        ],
+        [
+         20,
+         22
+        ],
+        [
+         29,
+         34
+        ],
+        [
+         40,
+         45
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "锅\t汤底\t能放几份",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "head": true,
+       "center": 1
+      },
+      {
+       "k": "cells",
+       "t": "太极鸳鸯锅\t2\t左右各 28",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "center": 1
+      },
+      {
+       "k": "cells",
+       "t": "圆心鸳鸯锅\t2\t圈外 44\n圈里 9",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "center": 1
+      },
+      {
+       "k": "cells",
+       "t": "直隔鸳鸯锅\t2\t左右各 36",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "center": 1
+      },
+      {
+       "k": "cells",
+       "t": "田字火锅\t4\t每块 16",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "center": 1
+      },
+      {
+       "k": "cells",
+       "t": "方心鸳鸯锅\t2\t圈外 56\n圈里 9",
+       "widths": [
+        47,
+        22,
+        43
+       ],
+       "center": 1
+      },
+      {
+       "k": "reading",
+       "t": "对准哪边，就往哪边倒汤、调辣。没汤的那边煮不熟菜。",
+       "marks": [
+        [
+         15,
+         24
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿碗盛菜或双击收同类，只收相同汤底里的菜。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_round_yuanyang_hotpot"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_split_yuanyang_hotpot"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_four_grid_hotpot"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_square_yuanyang_hotpot"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:iron_pickaxe",
+     "title": "挖掘和拆除",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "对着锅挖只挖锅，整锅连汤带菜打包掉落，放下原样恢复；创造模式对锅按中键拿到的也是整锅。",
+       "marks": [
+        [
+         0,
+         4
+        ],
+        [
+         33,
+         35
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "单独摆的锅悬空也能放住，底下挖空不会掉。物品栏里的锅会提示汤底和熟菜份数。",
+       "marks": [
+        [
+         5,
+         11
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "要留着灶台，空手按住 Shift，右键锅。挖砖身会把锅和灶台一起拆掉。",
+       "marks": [
+        [
+         6,
+         16
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:brick_stove",
+     "title": "别的炉子也能煮吗？",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "装了农夫乐事或森罗物语：厨艺后，两边的点亮炉灶可以互通。空灶先放煤或木柴，再把对方锅具架上去（高灶放在上半截上方）。",
+       "marks": [
+        [
+         2,
+         6
+        ],
+        [
+         7,
+         14
+        ],
+        [
+         47,
+         56
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "农夫乐事的煎锅要按住 Shift 再右键才能放上灶。厨锅放上去自带托架。抽走燃料或取锅就会熄火。没菜时空烧不费煤。",
+       "marks": [
+        [
+         8,
+         20
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "装了机械动力后，把独立火锅摆在点着的烈焰人燃烧室上也能加热；没有燃料只有余火或空燃烧室时不加热。",
+       "marks": [
+        [
+         2,
+         6
+        ],
+        [
+         15,
+         24
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ingredients",
+   "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+   "title": "食材",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+     "title": "食材与切菜",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "切片用菜刀，做丸子用擀面杖。两样都要先把食材放到砧板上。"
+      },
+      {
+       "k": "reading",
+       "t": "下锅先用生的。其他模组的食物也可以试试，涮出来不一定变样，但能带上汤底的味道。"
+      },
+      {
+       "k": "reading",
+       "t": "本章的涮煮时间以煤炭烧清汤为准。"
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "毛肚",
+       "icon": "orients_hotpot_chronicles:tripe",
+       "go": [
+        2,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "牛脊肉和吊龙",
+       "icon": "orients_hotpot_chronicles:beef_loin",
+       "go": [
+        2,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "砧板、菜刀、擀面杖",
+       "icon": "orients_hotpot_chronicles:cutting_board",
+       "go": [
+        2,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "切菜",
+       "icon": "minecraft:beef",
+       "go": [
+        2,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "捣丸子",
+       "icon": "orients_hotpot_chronicles:beef_meatball",
+       "go": [
+        2,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "虾、虾仁、虾滑",
+       "icon": "orients_hotpot_chronicles:shrimp",
+       "go": [
+        2,
+        6
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "螃蟹与蟹肉",
+       "icon": "orients_hotpot_chronicles:crab",
+       "go": [
+        2,
+        7
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "绿鳍马面鲀与耗儿鱼",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "go": [
+        2,
+        8
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "猪肉末和火腿肠",
+       "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+       "go": [
+        2,
+        9
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "豆腐和黄豆",
+       "icon": "orients_hotpot_chronicles:stone_mill",
+       "go": [
+        2,
+        10
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "酥肉",
+       "icon": "orients_hotpot_chronicles:crispy_pork",
+       "go": [
+        2,
+        11
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "豆干、腐竹与粉皮",
+       "icon": "orients_hotpot_chronicles:dried_tofu",
+       "go": [
+        2,
+        12
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "菌菇、蔬菜与水产",
+       "icon": "orients_hotpot_chronicles:enoki_mushroom",
+       "go": [
+        2,
+        13
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "蛋炒饭",
+       "icon": "orients_hotpot_chronicles:egg_fried_rice",
+       "go": [
+        2,
+        14
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "辣椒",
+       "icon": "orients_hotpot_chronicles:chili_pepper",
+       "go": [
+        2,
+        15
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "折耳根",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen",
+       "go": [
+        2,
+        16
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "鸡爪与无骨鸡爪",
+       "icon": "orients_hotpot_chronicles:chicken_feet",
+       "go": [
+        2,
+        17
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "橙子树和九种作物",
+       "icon": "orients_hotpot_chronicles:orange_sapling",
+       "go": [
+        2,
+        18
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "小葱和香菜",
+       "icon": "orients_hotpot_chronicles:scallion",
+       "go": [
+        2,
+        19
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "食物能回多少饥饿？",
+       "icon": "minecraft:cooked_beef",
+       "go": [
+        2,
+        20
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "别的食材能用吗？",
+       "icon": "orients_hotpot_chronicles:tomato",
+       "go": [
+        2,
+        21
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "换把刀，换口锅",
+       "icon": "orients_hotpot_chronicles:tomato_soup_bowl",
+       "go": [
+        2,
+        22
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tripe",
+     "title": "毛肚",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:tripe",
+        "orients_hotpot_chronicles:cooked_tripe"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "打牛或哞菇能拿到生毛肚。它熟得很快，煤炭烧清汤，约 2.5 秒就能夹。",
+       "marks": [
+        [
+         26,
+         31
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "牛着火时掉的毛肚已经熟了。",
+       "minor": true
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_tripe"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:beef_loin",
+     "title": "牛脊肉和吊龙",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:beef_loin",
+        "orients_hotpot_chronicles:cooked_beef_loin",
+        "orients_hotpot_chronicles:beef_loin_slice",
+        "orients_hotpot_chronicles:cooked_beef_loin_slice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "打牛或哞菇有机会拿到牛脊肉。想吃吊龙，记得趁生切。",
+       "marks": [
+        [
+         21,
+         24
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "把牛脊肉放上砧板，切一刀出 3 片吊龙。用切石机也行。涮吊龙只要约 2.5 秒。",
+       "marks": [
+        [
+         14,
+         19
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:beef_loin_slice"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_beef_loin"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "整块牛脊肉也能烤熟吃，熟了就不能切了。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:cutting_board",
+     "title": "砧板、菜刀、擀面杖",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "切片用菜刀，捣丸子用擀面杖。"
+      },
+      {
+       "k": "sub",
+       "t": "砧板"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cutting_board"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "两块原木横着摆，做出两块砧板。拿食材右键放上去，空手右键拿回来。"
+      },
+      {
+       "k": "sub",
+       "t": "怎么收刀？"
+      },
+      {
+       "k": "reading",
+       "t": "拿铁菜刀，按住 Shift 右键砧板右上沿。取刀时，两手都留空，按住 Shift 右键刀柄。",
+       "marks": [
+        [
+         18,
+         21
+        ],
+        [
+         26,
+         31
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "没放菜时，取刀直接点板也行。插刀不会打断切菜。",
+       "minor": true
+      },
+      {
+       "k": "sub",
+       "t": "铁菜刀"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_kitchen_knife"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "能切肉、切菜、拆蟹，也能拿来防身。"
+      },
+      {
+       "k": "sub",
+       "t": "擀面杖"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:rolling_pin"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "能捣丸子、虾滑、蒜泥、花生碎和折耳根碎。"
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:beef",
+     "title": "切菜",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:cutting_board",
+        "orients_hotpot_chronicles:iron_kitchen_knife",
+        "orients_hotpot_chronicles:lotus_root",
+        "orients_hotpot_chronicles:lotus_root_slice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿食材右键砧板，把它放好。换铁菜刀，对着砧板点右键。"
+      },
+      {
+       "k": "sub",
+       "t": "切了两刀，怎么还没出片？"
+      },
+      {
+       "k": "reading",
+       "t": "马铃薯（土豆）和莲藕都要切 3 刀。前两刀不掉片，第三刀一次出齐。",
+       "marks": [
+        [
+         14,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "空手右键能拿回完整的原料。再放上去，要从头切。"
+      },
+      {
+       "k": "reading",
+       "t": "升级到 0.4.3-beta 后，旧档里切到一半的原料会在砧板所在区块首次加载时整份掉出一次。如果区块一直加载，原料可能在你赶到前就掉出来，和普通掉落物一样会消失。新版切到一半，读档后可以接着切。",
+       "minor": true
+      },
+      {
+       "k": "sub",
+       "t": "一次能切出多少？"
+      },
+      {
+       "k": "cells",
+       "t": "原料\t刀数\t切出来",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "生牛肉\t1 刀\t3 个肥牛卷",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "生羊肉\t1 刀\t3 个羊肉卷",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "牛脊肉\t1 刀\t3 片吊龙",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "马铃薯\t3 刀\t3 份土豆片",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "生猪排\t1 刀\t1 份猪肉末",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "冷豆腐\t1 刀\t3 块冷豆腐块",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "热豆腐\t1 刀\t3 块热豆腐块",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "虾\t1 刀\t1 个虾仁",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "火腿肠\t1 刀\t3 片火腿肠片",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "辣椒\t1 刀\t2 份小米辣",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "莲藕\t3 刀\t3 片藕片",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "生鱿鱼\t1 刀\t3 份鱿鱼卷",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "折耳根\t1 刀\t3 段折耳根段",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "生鸡爪\t1 刀\t1 份无骨鸡爪",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "螃蟹\t1 刀\t1 份生蟹肉",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "cells",
+       "t": "绿鳍马面鲀\t1 刀\t1 份耗儿鱼",
+       "widths": [
+        36,
+        28,
+        48
+       ],
+       "portion": true
+      },
+      {
+       "k": "sub",
+       "t": "换成切石机"
+      },
+      {
+       "k": "reading",
+       "t": "土豆和莲藕放进切石机，一次就能切好。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:fatty_beef_roll"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:mutton_roll"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:potato_slice"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu_cube"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:beef_meatball",
+     "title": "捣丸子",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "1. 拿生肉、生鱼或下面的原料，右键砧板。"
+      },
+      {
+       "k": "reading",
+       "t": "2. 换擀面杖，右键砧板 3 下。第三下成品就弹出来了。",
+       "marks": [
+        [
+         13,
+         16
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "原料\t生肉丸/捣制成品",
+       "widths": [
+        66,
+        46
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "生牛肉\t牛肉丸 ×3",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "生猪排\t猪肉丸 ×3",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "生羊肉\t羊肉丸 ×3",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "生鳕鱼/生鲑鱼\t鱼丸 ×3",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "大蒜/虾仁\t蒜泥 ×2/虾滑 ×1",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "花生/折耳根\t花生碎 ×2/折耳根碎 ×2",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "绿鳍马面鲀和耗儿鱼也能捣鱼丸。熟鱼、河豚、热带鱼和有毒的鱼不行。"
+      },
+      {
+       "k": "sub",
+       "t": "香菜丸子"
+      },
+      {
+       "k": "reading",
+       "t": "两个同种生丸子加一颗香菜，位置随意，做出两个香菜丸子。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cilantro_beef_meatball"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:shrimp",
+     "title": "虾、虾仁、虾滑",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:shrimp",
+        "orients_hotpot_chronicles:peeled_shrimp",
+        "orients_hotpot_chronicles:shrimp_paste"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "钓鱼能钓到虾。放砧板用菜刀切，或丢进切石机，出 虾仁（农夫乐事和森罗厨艺的砧板也能切）。",
+       "marks": [
+        [
+         24,
+         26
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:peeled_shrimp"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "虾仁放砧板拿擀面杖拍 3 下，出 虾滑。",
+       "marks": [
+        [
+         11,
+         14
+        ],
+        [
+         17,
+         19
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "三样都能生吃（各回 1 点饥饿），也能下锅涮或烤熟：熟虾回 3 点、熟虾仁回 3 点、熟虾滑回 4 点。",
+       "marks": [
+        [
+         10,
+         15
+        ],
+        [
+         30,
+         33
+        ],
+        [
+         39,
+         42
+        ],
+        [
+         48,
+         51
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_shrimp_paste"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:crab",
+     "title": "螃蟹与蟹肉",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "钓到螃蟹，怎么吃？"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "螃蟹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "生蟹肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab",
+       "t": "熟螃蟹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab_meat",
+       "t": "熟蟹肉",
+       "reading": true
+      },
+      {
+       "k": "break"
+      },
+      {
+       "k": "reading",
+       "t": "整只煮最省事，熟螃蟹回 5 点饥饿。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "先拆肉，多回 1 点。把螃蟹放上砧板，趁生切一刀。蟹肉煮熟回 6 点饥饿。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "煤炭烧清汤，两种都煮 5 秒。",
+       "marks": [
+        [
+         11,
+         14
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "切石机也能拆蟹。\n没锅也能用熔炉、\n烟熏炉或营火烤熟。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:filefish",
+     "title": "绿鳍马面鲀与耗儿鱼",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "钓鱼能钓到绿鳍马面鲀，有些专家或大师级渔夫也卖。"
+      },
+      {
+       "k": "reading",
+       "t": "整鱼放砧板切 1 刀，去头剥皮变 耗儿鱼；切石机、农夫乐事和森罗厨艺的砧板也能切。",
+       "marks": [
+        [
+         17,
+         20
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:peeled_filefish"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "整鱼和耗儿鱼都能涮、烤，或趁生捣成鱼丸。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_filefish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想吃完回血？把去皮的耗儿鱼放进红汤里涮。整鱼、换别的汤或烤熟都没有这个效果。",
+       "marks": [
+        [
+         7,
+         13
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+     "title": "猪肉末和火腿肠",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:minced_pork",
+        "orients_hotpot_chronicles:raw_ham_sausage",
+        "orients_hotpot_chronicles:ham_sausage",
+        "orients_hotpot_chronicles:ham_sausage_slice",
+        "orients_hotpot_chronicles:cooked_ham_sausage_slice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想吃火腿肠片，记得先煮熟，再切片。",
+       "marks": [
+        [
+         9,
+         16
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "1. 生猪排放砧板切一刀（或切石机），出 1 份猪肉末。它不能直接吃；捣猪肉丸照旧。",
+       "marks": [
+        [
+         3,
+         6
+        ],
+        [
+         21,
+         27
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:minced_pork"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "2. 猪肉末加 1 个小麦随便摆，出 3 根生火腿肠。",
+       "marks": [
+        [
+         19,
+         26
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:raw_ham_sausage"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "3. 生火腿肠下锅或烤熟，变成 火腿肠。",
+       "marks": [
+        [
+         16,
+         19
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:ham_sausage"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "4. 火腿肠放砧板切一刀（或切石机），出 3 片火腿肠片；生火腿肠不能切。",
+       "marks": [
+        [
+         21,
+         28
+        ],
+        [
+         29,
+         36
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:ham_sausage_slice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "5. 火腿肠片再下锅或烤一次，变 熟火腿肠片（熟片不能再下锅）。",
+       "marks": [
+        [
+         17,
+         22
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_ham_sausage_slice"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:stone_mill",
+     "title": "豆腐和黄豆",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu",
+        "orients_hotpot_chronicles:hot_tofu",
+        "orients_hotpot_chronicles:hot_tofu_cube"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "想直接做豆腐？"
+      },
+      {
+       "k": "reading",
+       "t": "精简模式下，用 2 颗黄豆和一桶水，能直接合成 2 块冷豆腐。放 3 颗黄豆反而只出 1 块。完整模式按下面的步骤做。",
+       "marks": [
+        [
+         8,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "先磨豆浆",
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "reading",
+       "t": "野外能采到黄豆，也能打草碰碰运气。留几颗，直接种在耕地上。"
+      },
+      {
+       "k": "reading",
+       "t": "1. 把空的开口大木桶紧贴小石磨的出料口。",
+       "requires_flag": "mode.detailed_tofu_processing",
+       "marks": [
+        [
+         17,
+         20
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "2. 往石斗里放 2 颗黄豆，再倒一桶水。水够磨三次。",
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "reading",
+       "t": "3. 空手右键推磨 4 圈，豆浆就流进桶里了。没有大木桶，用空桶接也行。",
+       "requires_flag": "mode.detailed_tofu_processing",
+       "marks": [
+        [
+         10,
+         13
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "再点卤、压豆腐",
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "reading",
+       "t": "往豆浆里加一瓶卤水，盖上木压板。等 4 秒，空手取走压板和两块冷豆腐。",
+       "requires_flag": "mode.detailed_tofu_processing",
+       "marks": [
+        [
+         18,
+         21
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "卤水瓶用海带或干海带、水桶和玻璃瓶做。",
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "sub",
+       "t": "想吃整块还是小块？"
+      },
+      {
+       "k": "reading",
+       "t": "整块冷豆腐下锅，约 10 秒变热。想吃整块就捞起来，再煮 20 秒会碎。",
+       "marks": [
+        [
+         26,
+         35
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "冷、热豆腐都能一刀切出 3 块。想做豆干，把冷豆腐放进切石机。"
+      },
+      {
+       "k": "sub",
+       "t": "做豆腐用到的配方"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu"
+       ],
+       "recipe_id": "orients_hotpot_chronicles:cold_tofu_simple"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:soymilk_bucket"
+       ],
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:stone_mill"
+       ],
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wooden_vat"
+       ],
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wooden_press_lid"
+       ],
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brine_bottle"
+       ],
+       "requires_flag": "mode.detailed_tofu_processing"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:crispy_pork",
+     "title": "酥肉",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:raw_crispy_pork",
+        "orients_hotpot_chronicles:crispy_pork",
+        "orients_hotpot_chronicles:boiled_crispy_pork"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "先把生猪排切成猪肉末。"
+      },
+      {
+       "k": "reading",
+       "t": "1. 猪肉末、小麦和鸡蛋随便摆，合出 3 份生酥肉（生吃回 1 点，别急着啃）。",
+       "marks": [
+        [
+         19,
+         25
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:raw_crispy_pork"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "2. 烤熟或直接下锅，变金黄的 酥肉（回 4 点饥饿），直接吃最香脆。",
+       "marks": [
+        [
+         16,
+         18
+        ],
+        [
+         21,
+         26
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:crispy_pork"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "3. 酥肉还能再下锅涮约 7.5 秒，变 煮酥肉（回 6 点饥饿），外软里嫩，捞出后不能再下锅。",
+       "marks": [
+        [
+         13,
+         18
+        ],
+        [
+         21,
+         24
+        ],
+        [
+         27,
+         32
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想两种口感都尝到，就一半留着直接吃，一半下锅涮汤。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:dried_tofu",
+     "title": "豆干、腐竹与粉皮",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:dried_tofu",
+        "orients_hotpot_chronicles:tofu_skin",
+        "orients_hotpot_chronicles:wide_noodles",
+        "orients_hotpot_chronicles:sweet_potato_skin"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "横摆和竖摆，做出的东西不一样。",
+       "marks": [
+        [
+         0,
+         15
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "做这个\t怎么摆\t出几份",
+       "widths": [
+        31,
+        52,
+        29
+       ],
+       "head": true,
+       "numeric_from": 2
+      },
+      {
+       "k": "cells",
+       "t": "豆干\t2 块 冷豆腐横着 摆一排\t3 份",
+       "widths": [
+        31,
+        52,
+        29
+       ],
+       "numeric_from": 2
+      },
+      {
+       "k": "cells",
+       "t": "腐竹\t2 块 冷豆腐竖着 摆一列\t3 份",
+       "widths": [
+        31,
+        52,
+        29
+       ],
+       "numeric_from": 2
+      },
+      {
+       "k": "cells",
+       "t": "宽粉\t2 份 土豆片横着 摆一排\t3 份",
+       "widths": [
+        31,
+        52,
+        29
+       ],
+       "numeric_from": 2
+      },
+      {
+       "k": "cells",
+       "t": "苕皮\t2 份 土豆片竖着 摆一列\t3 份",
+       "widths": [
+        31,
+        52,
+        29
+       ],
+       "numeric_from": 2
+      },
+      {
+       "k": "reading",
+       "t": "冷豆腐放进切石机也能做豆干。四样都能涮或烤，熟了都回 4 点饥饿。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:dried_tofu"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tofu_skin"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wide_noodles"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:sweet_potato_skin"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_dried_tofu"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_tofu_skin"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_wide_noodles"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_sweet_potato_skin"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:enoki_mushroom",
+     "title": "菌菇、蔬菜与水产",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:enoki_mushroom",
+        "orients_hotpot_chronicles:greens",
+        "orients_hotpot_chronicles:lotus_root_slice",
+        "orients_hotpot_chronicles:squid_roll"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "金针菇"
+      },
+      {
+       "k": "reading",
+       "t": "2 个棕色蘑菇能合 2 份，打掉红、棕小蘑菇也有一半机会掉一把。涮约 2.5 秒就熟，回 3 点饥饿。",
+       "marks": [
+        [
+         24,
+         28
+        ],
+        [
+         35,
+         40
+        ],
+        [
+         45,
+         50
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:enoki_mushroom"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "青菜"
+      },
+      {
+       "k": "reading",
+       "t": "野外能采，打草也有机会掉。留一棵直接种在耕地上。整棵下锅，约 2.5 秒就熟。"
+      },
+      {
+       "k": "sub",
+       "t": "莲藕与藕片"
+      },
+      {
+       "k": "reading",
+       "t": "打掉睡莲有机会拿到莲藕，用剪刀剪不行。整节不能下锅。切到第三刀，一次出 3 片藕。",
+       "marks": [
+        [
+         19,
+         25
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:lotus_root_slice"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "生鱿鱼与鱿鱼卷"
+      },
+      {
+       "k": "reading",
+       "t": "打鱿鱼或发光鱿鱼能拿到生鱿鱼。先切一刀，出 3 份鱿鱼卷。整只不能下锅。",
+       "marks": [
+        [
+         22,
+         28
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:squid_roll"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "没有锅也能烤"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_enoki_mushroom"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_greens"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_lotus_root_slice"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_squid_roll"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:egg_fried_rice",
+     "title": "蛋炒饭",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:egg_fried_rice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "1 个小麦、1 个鸡蛋、1 颗小葱和 1 个碗，在合成格里随便摆就能合出 1 碗蛋炒饭，回 7 点饥饿。",
+       "marks": [
+        [
+         37,
+         43
+        ],
+        [
+         46,
+         51
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:egg_fried_rice"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "蛋炒饭做好就能吃，不能下锅。吃完不退碗。",
+       "marks": [
+        [
+         14,
+         19
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:chili_pepper",
+     "title": "辣椒",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:chili_pepper",
+        "orients_hotpot_chronicles:millet_chili"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "野外能采到辣椒，打草也有机会掉。留下几颗能直接种。"
+      },
+      {
+       "k": "reading",
+       "t": "整颗调辣：拿辣椒右键红汤，一次加一档。想降辣就用冰。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "切碎做小料：用菜刀切一刀、用切石机切，或用小石磨干磨两圈，都能出两份小米辣。放进蘸料台，蘸着吃能加力量。",
+       "marks": [
+        [
+         0,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:millet_chili"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:zhe_er_gen",
+     "title": "折耳根",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:zhe_er_gen",
+        "orients_hotpot_chronicles:zhe_er_gen_slice",
+        "orients_hotpot_chronicles:cooked_zhe_er_gen_slice",
+        "orients_hotpot_chronicles:minced_zhe_er_gen"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "野外能采，打草也有机会掉。折耳根能生吃，也能种。"
+      },
+      {
+       "k": "reading",
+       "t": "想涮着吃：先切一刀，出 3 段。整根不能下锅。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想蘸着吃：整根放上砧板，拿擀面杖捣 3 下，出 2 份折耳根碎。做成蘸料能解毒。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:zhe_er_gen_slice"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_zhe_er_gen_slice"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:chicken_feet",
+     "title": "鸡爪与无骨鸡爪",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:chicken_feet",
+        "orients_hotpot_chronicles:cooked_chicken_feet",
+        "orients_hotpot_chronicles:boneless_chicken_feet",
+        "orients_hotpot_chronicles:cooked_boneless_chicken_feet"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "杀成年鸡有一半机会掉 1～2 个生鸡爪（抢夺会提高概率，着火打死直接掉熟鸡爪）。",
+       "marks": [
+        [
+         5,
+         9
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "把生鸡爪放砧板切 1 刀或丢切石机，能剔成 1 份无骨鸡爪。",
+       "marks": [
+        [
+         9,
+         12
+        ],
+        [
+         22,
+         29
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "两者都能涮或烤熟：熟鸡爪涮 7.5 秒回 3 点饥饿，熟无骨鸡爪涮 5 秒回 4 点饥饿，省得啃骨头还多回 1 点。",
+       "marks": [
+        [
+         9,
+         12
+        ],
+        [
+         14,
+         19
+        ],
+        [
+         21,
+         26
+        ],
+        [
+         27,
+         32
+        ],
+        [
+         34,
+         37
+        ],
+        [
+         39,
+         44
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:boneless_chicken_feet"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_chicken_feet"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cooked_boneless_chicken_feet"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:orange_sapling",
+     "title": "橙子树和九种作物",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:orange_leaves",
+        "orients_hotpot_chronicles:orange_sapling"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "找橙子"
+      },
+      {
+       "k": "reading",
+       "t": "去森林、花林、平原或丛林找橙子树。等果子变橙再右键摘，一次能摘一两颗。打普通橡树叶找不到橙子。",
+       "marks": [
+        [
+         17,
+         26
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "树叶从开花到结青果，再到成熟，可以用骨粉催。打掉树叶有机会拿到树苗，剪刀或精准采集能带走树叶。"
+      },
+      {
+       "k": "sub",
+       "t": "找到菜，怎么种？"
+      },
+      {
+       "k": "reading",
+       "t": "挖掉野生植株，拿收来的食材右键耕地，不用另外找种子。也可以打草碰碰运气。",
+       "marks": [
+        [
+         13,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "去哪找，怎么看熟没熟？"
+      },
+      {
+       "k": "cells",
+       "t": "作物\t去哪找\t成熟时看这里",
+       "widths": [
+        28,
+        47,
+        37
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "小葱\t平原、向日葵平原\t露出葱白",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "香菜\t桦木林、花林、河岸\t叶丛分叉",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "黄豆\t森林、桦木林\t金褐色豆荚",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "大蒜\t无雪针叶林\t叶尖外弯，外叶发黄",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "番茄\t稀树草原\t圆红果",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "辣椒\t丛林、竹林、疏林恶地\t细长红果",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "花生\t稀树草原、丛林边缘\t矮叶丛开黄花",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "青菜\t平原、花林\t浅色叶柄聚成一棵",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "折耳根\t沼泽、黑森林、丛林、河岸\t心形叶间开白花",
+       "widths": [
+        28,
+        47,
+        37
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "剪刀或精准采集能带走整丛野生植株，用来装饰。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:scallion",
+     "title": "小葱和香菜",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "小葱和香菜能在野外采到，也能打草碰运气。两样都能直接种，收了拿去蘸料台做小料。"
+      },
+      {
+       "k": "reading",
+       "t": "小葱还能做蛋炒饭，香菜能和生丸子一起做香菜丸子。"
+      },
+      {
+       "k": "sub",
+       "t": "海带怎么煮？"
+      },
+      {
+       "k": "reading",
+       "t": "海带放进火锅，煮出来是熟海带。用熔炉、烟熏炉或营火烤，得到的是干海带。",
+       "marks": [
+        [
+         11,
+         14
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:cooked_beef",
+     "title": "食物能回多少饥饿？",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "数字是吃一份能回的饥饿值。「—」表示没有这种吃法。"
+      },
+      {
+       "k": "cells",
+       "t": "食物\t生食\t熟食",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "head": true,
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "毛肚\t2\t5",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "牛脊肉\t3\t8",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "吊龙\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "肥牛卷\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "羊肉卷\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "土豆片\t1\t2",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "豆腐\t2\t2",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "豆腐块\t1\t2",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "豆浆桶\t2\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "牛肉丸\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "猪肉丸\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "羊肉丸\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "鱼丸\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "香菜丸子（四种）\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "黄豆\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "大蒜\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "蒜泥\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "小葱\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "香菜\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "番茄\t2\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "橙子\t4\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "虾\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "虾仁\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "虾滑\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "熟海带\t—\t2",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "火腿肠\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "火腿肠片\t1\t2",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "酥肉\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "煮酥肉\t—\t6",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "豆干\t2\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "腐竹\t2\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "宽粉\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "苕皮\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "金针菇\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "青菜\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "莲藕\t2\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "藕片\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "生鱿鱼\t2\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "鱿鱼卷\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "蛋炒饭\t—\t7",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "辣椒\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "小米辣\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "花生\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "花生碎\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "蚝油\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "芝麻酱\t2\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "折耳根\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "折耳根段\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "折耳根碎\t1\t—",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "鸡爪\t1\t3",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "无骨鸡爪\t1\t4",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "绿鳍马面鲀（整鱼）\t2\t5",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "耗儿鱼（去皮）\t2\t6",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "螃蟹（整蟹）\t2\t5",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "蟹肉\t2\t6",
+       "widths": [
+        59,
+        26,
+        27
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "sub",
+       "t": "涮多久（煤炭配清汤）"
+      },
+      {
+       "k": "reading",
+       "t": "2.5 秒：吊龙、毛肚、青菜。",
+       "marks": [
+        [
+         0,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "5 秒：肥牛卷、螃蟹、蟹肉。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "7.5 秒：酥肉、鸡爪、豆干。",
+       "marks": [
+        [
+         0,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "10 秒：整块牛脊肉、丸子、折耳根段。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "换别的燃料或汤底会影响快慢，炉烤时间另算。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tomato",
+     "title": "别的食材能用吗？",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "装了其他农艺或料理模组时，番茄、黄豆、葱、香菜、大蒜、花生、橙子、叶菜、普通冷豆腐、莲藕、生虾和菜刀可以和火锅这边的配方互通，不必纠结是不是同一个模组产的。",
+       "marks": [
+        [
+         13,
+         50
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "热豆腐只能切成热豆腐块，不能当冷豆腐用。配方需要牛奶时，也不能拿豆浆代替。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tomato_soup_bowl",
+     "title": "换把刀，换口锅",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu",
+        "orients_hotpot_chronicles:hot_tofu",
+        "orients_hotpot_chronicles:soymilk_bucket"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "下面这些都是装了才生效的联动，没装对应的模组也能正常玩。",
+       "marks": [
+        [
+         6,
+         11
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "农夫乐事与森罗物语：厨艺"
+      },
+      {
+       "k": "reading",
+       "t": "两边的菜刀互通，都能上火锅砧板切菜、挂双钩挂架，火锅这边的铁菜刀也能在对方砧板切火锅特色食材；在森罗砧板上切满次数后，再右键一次就能取成品。",
+       "marks": [
+        [
+         59,
+         64
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "装了农夫乐事后，手拿番茄酱或大骨汤右键空锅，可以直接倒出番茄汤或高汤并退还空碗，不用先倒清汤。普通番茄锅底料照旧要加进清汤里。",
+       "marks": [
+        [
+         10,
+         13
+        ],
+        [
+         14,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "其他模组的辣椒"
+      },
+      {
+       "k": "reading",
+       "t": "其他模组的真辣椒能上砧板切或进石磨磨成小米辣，但原版切石机只收本模组的辣椒；甜椒和黑胡椒不能用来调辣，也做不了小米辣。",
+       "marks": [
+        [
+         24,
+         37
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "屠夫乐事与 Butchery"
+      },
+      {
+       "k": "reading",
+       "t": "屠夫乐事 Reborn 的剁刀，以及 Butchery 的剁刀和剥皮刀，都能上火锅砧板切菜、挂双钩，但不能插进砧板的刀位。",
+       "marks": [
+        [
+         51,
+         60
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "装有独立的屠夫乐事食材扩展（不是 Reborn 自带）时，生肉块可以直接涮成它原有的熟肉，也能在砧板切成生牛肉、生猪排或生羊肉。",
+       "marks": [
+        [
+         5,
+         13
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "装有 Butchery 时，五种牛肉块、五种猪肉块和五种羊肉块都能直接按原配方涮熟，也能在火锅砧板分别切成牛肉馅、猪肉末和羊肉馅；能吃的肉块还能摆上架。",
+       "marks": [
+        [
+         3,
+         11
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "豆腐工艺与 Diet"
+      },
+      {
+       "k": "reading",
+       "t": "装了豆腐工艺，冷豆腐或热豆腐配饭团和陶碗能在工作台合豆腐饭；豆浆桶配玻璃瓶和苹果能合苹果豆浆并还空桶。",
+       "marks": [
+        [
+         2,
+         6
+        ],
+        [
+         26,
+         29
+        ],
+        [
+         42,
+         46
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "装了 Diet，火锅成品会自动归入对应的营养分类（比如蛋炒饭同时算谷物和蛋白质）。",
+       "marks": [
+        [
+         3,
+         7
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sauce",
+   "icon": "orients_hotpot_chronicles:oak_sauce_station",
+   "title": "蘸料",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:dipping_sauce",
+     "title": "蘸料",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_sauce_station",
+        "orients_hotpot_chronicles:iron_sauce_station",
+        "minecraft:bowl"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿空碗去蘸料台，挑喜欢的小料。爱吃红汤又怕辣？先试试蜂蜜或醋。",
+       "marks": [
+        [
+         26,
+         30
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "蘸料台",
+       "icon": "orients_hotpot_chronicles:oak_sauce_station",
+       "go": [
+        3,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "15 种小料",
+       "icon": "orients_hotpot_chronicles:millet_chili",
+       "go": [
+        3,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "芝麻酱、蚝油摆上桌",
+       "icon": "orients_hotpot_chronicles:sesame_paste",
+       "go": [
+        3,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "打蘸料",
+       "icon": "minecraft:bowl",
+       "go": [
+        3,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "怎么蘸",
+       "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+       "go": [
+        3,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "别的小葱、香菜也能放吗？",
+       "icon": "orients_hotpot_chronicles:oak_sauce_station",
+       "go": [
+        3,
+        6
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:oak_sauce_station",
+     "title": "蘸料台",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "蘸料台要留两格高。台面有三排小碗，每排三个。"
+      },
+      {
+       "k": "sub",
+       "t": "柜式还是开放式？"
+      },
+      {
+       "k": "reading",
+       "t": "柜式关上门就看不见杂物。开放式会把下层收的前四样东西摆出来。两种用法一样。"
+      },
+      {
+       "k": "sub",
+       "t": "往碗里添料"
+      },
+      {
+       "k": "reading",
+       "t": "空手右键台面，点「补充蘸料台」。九格对应九只小碗，一格放一种原料。点「？」能查原料表。",
+       "marks": [
+        [
+         0,
+         6
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "一份原料能分成四份小料。相同的原料也能多放几格。"
+      },
+      {
+       "k": "reading",
+       "t": "右键柜门或下层搁板打开储物格。也能从总览点「底部储物」。",
+       "marks": [
+        [
+         0,
+         9
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "怎么做"
+      },
+      {
+       "k": "reading",
+       "t": "先是柜式，再是开放式。木制的换种木板就能换花色。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:millet_chili",
+     "title": "15 种小料",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oyster_sauce",
+        "orients_hotpot_chronicles:sesame_paste",
+        "orients_hotpot_chronicles:crushed_peanuts",
+        "orients_hotpot_chronicles:millet_chili",
+        "orients_hotpot_chronicles:peanut"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "15 种小料对应的原料和效果看下表。表里的「解辣」指的是清掉红汤带来的饥饿效果；同一碗里加了多种小料，蘸过吃下去效果会全部叠加。"
+      },
+      {
+       "k": "cells",
+       "t": "小料\t放什么原料\t吃下去的效果",
+       "widths": [
+        37,
+        36,
+        39
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "味精\t小麦\t多回 2 点饥饿",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "辣油\t烈焰粉\t抗火",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "酸甜酱\t甜浆果\t速度",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "蜂蜜\t蜂蜜瓶\t解辣、解毒",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "香油\t向日葵 或 南瓜种子\t生命恢复",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "醋\t苹果 或 甜菜根\t解反胃、解辣",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "白糖\t糖\t急迫",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "葱花\t小葱\t提味",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "香菜碎末\t香菜\t提味",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "蒜泥\t蒜泥\t抗性提升",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "蚝油\t蚝油\t水下呼吸",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "芝麻酱\t芝麻酱\t伤害吸收",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "花生碎\t花生碎\t跳跃提升",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "小米辣\t小米辣\t力量",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "折耳根碎\t折耳根碎\t抗性提升，解毒",
+       "widths": [
+        37,
+        36,
+        39
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "特色原料怎么备"
+      },
+      {
+       "k": "reading",
+       "t": "大蒜、花生、辣椒、折耳根既能在田里种，也能去野外采。蒜泥、花生碎和折耳根碎都是在砧板用擀面杖敲 3 下，各出 2 份；其中蒜泥和花生碎还能用小石磨干磨 3 圈。"
+      },
+      {
+       "k": "reading",
+       "t": "小米辣把辣椒放砧板切 1 刀就行，走切石机或石磨干磨 2 圈也能出 2 份。"
+      },
+      {
+       "k": "reading",
+       "t": "蚝油（海带 + 糖 + 玻璃瓶出 2 瓶）和芝麻酱（花生 + 小麦种子 + 碗出 2 碗）直接在工作台无序合成。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oyster_sauce"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:sesame_paste"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:sesame_paste",
+     "title": "芝麻酱、蚝油摆上桌",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:sesame_paste",
+        "orients_hotpot_chronicles:oyster_sauce"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿芝麻酱或蚝油，按住 Shift 右键桌面空位就能摆瓶。空手右键收回。",
+       "marks": [
+        [
+         8,
+         23
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "桌上的瓶子只能看，不能直接蘸菜。要调蘸料，把它们放进蘸料台。"
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:bowl",
+     "title": "打蘸料",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "拿空碗右键有货的小碗盛第一份，再继续右键别的小碗叠味。同种小料只加一次，一碗共 9 口；中途还能补加没加过的，剩余口数不变。",
+       "marks": [
+        [
+         3,
+         5
+        ],
+        [
+         40,
+         43
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "试试香油 + 醋 + 葱花 + 香菜碎末，回血又解辣；吃红汤配蜂蜜或醋也不易犯饿。",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+     "title": "怎么蘸",
+     "blocks": [
+      {
+       "k": "sub",
+       "t": "在桌上蘸"
+      },
+      {
+       "k": "reading",
+       "t": "把蘸料碗摆上桌。用竹筷夹起菜，右键蘸料碗。再对着空气按住右键吃。",
+       "marks": [
+        [
+         15,
+         20
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "让筷子自动蘸"
+      },
+      {
+       "k": "reading",
+       "t": "一手拿蘸料碗，一手拿竹筷。在火锅界面里吃，或夹菜后对着空气吃，都会自动蘸。"
+      },
+      {
+       "k": "reading",
+       "t": "每蘸一口用掉一份，蘸完九口剩一只空碗。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:oak_sauce_station",
+     "title": "别的小葱、香菜也能放吗？",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "装了其他厨艺或作物模组时，只要对方把同类葱、韭菜或香菜划进了通用食材归类，就能直接放进蘸料台补葱花或香菜碎末。不过已有精确原料仍优先，比如小麦照旧补味精；单靠铁砧改名叫「小葱」或「韭菜」不算数。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tableware",
+   "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+   "title": "餐具",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:quartz_eight_slot_platter",
+     "title": "盘子、碗与饮料",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "端盘右键锅，一次能倒进好几样菜。熟菜拿竹筷夹，想连汤一起喝就带个碗。"
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "盘子",
+       "icon": "orients_hotpot_chronicles:quartz_small_dish",
+       "go": [
+        4,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "碗和汤碗",
+       "icon": "orients_hotpot_chronicles:clear_broth_bowl",
+       "go": [
+        4,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "饮料",
+       "icon": "orients_hotpot_chronicles:orange_drink",
+       "go": [
+        4,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "布围裙",
+       "icon": "orients_hotpot_chronicles:cloth_apron",
+       "go": [
+        4,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "筷子",
+       "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+       "go": [
+        4,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "用龙头接饮料",
+       "icon": "orients_hotpot_chronicles:glass_cup",
+       "go": [
+        4,
+        6
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:quartz_small_dish",
+     "title": "盘子",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "每格能放 3 样菜。一个人用小碟，大家一起吃可以拼个大盘。"
+      },
+      {
+       "k": "cells",
+       "t": "材质\t做小碟用的原料",
+       "widths": [
+        66,
+        46
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "石英\t下界石英",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "竹编\t竹子",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "红陶\t红砖",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "铁\t铁锭",
+       "widths": [
+        66,
+        46
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "大小\t能装几样菜",
+       "widths": [
+        66,
+        46
+       ],
+       "head": true,
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "小碟（1×1）\t3 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "双格盘（1×2）\t6 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "三格长盘（1×3）\t9 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "四格方盘（2×2）\t12 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "五格长盘（1×5）\t15 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "cells",
+       "t": "八格大盘（2×4）\t24 样",
+       "widths": [
+        66,
+        46
+       ],
+       "numeric_from": 1
+      },
+      {
+       "k": "sub",
+       "t": "怎么端盘？"
+      },
+      {
+       "k": "reading",
+       "t": "拿盘子右键桌面或地面。盘子只要不重叠，同一格里也能摆好几个。"
+      },
+      {
+       "k": "cells",
+       "t": "手里拿着\t右键盘子",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "食物\t放进盘子",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空竹筷\t夹起最后放进去的菜",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空手\t端走整盘",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "空手，按住 Shift\t只拿最后放进去的菜",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "端盘右键锅，能下锅的菜才会倒进去。不能再涮的熟菜和放不下的菜留在盘里。筷子夹着熟菜时，按住 Shift 右键盘心才是放回去。",
+       "marks": [
+        [
+         2,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "怎么合成"
+      },
+      {
+       "k": "reading",
+       "t": "先用「材料 + 碗 + 材料」横排做 2 个小碟，下面 4 组分别是 4 种材质的小碟。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_small_dish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_small_dish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:terracotta_small_dish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_small_dish"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "同一种小碟能拼成大盘。这里用石英小碟示范。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_two_slot_plate"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_three_slot_long_plate"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_four_slot_square_plate"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_five_slot_long_plate"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:quartz_eight_slot_platter"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:clear_broth_bowl",
+     "title": "碗和汤碗",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "空碗摆在桌上，最多装 3 样菜。",
+       "marks": [
+        [
+         11,
+         14
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "端着菜碗右键锅，能下锅的菜才会倒进去。不能再涮的熟菜和放不下的菜留在碗里。",
+       "marks": [
+        [
+         4,
+         7
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿空碗右键锅，先盛熟菜，最多 3 样。没熟菜就盛汤，锅里的汤不会少。",
+       "marks": [
+        [
+         1,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "换汤底用空桶右键锅，碗不能清锅。",
+       "marks": [
+        [
+         4,
+         6
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "六种汤喝完都回 4 点饥饿，还会留下空碗。红汤的辣度和盛出来时一样。"
+      },
+      {
+       "k": "cells",
+       "t": "喝什么\t有什么用",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "清汤\t跑得快，稍微顶饿，还能解反胃",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "高汤\t挨打少掉血，还会多一层护盾",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "菌汤\t慢慢回血",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "红汤\t跑得快、力气大。特辣起能抗火，也更容易饿",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "番茄汤\t挖得快，还能解反胃",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "三鲜汤\t能在水下多待一会儿，运气也会变好",
+       "widths": [
+        47,
+        65
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:orange_drink",
+     "title": "饮料",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:orange_drink",
+        "orients_hotpot_chronicles:plant_protein_drink",
+        "orients_hotpot_chronicles:orient_cola",
+        "orients_hotpot_chronicles:glass_cup",
+        "orients_hotpot_chronicles:orange_drink_cup"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "一瓶能喝几口？"
+      },
+      {
+       "k": "reading",
+       "t": "一瓶能喝 4 口，每口回 2 点饥饿。摆到桌上，右键就能喝。喝完的空瓶也能留着摆桌。",
+       "marks": [
+        [
+         5,
+         8
+        ]
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "喝什么\t有什么用",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "橙子饮料\t解辣，跑得快",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "植物蛋白饮料\t解辣、解反胃",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "之晗可乐\t解辣，跑得快、挖得快",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:orange_drink"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:plant_protein_drink"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:orient_cola"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "玻璃杯与碰杯"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:glass_cup"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "拿饮料右键空玻璃杯就能倒满，一杯一口，喝完变回空杯。拿水桶或奶桶右键空杯，能倒出水或牛奶且不消耗桶内液体；空杯直接对水源右键也能舀水。水和牛奶不回饥饿，牛奶照常清掉所有状态效果。",
+       "marks": [
+        [
+         45,
+         52
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "怎么碰杯？"
+      },
+      {
+       "k": "reading",
+       "t": "端着满杯，右键朋友手里的满杯或桌上的满杯。装水或牛奶也行。身边没人，按住 Shift 右键空气也能举杯。"
+      },
+      {
+       "k": "reading",
+       "t": "碰杯后会交好运，还能慢慢回血。这一杯的下一口多回 1 点饥饿。"
+      },
+      {
+       "k": "sub",
+       "t": "炼药锅装饮料"
+      },
+      {
+       "k": "reading",
+       "t": "拿饮料瓶或满杯右键原版炼药锅可以往里倒，一锅只装一种，最多存 12 口（3 瓶）。空杯右键舀一口，原版玻璃瓶或对应空瓶右键能舀满一瓶，最多 4 口。",
+       "marks": [
+        [
+         31,
+         35
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:cloth_apron",
+     "title": "布围裙",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:cloth_apron",
+        "orients_hotpot_chronicles:blue_print_cloth_apron",
+        "orients_hotpot_chronicles:brown_trim_cloth_apron"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "把布围裙穿在胸甲栏。空手捞热菜不烫，吃最辣的红汤也不会冒火。",
+       "marks": [
+        [
+         6,
+         9
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "围裙能挡锅边的溅油，别穿着它跳进熔岩。坏了放到铁砧上，用白色羊毛或线修。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cloth_apron"
+       ],
+       "recipe_id": "orients_hotpot_chronicles:cloth_apron"
+      },
+      {
+       "k": "sub",
+       "t": "三款花色与换款"
+      },
+      {
+       "k": "cells",
+       "t": "围裙\t怎么认",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "米白布围裙\t米白色",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "蓝印花布围裙\t蓝底白花",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "棕边布围裙\t棕色滚边，前面有口袋",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "用白色、蓝色或棕色染料给围裙换个样子。耐久、附魔和名字都会保留。"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cloth_apron"
+       ],
+       "recipe_id": "orients_hotpot_chronicles:apron_cloth_apron_recolor"
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:blue_print_cloth_apron"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brown_trim_cloth_apron"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+     "title": "筷子",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "拿竹筷点哪里？"
+      },
+      {
+       "k": "reading",
+       "t": "右键锅夹熟菜。要开火锅界面，按住 Shift 再右键。",
+       "marks": [
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "右键碗盘夹起最后放进去的菜。夹着生菜，右键锅就能下锅。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "右键蘸料碗蘸一口。移开准星，对着空气按住右键吃。",
+       "marks": [
+        [
+         0,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "想放回去？"
+      },
+      {
+       "k": "reading",
+       "t": "按住 Shift 右键碗心或盘心，把菜放回去。点边沿，就把筷子连菜一起架上去。",
+       "marks": [
+        [
+         11,
+         16
+        ],
+        [
+         24,
+         26
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "按住 Shift 右键桌面，筷子会放在小筷架上。空手右键取回。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:glass_cup",
+     "title": "用龙头接饮料",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:glass_cup",
+        "orients_hotpot_chronicles:orange_drink",
+        "orients_hotpot_chronicles:plant_protein_drink",
+        "orients_hotpot_chronicles:orient_cola"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "均为可选联动。装了「森罗物语：酒馆」时，龙头背对饮料炼药锅，拿空杯、玻璃瓶或对应空瓶右键龙头接取不扣锅内口数（直接舀照扣）。装了 Tough As Nails 时，水杯、奶杯、豆浆与各类饮料也能补水，豆浆不解毒。",
+       "marks": [
+        [
+         42,
+         44
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tables",
+   "icon": "orients_hotpot_chronicles:oak_bench",
+   "title": "桌凳",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:oak_bench",
+     "title": "桌子、菜架与凳子",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "矮桌配矮灶台和板凳，高桌配高灶台和条凳。桌面放不下的菜，可以摆到旁边的备菜架上。"
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "矮火锅桌",
+       "icon": "orients_hotpot_chronicles:hotpot_table",
+       "go": [
+        5,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "高火锅桌",
+       "icon": "orients_hotpot_chronicles:tall_hotpot_table",
+       "go": [
+        5,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "桌面与底座换材质",
+       "icon": "minecraft:oak_planks",
+       "go": [
+        5,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "石料和金属火锅桌",
+       "icon": "minecraft:smooth_stone",
+       "go": [
+        5,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "三种备菜架",
+       "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
+       "go": [
+        5,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "板凳和条凳",
+       "icon": "orients_hotpot_chronicles:oak_stool",
+       "go": [
+        5,
+        6
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:hotpot_table",
+     "title": "矮火锅桌",
+     "blocks": [
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hotpot_table"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "任意原版木板加红砖一次出 4 张。桌面和矮灶台砖面齐平，灶台能直接嵌在桌中，看着就像一整张桌子；外侧桌下还专门内收，留出了放腿空间。"
+      },
+      {
+       "k": "reading",
+       "t": "挨着其他桌子（高矮都行）或灶台时会自动连成长桌，拐角也能严丝合缝合拢。整张桌统一不可燃，空手也能拆掉。",
+       "marks": [
+        [
+         40,
+         43
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:tall_hotpot_table",
+     "title": "高火锅桌",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:tall_hotpot_table"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tall_hotpot_table"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "任意木板配红砖块一次出 3 张。整桌高 1.5 格，同样会自动连接、不可燃、空手可拆，准星也能直接对准高桌面上的盘碗。和高灶台相邻且灶口正对着桌子时，桌子那一侧会自动去掉砖身，方便看火。"
+      },
+      {
+       "k": "reading",
+       "t": "盘碗、饮料和蘸料碗都能直接摆上去；灯笼、花盆、蜡烛、蛋糕和桌面备菜架放上去会贴紧桌面不浮空。装了森罗厨艺时，单格汤碗和盘菜同样贴合高矮桌面，跨格大菜暂不调整。",
+       "marks": [
+        [
+         38,
+         42
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:oak_planks",
+     "title": "桌面与底座换材质",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "minecraft:oak_planks",
+        "minecraft:bricks",
+        "minecraft:quartz_block",
+        "minecraft:smooth_stone"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "做好矮桌或高桌后不用重做，手里拿着任意完整、不透明的非容器实心方块（其他模组的也行），就能直接给桌子换装："
+      },
+      {
+       "k": "reading",
+       "t": "右键上半部分换桌面，右键下半部分换底座，高桌会连同中圈底墙整段一起换。每次消耗 1 块；原来换上去的旧方块会无损退还，默认木板或红砖底色不退。",
+       "marks": [
+        [
+         0,
+         2
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "空手按住 Shift，右键桌面或底座，取回换上去的方块，恢复原来的样子。",
+       "marks": [
+        [
+         0,
+         10
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "手里拿着方块时，按住 Shift 再右键是贴着桌边放方块，不会换材质。",
+       "marks": [
+        [
+         8,
+         20
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "换装后挖掘手感、碎屑和音效都会跟着当前材质走，挖掉或中键复制也保留新外观。"
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:smooth_stone",
+     "title": "石料和金属火锅桌",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "minecraft:smooth_stone",
+        "minecraft:polished_granite",
+        "minecraft:quartz_block"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "想做平滑石头、黑石、石英、或铁块桌子，不用另外找合成表。先做出通用火锅桌或高火锅桌，拿着对应方块直接右键桌面或底座就能换上。",
+       "marks": [
+        [
+         48,
+         52
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
+     "title": "三种备菜架",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:multi_tier_prep_rack",
+        "orients_hotpot_chronicles:desktop_prep_rack",
+        "orients_hotpot_chronicles:hanging_prep_rack"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "对准哪格，就往哪格放东西，不用打开界面。"
+      },
+      {
+       "k": "sub",
+       "t": "三种款式"
+      },
+      {
+       "k": "reading",
+       "t": "落地菜架有三层，每层两格。盘碗可以叠，饮料瓶会并排摆。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "桌面备菜架前低后高，能放四格。高桌、矮桌都能摆。",
+       "marks": [
+        [
+         0,
+         5
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "挂架有两个钩子。对着墙面或天花板装，挂菜刀、擀面杖或围裙。",
+       "marks": [
+        [
+         0,
+         2
+        ]
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:multi_tier_prep_rack"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:desktop_prep_rack"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hanging_prep_rack"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "放东西和取东西"
+      },
+      {
+       "k": "reading",
+       "t": "拿着物品右键放一件。那格放不下，会找附近的空格或同类物品叠放。",
+       "marks": [
+        [
+         0,
+         6
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "主手空着右键取一件，副手不用空。",
+       "marks": [
+        [
+         0,
+         6
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "给架子换材质",
+       "requires_flag": "mode.rack_swap_materials"
+      },
+      {
+       "k": "reading",
+       "t": "拿实心方块，按住 Shift 右键架子换材质。想拆回换上的方块，两手都留空，按住 Shift 再右键。",
+       "requires_flag": "mode.rack_swap_materials",
+       "marks": [
+        [
+         32,
+         37
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "挖掉架子，里面的东西会一起掉出来。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:oak_stool",
+     "title": "板凳和条凳",
+     "blocks": [
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_bench"
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "板凳和条凳各有 8 种木头，做法只换对应木板，一次都能做 3 条。"
+      },
+      {
+       "k": "cells",
+       "t": "凳子\t配哪种桌",
+       "widths": [
+        47,
+        65
+       ],
+       "head": true
+      },
+      {
+       "k": "cells",
+       "t": "板凳\t矮桌",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "cells",
+       "t": "条凳\t高桌",
+       "widths": [
+        47,
+        65
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_stool"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_bench"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "怎么连、怎么坐"
+      },
+      {
+       "k": "reading",
+       "t": "放下时你面朝哪边，坐上去就朝哪边。同一直线挨着放的同高凳子会自动连成长凳，一条最长连 3 格；垂直摆着不连。",
+       "marks": [
+        [
+         43,
+         46
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "空手右键（或手里拿着非方块物）就能坐下：点凳面中间坐中间，点两格交界就坐交界，不过两人之间至少得隔一整格。按 Shift 起身会站到凳后。",
+       "marks": [
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "条凳叠高当梯子"
+      },
+      {
+       "k": "reading",
+       "t": "手里拿着条凳直接右键已放好的条凳或顶面，会自动顺摞往上叠，最高叠 16 层。叠到 2 层以上贴任意一面就能当梯子上下，单放一条不会误爬。",
+       "marks": [
+        [
+         8,
+         10
+        ]
+       ]
+      },
+      {
+       "k": "reading",
+       "t": "最顶层照样能坐，中间层坐不了；要是有朋友往你头顶叠凳子，你会自动起身。"
+      },
+      {
+       "k": "reading",
+       "t": "条凳配高桌高灶台，板凳配矮桌矮灶台，成套摆高度才趁手。",
+       "minor": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reference",
+   "icon": "minecraft:knowledge_book",
+   "title": "查阅",
+   "entries": [
+    {
+     "icon": "orients_hotpot_chronicles:brick_stove",
+     "title": "灶台与锅",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "第一次做，先找灶台和铁制九宫格火锅。",
+       "marks": [
+        [
+         7,
+         9
+        ],
+        [
+         10,
+         17
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "灶台",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brick_stove"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "高灶台",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tall_brick_stove"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "九宫格火锅",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "鸳鸯锅 / 田字锅（5 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_four_grid_hotpot",
+        "orients_hotpot_chronicles:iron_round_yuanyang_hotpot",
+        "orients_hotpot_chronicles:iron_split_yuanyang_hotpot",
+        "orients_hotpot_chronicles:iron_square_yuanyang_hotpot",
+        "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "竹筷",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_chopsticks"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "三鲜锅底料",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:three_fresh_hotpot_base"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "三鲜汤底桶",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:three_fresh_soup_bucket"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "番茄锅底料",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tomato_hotpot_base"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "番茄汤底桶",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tomato_soup_bucket"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "本章目录"
+      },
+      {
+       "k": "tr",
+       "t": "桌凳与备菜架",
+       "icon": "orients_hotpot_chronicles:hotpot_table",
+       "go": [
+        6,
+        1
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "盘子",
+       "icon": "orients_hotpot_chronicles:quartz_small_dish",
+       "go": [
+        6,
+        2
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "蘸料台",
+       "icon": "orients_hotpot_chronicles:oak_sauce_station",
+       "go": [
+        6,
+        3
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "厨具与食材",
+       "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+       "go": [
+        6,
+        4
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "切石机 / 砧板",
+       "icon": "minecraft:stonecutter",
+       "go": [
+        6,
+        5
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "擀面杖捣制",
+       "icon": "orients_hotpot_chronicles:rolling_pin",
+       "go": [
+        6,
+        6
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "小石磨研磨",
+       "icon": "orients_hotpot_chronicles:stone_mill",
+       "go": [
+        6,
+        7
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "开口大木桶",
+       "icon": "orients_hotpot_chronicles:wooden_vat",
+       "go": [
+        6,
+        8
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "锅内涮煮",
+       "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+       "go": [
+        6,
+        9
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "烹饪",
+       "icon": "minecraft:furnace",
+       "go": [
+        6,
+        10
+       ],
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "t": "物品图鉴",
+       "icon": "minecraft:book",
+       "go": [
+        6,
+        11
+       ],
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:hotpot_table",
+     "title": "桌凳与备菜架",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "矮灶台配矮桌，高灶台配高桌。想把菜摆在手边，再做个备菜架。"
+      },
+      {
+       "k": "sub",
+       "t": "火锅桌",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hotpot_table"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "高火锅桌",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tall_hotpot_table"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "多层落地菜架",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:multi_tier_prep_rack"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "桌面备菜架",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:desktop_prep_rack"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "挂架",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hanging_prep_rack"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "板凳（8 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_stool",
+        "orients_hotpot_chronicles:acacia_stool",
+        "orients_hotpot_chronicles:birch_stool",
+        "orients_hotpot_chronicles:crimson_stool",
+        "orients_hotpot_chronicles:dark_oak_stool",
+        "orients_hotpot_chronicles:jungle_stool",
+        "orients_hotpot_chronicles:spruce_stool",
+        "orients_hotpot_chronicles:warped_stool"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "条凳（8 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_bench",
+        "orients_hotpot_chronicles:acacia_bench",
+        "orients_hotpot_chronicles:birch_bench",
+        "orients_hotpot_chronicles:crimson_bench",
+        "orients_hotpot_chronicles:dark_oak_bench",
+        "orients_hotpot_chronicles:jungle_bench",
+        "orients_hotpot_chronicles:spruce_bench",
+        "orients_hotpot_chronicles:warped_bench"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:quartz_small_dish",
+     "title": "盘子",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "一人一份用小碟。想让大家一起夹，就做个大盘。"
+      },
+      {
+       "k": "sub",
+       "t": "小碟（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_small_dish",
+        "orients_hotpot_chronicles:iron_small_dish",
+        "orients_hotpot_chronicles:quartz_small_dish",
+        "orients_hotpot_chronicles:terracotta_small_dish"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "八格大盘（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_eight_slot_platter",
+        "orients_hotpot_chronicles:iron_eight_slot_platter",
+        "orients_hotpot_chronicles:quartz_eight_slot_platter",
+        "orients_hotpot_chronicles:terracotta_eight_slot_platter"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "五格长盘（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_five_slot_long_plate",
+        "orients_hotpot_chronicles:iron_five_slot_long_plate",
+        "orients_hotpot_chronicles:quartz_five_slot_long_plate",
+        "orients_hotpot_chronicles:terracotta_five_slot_long_plate"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "四格方盘（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_four_slot_square_plate",
+        "orients_hotpot_chronicles:iron_four_slot_square_plate",
+        "orients_hotpot_chronicles:quartz_four_slot_square_plate",
+        "orients_hotpot_chronicles:terracotta_four_slot_square_plate"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "三格长盘（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_three_slot_long_plate",
+        "orients_hotpot_chronicles:iron_three_slot_long_plate",
+        "orients_hotpot_chronicles:quartz_three_slot_long_plate",
+        "orients_hotpot_chronicles:terracotta_three_slot_long_plate"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "双格盘（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:bamboo_two_slot_plate",
+        "orients_hotpot_chronicles:iron_two_slot_plate",
+        "orients_hotpot_chronicles:quartz_two_slot_plate",
+        "orients_hotpot_chronicles:terracotta_two_slot_plate"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:oak_sauce_station",
+     "title": "蘸料台",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "想一眼看清有哪些小料，选开放式。喜欢把东西收进柜子，就选柜式。"
+      },
+      {
+       "k": "sub",
+       "t": "开放式蘸料架（9 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:acacia_open_sauce_station",
+        "orients_hotpot_chronicles:birch_open_sauce_station",
+        "orients_hotpot_chronicles:crimson_open_sauce_station",
+        "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station",
+        "orients_hotpot_chronicles:jungle_open_sauce_station",
+        "orients_hotpot_chronicles:spruce_open_sauce_station",
+        "orients_hotpot_chronicles:warped_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "蘸料台（9 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_sauce_station",
+        "orients_hotpot_chronicles:acacia_sauce_station",
+        "orients_hotpot_chronicles:birch_sauce_station",
+        "orients_hotpot_chronicles:crimson_sauce_station",
+        "orients_hotpot_chronicles:dark_oak_sauce_station",
+        "orients_hotpot_chronicles:iron_sauce_station",
+        "orients_hotpot_chronicles:jungle_sauce_station",
+        "orients_hotpot_chronicles:spruce_sauce_station",
+        "orients_hotpot_chronicles:warped_sauce_station"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+     "title": "厨具与食材",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "切片用铁菜刀，做丸子用擀面杖。两样都要配砧板。"
+      },
+      {
+       "k": "sub",
+       "t": "蓝印花布围裙",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:blue_print_cloth_apron"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "卤水瓶（2 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brine_bottle"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "棕边布围裙",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:brown_trim_cloth_apron"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "香菜丸子（4 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cilantro_beef_meatball",
+        "orients_hotpot_chronicles:cilantro_fish_ball",
+        "orients_hotpot_chronicles:cilantro_mutton_meatball",
+        "orients_hotpot_chronicles:cilantro_pork_meatball"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "米白布围裙（2 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cloth_apron"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "豆腐（冷）（2 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "砧板",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cutting_board"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "豆干",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:dried_tofu"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "蛋炒饭",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:egg_fried_rice"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "金针菇",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:enoki_mushroom"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "玻璃杯",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:glass_cup"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "火锅指南",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:hotpot_guide"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "铁菜刀",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:iron_kitchen_knife"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "橙子饮料",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:orange_drink"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "橙木",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:orange_wood"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "之晗可乐",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:orient_cola"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "蚝油",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oyster_sauce"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "橡木木板",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "minecraft:oak_planks"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "植物蛋白饮料",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:plant_protein_drink"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "生酥肉",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:raw_crispy_pork"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "生火腿肠",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:raw_ham_sausage"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "擀面杖",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:rolling_pin"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "芝麻酱",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:sesame_paste"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "小石磨",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:stone_mill"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "去皮橙木",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:stripped_orange_wood"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "苕皮",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:sweet_potato_skin"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "腐竹",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:tofu_skin"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "宽粉",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wide_noodles"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "木压板",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wooden_press_lid"
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "开口大木桶",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:wooden_vat"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:stonecutter",
+     "title": "切石机 / 砧板",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "用砧板切土豆和莲藕要切三刀。换成切石机，一次就够。",
+       "marks": [
+        [
+         10,
+         13
+        ]
+       ]
+      },
+      {
+       "k": "sub",
+       "t": "切石机（17 种）",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:beef_loin_slice",
+        "orients_hotpot_chronicles:boneless_chicken_feet",
+        "orients_hotpot_chronicles:cold_tofu_cube",
+        "orients_hotpot_chronicles:crab_meat",
+        "orients_hotpot_chronicles:dried_tofu",
+        "orients_hotpot_chronicles:fatty_beef_roll",
+        "orients_hotpot_chronicles:ham_sausage_slice",
+        "orients_hotpot_chronicles:hot_tofu_cube",
+        "orients_hotpot_chronicles:lotus_root_slice",
+        "orients_hotpot_chronicles:millet_chili",
+        "orients_hotpot_chronicles:minced_pork",
+        "orients_hotpot_chronicles:mutton_roll",
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:peeled_shrimp",
+        "orients_hotpot_chronicles:potato_slice",
+        "orients_hotpot_chronicles:squid_roll",
+        "orients_hotpot_chronicles:zhe_er_gen_slice"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:rolling_pin",
+     "title": "擀面杖捣制",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "把原料放上砧板。拿擀面杖对着砧板点三下右键。"
+      },
+      {
+       "k": "sub",
+       "t": "擀面杖捣制（9 种）",
+       "l": 3
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:beef",
+       "t": "牛肉丸 ×3（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:cod",
+       "t": "鱼丸 ×3（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:mutton",
+       "t": "羊肉丸 ×3（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:porkchop",
+       "t": "猪肉丸 ×3（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:salmon",
+       "t": "鱼丸 ×3（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:garlic",
+       "t": "任意大蒜 → 蒜泥 ×2（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peanut",
+       "t": "任意花生 → 花生碎 ×2（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_shrimp",
+       "t": "生虾仁 → 虾滑 ×1（砧板捣 3 下）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen",
+       "t": "任意整根折耳根 → 折耳根碎 ×2（砧板捣 3 下）",
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:stone_mill",
+     "title": "小石磨研磨",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "磨豆浆要加水。磨花生、蒜和辣椒，直接推磨就行。"
+      },
+      {
+       "k": "sub",
+       "t": "小石磨研磨（4 种）",
+       "l": 3
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chili_pepper",
+       "t": "任意辣椒 ×1 · 干磨 · 2 圈 → 小米辣 ×2",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:garlic",
+       "t": "任意大蒜 ×1 · 干磨 · 3 圈 → 蒜泥 ×2",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peanut",
+       "t": "任意花生 ×1 · 干磨 · 3 圈 → 花生碎 ×2",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:soybean",
+       "t": "任意黄豆 ×2 · 需加水 · 4 圈 → 豆浆桶 ×1",
+       "reading": true
+      },
+      {
+       "k": "reading",
+       "t": "小石磨出料口正对空开口大木桶时，湿磨豆浆完成后自动流入木桶。"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:wooden_vat",
+     "title": "开口大木桶",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "往开口大木桶里倒豆浆，加一瓶卤水，盖上木压板。等 4 秒，空手取走压板和豆腐。",
+       "requires_flag": "mode.detailed_tofu_processing"
+      },
+      {
+       "k": "sub",
+       "t": "开口大木桶（1 种）",
+       "l": 3
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:soymilk_bucket",
+       "t": "豆腐（冷） ×2（+ 卤水瓶 + 木压板 · 4 秒）",
+       "requires_flag": "mode.detailed_tofu_processing",
+       "reading": true
+      },
+      {
+       "k": "reading",
+       "t": "当前已关闭细致豆腐工序，可直接用黄豆 + 水桶在工作台合成冷豆腐。",
+       "requires_flag": "mode.detailed_tofu_processing",
+       "expected": false
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:cold_tofu"
+       ],
+       "recipe_id": "orients_hotpot_chronicles:cold_tofu_simple"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+     "title": "锅内涮煮",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "这里用煤炭烧清汤。换木板会慢些，换红汤会快些。"
+      },
+      {
+       "k": "reading",
+       "t": "想一起下菜？先放丸子，最后涮毛肚。"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin_slice",
+       "t": "吊龙",
+       "result": "熟吊龙",
+       "time": "2.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:enoki_mushroom",
+       "t": "金针菇",
+       "result": "熟金针菇",
+       "time": "2.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:greens",
+       "t": "青菜",
+       "result": "熟青菜",
+       "time": "2.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tripe",
+       "t": "生毛肚",
+       "result": "熟毛肚",
+       "time": "2.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "螃蟹",
+       "result": "熟螃蟹",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "生蟹肉",
+       "result": "熟蟹肉",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:boneless_chicken_feet",
+       "t": "无骨鸡爪",
+       "result": "熟无骨鸡爪",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu_cube",
+       "t": "豆腐块（冷）",
+       "result": "豆腐块（热）",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fatty_beef_roll",
+       "t": "肥牛卷",
+       "result": "熟肥牛卷",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "绿鳍马面鲀",
+       "result": "熟绿鳍马面鲀",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+       "t": "火腿肠片",
+       "result": "熟火腿肠片",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:lotus_root_slice",
+       "t": "藕片",
+       "result": "熟藕片",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_roll",
+       "t": "羊肉卷",
+       "result": "熟羊肉卷",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "耗儿鱼",
+       "result": "熟耗儿鱼",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_shrimp",
+       "t": "虾仁",
+       "result": "熟虾仁",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:potato_slice",
+       "t": "土豆片",
+       "result": "熟土豆片",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:squid_roll",
+       "t": "鱿鱼卷",
+       "result": "熟鱿鱼卷",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:sweet_potato_skin",
+       "t": "苕皮",
+       "result": "熟苕皮",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tofu_skin",
+       "t": "腐竹",
+       "result": "熟腐竹",
+       "time": "5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crispy_pork",
+       "t": "酥肉",
+       "result": "煮酥肉",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chicken_feet",
+       "t": "生鸡爪",
+       "result": "熟鸡爪",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dried_tofu",
+       "t": "豆干",
+       "result": "熟豆干",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_crispy_pork",
+       "t": "生酥肉",
+       "result": "酥肉",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_ham_sausage",
+       "t": "生火腿肠",
+       "result": "火腿肠",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp",
+       "t": "虾",
+       "result": "熟虾",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp_paste",
+       "t": "虾滑",
+       "result": "熟虾滑",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wide_noodles",
+       "t": "宽粉",
+       "result": "熟宽粉",
+       "time": "7.5 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu",
+       "t": "豆腐（冷）",
+       "result": "豆腐（热）",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen_slice",
+       "t": "折耳根段",
+       "result": "熟折耳根段",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin",
+       "t": "牛脊肉",
+       "result": "熟牛脊肉",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_meatball",
+       "t": "牛肉丸",
+       "result": "熟牛肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_beef_meatball",
+       "t": "香菜牛肉丸",
+       "result": "熟香菜牛肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_fish_ball",
+       "t": "香菜鱼丸",
+       "result": "熟香菜鱼丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_mutton_meatball",
+       "t": "香菜羊肉丸",
+       "result": "熟香菜羊肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_pork_meatball",
+       "t": "香菜猪肉丸",
+       "result": "熟香菜猪肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fish_ball",
+       "t": "鱼丸",
+       "result": "熟鱼丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_meatball",
+       "t": "羊肉丸",
+       "result": "熟羊肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:pork_meatball",
+       "t": "猪肉丸",
+       "result": "熟猪肉丸",
+       "time": "10 秒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "minecraft:kelp",
+       "t": "海带：看海带煮熟再捞",
+       "result": "熟海带",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hot_tofu",
+       "t": "豆腐（热）：再煮 20 秒就会碎",
+       "result": "豆腐块（热）",
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:furnace",
+     "title": "烹饪",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "同一样菜，放烟熏炉和架在营火上，等的时间不一样。"
+      },
+      {
+       "k": "reading",
+       "t": "要查锅里的时间，看「锅内涮煮」。"
+      },
+      {
+       "k": "sub",
+       "t": "生 → 熟（36 种）",
+       "l": 3
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin",
+       "t": "熟牛脊肉\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin_slice",
+       "t": "熟吊龙\n熔炉 2.5 秒\n烟熏炉 1.25 秒\n营火 7.5 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_meatball",
+       "t": "熟牛肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:boneless_chicken_feet",
+       "t": "熟无骨鸡爪\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chicken_feet",
+       "t": "熟鸡爪\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_beef_meatball",
+       "t": "熟香菜牛肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_fish_ball",
+       "t": "熟香菜鱼丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_mutton_meatball",
+       "t": "熟香菜羊肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_pork_meatball",
+       "t": "熟香菜猪肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu_cube",
+       "t": "豆腐块（热）\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "熟螃蟹\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "熟蟹肉\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dried_tofu",
+       "t": "熟豆干\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:enoki_mushroom",
+       "t": "熟金针菇\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fatty_beef_roll",
+       "t": "熟肥牛卷\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "熟绿鳍马面鲀\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fish_ball",
+       "t": "熟鱼丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:greens",
+       "t": "任意叶菜 → 熟青菜\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+       "t": "熟火腿肠片\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:lotus_root_slice",
+       "t": "熟藕片\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_meatball",
+       "t": "熟羊肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_roll",
+       "t": "熟羊肉卷\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "熟耗儿鱼\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_shrimp",
+       "t": "熟虾仁\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:pork_meatball",
+       "t": "熟猪肉丸\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:potato_slice",
+       "t": "熟土豆片\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_crispy_pork",
+       "t": "酥肉\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_ham_sausage",
+       "t": "火腿肠\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp",
+       "t": "任意生虾 → 熟虾\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp_paste",
+       "t": "熟虾滑\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:squid_roll",
+       "t": "熟鱿鱼卷\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:sweet_potato_skin",
+       "t": "熟苕皮\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tofu_skin",
+       "t": "熟腐竹\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tripe",
+       "t": "熟毛肚\n熔炉 5 秒\n烟熏炉 2.5 秒\n营火 15 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wide_noodles",
+       "t": "熟宽粉\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen_slice",
+       "t": "熟折耳根段\n熔炉 10 秒\n烟熏炉 5 秒\n营火 30 秒",
+       "heat": true,
+       "reading": true
+      }
+     ]
+    },
+    {
+     "icon": "minecraft:book",
+     "title": "物品图鉴",
+     "blocks": [
+      {
+       "k": "reading",
+       "t": "认不出手里的东西？对着图找名字。"
+      },
+      {
+       "k": "sub",
+       "t": "灶台与锅（8 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:brick_stove",
+       "t": "灶台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_four_grid_hotpot",
+       "t": "铁制田字火锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+       "t": "铁制九宫格火锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_round_yuanyang_hotpot",
+       "t": "铁制圆心鸳鸯锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_split_yuanyang_hotpot",
+       "t": "铁制直隔鸳鸯锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_square_yuanyang_hotpot",
+       "t": "铁制方心鸳鸯锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot",
+       "t": "铁制太极鸳鸯锅",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tall_brick_stove",
+       "t": "高灶台",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "火锅桌与备菜架（5 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:desktop_prep_rack",
+       "t": "桌面备菜架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hanging_prep_rack",
+       "t": "挂架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hotpot_table",
+       "t": "火锅桌",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
+       "t": "多层落地菜架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tall_hotpot_table",
+       "t": "高火锅桌",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "凳子（16 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_bench",
+       "t": "金合欢木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_stool",
+       "t": "金合欢木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_bench",
+       "t": "白桦木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_stool",
+       "t": "白桦木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_bench",
+       "t": "绯红木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_stool",
+       "t": "绯红木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_bench",
+       "t": "深色橡木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_stool",
+       "t": "深色橡木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_bench",
+       "t": "丛林木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_stool",
+       "t": "丛林木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_bench",
+       "t": "橡木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_stool",
+       "t": "橡木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_bench",
+       "t": "云杉木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_stool",
+       "t": "云杉木板凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_bench",
+       "t": "诡异木条凳",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_stool",
+       "t": "诡异木板凳",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "盘子（24 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_eight_slot_platter",
+       "t": "竹编八格大盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_five_slot_long_plate",
+       "t": "竹编五格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_four_slot_square_plate",
+       "t": "竹编四格方盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_small_dish",
+       "t": "竹编小碟",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_three_slot_long_plate",
+       "t": "竹编三格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_two_slot_plate",
+       "t": "竹编双格盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_eight_slot_platter",
+       "t": "铁八格大盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_five_slot_long_plate",
+       "t": "铁五格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_four_slot_square_plate",
+       "t": "铁四格方盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_small_dish",
+       "t": "铁小碟",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_three_slot_long_plate",
+       "t": "铁三格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_two_slot_plate",
+       "t": "铁双格盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_eight_slot_platter",
+       "t": "石英八格大盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_five_slot_long_plate",
+       "t": "石英五格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_four_slot_square_plate",
+       "t": "石英四格方盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_small_dish",
+       "t": "石英小碟",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_three_slot_long_plate",
+       "t": "石英三格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:quartz_two_slot_plate",
+       "t": "石英双格盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_eight_slot_platter",
+       "t": "红陶八格大盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_five_slot_long_plate",
+       "t": "红陶五格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_four_slot_square_plate",
+       "t": "红陶四格方盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_small_dish",
+       "t": "红陶小碟",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_three_slot_long_plate",
+       "t": "红陶三格长盘",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:terracotta_two_slot_plate",
+       "t": "红陶双格盘",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "蘸料台（18 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_open_sauce_station",
+       "t": "金合欢木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_sauce_station",
+       "t": "金合欢木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_open_sauce_station",
+       "t": "白桦木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_sauce_station",
+       "t": "白桦木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_open_sauce_station",
+       "t": "绯红木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_sauce_station",
+       "t": "绯红木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+       "t": "深色橡木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_sauce_station",
+       "t": "深色橡木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_open_sauce_station",
+       "t": "铁质开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_sauce_station",
+       "t": "铁蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_open_sauce_station",
+       "t": "丛林木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_sauce_station",
+       "t": "丛林木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_open_sauce_station",
+       "t": "橡木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_sauce_station",
+       "t": "橡木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_open_sauce_station",
+       "t": "云杉木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_sauce_station",
+       "t": "云杉木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_open_sauce_station",
+       "t": "诡异木开放式蘸料架",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_sauce_station",
+       "t": "诡异木蘸料台",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "汤碗与饮料（24 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:clear_broth_bowl",
+       "t": "一碗清汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dipping_sauce",
+       "t": "蘸料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:empty_orange_drink_bottle",
+       "t": "橙子饮料空瓶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:empty_orient_cola_bottle",
+       "t": "之晗可乐空瓶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:empty_plant_protein_drink_bottle",
+       "t": "植物蛋白饮料空瓶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:glass_cup",
+       "t": "玻璃杯",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:milk_cup",
+       "t": "一杯牛奶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mushroom_broth_bowl",
+       "t": "一碗菌汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_drink",
+       "t": "橙子饮料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_drink_cup",
+       "t": "一杯橙子饮料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orient_cola",
+       "t": "之晗可乐",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orient_cola_cup",
+       "t": "一杯之晗可乐",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:plant_protein_drink",
+       "t": "植物蛋白饮料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:plant_protein_drink_cup",
+       "t": "一杯植物蛋白饮料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:soup_bowl",
+       "t": "一碗汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:soymilk_bucket",
+       "t": "豆浆桶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:spicy_red_broth_bowl",
+       "t": "一碗红汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:three_fresh_hotpot_base",
+       "t": "三鲜锅底料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:three_fresh_soup_bowl",
+       "t": "一碗三鲜汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:three_fresh_soup_bucket",
+       "t": "三鲜汤底桶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato_hotpot_base",
+       "t": "番茄锅底料",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato_soup_bowl",
+       "t": "一碗番茄汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato_soup_bucket",
+       "t": "番茄汤底桶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:water_cup",
+       "t": "一杯水",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "厨具、加工与穿戴（12 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_chopsticks",
+       "t": "竹筷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:blue_print_cloth_apron",
+       "t": "蓝印花布围裙",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:brine_bottle",
+       "t": "卤水瓶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:brown_trim_cloth_apron",
+       "t": "棕边布围裙",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cloth_apron",
+       "t": "米白布围裙",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cutting_board",
+       "t": "砧板",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hotpot_guide",
+       "t": "火锅指南",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_kitchen_knife",
+       "t": "铁菜刀",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:rolling_pin",
+       "t": "擀面杖",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:stone_mill",
+       "t": "小石磨",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wooden_press_lid",
+       "t": "木压板",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wooden_vat",
+       "t": "开口大木桶",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "橙子树与野生植株（15 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_leaves",
+       "t": "橙子树叶",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_log",
+       "t": "橙木原木",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_sapling",
+       "t": "橙子树苗",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange_wood",
+       "t": "橙木",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:stripped_orange_log",
+       "t": "去皮橙木原木",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:stripped_orange_wood",
+       "t": "去皮橙木",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_chili_pepper",
+       "t": "野生辣椒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_cilantro",
+       "t": "野生香菜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_garlic",
+       "t": "野生大蒜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_greens",
+       "t": "野生青菜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_peanut",
+       "t": "野生花生",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_scallion",
+       "t": "野生小葱",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_soybean",
+       "t": "野生黄豆",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_tomato",
+       "t": "野生番茄",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wild_zhe_er_gen",
+       "t": "野生折耳根",
+       "reading": true
+      },
+      {
+       "k": "sub",
+       "t": "食材（97 种）",
+       "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin",
+       "t": "牛脊肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin_slice",
+       "t": "吊龙",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_meatball",
+       "t": "牛肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:boiled_crispy_pork",
+       "t": "煮酥肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:boneless_chicken_feet",
+       "t": "无骨鸡爪",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chicken_feet",
+       "t": "生鸡爪",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chili_pepper",
+       "t": "辣椒",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro",
+       "t": "香菜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_beef_meatball",
+       "t": "香菜牛肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_fish_ball",
+       "t": "香菜鱼丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_mutton_meatball",
+       "t": "香菜羊肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_pork_meatball",
+       "t": "香菜猪肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu",
+       "t": "豆腐（冷）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu_cube",
+       "t": "豆腐块（冷）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_beef_loin",
+       "t": "熟牛脊肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_beef_loin_slice",
+       "t": "熟吊龙",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_beef_meatball",
+       "t": "熟牛肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_boneless_chicken_feet",
+       "t": "熟无骨鸡爪",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_chicken_feet",
+       "t": "熟鸡爪",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_cilantro_beef_meatball",
+       "t": "熟香菜牛肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_cilantro_fish_ball",
+       "t": "熟香菜鱼丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_cilantro_mutton_meatball",
+       "t": "熟香菜羊肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_cilantro_pork_meatball",
+       "t": "熟香菜猪肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab",
+       "t": "熟螃蟹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab_meat",
+       "t": "熟蟹肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_dried_tofu",
+       "t": "熟豆干",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_enoki_mushroom",
+       "t": "熟金针菇",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_fatty_beef_roll",
+       "t": "熟肥牛卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_filefish",
+       "t": "熟绿鳍马面鲀",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_fish_ball",
+       "t": "熟鱼丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_greens",
+       "t": "熟青菜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_ham_sausage_slice",
+       "t": "熟火腿肠片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_kelp",
+       "t": "熟海带",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_lotus_root_slice",
+       "t": "熟藕片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_mutton_meatball",
+       "t": "熟羊肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_mutton_roll",
+       "t": "熟羊肉卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_peeled_filefish",
+       "t": "熟耗儿鱼",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_peeled_shrimp",
+       "t": "熟虾仁",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_pork_meatball",
+       "t": "熟猪肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_potato_slice",
+       "t": "熟土豆片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_shrimp",
+       "t": "熟虾",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_shrimp_paste",
+       "t": "熟虾滑",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_squid_roll",
+       "t": "熟鱿鱼卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_sweet_potato_skin",
+       "t": "熟苕皮",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_tofu_skin",
+       "t": "熟腐竹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_tripe",
+       "t": "熟毛肚",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_wide_noodles",
+       "t": "熟宽粉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_zhe_er_gen_slice",
+       "t": "熟折耳根段",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "螃蟹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "生蟹肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crispy_pork",
+       "t": "酥肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crushed_peanuts",
+       "t": "花生碎",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dried_tofu",
+       "t": "豆干",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:egg_fried_rice",
+       "t": "蛋炒饭",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:enoki_mushroom",
+       "t": "金针菇",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fatty_beef_roll",
+       "t": "肥牛卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "绿鳍马面鲀",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fish_ball",
+       "t": "鱼丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:garlic",
+       "t": "大蒜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:garlic_paste",
+       "t": "蒜泥",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:greens",
+       "t": "青菜",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:ham_sausage",
+       "t": "火腿肠",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+       "t": "火腿肠片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hot_tofu",
+       "t": "豆腐（热）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:hot_tofu_cube",
+       "t": "豆腐块（热）",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:lotus_root",
+       "t": "莲藕",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:lotus_root_slice",
+       "t": "藕片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:millet_chili",
+       "t": "小米辣",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:minced_pork",
+       "t": "猪肉末",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:minced_zhe_er_gen",
+       "t": "折耳根碎",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_meatball",
+       "t": "羊肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_roll",
+       "t": "羊肉卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:orange",
+       "t": "橙子",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:oyster_sauce",
+       "t": "蚝油",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peanut",
+       "t": "花生",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "耗儿鱼",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_shrimp",
+       "t": "虾仁",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:pork_meatball",
+       "t": "猪肉丸",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:potato_slice",
+       "t": "土豆片",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:pounded_meat",
+       "t": "捣碎的肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_crispy_pork",
+       "t": "生酥肉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_ham_sausage",
+       "t": "生火腿肠",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_squid",
+       "t": "生鱿鱼",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:rich_stock_bowl",
+       "t": "一碗高汤",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:scallion",
+       "t": "小葱",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:sesame_paste",
+       "t": "芝麻酱",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp",
+       "t": "虾",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp_paste",
+       "t": "虾滑",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:soybean",
+       "t": "黄豆",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:squid_roll",
+       "t": "鱿鱼卷",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:sweet_potato_skin",
+       "t": "苕皮",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tofu_skin",
+       "t": "腐竹",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tomato",
+       "t": "番茄",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tripe",
+       "t": "生毛肚",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wide_noodles",
+       "t": "宽粉",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen",
+       "t": "折耳根",
+       "reading": true
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:zhe_er_gen_slice",
+       "t": "折耳根段",
+       "reading": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

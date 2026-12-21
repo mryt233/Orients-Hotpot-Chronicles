@@ -3,15 +3,20 @@ package cn.blockforge.generated.orientshotpotchronicles.forge;
 
 import cn.blockforge.generated.orientshotpotchronicles.HotpotContentModule;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.BenchBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishFishing;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishTrades;
+import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.phys.BlockHitResult;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import net.minecraft.core.registries.Registries;
 import cn.blockforge.orient.framework.loader.ClientHooks;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.level.BlockEvent;
@@ -20,7 +25,6 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -40,6 +44,29 @@ public final class HotPotForge {
         // mryt233 改：独立监听具体登记阶段，不走只执行一次的内容初始化分支。
         modBus.addListener((RegisterEvent event) -> event.register(Registries.PLACEMENT_MODIFIER_TYPE,
             WildCropConfigFilter.ID, () -> WildCropConfigFilter.TYPE));
+        modBus.addListener((RegisterEvent event) -> {
+            // mryt233 改：Forge 47 的音效表先于方块内容窗口关闭，必须在本表原生事件注册。
+            if (event.getRegistryKey().equals(Registries.SOUND_EVENT)) {
+                cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotSounds.register(
+                    (id, sound) -> event.register(Registries.SOUND_EVENT, id, () -> sound));
+            }
+            event.register(Registries.LOOT_POOL_ENTRY_TYPE, FilefishFishing.ID, () -> FilefishFishing.TYPE);
+            event.register(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, WildCropBiomeModifier.ID, () -> WildCropBiomeModifier.CODEC);
+        });
+        HotPotRecipes.installIngredientClassifier(Ingredient::isVanilla);
+        MinecraftForge.EVENT_BUS.addListener((VillagerTradesEvent event) -> {
+            if (event.getType() == VillagerProfession.FISHERMAN) {
+                event.getTrades().get(FilefishTrades.EXPERT_LEVEL).add(FilefishTrades.EXPERT);
+                event.getTrades().get(FilefishTrades.MASTER_LEVEL).add(FilefishTrades.MASTER);
+            }
+        });
+        BenchBlock.installStackUseGate((context, original) -> {
+            if (original.getBlockPos().equals(context.getClickedPos()) && original.getDirection() == context.getClickedFace()) return true;
+            var redirected = new PlayerInteractEvent.RightClickBlock(context.getPlayer(), context.getHand(), context.getClickedPos(),
+                new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside()));
+            return !MinecraftForge.EVENT_BUS.post(redirected) && redirected.getUseBlock() != Event.Result.DENY
+                && redirected.getUseItem() != Event.Result.DENY;
+        });
         // 第一次 RegisterEvent 在解冻之后，物品与方块构造需要这个原生窗口；
         // Forge 1.20.1 的模组构造并发执行，延迟到此处再校验/回退安装前置，避免与 orient_framework 构造竞态。
         modBus.addListener(EventPriority.HIGHEST, (RegisterEvent event) -> {
@@ -83,20 +110,9 @@ public final class HotPotForge {
         if (Boolean.getBoolean("hotpot.expreg")) {
             HotpotContentModule.development("ForgeRegProbe", "register", new Class<?>[]{IEventBus.class}, modBus);
         }
-        // 两端原生资源重载 API 不同，统一通知公共宿主。
-        MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent event) ->
-            event.addListener(new SimplePreparableReloadListener<Void>() {
-                @Override
-                protected Void prepare(ResourceManager manager, ProfilerFiller profiler) {
-                    return null;
-                }
-
-                @Override
-                protected void apply(Void unused, ResourceManager manager, ProfilerFiller profiler) {
-                    HotPotTracks.reload(manager);
-                    HotpotContentModule.HOST.reload();
-                }
-            }));
+        // mryt233 改：仅在标签可用时换索引，曲谱等成功提交后由公共回调同步。
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TagsUpdatedEvent event) ->
+            HotPotRecipes.invalidateCookingIndex());
     }
 
     static InteractionResult protectedUse(boolean canceled, Event.Result block, Event.Result item,

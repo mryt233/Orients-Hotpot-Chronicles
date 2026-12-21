@@ -6,7 +6,6 @@ import cn.blockforge.orient.framework.loader.ClientHooks;
 import org.slf4j.Logger;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
 import cn.blockforge.generated.orientshotpotchronicles.platform.FabricPlatform;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.Event;
@@ -17,11 +16,7 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 /** Fabric 只负责加载阶段与原生资源重载事件。 */
 public final class GeneratedMod implements ModInitializer {
@@ -31,7 +26,10 @@ public final class GeneratedMod implements ModInitializer {
     public static void clientHooks(ClientHooks hooks) { HotpotContentModule.HOST.client(hooks); }
     @Override
     public void onInitialize() {
+        // mryt233 改：Fabric 的 main 入口没有可靠的前置调用顺序，安装统一走幂等入口。
         FabricPlatform.install();
+        net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
+            cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.tagsChanged());
         if (Boolean.getBoolean("hotpot.expreg")) HotpotContentModule.development("FabricRegProbe", "run", new Class<?>[0]);
         HotpotContentModule.HOST.registerAll();
         if (Boolean.getBoolean("hotpot.opt3c")) HotpotContentModule.development("Opt3cFabricProbe", "install", new Class<?>[0]);
@@ -47,13 +45,6 @@ public final class GeneratedMod implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.register(boardPhase, (level, player, pos, state, entity) ->
             !(state.getBlock() instanceof CuttingBoardBlock) || !HotPotBreaking.redirect(level, player, pos, state, entity));
         // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-            @Override public ResourceLocation getFabricId() { return id("content_reload"); }
-            @Override public void onResourceManagerReload(ResourceManager manager) {
-                HotPotTracks.reload(manager);
-                HotpotContentModule.HOST.reload();
-            }
-        });
         // /hpt 注册入口使用 Fabric 命令事件，只在开发源码存在。
         HotpotContentModule.development("FabricDevTests", "register", new Class<?>[0]);
     }

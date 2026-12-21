@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchersdelightfoods"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchersdelightfoods:goat_shank"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "butchersdelightfoods"
+    },
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "butchersdelightfoods:goat_shank"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "butchersdelightfoods:goat_shank",
+  "result": {
+    "id": "minecraft:mutton",
+    "count": 5
+  }
+}

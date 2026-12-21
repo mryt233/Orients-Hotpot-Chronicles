@@ -17,6 +17,10 @@ public abstract class RackReloadMixin {
     private void hotpot$reloadRackRules(Collection<String> packs, CallbackInfoReturnable<CompletableFuture<Void>> ci) {
         MinecraftServer server = (MinecraftServer) (Object) this;
         // mryt233 改：返回的 future 包含规则提交与广播，调用者不会在同步前收到完成回执。
-        ci.setReturnValue(RackRules.afterDataReload(ci.getReturnValue(), server, () -> RackRules.reload(server)));
+        // mryt233 改：只有当前服已采纳资源且全链成功后才提交、广播，失败不触碰旧曲谱。
+        ci.setReturnValue(RackRules.afterDataReload(ci.getReturnValue(), server, () -> {
+            RackRules.reload(server);
+            cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRuntime.afterReload(server);
+        }));
     }
 }

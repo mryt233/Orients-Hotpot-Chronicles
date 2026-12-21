@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchersdelightfoods"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchersdelightfoods:llama_leg"
+      ]
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:llama_leg"
+  },
+  "result": "minecraft:mutton",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "butchersdelightfoods"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchersdelightfoods:llama_leg"
+    }
+  ],
+  "count": 5
+}

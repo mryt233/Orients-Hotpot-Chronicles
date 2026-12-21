@@ -33,6 +33,16 @@
     {
       "id": "#c:foods/venomous_fish",
       "required": false
+    },
+    "#orients_hotpot_chronicles:ingredients/crab",
+    "#orients_hotpot_chronicles:ingredients/crab_meat",
+    {
+      "id": "#c:foods/cooked_crab",
+      "required": false
+    },
+    {
+      "id": "#c:foods/cooked_crab_meat",
+      "required": false
     }
   ]
 }

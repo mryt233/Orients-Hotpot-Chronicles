@@ -11,9 +11,15 @@
     "EntityRaycastMixin",
     "LivingEntityEatMixin",
     "LootPoolAccessor",
-    "RackReloadMixin"
+    "RackReloadMixin",
+    "RecipeManagerGeneration",
+    "FishItemAccessor",
+    "FishChildrenAccessor"
   ],
   "client": [
+    "GuideFontAccessor",
+    "GuideUnihexAccessor",
+    "KnifeHandModelMixin",
     "ClientPlayerInteractionManagerMixin",
     "CreativeInventoryScreenAccessor",
     "CreativeInventoryScreenMixin",

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "orients_hotpot_chronicles:item/iron_kitchen_knife"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "orients_hotpot_chronicles:knife_in_hand": 1
+      },
+      "model": "orients_hotpot_chronicles:item/iron_kitchen_knife_in_hand"
+    }
+  ]
+}

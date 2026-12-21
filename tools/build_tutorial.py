@@ -218,8 +218,8 @@ def slot(ref, count=None):
 
 # 已发布版里还没有、要等下一版才发布的物品（这些在配方 / 图鉴里加「开发版预览」角标）。
 # 发版时把已发布的从这里删掉。
-# mryt233 改：开放式蘸料架只在开发版出现，图鉴和配方保留预览标记。
-UPCOMING = {p.removesuffix(".json") for p in os.listdir(RECIPES) if p.endswith("_open_sauce_station.json")}
+# mryt233 改：螃蟹与蟹肉随 0.4.3-beta 转正。
+UPCOMING = set()
 BADGE = '<span class="tag dev">开发版预览</span>'
 
 
@@ -649,7 +649,10 @@ def check_ingredient_tag_icons():
 def main():
     check_ingredient_tag_icons()
     # mryt233 改（2026-11-09）：普通网页版改为显式启用，默认保留数据读取与覆盖检查。
-    legacy_web = "--legacy-web" in sys.argv[1:]
+    args = sys.argv[1:]
+    legacy_web = "--legacy-web" in args
+    strict_all = "--strict" in args
+    strict_sync = "--strict-sync" in args or strict_all
     use_release_recipes()
     # 把教程提到的原版物品名先准备好
     vanilla = set()
@@ -727,15 +730,89 @@ def main():
         for f in glob.glob(os.path.join(TUT, "img", "*")):
             if os.path.isfile(f):
                 shutil.copy(f, os.path.join(SITE, "img"))
-    check_coverage(bodies)
+    sync_issues = check_coverage(bodies)
     if legacy_web:
         build_single(bodies)
         print("已生成 %d 页 → %s" % (len(bodies), os.path.join(SITE, "index.html")))
     else:
         print("普通网页版已停用，只读数据和检查警告；要生成旧网页加 --legacy-web")
-    for w in sorted(set(warnings)):
+    unique_warnings = sorted(set(warnings))
+    for w in unique_warnings:
         print("警告：" + w)
+    if strict_all and unique_warnings:
+        return 1
+    if strict_sync and sync_issues:
+        return 1
     return 0
+
+
+CONTENT_LANGS = (
+    ("zh_cn", "content"),
+    ("zh_tw", "content-zh-tw"),
+    ("en", "content-en"),
+)
+
+
+def check_unpublished_sync(sync_path=None, tut_dir=None, lang_dirs=None):
+    """逐语逐份核对移植同步清单「未发布」编号（preview.md 与 changelog.md 各自检查，缺段不静默）。
+    作者：mryt233
+    """
+    issues = []
+    sync_path = sync_path or os.path.join(ROOT, "docs", "移植同步清单.md")
+    tut_dir = tut_dir or TUT
+    lang_dirs = lang_dirs or CONTENT_LANGS
+
+    if not os.path.exists(sync_path):
+        issues.append("缺少移植同步清单：%s" % sync_path)
+        return issues
+
+    with open(sync_path, encoding="utf-8") as fp:
+        s = fp.read()
+    # 逐行切分「未发布」段落：兼容紧接下一个 ## 标题（无空行）、CRLF/LF 与末段无后续标题（mryt233 改）
+    lines = s.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    start = None
+    for idx, line in enumerate(lines):
+        if line.startswith("## 未发布"):
+            start = idx + 1
+            break
+    if start is None:
+        issues.append("移植同步清单缺少「## 未发布」段落：%s" % sync_path)
+        return issues
+
+    section_lines = []
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        section_lines.append(line)
+    section = "\n".join(section_lines)
+
+    nums = [int(a or b) for a, b in re.findall(r"^(?:#### (\d+)\.|### #(\d+)\b)", section, flags=re.M)]
+    # mryt233 改：转版后仅接受显式空段，漏写编号、段落或三语文件仍报错。
+    if not nums and section.strip() != "（还没有改动）":
+        issues.append("移植同步清单「## 未发布」段落中未找到任何条目编号：%s" % sync_path)
+        return issues
+
+    for lang_code, folder in lang_dirs:
+        base_dir = os.path.join(tut_dir, folder)
+        if not os.path.isdir(base_dir):
+            issues.append("[%s] 缺少教程目录：%s" % (lang_code, folder))
+            continue
+        for fname in ("preview.md", "changelog.md"):
+            fpath = os.path.join(base_dir, fname)
+            if not os.path.exists(fpath):
+                issues.append("[%s] 缺少 %s/%s，无法核对未发布清单" % (lang_code, folder, fname))
+                continue
+            with open(fpath, encoding="utf-8") as fp:
+                text = fp.read()
+            # 仅认完整闭合的单行 HTML 注释标记，避免正文纯文本或未闭合注释误算已同步（mryt233 改）
+            done = {int(x) for x in re.findall(r"<!--[ \t]*清单#(\d+)[ \t]*-->", text)}
+            for n in nums:
+                if n not in done:
+                    issues.append(
+                        "[%s] 移植同步清单「未发布」#%d 还没写进 %s/%s（在对应条目后面加 <!--清单#%d--> 标记）"
+                        % (lang_code, n, folder, fname, n)
+                    )
+    return issues
 
 
 def check_coverage(bodies):
@@ -765,7 +842,7 @@ def check_coverage(bodies):
             continue
         if i.endswith("hotpot_table") and i not in ("hotpot_table", "tall_hotpot_table"):
             continue   # 40 张旧预设桌已收束迁移至统一火锅桌（hotpot_table / tall_hotpot_table）
-        if i in ("empty_orange_drink_bottle", "empty_plant_protein_drink_bottle") or i.endswith(("_drink_cup", "_cola_cup")):
+        if i in ("empty_orange_drink_bottle", "empty_plant_protein_drink_bottle", "empty_orient_cola_bottle") or i.endswith(("_drink_cup", "_cola_cup")):
             continue   # 饮料的空瓶、一杯装，归在「饮料」一节里讲
         if i.startswith("iron_") and ("yuanyang" in i or "four_grid" in i):
             continue
@@ -775,22 +852,10 @@ def check_coverage(bodies):
             continue
         if zh not in text_all and i not in text_all:
             warnings.append("教程正文没提到：%s（%s）——去 tutorial/content/ 补上" % (zh, i))
-    # 移植同步清单「未发布」条目 vs 更新日志
-    sync = os.path.join(ROOT, "docs", "移植同步清单.md")
-    log = os.path.join(CONTENT, "changelog.md")
-    if os.path.exists(sync) and os.path.exists(log):
-        s = open(sync, encoding="utf-8").read()
-        m = re.search(r"## 未发布.*?\n(.*?)\n## ", s, flags=re.S)
-        if m:
-            nums = [int(x) for x in re.findall(r"^#### (\d+)\.", m.group(1), flags=re.M)]
-            lg = open(log, encoding="utf-8").read()
-            pv = os.path.join(CONTENT, "preview.md")   # 开发版预览单独一章（2026-10-27）
-            if os.path.exists(pv):
-                lg += open(pv, encoding="utf-8").read()
-            done = {int(x) for x in re.findall(r"清单#(\d+)", lg)}
-            for n in nums:
-                if n not in done:
-                    warnings.append("移植同步清单「未发布」#%d 还没写进更新日志（在 preview.md 对应条目后面加 <!--清单#%d--> 标记）" % (n, n))
+    # 移植同步清单「未发布」条目 vs 三语 preview.md 与 changelog.md（各自独立核对）
+    sync_issues = check_unpublished_sync()
+    warnings.extend(sync_issues)
+    return sync_issues
 
 
 

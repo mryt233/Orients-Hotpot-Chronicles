@@ -15,7 +15,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -43,14 +46,40 @@ final class NeoForgeRuntimeEvents implements RuntimeEvents {
 
     @Override
     public void beforeBlockBreak(BlockBreak callback) {
-        Objects.requireNonNull(callback);
-        NeoForge.EVENT_BUS.addListener((BreakBlockEvent e) -> {
-            if (e.getLevel() instanceof Level level && e.getPlayer() != null) {
-                if (callback.cancel(level, e.getPlayer(), e.getPos(), e.getState(), level.getBlockEntity(e.getPos()))) {
-                    e.setCanceled(true);
+        registerBreak(NeoForge.EVENT_BUS, Objects.requireNonNull(callback));
+    }
+
+    static void registerBreak(net.neoforged.bus.api.IEventBus bus, BlockBreak callback) {
+        // mryt233 改：早期 NeoForge 用内部类，后期移至 block 包。仅注册一次具体事件，不能监听所有 BlockEvent。
+        var type = breakEventType();
+        final java.lang.reflect.Method getPlayer;
+        try {
+            getPlayer = type.getMethod("getPlayer");
+        } catch (NoSuchMethodException ex) {
+            throw new IllegalStateException(type.getName(), ex);
+        }
+        bus.addListener(EventPriority.NORMAL, false, type, event -> {
+            var cancel = (ICancellableEvent) event;
+            if (cancel.isCanceled() || !(event.getLevel() instanceof Level level)) return;
+            try {
+                var player = (Player) getPlayer.invoke(event);
+                if (player != null && callback.cancel(level, player, event.getPos(), event.getState(), level.getBlockEntity(event.getPos()))) {
+                    cancel.setCanceled(true);
                 }
+            } catch (ReflectiveOperationException ex) {
+                throw new IllegalStateException(type.getName(), ex);
             }
         });
+    }
+
+    static Class<? extends BlockEvent> breakEventType() {
+        Module module = BlockEvent.class.getModule();
+        Class<?> type = Class.forName(module, "net.neoforged.neoforge.event.level.block.BreakBlockEvent");
+        if (type == null) type = Class.forName(module, "net.neoforged.neoforge.event.level.BlockEvent$BreakEvent");
+        if (type == null || !ICancellableEvent.class.isAssignableFrom(type)) {
+            throw new IllegalStateException("Missing cancellable NeoForge block break event");
+        }
+        return type.asSubclass(BlockEvent.class);
     }
 
     @Override

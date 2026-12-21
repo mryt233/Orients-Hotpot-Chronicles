@@ -18,6 +18,7 @@ import mimetypes
 import os
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 import build_tutorial as bt  # noqa: E402
@@ -83,9 +84,6 @@ ENTRY_ICONS = {
     ("install", 5): "minecraft:feather",
     ("faq", 0): "minecraft:book",
     ("preview", 0): "minecraft:spyglass",
-    ("preview", 7): "hotpot_guide",
-    ("preview", 8): "bamboo_chopsticks",
-    ("preview", 9): "garlic_paste",
     ("hotpot", 0): "tomato_boiling_pot",
     ("hotpot", 2): "copper_nine_grid_hotpot",
     ("hotpot", 4): "minecraft:campfire",
@@ -95,17 +93,19 @@ ENTRY_ICONS = {
     ("ingredients", 0): "iron_kitchen_knife",
     ("ingredients", 1): "tripe",
     ("ingredients", 3): "cutting_board",
-    ("ingredients", 7): "ham_sausage_slice",   # mryt233 改，2026-11-02：插入火腿肠一节后序号后移，图标跟着改（用户指出）
-    ("ingredients", 9): "crispy_pork",           # mryt233 改，2026-11-06：r137 新增 5 节，序号后移，图标同步
-    ("ingredients", 10): "dried_tofu",
-    ("ingredients", 11): "enoki_mushroom",
-    ("ingredients", 12): "egg_fried_rice",
-    ("ingredients", 13): "chili_pepper",
-    ("ingredients", 14): "zhe_er_gen",          # mryt233 改，2026-11-06：r139 插入折耳根一节，后续序号后移
-    ("ingredients", 15): "chicken_feet",        # mryt233 改，2026-11-16：0.3.1-alpha 新增鸡爪与果树作物节，顺延图标索引
-    ("ingredients", 16): "orange_sapling",
-    ("ingredients", 17): "scallion",
-    ("ingredients", 18): "minecraft:food_full",   # 饥饿速查：原版饱食度图标（鸡腿），tutorial/img/icons/minecraft__food_full.png
+    ("ingredients", 7): "crab",              # mryt233 改：同步 0.4.2-beta 之后螃蟹与耗儿鱼章节索引
+    ("ingredients", 8): "filefish",
+    ("ingredients", 9): "ham_sausage_slice",
+    ("ingredients", 11): "crispy_pork",
+    ("ingredients", 12): "dried_tofu",
+    ("ingredients", 13): "enoki_mushroom",
+    ("ingredients", 14): "egg_fried_rice",
+    ("ingredients", 15): "chili_pepper",
+    ("ingredients", 16): "zhe_er_gen",
+    ("ingredients", 17): "chicken_feet",
+    ("ingredients", 18): "orange_sapling",
+    ("ingredients", 19): "scallion",
+    ("ingredients", 20): "minecraft:food_full",   # 饥饿速查：原版饱食度图标（鸡腿），tutorial/img/icons/minecraft__food_full.png
     ("sauce", 5): "bamboo_chopsticks",
     ("tableware", 0): "quartz_eight_slot_platter",
     ("tableware", 1): "quartz_small_dish",
@@ -128,8 +128,12 @@ BOOK_UI = {   # 书本样式自己的界面文字（分类名、合成表分组�
         "切石机": "Stonecutter", "切石机 / 砧板": "Stonecutter / Cutting Board", "切石机或砧板（铁菜刀）": "Stonecutter or board + iron knife",
         "切石机 1 次／砧板 3 刀": "1× stonecutter / 3 cuts on board",
         "擀面杖捣制": "Rolling Pin Pounding", "砧板上用擀面杖捣 %d 下": "Pound %d× on board with rolling pin",
-        "锅中专煮": "Pot-Only Boiling", "仅锅中涮煮": "Hotpot only", "仅锅中涮煮 · %s %s": "Hotpot only · %s %s",
-        "仅锅中 · 再煮 %s %s碎裂": "Hotpot only · +%s %s overcooks", "仅锅中 · 久煮碎裂": "Hotpot only · breaks if overcooked",
+        "锅内涮煮": "Pot Simmering",
+        "按默认煤炭和清汤计算。火力、汤底和设置会改变用时；同标签的其他模组食材可能不同。炉子和营火用时见「烹饪」。": "Based on default coal and Clear Broth. Heat, broth, and settings change times; other mods' items sharing the same tag may differ. See \"Cooking\" for furnace and campfire times.",
+        "锅内基准 · %s 秒": "Pot base · %s s",
+        "锅内涮煮（时间依配方或设置而定）": "Pot Simmering (time depends on recipe or settings)",
+        "锅内再煮 %s 秒后碎裂": "Breaks apart after simmering another %s s in the pot",
+        "锅内久煮碎裂": "Breaks apart from long simmering in the pot",
         "小石磨研磨": "Stone Mill Grinding",
         "开口大木桶": "Open Wooden Vat",
         "需加水（×%d 原料） · 推磨 %d 圈 · 空桶盛出或紧邻空木桶流浆": "Water (×%d) · %d turns · bucket or auto-pour to empty vat",
@@ -173,8 +177,12 @@ BOOK_UI = {   # 书本样式自己的界面文字（分类名、合成表分组�
         "切石机": "切石機", "切石机 / 砧板": "切石機／砧板", "切石机或砧板（铁菜刀）": "切石機或砧板（鐵菜刀）",
         "切石机 1 次／砧板 3 刀": "切石機 1 次／砧板 3 刀",
         "擀面杖捣制": "擀麵棍搗製", "砧板上用擀面杖捣 %d 下": "砧板上用擀麵棍搗 %d 下",
-        "锅中专煮": "鍋中專煮", "仅锅中涮煮": "僅鍋中涮煮", "仅锅中涮煮 · %s %s": "僅鍋中涮煮 · %s %s",
-        "仅锅中 · 再煮 %s %s碎裂": "僅鍋中 · 再煮 %s %s碎裂", "仅锅中 · 久煮碎裂": "僅鍋中 · 久煮碎裂",
+        "锅内涮煮": "鍋內涮煮",
+        "按默认煤炭和清汤计算。火力、汤底和设置会改变用时；同标签的其他模组食材可能不同。炉子和营火用时见「烹饪」。": "依預設煤炭和清湯計算。火力、湯底和設定會改變用時；同標籤的其他模組食材可能不同。爐子和營火用時見「烹調」。",
+        "锅内基准 · %s 秒": "鍋內基準 · %s 秒",
+        "锅内涮煮（时间依配方或设置而定）": "鍋內涮煮（時間依配方或設定而定）",
+        "锅内再煮 %s 秒后碎裂": "鍋內再煮 %s 秒後碎裂",
+        "锅内久煮碎裂": "鍋內久煮碎裂",
         "小石磨研磨": "小石磨研磨",
         "开口大木桶": "開口大木桶",
         "需加水（×%d 原料） · 推磨 %d 圈 · 空桶盛出或紧邻空木桶流浆": "需加水（×%d 原料） · 推磨 %d 圈 · 空桶盛出或緊鄰空木桶流漿",
@@ -289,7 +297,7 @@ def set_lang(lang):
     T.pop("小提示", None)
     T.update(BOOK_UI[lang])
     bt.CONTENT = os.path.join(TUT, folder)
-    names = json.load(open(os.path.join(bt.RES, "assets", bt.MOD, "lang", lang_file), encoding="utf-8"))
+    names = json.loads(Path(os.path.join(bt.RES, "assets", bt.MOD, "lang", lang_file)).read_bytes())
     # mryt233 改：忽略物品语言子键（如 soup_bowl.named / soup_bowl.unknown）
     bt.NAMES = {bt.MOD + ":" + k.split(".", 2)[2]: v for k, v in names.items()
                 if k.startswith(("item." + bt.MOD + ".", "block." + bt.MOD + ".")) and "." not in k.split(".", 2)[2]}
@@ -307,7 +315,7 @@ def set_lang(lang):
         bt.TAG_ICON["orients_hotpot_chronicles:tofu_coagulants"] = ("orients_hotpot_chronicles:brine_bottle", "Brine Bottle (Coagulant)")
         bt.TAG_ICON["orients_hotpot_chronicles:cloth_aprons"] = ("orients_hotpot_chronicles:cloth_apron", "Any Cloth Apron")
     else:
-        bt.VZ = json.load(open(os.path.join(TUT, "data", "vanilla_zh_tw.json"), encoding="utf-8"))
+        bt.VZ = json.loads(Path(os.path.join(TUT, "data", "vanilla_zh_tw.json")).read_bytes())
         bt.TAG_ICON["minecraft:planks"] = ("minecraft:oak_planks", "任意木材")
         bt.TAG_ICON["minecraft:stone_crafting_materials"] = ("minecraft:cobblestone", "任意鵝卵石／石材")
         bt.TAG_ICON["minecraft:wooden_slabs"] = ("minecraft:oak_slab", "任意木半磚")
@@ -343,9 +351,70 @@ CSS_PATH = os.path.join(TUT, "assets", "book.css")
 IMG = {}   # 页面里用到的图片：相对路径 → data URI（同一张只嵌一次）
 
 
+_PNG_SIZE_CACHE = {}
+
+
+def is_hd_icon(path):
+    """读 PNG IHDR 宽高，>=64px 视为 3D 缩略图，渲染时不走邻近锯齿放大（mryt233 改）。"""
+    if path in _PNG_SIZE_CACHE:
+        return _PNG_SIZE_CACHE[path]
+    hd = False
+    try:
+        with open(path, "rb") as fp:
+            hdr = fp.read(24)
+        if len(hdr) == 24 and hdr[:8] == b"\x89PNG\r\n\x1a\n":
+            import struct
+            w, h = struct.unpack(">II", hdr[16:24])
+            hd = w >= 64 or h >= 64
+    except OSError:
+        pass
+    _PNG_SIZE_CACHE[path] = hd
+    return hd
+
+
+def sniff_image_mime(raw, path=""):
+    """优先按文件魔数识别图片 MIME，仅在无法识别魔数时回退到后缀与 mimetypes（mryt233 改）。"""
+    if len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    if raw[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if raw[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if raw[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    prefix = raw[:4096]
+    if prefix.startswith(b"\xef\xbb\xbf"):
+        prefix = prefix[3:]
+    prefix = prefix.lstrip()
+    if prefix.startswith(b"<"):
+        # 跳过可选 XML 声明与前置注释/DOCTYPE 后，严格校验根元素为 <svg（含合法标签边界）
+        probe = re.sub(rb"^<\?xml\b.*?\?>\s*", b"", prefix, count=1, flags=re.I | re.S)
+        while True:
+            stripped = re.sub(rb"^(?:<!--.*?-->|<!DOCTYPE\b[^>]*>)\s*", b"", probe, count=1, flags=re.I | re.S)
+            if stripped == probe:
+                break
+            probe = stripped
+        if re.match(rb"<svg[\s>/]", probe, flags=re.I):
+            return "image/svg+xml"
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".webp":
+        return "image/webp"
+    if ext in (".jpg", ".jpeg"):
+        return "image/jpeg"
+    if ext == ".png":
+        return "image/png"
+    if ext == ".gif":
+        return "image/gif"
+    if ext == ".svg":
+        return "image/svg+xml"
+    return mimetypes.guess_type(path)[0] or "image/png"
+
+
 def data_uri(path):
-    mime = mimetypes.guess_type(path)[0] or "image/png"
-    return "data:%s;base64,%s" % (mime, base64.b64encode(open(path, "rb").read()).decode())
+    with open(path, "rb") as fp:
+        raw = fp.read()
+    mime = sniff_image_mime(raw, path)
+    return "data:%s;base64,%s" % (mime, base64.b64encode(raw).decode())
 
 
 def icon_path(i):
@@ -374,6 +443,8 @@ def icon_tag(i, cls="ic"):
         return '<span class="ic missing">?</span>'
     key = "icon:" + bt.full_id(i)
     IMG.setdefault(key, data_uri(p))
+    if is_hd_icon(p) and "ic3d" not in cls.split():
+        cls = (cls + " ic3d").strip()
     return '<img class="%s" data-k="%s" alt="">' % (cls, html.escape(key))
 
 
@@ -415,8 +486,14 @@ def render_section(md):
 def embed_imgs(body):
     # 箭头换成指南贴图里的箭头
     body = body.replace(bt.ARROW, '<i class="arr"></i>')
-    # 图片：img/xxx → data-k
-    def grab(m):
+    # 图片：img/xxx → data-k，同时为 >=64px 图标加 ic3d、像素合图加 pixel-fig（mryt233 改）
+    def add_cls(tag, extra):
+        if re.search(r'\bclass="([^"]*)"', tag):
+            return re.sub(r'\bclass="([^"]*)"', lambda cm: 'class="%s"' % (cm.group(1) if extra in cm.group(1).split() else (cm.group(1) + " " + extra).strip()), tag, count=1)
+        return tag.replace("<img ", '<img class="%s" ' % extra, 1)
+
+    def grab_tag(m):
+        tag = m.group(0)
         src = m.group(1)
         if src.startswith("img/icons/"):
             fid = src[len("img/icons/"):-4].replace("__", ":")
@@ -426,15 +503,20 @@ def embed_imgs(body):
             p = os.path.join(TUT, src.replace("/", os.sep))
             key = src
         if not p or not os.path.exists(p):
-            return m.group(0)
+            return tag
         IMG.setdefault(key, data_uri(p))
-        return 'data-k="%s"' % key
-    return re.sub(r'src="(img/[^"]+)"', grab, body)
+        tag = tag.replace('src="%s"' % src, 'data-k="%s"' % key, 1)
+        if src.startswith("img/icons/") and is_hd_icon(p):
+            tag = add_cls(tag, "ic3d")
+        elif os.path.basename(src) == "crops_ripe.png":
+            tag = add_cls(tag, "pixel-fig")
+        return tag
+    return re.sub(r'<img\b[^>]*\bsrc="(img/[^"]+)"[^>]*>', grab_tag, body)
 
 
 # ---------------- 合成表大全（同一类的配方合成一张卡，材料自动轮换，点材料看做出来的东西） ----------------
 BASE_RES = bt.RES   # mryt233 改，2026-11-22：0.3.1-alpha 正式版 = 当前主工程
-BASE_VERSION = "0.4.2-beta"  # mryt233 改：教程跟随 0.4.2-beta 六线归档。
+BASE_VERSION = "0.4.3-beta"  # mryt233 改：1.21.1 双端教程基准。
 VARIANT_PREFIXES = sorted(bt.WOODS + ["quartz", "bamboo", "terracotta", "copper", "iron", "cut_copper", "smooth_stone",
                                       "polished_andesite", "polished_blackstone", "polished_deepslate", "polished_diorite", "polished_granite"],
                           key=len, reverse=True)
@@ -444,7 +526,7 @@ NAMES_EXTRA = {}   # 发布版（BASE_RES）语言文件里的名字；发布版
 def load_base_names():
     p = os.path.join(BASE_RES, "assets", bt.MOD, "lang", {"zh_cn": "zh_cn.json", "zh_tw": "zh_tw.json", "en": "en_us.json"}[LANG])
     if os.path.exists(p):
-        for k, v in json.load(open(p, encoding="utf-8")).items():
+        for k, v in json.loads(Path(p).read_bytes()).items():
             m = re.match(r"(item|block)\.%s\.(.+)" % bt.MOD, k)
             # mryt233 改：忽略物品语言子键
             if m and "." not in m.group(2):
@@ -457,7 +539,7 @@ def nm(i):
     return NAMES_EXTRA.get(fid, n) if n == fid.split(":")[1] else n
 
 
-# mryt233 改（2026-11-22）：合成表同时扫描捣制、锅中专煮、小石磨与开口大木桶子目录配方。
+# mryt233 改（2026-11-22）：合成表同时扫描捣制、锅内涮煮、小石磨与开口大木桶子目录配方。
 RECIPE_SUBDIRS = ("", "pounding", "pot_boiling", "stone_mill", "wooden_vat")
 
 
@@ -468,7 +550,7 @@ def _scan_recipes(root):
         for f in sorted(glob.glob(os.path.join(folder, "*.json"))):
             name = os.path.basename(f)[:-5]
             key = "%s/%s" % (sub, name) if sub else name
-            out[key] = bt.unwrap_recipe(json.load(open(f, encoding="utf-8")))
+            out[key] = bt.unwrap_recipe(json.loads(Path(f).read_bytes()))
     return out
 
 
@@ -563,13 +645,76 @@ RG_SECTIONS = [
 ]
 
 
+def default_pot_ticks():
+    """mryt233 改：两本书共用游戏登记表，不从烟熏炉时间推算，也不读个人配置。"""
+    src = Path(bt.ROOT) / 'common/src/main/java/cn/blockforge/generated/orientshotpotchronicles/hotpot'
+    java = (src / 'HotPotCooking.java').read_text(encoding='utf-8')
+    body = java.split('private static void registerDefaultItemCookTicks() {', 1)[1].split('}', 1)[0]
+    body = re.sub(r'//[^\n]*|/\*.*?\*/', '', body, flags=re.S)
+    ticks = {}
+    for call in body.split(';'):
+        if not call.strip():
+            continue
+        match = re.fullmatch(r'\s*putItemCookTicks\(\s*(\d+)\s*((?:,\s*"[a-z0-9_]+"\s*)+)\)\s*', call)
+        if not match or int(match[1]) <= 0:
+            raise ValueError('无法核对默认涮煮时间：' + call.strip())
+        for key in re.findall(r'"([a-z0-9_]+)"', match[2]):
+            if bt.full_id(key) in ticks:
+                raise ValueError('重复的涮煮时间：' + key)
+            ticks[bt.full_id(key)] = int(match[1])
+    if not ticks:
+        raise ValueError('未找到默认涮煮时间表')
+    content = (src / 'HotPotContent.java').read_text(encoding='utf-8')
+    tofu = dict(re.findall(r'public static final int (TOFU_(?:OVER)?COOK_TICKS)\s*=\s*(\d+);', content))
+    ticks[bt.full_id('cold_tofu')] = int(tofu['TOFU_COOK_TICKS'])
+    return ticks, int(tofu['TOFU_OVERCOOK_TICKS'])
+
+
+def pot_rows(recipes):
+    """显式锅配方决定产物；其余只列登记了锅内时间的自家原料。标签按图示物品计时。"""
+    defaults, tofu_over = default_pot_ticks()
+    dedicated, heated = {}, {}
+    for key, recipe, dev in recipes:
+        kind = recipe['type'].split(':')[-1]
+        if kind not in ('pot_boiling', 'smoking', 'campfire_cooking', 'smelting'):
+            continue
+        raw = bt.ing_ref(recipe['ingredient'])[0]
+        if kind == 'pot_boiling':
+            if not raw or raw in dedicated:
+                raise ValueError('锅配方缺少代表物或有歧义：' + key)
+            dedicated[raw] = (recipe, dev)
+        elif raw in defaults:
+            # 只复用炉类的产物；不用它们的 cookingtime。产物不同时不能静默套用。
+            if raw in heated and bt.result_id(heated[raw][0]) != bt.result_id(recipe):
+                raise ValueError('需核对不同热源的锅内产物：' + key)
+            heated[raw] = (recipe, dev)
+    missing = defaults.keys() - dedicated.keys() - heated.keys()
+    if missing:
+        raise ValueError('已登记食材没有对应配方：' + ', '.join(sorted(missing)))
+    for raw in [*sorted(dedicated), *sorted(heated.keys() - dedicated.keys())]:
+        recipe, dev = dedicated[raw] if raw in dedicated else heated[raw]
+        ticks = defaults.get(raw, recipe.get('cook_ticks'))
+        over = tofu_over if raw == bt.full_id('cold_tofu') else recipe.get('overcook_ticks')
+        yield raw, recipe, dev, ticks, over
+
+
+def pot_time_note(ticks):
+    if ticks is None:
+        return L('锅内涮煮（时间依配方或设置而定）')
+    return L('锅内基准 · %s 秒') % ('%g' % (ticks / 20))
+
+
+POT_NOTE = '按默认煤炭和清汤计算。火力、汤底和设置会改变用时；同标签的其他模组食材可能不同。炉子和营火用时见「烹饪」。'
+
+
 def recipe_book_entries():
     """合成表大全的条目：每段几张轮换卡片，返回 [(标题, 图标, html)]。"""
     load_base_names()
     groups = {}
     cooking, cutting, pounding, milling, vatting, boiling = [], [], [], [], [], []
     multi_cut = {"%s:potato_slice" % bt.MOD, "%s:lotus_root_slice" % bt.MOD}
-    for k, r, dev in load_recipes_all():
+    recipes = load_recipes_all()
+    for k, r, dev in recipes:
         t = r["type"].split(":")[1]
         if t in ("smelting", "smoking", "campfire_cooking"):
             cooking.append((k, r, dev))
@@ -603,18 +748,6 @@ def recipe_book_entries():
                             "note": L("倒入豆浆 + 卤水瓶点卤 + 盖木压板 · %s %s") % (secs, L("秒"))})
             continue
         if t == "pot_boiling":
-            src = ref_key(bt.ing_ref(r["ingredient"]))
-            ticks = r.get("cook_ticks")
-            note = L("仅锅中涮煮 · %s %s") % ("%g" % round(ticks / 20, 2), L("秒")) if ticks else L("仅锅中涮煮")
-            boiling.append({"cells": [src], "out": ikey(rid) + [bt.result_count(r)], "dev": dev, "mat": src, "note": note})
-            over = r.get("overcook_result")
-            if isinstance(over, dict) and (over.get("id") or over.get("item")):
-                oid = bt.full_id(over.get("id") or over.get("item"))
-                extra = max(0, r.get("overcook_ticks", 0) - (ticks or 0))
-                onote = (L("仅锅中 · 再煮 %s %s碎裂") % ("%g" % round(extra / 20, 2), L("秒"))) if extra else L("仅锅中 · 久煮碎裂")
-                cooked_in = ikey(rid)
-                boiling.append({"cells": [cooked_in], "out": ikey(oid) + [over.get("count", 1)], "dev": dev,
-                                "mat": cooked_in, "note": onote})
             continue
         # mryt233 改（2026-11-09，r146b）：布围裙换款配方（apron_recolor）字段是 apron / dye，
         # 当成「两格无序」进合成表大全的「厨具与食材」段。
@@ -675,9 +808,22 @@ def recipe_book_entries():
     if vatting:
         sections.append((L("开口大木桶"), "wooden_vat",
                          [{"title": count_title(L("开口大木桶"), len(vatting)), "kind": "cut", "v": vatting}]))
+    # mryt233 改：与游戏内指南共用锅内时间和产物，另外保留三种普通热源的原配方。
+    for raw, r, dev, ticks, over_ticks in pot_rows(recipes):
+        src, rid = ikey(raw), bt.result_id(r)
+        boiling.append({"cells": [src], "out": ikey(rid) + [bt.result_count(r)], "dev": dev,
+                        "mat": src, "note": pot_time_note(ticks)})
+        over = r.get("overcook_result") or {}
+        oid = over.get("id") or over.get("item")
+        if oid:
+            cooked = ikey(rid)
+            extra = over_ticks - ticks if ticks and over_ticks else 0
+            note = L("锅内再煮 %s 秒后碎裂") % ("%g" % (extra / 20)) if extra > 0 else L("锅内久煮碎裂")
+            boiling.append({"cells": [cooked], "out": ikey(oid) + [over.get("count", 1)],
+                            "dev": dev, "mat": cooked, "note": note})
     if boiling:
-        sections.append((L("锅中专煮"), "iron_nine_grid_hotpot",
-                         [{"title": count_title(L("锅中专煮"), len(boiling)), "kind": "cut", "v": boiling}]))
+        sections.append((L("锅内涮煮"), "iron_nine_grid_hotpot",
+                         [{"title": count_title(L("锅内涮煮"), len(boiling)), "kind": "cut", "v": boiling}]))
     cook = {}
     for k, r, dev in cooking:
         raw = bt.ing_ref(r["ingredient"])[0]
@@ -696,6 +842,8 @@ def recipe_book_entries():
         if si == 0:
             h += '<p class="muted">%s%s</p>' % (L("同一类的配方合成一张卡，材料自动轮换。<b>点卡片下面的材料</b>就停在那一种，右边显示做出来的样子；再点一次恢复轮换。"),
                                                  L("标 <span class=\"tag dev\">开发版预览</span> 的是 %s 之后才加的，正式版里还没有，名字和配方以后可能会变。") % BASE_VERSION)
+        if title == L("锅内涮煮"):
+            h += '<p class="muted">%s</p>' % html.escape(L(POT_NOTE))
         for g in cards:
             h += '<div class="rg" data-g="%s"></div>' % html.escape(json.dumps(g, ensure_ascii=False), quote=True)
         out.append((title, icon, h))
@@ -789,7 +937,7 @@ def use_release_recipes():
     bt.use_release_recipes()   # 正文里的 {{recipe:…}} 照已发布版的配方画
 
 
-def build_lang(lang):
+def build_lang(lang, *, reading_only=False):
     """排一种语言的书：返回 (分类目录, 搜索索引, 模板 html)。模板 id 带语言前缀，三种语言放进同一个网页。"""
     set_lang(lang)
     if lang != "zh_cn":
@@ -854,7 +1002,8 @@ def build_lang(lang):
                           % (ci, ei, e["icon"], html.escape(e["title"]), ci, ei))
             entries[0]["html"] += ('<section class="toc"><h3 class="toc-h">%s</h3><p class="toc-tip">%s</p>%s</section>'
                                    % (L("本章目录"), L("点下面的条目直接翻过去；也可以点书顶的书签，或者点右下角的三角一页页往后翻。"), items))
-        cats.append({"title": L(title), "icon": icon_tag(icon), "entries": entries, "todo": not sources})
+        cats.append({"title": L(title), "icon": icon_tag(icon), "entries": entries, "todo": not sources,
+                     "dev": any(s == "preview" for s, _ in sources)})
 
     # 链接改成书里的跳转：x.html#id / x.html / #id
     def relink(body, slug):
@@ -898,9 +1047,15 @@ def build_lang(lang):
             snip = plain[:34] + ("…" if len(plain) > 34 else "")
             overview["html"] = overview["html"].replace(token, html.escape(snip))
 
+    # mryt233 改：同一轮配方和目录供两端排字；其他语种和外部送校稿沿用各自原文。
+    if lang == 'zh_cn' and (reading_only or os.path.isfile(os.path.join(bt.CONTENT, 'reading.json'))):
+        from reading_book import apply
+        entries = apply(cats, bt.CONTENT, IMG)
+        if reading_only:
+            return entries
     templates, meta, sidx = [], [], []
     for ci, c in enumerate(cats):
-        meta.append({"t": c["title"], "todo": c["todo"], "e": [x["title"] for x in c["entries"]]})
+        meta.append({"t": c["title"], "todo": c["todo"], "dev": c["dev"], "e": [x["title"] for x in c["entries"]]})
         for ei, e in enumerate(c["entries"]):
             extra = []   # 合成表大全的卡片是网页上现画的，把卡片标题和各变体名字也放进搜索
             for g in re.findall(r'data-g="([^"]*)"', e["html"]):
@@ -1002,6 +1157,8 @@ def build():
     sprite = data_uri(os.path.join(TEX, "gui", "guide_book.png"))
     css = (open(CSS_PATH, encoding="utf-8").read()
            .replace("__SPRITE__", sprite).replace("__LEATHER__", leather_tile()))
+    with open(os.path.join(TUT, 'assets', 'reading.css'), encoding='utf-8') as f:
+        css += f.read()
     js = open(os.path.join(TUT, "assets", "book.js"), encoding="utf-8").read()
     langs = [{"k": k, "n": n} for k, n in LANGS]
     version_badge = f"MC {MC_VERSION} · {BASE_VERSION}" if MOD_VERSION == BASE_VERSION else f"MC {MC_VERSION} · {BASE_VERSION}（{MOD_VERSION}）"
@@ -1036,7 +1193,7 @@ def build():
 <script>window.BOOKS={json.dumps(data, ensure_ascii=False)};window.LANGS={json.dumps(langs, ensure_ascii=False)};window.IMG={json.dumps(IMG)};window.SND={json.dumps(page_sounds())};window.COMPASS={json.dumps(compass_frames())};</script>
 <script>{js}</script>
 </body></html>"""
-    open(OUT, "w", encoding="utf-8").write(page)
+    open(OUT, "w", encoding="utf-8", newline="\n").write(page)
     print("指南样式（当前最新入口）→ %s（%.1f MB）" % (OUT, os.path.getsize(OUT) / 1e6))
     # mryt233 改（2026-11-06，用户要求）：每次生成书本教程时，按 MC 版本与模组版本同步留存一份带版本号的归档副本，
     # 避免每次更新都只覆盖单文件而丢掉历史版本教程。
@@ -1046,15 +1203,19 @@ def build():
         os.makedirs(ver_dir, exist_ok=True)
         ver_name = f"我的世界[之晗的火锅物语]模组-游玩教程（书本样式）-{MC_VERSION}-{MOD_VERSION}.html"
         ver_out = os.path.join(ver_dir, ver_name)
-        open(ver_out, "w", encoding="utf-8").write(page)
+        open(ver_out, "w", encoding="utf-8", newline="\n").write(page)
         print("指南样式（版本归档副本）→ %s" % ver_out)
-    for w in sorted(set(bt.warnings)):
+    sync_issues = bt.check_unpublished_sync()
+    bt.warnings.extend(sync_issues)
+    unique_warnings = sorted(set(bt.warnings))
+    for w in unique_warnings:
         print("警告：" + w)
+    return unique_warnings, sync_issues
 
 
 if __name__ == "__main__":
     # 预览别处的稿子（比如 translate/…/修改版）：--content 目录 --css 文件 --out 输出 html，正式内容不受影响
-    # 也可传 --mc <MC版本> --ver <模组版本> 指定归档版本号
+    # 也可传 --mc <MC版本> --ver <模组版本> 指定归档版本号，--strict / --strict-sync 开启失败退出
     args = sys.argv[1:]
     def opt(name):
         return args[args.index(name) + 1] if name in args else None
@@ -1069,4 +1230,6 @@ if __name__ == "__main__":
     if opt("--out"):
         OUT = os.path.abspath(opt("--out"))
         CUSTOM_OUT = True
-    build()
+    all_warnings, sync_issues = build()
+    if ("--strict" in args and all_warnings) or ("--strict-sync" in args and sync_issues):
+        sys.exit(1)

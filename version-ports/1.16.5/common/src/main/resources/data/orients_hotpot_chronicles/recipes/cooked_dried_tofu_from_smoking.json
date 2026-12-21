@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:dried_tofu"
+  },
+  "result": "orients_hotpot_chronicles:cooked_dried_tofu",
+  "experience": 0.35,
+  "cookingtime": 100
+}

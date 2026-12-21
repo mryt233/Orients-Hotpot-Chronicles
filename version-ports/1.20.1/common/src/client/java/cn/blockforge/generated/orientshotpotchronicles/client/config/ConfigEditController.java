@@ -14,7 +14,9 @@ import static cn.blockforge.generated.orientshotpotchronicles.client.config.Conf
 public final class ConfigEditController {
     private final ConfigValues values;
     private final int TEXT, BAD;
-    public final Map<String, String> bad = new LinkedHashMap<>();
+    // mryt233 改：保留原输入和所在行的显示名，跨页也能指出待修正的第一项。
+    public record InvalidInput(String text, Component label) { }
+    public final Map<String, InvalidInput> bad = new LinkedHashMap<>();
     public EditBox editBox;
     public Field editField;
     public String typedEdit;
@@ -27,7 +29,7 @@ public final class ConfigEditController {
     }
 
     public void startEdit(Font font, Field f, int x, int y, int w, int h) {
-        if (!f.isNumeric()) {
+        if (!f.isNumeric() || !values.enabled(f)) {
             return;
         }
         commitEdit();
@@ -36,7 +38,8 @@ public final class ConfigEditController {
         editY = y;
         editW = w;
         editH = h;
-        String current = bad.getOrDefault(f.key(), formatValue(f, values.value(f)));
+        var invalid = bad.get(f.key());
+        String current = invalid == null ? formatValue(f, values.value(f)) : invalid.text();
         editBox = new EditBox(font, x + 3, y + 2, w - 6, 12, Component.empty());
         editBox.setMaxLength(24);
         editBox.setBordered(false);
@@ -71,7 +74,7 @@ public final class ConfigEditController {
         }
         Double parsed = parse(f, text);
         if (parsed == null) {
-            bad.put(f.key(), text);
+            bad.put(f.key(), new InvalidInput(text, f.label()));
         } else {
             bad.remove(f.key());
             values.setValue(f, parsed);

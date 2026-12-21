@@ -2749,6 +2749,7 @@ SAUCE_UI_TEXT = {
 
 # 游戏内设置界面与配方查看器（r135e，2026-11-05；作者：mryt233）
 # 键名去掉 text.orients_hotpot_chronicles. 前缀，main() 里用 full_key() 补全后挂上去
+# mryt233 改：多刀切配到最后一刀才出齐，短句兼顾配方页窄栏。
 CONFIG_UI_TEXT = {
     "zh_tw": {
         "config.title": "之晗的火鍋物語 · 設定",
@@ -2764,7 +2765,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "約 %s 秒（%s 刻）",
         "recipe.cooking.overcook": "久煮 %1$s 秒會煮老成 %2$s",
         "recipe.cutting.single": "菜刀右鍵 1 下切好",
-        "recipe.cutting.multi": "菜刀分 %s 下切完（每刀 1 份）",
+        "recipe.cutting.multi": "切 %s 刀，最後一刀出全部切片",
         "recipe.pounding.hits": "擀麵棍拍打 %s 下"
     },
     "ja_jp": {
@@ -2781,7 +2782,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "約 %s 秒（%s 刻）",
         "recipe.cooking.overcook": "%1$s 秒以上ゆでると %2$s になる",
         "recipe.cutting.single": "包丁で右クリック 1 回",
-        "recipe.cutting.multi": "包丁で %s 回切る（1 回 1 個）",
+        "recipe.cutting.multi": "%s回切る→最後に全部",
         "recipe.pounding.hits": "めん棒で %s 回叩く"
     },
     "ko_kr": {
@@ -2798,7 +2799,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "약 %s 초 (%s 틱)",
         "recipe.cooking.overcook": "%1$s 초 넘게 익히면 %2$s(으)로 변함",
         "recipe.cutting.single": "식칼로 우클릭 1번",
-        "recipe.cutting.multi": "식칼로 %s번 자르기 (한 번에 1개)",
+        "recipe.cutting.multi": "%s번 자르면 전부 나옴",
         "recipe.pounding.hits": "밀대로 %s번 두드리기"
     },
     "ru_ru": {
@@ -2815,7 +2816,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "Около %s с (%s тиков)",
         "recipe.cooking.overcook": "Через %1$s с переварится в %2$s",
         "recipe.cutting.single": "Один клик ножом (ПКМ)",
-        "recipe.cutting.multi": "Нарезать ножом %s раз (1 кусок за раз)",
+        "recipe.cutting.multi": "Резать %s×: всё сразу",
         "recipe.pounding.hits": "Отбить скалкой %s раз"
     },
     "de_de": {
@@ -2832,7 +2833,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "~%s s (%s Ticks)",
         "recipe.cooking.overcook": "Nach %1$s s zerkocht zu %2$s",
         "recipe.cutting.single": "Einmal Rechtsklick mit dem Küchenmesser",
-        "recipe.cutting.multi": "%s-mal mit dem Küchenmesser schneiden (1 pro Schnitt)",
+        "recipe.cutting.multi": "%s× schneiden → alles",
         "recipe.pounding.hits": "%s-mal mit dem Nudelholz klopfen"
     },
     "fr_fr": {
@@ -2849,7 +2850,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "~%s s (%s ticks)",
         "recipe.cooking.overcook": "Après %1$s s, devient %2$s",
         "recipe.cutting.single": "Un clic droit avec le couperet",
-        "recipe.cutting.multi": "%s coups de couperet (1 part par coup)",
+        "recipe.cutting.multi": "%s coupes → tout sort",
         "recipe.pounding.hits": "%s coups de rouleau à pâtisserie"
     },
     "es_es": {
@@ -2866,7 +2867,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "~%s s (%s ticks)",
         "recipe.cooking.overcook": "Tras %1$s s se pasa a %2$s",
         "recipe.cutting.single": "Un clic derecho con el cuchillo",
-        "recipe.cutting.multi": "%s cortes con el cuchillo (1 por corte)",
+        "recipe.cutting.multi": "%s cortes → todo sale",
         "recipe.pounding.hits": "%s golpes con el rodillo"
     },
     "pt_br": {
@@ -2883,7 +2884,7 @@ CONFIG_UI_TEXT = {
         "recipe.cooking.time": "~%s s (%s ticks)",
         "recipe.cooking.overcook": "Depois de %1$s s vira %2$s",
         "recipe.cutting.single": "Um clique direito com a faca",
-        "recipe.cutting.multi": "%s cortes com a faca (1 por corte)",
+        "recipe.cutting.multi": "%s cortes → tudo sai",
         "recipe.pounding.hits": "%s golpes com o rolo"
     }
 }
@@ -3996,8 +3997,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4057,8 +4056,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4118,8 +4115,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4179,8 +4174,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4240,8 +4233,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4301,8 +4292,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4362,8 +4351,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4423,8 +4410,6 @@ R146A_CONFIG_TEXT = {
         "text.orients_hotpot_chronicles.config.help.power": "Stove heat: higher cooks the same dish faster. 1 = current, 2 = twice as fast",
         "text.orients_hotpot_chronicles.config.help.speed": "How fast this broth cooks food: 1 = standard, 1.3 = 30% faster",
         "text.orients_hotpot_chronicles.config.help.fallback_ticks": "Ingredients without their own cook time use this (20 ticks = 1 s)",
-        "text.orients_hotpot_chronicles.config.help.fallback_xp": "XP when an ingredient has no furnace recipe",
-        "text.orients_hotpot_chronicles.config.help.xp_per_item": "Minimum XP per item for ingredients with a recipe",
         "text.orients_hotpot_chronicles.config.help.tofu_cook_ticks": "How long a whole cold tofu takes to become hot tofu (20 ticks = 1 s)",
         "text.orients_hotpot_chronicles.config.help.tofu_overcook_ticks": "Total time until tofu breaks apart; must exceed the cook time",
         "text.orients_hotpot_chronicles.config.help.cook_ticks": "How long this ingredient takes to cook (20 ticks = 1 s)",
@@ -4539,11 +4524,14 @@ SAVE_RESULT_TEXT = {
     "zh_cn": {
         "text.orients_hotpot_chronicles.config.msg.memory_only": "没能写入配置文件，改动只在本次游戏有效：%s",
         "text.orients_hotpot_chronicles.config.msg.save_failed": "没能应用改动，原配置文件已保留：%s",
+        # mryt233 改：不向玩家显示文件系统异常或本机路径。
+        "text.orients_hotpot_chronicles.config.msg.write_retry": "请关闭占用配置文件的程序，确认文件可写后重试。",
         "text.orients_hotpot_chronicles.config.msg.broken_backup": "原配置无效，已备份为 %s。请核对后再关闭此页。",
     },
     "en_us": {
         "text.orients_hotpot_chronicles.config.msg.memory_only": "Could not write the config file. Changes apply only to this session: %s",
         "text.orients_hotpot_chronicles.config.msg.save_failed": "Changes were not applied. The original config was kept: %s",
+        "text.orients_hotpot_chronicles.config.msg.write_retry": "Close any program using the config file, check that the file is writable, and try again.",
         "text.orients_hotpot_chronicles.config.msg.broken_backup": "The invalid original config was backed up as %s. Review it before closing this page.",
     },
 }
@@ -4603,11 +4591,10 @@ R148_CONFIG_4K2_PLACEHOLDERS = {
     "text.orients_hotpot_chronicles.config.help.spicy_hunger_top_bonus": "Extra ticks added to base negative Hunger duration at Extreme Spicy (level 3)",
     "text.orients_hotpot_chronicles.config.help.spicy_mouth_fire_ticks": "Visual mouth-fire ticks when eating at or above the mouth-fire level; 0 = disabled (apron blocks it)",
     "text.orients_hotpot_chronicles.config.help.spicy_mouth_fire_from_level": "Spicy level from which eating triggers visual mouth fire (3 = Extreme, 4 = disabled)",
-    "text.orients_hotpot_chronicles.config.help.loot_garnish_chance": "Base chance for grass/tall grass to drop this garnish (0 = disabled; requires /reload)",
     "text.orients_hotpot_chronicles.config.help.loot_chance": "Base chance for the corresponding vanilla block to drop this ingredient (0 = disabled; requires /reload)",
     "text.orients_hotpot_chronicles.config.help.loot_cow_chance": "Base chance for cows and mooshrooms to drop extra beef loin (requires /reload)",
     "text.orients_hotpot_chronicles.config.help.loot_looting_bonus": "Extra beef loin drop chance per Looting level when slaying cows or mooshrooms (requires /reload)",
-    "text.orients_hotpot_chronicles.config.help.loot_shrimp_fishing_weight": "Weight for catching raw shrimp while fishing (0 = disabled; requires /reload)",
+    "text.orients_hotpot_chronicles.config.help.loot_shrimp_fishing_weight": "Shrimp fishing weight (0 = disabled; next draw after a config update)",
 }
 
 # mryt233 改（2026-11-15，0.3.1-alpha Phase 1）：精简/完整模式开关、鸡爪掉率与命令文本英文占位，留待统一翻译。
@@ -4638,7 +4625,6 @@ ALPHA031_PHASE1_PLACEHOLDERS = {
     "text.orients_hotpot_chronicles.config.help.mode_preset": "Choose between Full Mode and Simple Mode presets, or override individual toggles below",
     "text.orients_hotpot_chronicles.config.help.mode_detailed_tofu_processing": "When enabled, tofu follows detailed processing; when disabled, quick crafting recipes become active",
     "text.orients_hotpot_chronicles.config.help.mode_penalties_enabled": "When enabled, cold-pot nausea, extreme-spicy hunger, and mouth fire apply; when disabled, all are skipped",
-    "text.orients_hotpot_chronicles.config.help.mode_crops_replace_grass": "When enabled, dedicated crops supply ingredients with sparse grass fallback; when disabled, keeps grass drops",
     "text.orients_hotpot_chronicles.config.help.mode_minigames_enabled": "When enabled, interactive hotpot and processing minigames can trigger; when disabled, they are skipped",
     "text.orients_hotpot_chronicles.config.help.mode_rack_swap_materials": "When enabled, hotpot tables and prep racks allow swapping block materials",
     "text.orients_hotpot_chronicles.config.help.mode_simple_ui_collapse": "When enabled, Guide Book and viewers collapse complex steps and prioritize core usage",
@@ -4821,14 +4807,14 @@ BETA_PATCH_PLACEHOLDERS = {
     "text.orients_hotpot_chronicles.config.help.scald_damage": "Taking cooked food by hand from heated broth deals 1 damage by default. Set to 0 to disable. Cloth aprons prevent it.",
     "text.orients_hotpot_chronicles.config.prop.scald_cooldown": "Scald cooldown",
     "text.orients_hotpot_chronicles.config.help.scald_cooldown": "Minimum ticks between scalds for one player, shared across pots.",
-    "text.orients_hotpot_chronicles.config.msg.remote_local_only": "Remote server: particles and display limits apply here; balance changes apply to your next local world.",
+    "text.orients_hotpot_chronicles.config.msg.remote_local_only": "Remote server: only particles and rack display limits are local. Gameplay settings are read-only.",
     "advancements.orients_hotpot_chronicles.hot_hands.title": "Too Hot to Handle",
     "advancements.orients_hotpot_chronicles.hot_hands.description": "Lose health after taking cooked food from hot broth with your bare hand."
 }
 
 
 # mryt233 改：批 2B 的方块名称与声音字幕；其余语种只用英文占位。
-_BATCH2B_SOUNDS = {
+_SOUND_SUBTITLES = {
     "board_pound": ("擀面杖捣食材", "Rolling pin pounds ingredients"),
     "cup_cheers": ("玻璃杯碰响", "Glasses clink"),
 }
@@ -4851,7 +4837,7 @@ _BATCH2B_STATION_MATERIALS = {
 def batch2b_source_text(code):
     zh = code == "zh_cn"
     return {
-        **{f"subtitles.{MODID}.{event}": pair[0 if zh else 1] for event, pair in _BATCH2B_SOUNDS.items()},
+        **{f"subtitles.{MODID}.{event}": pair[0 if zh else 1] for event, pair in _SOUND_SUBTITLES.items()},
         **{full_key(key): pair[0 if zh else 1] for key, pair in _BATCH2B_UI.items()},
         **{f"block.{MODID}.{body}_open_sauce_station": (
             f"{cn}开放式蘸料架" if zh else f"Open {en} Sauce Station"
@@ -4865,6 +4851,34 @@ _WILD_CROP_DENSITY_TEXT = {
     full_key("config.help.wild_crop_density_multiplier"): (
         "只影响新区块中九种野生植株开簇的机会：0 = 不生成，1 = 默认，最高 4。不影响旧区块、橙树或打草。",
         "Changes how often the nine wild crops start a patch in new chunks. 0 disables them, 1 is the default, and 4 is the maximum. Existing chunks, orange trees, and grass drops are unchanged."),
+}
+
+
+# mryt233 改：其余语言沿用初始英文，已审核的译文仍以覆写表为准。
+CRAB_TEXT = {
+    f"item.{MODID}.crab": ("螃蟹", "Raw Crab"),
+    f"item.{MODID}.cooked_crab": ("熟螃蟹", "Cooked Crab"),
+    f"item.{MODID}.crab_meat": ("生蟹肉", "Raw Crab Meat"),
+    f"item.{MODID}.cooked_crab_meat": ("熟蟹肉", "Cooked Crab Meat"),
+}
+
+
+# mryt233 改：新增设置先用中英源，其他语言缺项保留英文占位，审核译文仍优先。
+COOKING_SETTINGS = {
+    f"text.{MODID}.config.msg.local_saved": ("本机显示设置已保存，未更改服务器玩法。", "Local display preferences saved. Server gameplay was not changed."),
+    f"text.{MODID}.config.prop.generic_food_enabled": ("通用食物涮煮", "Other Mods' Foods"),
+    f"text.{MODID}.config.help.generic_food_enabled": ("允许其他模组的可食用物品下锅，专用配方不受影响。下次下锅生效。", "Allow edible items from other mods starting with the next serving. Dedicated pot recipes still work."),
+    f"text.{MODID}.config.prop.allow_resimmer": ("允许再次涮煮", "Allow Re-simmering"),
+    f"text.{MODID}.config.help.allow_resimmer": ("其他模组的食物再次下锅时只换风味，不重复给经验。下次下锅生效。", "Re-simmering other mods' foods replaces the broth without awarding XP again. Applies to the next serving."),
+    f"text.{MODID}.config.help.loot_shrimp_fishing_weight": ("同一鱼池内钓得带壳虾的权重，0 为关闭。配置更新后下次抽取生效。", "Shrimp fishing weight. 0 disables it. Applies to the next draw after updating the config."),
+    f"text.{MODID}.config.help.loot_crab_fishing_weight": ("同一鱼池内钓得螃蟹的权重，0 为关闭。配置更新后下次抽取生效。", "Crab fishing weight. 0 disables it. Applies to the next draw after updating the config."),
+    f"text.{MODID}.config.help.fallback_ticks": ("未指定时间且无适用加热配方时的基础时长，20 刻为 1 秒。下次下锅生效。", "Base time when no cook time or heating recipe applies. 20 ticks = 1 second. Applies to the next serving."),
+    # mryt233 改：四条提示共用中英源，替代分散的英文占位；其他语言仍优先使用已审核译文。
+    f"text.{MODID}.config.help.fallback_xp": ("无适用加热配方或通用涮煮保留原物时的每份经验。煮熟时记录，取出时结算。锅内配方指定的经验优先，回锅不重复给。", "XP per serving if no heating recipe applies or the food keeps its original form. Recorded when cooked and awarded when served. Explicit hotpot XP takes priority. Re-simmering grants no extra XP."),
+    f"text.{MODID}.config.help.xp_per_item": ("采用加热配方经验时的每份下限，煮熟时确定。不影响已熟食材或锅内配方指定的经验。", "Minimum XP per serving when XP comes from a heating recipe. Set when cooked. Does not affect cooked food or XP set by a hotpot recipe."),
+    f"text.{MODID}.config.help.loot_garnish_chance": ("打草掉率，0 不掉。与 0.02 相差不足 0.000001 时按模式处理。保存后用 /reload，手改文件用 /orientshotpot reload。", "Chance for grass to drop this ingredient. 0 disables drops. The crop setting applies only if the rate differs from 0.02 by less than 0.000001. Run /reload after saving or /orientshotpot reload after editing the file."),
+    f"text.{MODID}.config.help.mode_crops_replace_grass": ("仅影响接近 0.02 的打草掉率：开时少量掉落，关时恢复旧掉率。保存后用 /reload，手改文件用 /orientshotpot reload。", "For grass drop chances near 0.02, turn on for rare drops or off for the old rates. Other custom rates stay the same. Run /reload after saving or /orientshotpot reload after editing the file."),
+    f"text.{MODID}.config.msg.remote_local_only": ("远程服务器：只有粒子和备菜架显示数量可在本机调整，玩法设置只读。", "Remote server: only particles and rack display limits are local. Gameplay settings are read-only."),
 }
 
 
@@ -4889,9 +4903,15 @@ def sync_source_languages(only=False):
                 values[k] = v
                 changed = True
         density_text = {key: pair[0 if code == "zh_cn" else 1] for key, pair in _WILD_CROP_DENSITY_TEXT.items()}
-        for key, value in {**batch2b_source_text(code), **density_text}.items():
+        crab_text = {key: pair[0 if code == "zh_cn" else 1] for key, pair in CRAB_TEXT.items()}
+        for key, value in {**batch2b_source_text(code), **density_text, **crab_text}.items():
             if key not in values:
                 values[key] = value
+                changed = True
+        for key, pair in COOKING_SETTINGS.items():
+            text = pair[0 if code == "zh_cn" else 1]
+            if values.get(key) != text:
+                values[key] = text
                 changed = True
         if changed or only:
             write(source, values, ensure_ascii=False)
@@ -4967,6 +4987,8 @@ def main():
         )})
         by_full.update(dict(zip(TAG_KEYS, TAG_TEXT[code])))
         by_full.update(language_entries(code))
+        by_full.update({key: en[key] for key in CRAB_TEXT})
+        by_full.update({key: en[key] for key in COOKING_SETTINGS})
         by_full[cauldron_key] = DRINK_CAULDRON_TEXT[code]
         by_full.update(BOARD_MSG_TEXT[code])
         by_full[f"block.{MODID}.tall_brick_stove_top"] = TALL_TEXT[code][f"block.{MODID}.tall_brick_stove"]

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/shrimp"
+  },
+  "result": "orients_hotpot_chronicles:cooked_shrimp",
+  "experience": 0.35,
+  "cookingtime": 50
+}

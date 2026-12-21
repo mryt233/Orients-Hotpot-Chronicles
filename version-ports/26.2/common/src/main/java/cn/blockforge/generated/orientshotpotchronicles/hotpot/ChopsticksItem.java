@@ -1,5 +1,7 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
@@ -46,7 +48,7 @@ public class ChopsticksItem extends Item implements TableItem {
     }
 
     @Override
-    public void playAddSound(Level world, BlockPos pos, ItemStack stack) {
+    public void playPlaceSound(Level world, BlockPos pos, ItemStack stack) {
         world.playSound(null, pos, SoundEvents.BAMBOO_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
     }
 
@@ -111,7 +113,7 @@ public class ChopsticksItem extends Item implements TableItem {
                 plate.chopsticksYaw = (float) ((Math.round(yaw / 22.5) * 22.5 % 360 + 360) % 360);
                 player.setItemInHand(context.getHand(), ItemStack.EMPTY);
                 holder.changed();
-                world.playSound(null, pos, SoundEvents.BAMBOO_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
+                playPlaceSound(world, pos, plate.chopsticks);
             }
             return Use.item(UseOutcome.SUCCESS_SOFT, world.isClientSide());
         }

@@ -52,8 +52,14 @@ def ingredient_refs(body):
 class IngredientL1Test(unittest.TestCase):
     def test_two_layers_are_generated_optional_and_acyclic(self):
         outward, inward = tag_values()
-        # mryt233 改：三份海鲜专用内部标签各自验证可选外部引用及定向生成。
-        extra = {'ingredients/peeled_shrimp', 'ingredients/pounding_raw_fish', 'ingredients/not_pounding_raw_fish'}
+        # mryt233 改：用途隔离只约束本模组，不重写其他模组的公共标签。
+        extra = {'ingredients/peeled_shrimp', 'ingredients/pounding_raw_fish', 'ingredients/not_pounding_raw_fish',
+                 'not_scallion', 'keep_pot_ingredient'}
+        self.assertEqual(inward['keep_pot_ingredient'], [])
+        # mryt233 改：公共洋葱标签即为原料依据，默认没有按模组或食材名排除的例外。
+        self.assertEqual(inward['not_scallion'], [])
+        self.assertIn({'id': '#c:crops/onion', 'required': False}, inward['ingredients/scallion'])
+        self.assertIn({'id': '#c:crops/cabbage', 'required': False}, inward['ingredients/greens'])
         self.assertEqual(set(inward), {tag_path(group) for group in GROUPS} | extra)
         for path in extra:
             body = read(DATA / f"{MODID}/tags/item/{path}.json")
@@ -74,7 +80,10 @@ class IngredientL1Test(unittest.TestCase):
             permitted = {"#c:"} if group != "tools/knives" else {"#c:", "#farmersdelight:", "#kaleidoscope_cookery:"}
             # mryt233 改：砧板和挂架共用同一个仅含精确外部刀具 ID 的叶标签。
             butchery = f"#{MODID}:ingredients/butchery_knives"
+            optional_items = {"crab": {"croptopia:crab"},
+                              "crab_meat": {"naturalist:crab_meat"}}
             self.assertTrue(all((any(entry["id"].startswith(ns) for ns in permitted)
+                                 or entry["id"] in optional_items.get(group, ())
                                  or group == "tools/knives" and entry["id"] == butchery)
                                 and entry["required"] is False for entry in body["values"][1:]))
             self.assertIn(f"{MODID}:{spec.representative}", flat(f"{MODID}:{path}"))

@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 RenderFrame / RenderItems / Identifier API。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -154,29 +155,38 @@ public final class PlateHolderRenderer extends FrameBlockEntityRenderer<PlateHol
             matrices.pushPose();
             matrices.translate(LENGTH / 16, (TIP_THICK / 2 + 1.4) / 16, 0);
             matrices.scale(0.175F, 0.175F, 0.175F);
-            vertexConsumers.item(food, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, null, 0);
+            FoodBallRenderer.renderFood(food, ItemDisplayContext.FIXED, light,
+                matrices, vertexConsumers, null, 0);
             matrices.popPose();
         }
     }
 
     private static void bambooBox(PoseStack matrices, VertexConsumer vc, int light,
                                    double x0, double x1, double thick, double z, float u) {
-        float a=(float)(x0/16), d=(float)(x1/16), b=0, f=(float)(thick/16);
-        float c=(float)((z-thick/2)/16), g=(float)((z+thick/2)/16);
-        var pose=matrices.last();
-        bambooQuad(vc,pose,light,u,0,0,-1, d,f,c, a,f,c, a,b,c, d,b,c);
-        bambooQuad(vc,pose,light,u,0,0,1, a,f,g, d,f,g, d,b,g, a,b,g);
-        bambooQuad(vc,pose,light,u,-1,0,0, a,f,c, a,f,g, a,b,g, a,b,c);
-        bambooQuad(vc,pose,light,u,1,0,0, d,f,g, d,f,c, d,b,c, d,b,g);
-        bambooQuad(vc,pose,light,u,0,1,0, a,f,c, d,f,c, d,f,g, a,f,g);
-        bambooQuad(vc,pose,light,u,0,-1,0, a,b,g, d,b,g, d,b,c, a,b,c);
+        var pose = matrices.last();
+        UvWindow uv = bambooUv(u);
+        OutwardBoxFaces.emit((float) x0, 0F, (float) (z - thick / 2),
+            (float) x1, (float) thick, (float) (z + thick / 2),
+            (nx, ny, nz, w, h, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) -> {
+                bambooVertex(vc, pose, light, uv.u0(), uv.v0(), nx, ny, nz, ax, ay, az);
+                bambooVertex(vc, pose, light, uv.u0(), uv.v1(), nx, ny, nz, bx, by, bz);
+                bambooVertex(vc, pose, light, uv.u1(), uv.v1(), nx, ny, nz, cx, cy, cz);
+                bambooVertex(vc, pose, light, uv.u1(), uv.v0(), nx, ny, nz, dx, dy, dz);
+            });
     }
 
-    private static void bambooQuad(VertexConsumer vc, PoseStack.Pose pose, int light,
-                                    float u, float nx, float ny, float nz, float... xyz) {
-        for (int i=0; i<12; i+=3) {
-            vc.addVertex(pose,xyz[i],xyz[i+1],xyz[i+2]).setColor(255,255,255,255).setUv(u,0.5F)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,nx,ny,nz);
-        }
+    record UvWindow(float u0, float v0, float u1, float v1) { }
+
+    // mryt233 改：仍取竹柄/竹尖的原色带，不再把四角挤在一个 UV 点。
+    static UvWindow bambooUv(float center) {
+        float pad = 1F / 32F;
+        return new UvWindow(center - pad, .5F - pad, center + pad, .5F + pad);
     }
+
+    private static void bambooVertex(VertexConsumer vc, PoseStack.Pose pose, int light, float u, float v,
+                                     float nx, float ny, float nz, float x, float y, float z) {
+        vc.addVertex(pose, x / 16F, y / 16F, z / 16F).setColor(255,255,255,255).setUv(u,v)
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,nx,ny,nz);
+    }
+
 }

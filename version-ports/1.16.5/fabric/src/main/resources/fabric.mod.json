@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "orients_hotpot_chronicles",
+  "version": "${version}",
+  "name": "Orient's Hotpot Chronicles",
+  "authors": [
+    "mryt233"
+  ],
+  "license": [
+    "MIT",
+    "CC-BY-NC-SA-4.0"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "cn.blockforge.generated.orientshotpotchronicles.GeneratedMod"
+    ],
+    "client": [
+      "cn.blockforge.generated.orientshotpotchronicles.client.HotPotClient"
+    ]
+  },
+  "depends": {
+    "minecraft": "1.16.5",
+    "java": ">=8",
+    "fabricloader": ">=${loader_version}",
+    "fabric": ">=${fabric_api_version}",
+    "orient_framework": "=${framework_version}"
+  },
+  "icon": "assets/orients_hotpot_chronicles/icon.png",
+  "mixins": [
+    "orients_hotpot_chronicles.mixins.json",
+    "orients_hotpot_chronicles.fabric.mixins.json"
+  ]
+}

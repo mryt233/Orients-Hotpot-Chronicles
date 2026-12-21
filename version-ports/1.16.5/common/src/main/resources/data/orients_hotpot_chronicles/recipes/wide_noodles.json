@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "orients_hotpot_chronicles:potato_slice"
+    }
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:wide_noodles",
+    "count": 3
+  }
+}

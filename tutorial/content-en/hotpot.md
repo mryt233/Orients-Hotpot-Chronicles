@@ -19,6 +19,8 @@ A tall stove also occupies the block above it with an invisible block — **leav
 
 {{img:stoves-boiling.webp|Pots on short and tall stoves, with lit fires and boiling broth}}
 
+Iron and copper pots make the same sound when set on the stove, and the same when lifted. Once the broth starts boiling, you can hear bubbles popping, with an occasional glug.
+
 ### Fuel and heat {#fuel}
 
 Right-click the stove's brick body (or the stove itself when no pot is attached) to open the **firebox screen** and add fuel. **Any vanilla furnace fuel works**, with the same burn time as a furnace. There are three heat levels:
@@ -36,10 +38,10 @@ If the pot has broth and the firebox has fuel but there is no raw food, the fire
 
 The firebox screen has no temperature bar or countdown timer — watch the flame size to see how strongly it burns.
 
-:::dev
-The flame toggle beside the fuel slot shows three states: a **lit flame** when actively burning fuel, a **dim flame** on automatic standby, and a **slashed flame** when manually put out. During idle simmer the firebox front may glow while lower embers stay unlit and no coal is drained. Clicking "**Put Out**" clears current burn progress, stops cooking and bubbling, and stops refreshing Pot Warmth; **unused fuel in the slot stays intact**. Adding raw food will not auto-relight until you click "**Light**" to resume automatic cooking (without replaying the loud ignition boom).
+:::tip
+**Manual flame toggle & dry-compartment rules{{since:0.4.2-beta}}**: The flame toggle beside the fuel slot shows three states: a **lit flame** when actively burning fuel, a **dim flame** on automatic standby, and a **slashed flame** when manually put out. During idle simmer the firebox front may glow while lower embers stay unlit and no coal is drained. Clicking "**Put Out**" clears current burn progress, stops cooking and bubbling, and stops refreshing Pot Warmth; **unused fuel in the slot stays intact**. Adding raw food will not auto-relight until you click "**Light**" to resume automatic cooking (without replaying the loud ignition boom).
 
-**Development Preview**: two players clicking the same action at once will not accidentally flip the fire back on. In Yuanyang and Four-Grid pots, only compartments containing valid broth can cook. Pots with broth but no cookable raw food stay on idle simmer or burn down existing embers only; pots with no broth at all let any already-lit burn finish naturally without drawing more coal from the slot.
+Two players clicking the same action at once will not accidentally flip the fire back on. In Yuanyang and Four-Grid pots, only compartments containing valid broth can cook. Pots with broth but no cookable raw food stay on idle simmer or burn down existing embers only; pots with no broth at all let any already-lit burn finish naturally without drawing more coal from the slot.
 :::
 
 ## Pots {#pot}
@@ -79,8 +81,8 @@ A nine-grid pot has 9 large cells, each containing a 3×3 grid of 9 smaller slot
 **Farmer's Delight integration**{{since:0.4.0-beta}}: right-click an **empty pot** with tomato sauce to pour Tomato Broth directly and return the empty bowl (likewise, bone broth pours Rich Stock and returns the empty bowl) without needing Clear Broth first. Regular Tomato Hotpot Base still requires Clear Broth.
 
 - **Add broth**: hold a bucket (or mushroom stew) and right-click the pot. Standard pots hold one broth at a time (divided pots hold multiple).
-- **Remove broth**: **right-click with an empty bucket** to scoop broth back out. Mushroom broth requires a **bowl** and **no food left in the pot** — take out all food first.
-- **Serve soup to drink**: right-click with a bowl to collect cooked food first, or soup if none is cooked; see [Tableware & Drinks](tableware.html#bowl).
+- **Remove / scoop broth**: **right-click with an empty bucket** to scoop that side's broth back out (Mushroom Broth cannot fit in a bucket, so an empty bucket pours it out and stays empty). Clearing a side automatically drops any ingredients on that side, clears the broth, and resets spice to Mild.
+- **Serve food / soup to drink**: right-click with an empty bowl to collect cooked food first (up to 3 portions), or serve a soup bowl if none is cooked — **without clearing the pot or dropping ingredients** (Spicy Red Broth bowls keep their heat level); see [Tableware & Drinks](tableware.html#bowl).
 
 ### Four heat levels for Spicy Red Broth {#spicy_level}{{since:0.2.2-alpha}}
 
@@ -129,16 +131,18 @@ Hovering over a dish or soup bowl indents and lists **every status effect and du
 
 ### How food cooks
 
-Raw ingredients turn into cooked dishes using their **smoker / campfire recipes** or **pot-only boiling recipes** (anything a smoker cooks can simmer in the pot):
+What a pot can cook depends on its pot recipes first. **How long it simmers** follows the item's pot-simmering time setting first, so don't copy furnace times directly. Estimated at default speed:
 
 > **Time per portion = base cooking time ÷ (fuel heat × broth multiplier)**
 
-For example, raw beef takes 5 seconds in a smoker, so Coal + Clear Broth takes 5 seconds; Spicy Red Broth (×1.3) takes ~3.8 seconds, while wood (×0.65) takes ~7.7 seconds. **Small cuts** like fatty beef rolls, potato slices, meatballs, and boneless chicken feet take half as long as whole meat.
+With coal and Clear Broth, crab, crab meat, and fatty beef rolls each take 5 s. In Spicy Red Broth (×1.3), they finish in about 3.8 s; with wood under Clear Broth (×0.65), they take about 7.7 s. Small as they are, meatballs share the same 10 s base time as whole beef loin.
 
-See the "Cooking" and "Pot-Only Boiling" sections of the [Recipe Collection](recipes.html) for exact times.
+In [Recipe Collection](recipes.html), "Pot Simmering" lists base simmering times in the pot, while "Cooking" lists furnace, smoker, and campfire times separately. One ingredient may have several cooking methods.
 
 :::warn
-**Only put food in the pot**: only raw cookable foods can be inserted; already-cooked food, chili peppers, milled spices, and items tagged `orients_hotpot_chronicles:not_pot_ingredient` are rejected.
+**Re-simmering & XP rules.** Not all cooked foods can return to the pot — per-item entry limits still apply (for example, hot tofu and boiled crispy pork cannot go back in). Reheating an eligible, already-simmered food item in its original form (including moving to another pot or broth) can swap its broth flavor, but will not turn it into a different dish or grant cooking XP again; moving from spicy broth to clear broth clears the earlier spice level. First-time cooking and recipes that convert into a different result still award XP as before.
+
+To block an item from entering the pot, add it to `orients_hotpot_chronicles:not_pot_ingredient`. To keep an external food in its original form and skip generic heating conversion, use `orients_hotpot_chronicles:keep_pot_ingredient`. Explicit dedicated pot recipes still take priority.
 :::
 
 ### Ways to add and remove things
@@ -151,14 +155,18 @@ See the "Cooking" and "Pot-Only Boiling" sections of the [Recipe Collection](rec
 | Bamboo chopsticks holding **cooked** food | Eats it (even when full; sneak + right-click a plate/bowl to put back) |
 | Bamboo chopsticks (empty) | **Picks up a cooked portion** from that cell (notifies if none); hold right-click to eat |
 | Bamboo chopsticks + sneak (Shift) | **Opens the hotpot screen** |
-| Bucket | Pours broth in, or scoops broth out with an empty bucket |
-| Bowl | Collects cooked food first, or serves soup |
+| Bucket | Pours broth in, or scoops out with an empty bucket (Mushroom Broth pours out, keeping the empty bucket) |
+| Bowl | Collects cooked food first (up to 3 portions), or serves soup without clearing the pot (red broth keeps spice) |
 | Empty hand | Collects cooked food from the targeted cell |
 | Empty hand + sneak (Shift) | Packs the pot (with broth and food intact) into your inventory |
 
 :::tip
 **Chopsticks and empty hands pick up whichever portion is currently visible at the surface**; if it is still raw, a message warns you. A bowl collects the visible cooked portion plus other cooked food, up to 3 portions total.
 :::
+
+**Per-pot cooking XP tracking.** Cooking XP is recorded as soon as food finishes cooking, so later setting changes do not affect already-cooked portions. Reheating an eligible food item in its original form (including swapping pots or broths) no longer grants duplicate XP, while first-time cooking and recipes converting into a different item still award XP as before. Ladling with an empty bowl, picking with chopsticks, or scooping bare-handed all share the same pot's balance; an XP orb drops once a full point accumulates, leaving any fraction for the next serving. Players sharing the same pot share that pot's balance, while separate pots track separately. Taking the last cooked serving from the pot screen via normal click or an empty hotbar slot’s number key accumulates pot XP and serving progress the same way; re-simmering still grants no duplicate XP.
+
+**Picking Food & Challenge Eating**: When picking food with chopsticks or eating cooked food in a minigame, that portion is removed from the pot before triggering advancement rewards. Even if the reward changes the ingredients in the pot at the same time, the same portion will not be taken twice, and newly added ingredients will not be overwritten.
 
 <!--guide-collapse-->
 ### Hoppers and pots {#hopper}{{since:0.2.0-alpha}}
@@ -218,7 +226,7 @@ Combine a matching copper or iron ingot with a **nine-grid pot** of the same met
 | Round-Center Yuanyang | Circular center ring | 2 | 44 outer, 9 center |
 | Straight-Divider Yuanyang | Straight center partition | 2 | 36 each side |
 | Four-Grid Pot | Cross partition (4 zones) | 4 | 16 per zone |
-| Square-Center Yuanyang | Circular ring with square center | 2 | 44 outer, 9 center |
+| Square-Center Yuanyang | Circular ring with square center | 2 | 56 outer, 9 center |
 
 <!--guide-collapse-->
 :::warn

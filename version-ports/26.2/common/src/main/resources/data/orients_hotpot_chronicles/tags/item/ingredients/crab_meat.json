@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:crab_meat",
+    {
+      "id": "#c:foods/raw_crab_meat",
+      "required": false
+    },
+    {
+      "id": "#c:raw_crab_meat",
+      "required": false
+    },
+    {
+      "id": "naturalist:crab_meat",
+      "required": false
+    }
+  ]
+}

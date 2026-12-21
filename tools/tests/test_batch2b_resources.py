@@ -14,7 +14,7 @@ MOD = Path(__file__).resolve().parents[2]
 TOOLS = MOD / "tools"
 sys.path.insert(0, str(TOOLS))
 from gen_sauce_station import BODIES, LAYOUTS, SURFACES, station_id
-from gen_hotpot_sounds import EVENT_TRACKS, PUBLIC_PROVENANCE
+from gen_hotpot_sounds import EVENT_TRACKS, PUBLIC_PROVENANCE, sound_index
 
 RES = MOD / "common/src/main/resources"
 NS = "orients_hotpot_chronicles"
@@ -27,11 +27,18 @@ def read(path):
 
 
 class Batch2BResourcesTest(unittest.TestCase):
-    def test_two_events_three_mono_tracks_and_subtitles(self):
-        sounds = read(ASSETS / "sounds.json")
-        self.assertEqual(set(sounds), set(EVENT_TRACKS))
+    def test_only_two_custom_events_are_registered(self):
+        # mryt233 改：单独检查事件与原有两组音轨，不能把引用原版的别名计为新录音。
+        sounds = sound_index()
         java = (MOD / "common/src/main/java/cn/blockforge/generated/orientshotpotchronicles/hotpot/HotPotSounds.java").read_text(encoding="utf-8")
-        self.assertEqual(set(sounds), set(re.findall(r'= sound\("([a-z_]+)"\)', java)))
+        ids = re.findall(r'= (?:sound|cue)\("([a-z_]+)"', java)
+        self.assertCountEqual(ids, sounds.keys())
+        self.assertEqual(set(sounds), {"board_pound", "cup_cheers"})
+
+    def test_two_recorded_events_three_mono_tracks_and_all_subtitles(self):
+        index = read(ASSETS / "sounds.json")
+        self.assertEqual(index, sound_index())
+        sounds = {key: index[key] for key in EVENT_TRACKS}
         english = read(ASSETS / "lang/en_us.json")
         chinese = read(ASSETS / "lang/zh_cn.json")
         # mryt233 改：干净检出的测试只读取公开游戏音轨和来源记录。
@@ -65,11 +72,12 @@ class Batch2BResourcesTest(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<BI", data, offset + 11), (1, 44100), path)
         source_info = [source for group in traces.values() for source in group["sources"]]
         self.assertTrue(all(s["license"] == "CC0 1.0 Universal" for s in source_info))
+        subtitles = {s["subtitle"] for s in index.values() if "subtitle" in s}
+        self.assertEqual(len(subtitles), 2)
         for lang in (ASSETS / "lang").glob("*.json"):
             values = read(lang)
-            self.assertEqual({key for key in values if key.startswith(f"subtitles.{NS}.")},
-                             {s["subtitle"] for s in sounds.values()}, lang.stem)
-            self.assertTrue(all(values.get(s["subtitle"]) for s in sounds.values()), lang.stem)
+            self.assertEqual({key for key in values if key.startswith(f"subtitles.{NS}.")}, subtitles, lang.stem)
+            self.assertTrue(all(values.get(key) for key in subtitles), lang.stem)
 
     def test_twenty_four_distinct_blocks_recipes_drops_and_mining(self):
         axe = read(RES / "data/minecraft/tags/block/mineable/axe.json")["values"]

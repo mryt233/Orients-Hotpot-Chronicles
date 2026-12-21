@@ -33,8 +33,11 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
     public static BiConsumer<Level, BlockPos> clientRefresh = (level, pos) -> {};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(MAX_SLOTS, ItemStack.EMPTY);
-    private TableMaterialData materials = TableMaterialData.EMPTY;
+    // mryt233 改：材质和占用形状独立发布；渲染数据不暴露活库存。
+    private volatile TableMaterialData materials = TableMaterialData.EMPTY;
     private boolean legacyHangingSlots;
+    // mryt233 改：轮廓只消费发布后的六位占用快照，不逐格读可变物品栈。
+    private volatile int occupiedSlots;
 
     public PrepRackBlockEntity(BlockPos pos, BlockState state) {
         super(HotPotContent.PREP_RACK_BE, pos, state);
@@ -68,7 +71,16 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
         return materials;
     }
 
+    int occupiedSlots() { return occupiedSlots; }
+
+    private void refreshOccupiedSlots() {
+        int mask = 0;
+        for (int i = 0; i < MAX_SLOTS; i++) if (!items.get(i).isEmpty()) mask |= 1 << i;
+        occupiedSlots = mask;
+    }
+
     private void sync() {
+        refreshOccupiedSlots();
         setChanged();
         if (level == null) {
             return;
@@ -215,12 +227,13 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
     }
 
     public boolean tryPopMaterial(Player player) {
-        if (materials.top().isEmpty()) {
+        String current = materials.top();
+        if (current.isEmpty()) {
             return false;
         }
         if (level != null && !level.isClientSide) {
             if (!player.getAbilities().instabuild) {
-                Block oldBlock = TableMaterials.resolveBlock(materials.top());
+                Block oldBlock = TableMaterials.resolveBlock(current);
                 if (oldBlock != null && oldBlock.asItem() != Items.AIR) {
                     ItemStack refund = new ItemStack(oldBlock.asItem());
                     if (!player.getInventory().add(refund)) {
@@ -263,6 +276,7 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
         // 破坏先移交全部槽位的所有权；马上破坏尚未迁移的挂架也能掉出每一格。
         legacyHangingSlots = false;
         var drops = moveLegacySlots(items, 0);
+        refreshOccupiedSlots();
         Level dropLevel = level;
         for (ItemStack stack : drops) dropStack(dropLevel, worldPosition, stack);
     }
@@ -305,6 +319,7 @@ public class PrepRackBlockEntity extends SyncedBlockEntity implements MaterialRe
                 }
             }
         }
+        refreshOccupiedSlots();
         if (level != null && level.isClientSide) {
             clientRefresh.accept(level, worldPosition);
         }

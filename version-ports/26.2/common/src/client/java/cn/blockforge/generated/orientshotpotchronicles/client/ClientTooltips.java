@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
@@ -77,6 +78,10 @@ public final class ClientTooltips {
             lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.cooked_in_soup"), soupName)
                 .withStyle(soup.spicy() ? ChatFormatting.RED : ChatFormatting.GOLD));
             appendSoupEffects(soup, spicy, food, lines);
+            if (FilefishPairing.active(food)) { // mryt233 改：仅标记熟耗儿鱼显示趣味小字。
+                lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.red_broth_filefish"))
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            }
         } else if (soupKey != null && !soupKey.isEmpty()) {
             lines.add(Component.translatable(HotPotBlockEntity.key("tooltip.cooked_in_soup"),
                 Component.translatable("text.orients_hotpot_chronicles.soup.unknown").append(" (" + soupKey + ")"))

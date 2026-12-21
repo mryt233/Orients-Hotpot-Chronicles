@@ -115,6 +115,30 @@ public enum PotLayout {
         return slot < 0 || slot >= 81 ? NONE : slotSpots[slot];
     }
 
+    // mryt233 改：两个 64 位字覆盖 81 格；按锅型和已知湿区组合预计算，保持槽号顺序。
+    long wetSlots(int wetSides, int word) {
+        return CookingMasks.BY_LAYOUT[ordinal()][wetSides * 2 + word];
+    }
+
+    private static final class CookingMasks {
+        private static final long[][] BY_LAYOUT = build();
+        private static long[][] build() {
+            PotLayout[] layouts = values();
+            long[][] out = new long[layouts.length][(1 << MAX_SIDES) * 2];
+            for (PotLayout layout : layouts) {
+                long[] masks = out[layout.ordinal()];
+                for (int slot = 0; slot < HotPotBlockEntity.SLOTS; slot++) {
+                    int side = layout.sideOfSlot(slot);
+                    if (side == NONE) continue;
+                    for (int mask = 1; mask < 1 << MAX_SIDES; mask++) {
+                        if ((mask & (1 << side)) != 0) masks[mask * 2 + (slot >>> 6)] |= 1L << (slot & 63);
+                    }
+                }
+            }
+            return out;
+        }
+    }
+
     /** 鸳鸯 / 田字锅界面：9×9 小格（每格 18 像素）均匀排在 170 像素的锅面里，四周各留这么多像素。和 HotPotScreenHandler 一致。 */
     public static final int GUI_INSET = 4;
     public static final int GUI_SIZE = 170;

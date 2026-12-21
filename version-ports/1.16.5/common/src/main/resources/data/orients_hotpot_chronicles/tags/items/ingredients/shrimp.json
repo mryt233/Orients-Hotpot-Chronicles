@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:shrimp",
+    {
+      "id": "#c:foods/raw_shrimp",
+      "required": false
+    },
+    {
+      "id": "#c:foods/shrimp",
+      "required": false
+    },
+    {
+      "id": "#c:shrimp",
+      "required": false
+    },
+    {
+      "id": "#forge:shrimp",
+      "required": false
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package cn.blockforge.generated.orientshotpotchronicles.client;
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：图标和排版职责迁出。
 import net.minecraft.Util;
+import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideAreaFont;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideContent;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuidePager;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideRecipes;
@@ -93,8 +94,24 @@ public class GuideBookScreen extends Screen {
         super(Component.translatable("item." + HotPot.MOD_ID + ".hotpot_guide"));
     }
 
+    private GuideAreaFont areaFont;
+
+    private void releaseGuideFont() {
+        if (areaFont != null) {
+            areaFont.close();
+            areaFont = null;
+        }
+    }
+
     @Override
     protected void init() {
+        // mryt233 改：使用实际缩放而非设置项（自动为 0），切换倍率时重建本页画笔。
+        releaseGuideFont();
+        font = minecraft.font;
+        if (minecraft.getWindow().getGuiScale() == 3.0) {
+            areaFont = new GuideAreaFont(minecraft);
+            font = areaFont.bookFont();
+        }
         cats = GuideContent.build();
         bx = (width - BOOK_W) / 2 + 12;
         by = Math.max(24, (height - BOOK_H) / 2 + 8);
@@ -125,6 +142,7 @@ public class GuideBookScreen extends Screen {
     /** 合上书（关界面、换成别的界面都算）：原版把书放上讲台那声「啪」。 */
     @Override
     public void removed() {
+        releaseGuideFont();
         sound(SoundEvents.BOOK_PUT, 1.0F);
         super.removed();
     }
@@ -151,6 +169,8 @@ public class GuideBookScreen extends Screen {
         if (rev != layoutRevision && !cats.isEmpty()) {
             pager.open(pager.cat, pager.entry);
             columns = pager.columns;
+            searchIndex = GuideSearch.build(cats);
+            runSearch();
             layoutRevision = rev;
         }
         hoverRects.clear();
@@ -205,9 +225,8 @@ public class GuideBookScreen extends Screen {
         g.renderItem(new ItemStack(Items.COMPASS), pager.searchTabX() + 4, by - 18 - (searchOpen || hoverSearch ? 3 : 0));
         g.disableScissor();
         if (pager.maxEntryScroll() > 0) {
-            g.drawString(font, "<", bx + 6, by - 16, pager.targetEntryScroll > 0 ? HEADING : MUTED, false);
-            g.drawString(font, ">", pager.stripRight() + 1, by - 16,
-                pager.targetEntryScroll < pager.maxEntryScroll() ? HEADING : MUTED, false);
+            scrollArrow(g, bx + 9, by - 12, -1, pager.targetEntryScroll > 0);
+            scrollArrow(g, pager.rightArrowX() + 3, by - 12, 1, pager.targetEntryScroll < pager.maxEntryScroll());
         }
         // 两页内容
         int c0 = pager.spread * 2;
@@ -245,10 +264,19 @@ public class GuideBookScreen extends Screen {
             for (int i = 0; i < hoverRects.size(); i++) {
                 int[] r = hoverRects.get(i);
                 if (hit(mouseX, mouseY, r[0], r[1], r[2], r[3])) {
-                    g.renderTooltip(font, hoverStacks.get(i), mouseX, mouseY);
+                    g.renderTooltip(minecraft.font, hoverStacks.get(i), mouseX, mouseY);
                     break;
                 }
             }
+        }
+    }
+
+    // mryt233 改：与已确认的书签颜色一致，阶梯折角不受字体资源包影响。
+    private static void scrollArrow(GuiGraphics g, int x, int y, int direction, boolean active) {
+        int color = active ? 0xFFFFDC90 : 0xFF988675;
+        for (int step = -3; step <= 3; step++) {
+            int left = x + direction * (1 - Math.abs(step));
+            g.fill(left, y + step, left + 2, y + step + 1, color);
         }
     }
 
@@ -261,16 +289,37 @@ public class GuideBookScreen extends Screen {
                     int ty = y + (el.lines.size() == 1 ? 4 : 1);
                     for (FormattedCharSequence t : el.lines) {
                         g.drawString(font, t, x + 20, ty, HEADING, false);
-                        ty += 9;
+                        ty += GuideLayout.HEADING_STEP;
                     }
                     g.fill(x, y + el.height - 4, x + COL_W, y + el.height - 3, RULE);
                 }
                 case TEXT -> g.drawString(font, el.lines.get(0), x, y, el.color, false);
+                case READING -> {
+                    if (el.minor) g.fill(x, y + 2, x + COL_W, y + 3, RULE);
+                    int ty = y + (el.minor ? 9 : 0);
+                    for (FormattedCharSequence line : el.lines) {
+                        g.drawString(font, line, x, ty, el.color, false);
+                        ty += 12;
+                    }
+                }
+                case CELLS -> {
+                    boolean heat = !el.icon.isEmpty();
+                    if (heat) {
+                        g.renderItem(el.icon, x, y);
+                        track(x, y, 16, 16, el.icon);
+                    }
+                    for (int i = 0; i < el.lines.size(); i++) {
+                        Elem.Position pos = el.positions.get(i);
+                        int color = heat ? (i == 0 ? HEADING : i % 2 == 0 ? NUMBER : MUTED) : el.color;
+                        g.drawString(font, el.lines.get(i), x + pos.x(), y + pos.y(), color, false);
+                    }
+                    g.fill(x, y + el.height - 5, x + COL_W, y + el.height - 4, RULE);
+                }
                 case SUB -> {
                     int ty = y + 1;
                     for (FormattedCharSequence t : el.lines) {
                         g.drawString(font, t, x, ty, el.color, false);
-                        ty += 9;
+                        ty += GuideLayout.HEADING_STEP;
                     }
                     g.fill(x, y + el.height - 3, x + COL_W, y + el.height - 2, RULE);
                 }
@@ -313,7 +362,7 @@ public class GuideBookScreen extends Screen {
                         track(ix, iy, 16, 16, el.icons.get(i));
                     }
                 }
-                case RECIPE -> recipes.draw(g, font, minecraft, x, y, el.recipes, this::track);
+                case RECIPE -> recipes.draw(g, font, minecraft, x, y, el.recipes, el.recipeId, el.height, this::track);
                 case CODE -> {
                     g.fill(x - 1, y, x + COL_W, y + el.height - 3, CODE_BG);
                     int ty = y + 2;
@@ -348,12 +397,19 @@ public class GuideBookScreen extends Screen {
     }
 
     private void drawRow(GuiGraphics g, Elem el, int x, int y) {
-        int tx = x + 15 + el.indent * 4;
-        smallIcon(g, el.icon, x, y + 1);
-        int ty = y + (el.lines.size() == 1 ? 3 : 2);
+        int tx = x + (el.fullIcon ? 20 : 15) + el.indent * 4;
+        if (el.fullIcon) {
+            int top = y + (el.height - 3 - 16) / 2;
+            g.renderItem(el.icon, x, top);
+            track(x, top, 16, 16, el.icon);
+            if (!el.time.isEmpty()) g.drawString(font, el.time, x + COL_W - font.width(el.time), top + 4, NUMBER, false);
+        } else {
+            smallIcon(g, el.icon, x, y + 1);
+        }
+        int ty = y + (el.lines.size() == 1 ? (el.fullIcon ? 4 : 3) : 2);
         for (FormattedCharSequence t : el.lines) {
             g.drawString(font, t, tx, ty, el.color, false);
-            ty += 9;
+            ty += el.fullIcon ? 11 : 9;
         }
         if (el.goCat >= 0) {   // 本章目录：点这一行翻到那一条
             linkRects.add(new int[]{x, y, COL_W, el.height});
@@ -500,11 +556,11 @@ public class GuideBookScreen extends Screen {
         if (button == 0) {
             if (pager.maxEntryScroll() > 0) {
                 if (hit(mouseX, mouseY, bx + 6, by - 26, 8, 26)) {
-                    pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll - ENTRY_STEP * 3);
+                    pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll - ENTRY_STEP * 3);
                     return true;
                 }
-                if (hit(mouseX, mouseY, pager.stripRight(), by - 26, 8, 26)) {
-                    pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll + ENTRY_STEP * 3);
+                if (hit(mouseX, mouseY, pager.rightArrowX(), by - 26, 8, 26)) {
+                    pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll + ENTRY_STEP * 3);
                     return true;
                 }
             }
@@ -560,7 +616,7 @@ public class GuideBookScreen extends Screen {
         if (hit(mouseX, mouseY, bx, by - 26, BOOK_W, 28)) {
             if (pager.maxEntryScroll() > 0) {
                 double amount = verticalAmount != 0 ? verticalAmount : horizontalAmount;
-                pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll - (float) amount * ENTRY_STEP * 2);
+                pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll - (float) amount * ENTRY_STEP * 2);
             }
             return true;
         }

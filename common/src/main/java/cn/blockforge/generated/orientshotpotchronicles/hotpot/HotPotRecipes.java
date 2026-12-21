@@ -29,6 +29,7 @@ public final class HotPotRecipes {
         final Map<RecipeType<?>, List<?>> types = new HashMap<>();
         Map<Item, PotBoilingRecipe> overcooking;
         CookingRecipeIndex cooking;
+        CookingRecipeIndex.Entries<StonecutterRecipe> cuts;
 
         Snapshot(Object generation) { this.generation = generation; }
 
@@ -45,7 +46,7 @@ public final class HotPotRecipes {
                 Map<Item, PotBoilingRecipe> index = new IdentityHashMap<>();
                 for (var holder : sorted(manager, PotBoilingRecipe.TYPE)) {
                     var recipe = holder.value();
-                    if (!recipe.overcookResult().isEmpty()) index.putIfAbsent(recipe.result().getItem(), recipe);
+                    if (recipe.hasOvercookResult()) index.putIfAbsent(recipe.result().getItem(), recipe);
                 }
                 overcooking = Collections.unmodifiableMap(index);
             }
@@ -67,6 +68,46 @@ public final class HotPotRecipes {
         synchronized (SNAPSHOTS) {
             SNAPSHOTS.values().forEach(snapshot -> snapshot.cooking = null);
         }
+    }
+
+    static void clearCutCache() {
+        synchronized (SNAPSHOTS) {
+            SNAPSHOTS.values().forEach(snapshot -> snapshot.cuts = null);
+        }
+    }
+
+    public static void tagsChanged() {
+        synchronized (SNAPSHOTS) { SNAPSHOTS.clear(); }
+    }
+
+    // mryt233 改：按管理器和代次索引原版原料；动态配方按原生顺序与普通候选归并，始终用真实栈判定。
+    static ItemStack cut(Level world, ItemStack stack) {
+        if (world == null) return CuttingBoardBlock.defaultCut(stack);
+        var manager = world.getRecipeManager();
+        CookingRecipeIndex.Entries<StonecutterRecipe> entries;
+        synchronized (SNAPSHOTS) {
+            var current = snapshot(manager);
+            if (current.cuts == null) {
+                var fresh = new CookingRecipeIndex.Entries<StonecutterRecipe>();
+                int ordinal = 0;
+                for (var holder : manager.getAllRecipesFor(RecipeType.STONECUTTING)) {
+                    var recipe = holder.value();
+                    var ingredient = recipe.getClass() == StonecutterRecipe.class
+                        ? CookingRecipeIndex.firstIngredient(recipe.getIngredients()) : null;
+                    fresh.add(ordinal++, recipe, ingredient != null && nativeIngredient.test(ingredient) ? ingredient : null);
+                }
+                current.cuts = fresh;
+            }
+            entries = current.cuts;
+        }
+        var input = new SingleRecipeInput(stack);
+        ItemStack first = entries.firstResult(stack.getItem(), recipe -> {
+            if (!recipe.matches(input, world)) return null;
+            ItemStack result = recipe.assemble(input, world.registryAccess());
+            if (result.isEmpty() || (result.is(HotPotContent.MILLET_CHILI) && !IngredientTags.isChili(stack))) return null;
+            return result.copy();
+        });
+        return first != null ? first : CuttingBoardBlock.defaultCut(stack);
     }
 
     static CookingRecipeIndex cooking(Level world) {

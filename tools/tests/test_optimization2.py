@@ -34,12 +34,12 @@ class EnvironmentTests(unittest.TestCase):
     def test_versions_follow_sources(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "gradle.properties").write_text("mod_version=2.3.4-r9\n", encoding="utf-8")
-            api = root / "framework/loader/src/main/java/cn/blockforge/orient/framework/loader/ApiVersion.java"
-            api.parent.mkdir(parents=True)
-            api.write_text('public static final String RUNTIME = "0.5.2";', encoding="utf-8")
+            root=root.resolve()
+            (root / "gradle.properties").write_text("mod_version=2.3.4-r9\nminecraft_version=1.21.1\n", encoding="utf-8")
+            (root/'gradle').mkdir()
+            (root/'gradle/framework-lock.json').write_bytes((project_env.ROOT/'gradle/framework-lock.json').read_bytes())
             self.assertEqual(project_env.mod_version(root), "2.3.4-r9")
-            self.assertEqual(project_env.runtime_version(root), "0.5.2")
+            self.assertEqual(project_env.runtime_version(root), "0.2.4")
             with self.assertRaises(ValueError):
                 project_env.property_version("absent", root)
 
@@ -128,15 +128,14 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_trial_package_keeps_archive_directories_untouched(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            candidate, trial = root / "candidate", root / "trial"
+            from test_build_candidates import inputs
+            root = Path(folder).resolve()
+            trial = root / 'build/trial'
             version = project_env.mod_version()
-            for loader in ("fabric", "neoforge"):
-                packaging.write_jar(candidate / f"orient_framework-{loader}-{packaging.RUNTIME_VERSION}.jar", {"runtime.txt": b"runtime"})
-                metadata = "fabric.mod.json" if loader == "fabric" else "META-INF/neoforge.mods.toml"
-                packaging.write_jar(candidate / f"orients_hotpot_chronicles-{loader}-{version}.jar", {metadata: b"{}" if loader == "fabric" else b'version="test"'})
-            with patch.multiple(packaging, OUT=candidate, TRIAL_DIR=trial, DEV_DIR=root/"forbidden-dev", PER_DIR=root/"forbidden-per"), patch.object(packaging, "build"):
-                result = packaging.build_release()
+            candidate, frozen = inputs(root, version)
+            with patch.multiple(packaging, ROOT=root, DEV_DIR=root/'forbidden-dev',PER_DIR=root/'forbidden-per'), \
+                patch.object(packaging,'production_jar',side_effect=lambda side,v:candidate[side]),patch.object(packaging,'framework_bundle',return_value=frozen):
+                result = packaging.build_release(out=trial)
             self.assertEqual(set(result), {"trial-fabric", "trial-neoforge"})
             self.assertFalse((root / "forbidden-dev").exists())
             self.assertFalse((root / "forbidden-per").exists())
@@ -242,10 +241,14 @@ class AcceptanceTests(unittest.TestCase):
             return out.getvalue()
         ns = "orients_hotpot_chronicles"
         version = project_env.runtime_version()
-        nested = "META-INF/jars/runtime.jar"
-        outer = {"fabric.mod.json": json.dumps({"id": ns, "version": project_env.mod_version(),
-                  "depends": {"orient_framework": ">=" + version + " <0.2.0"}, "jars": [{"file": nested}]}).encode(),
-                 nested: archive({"fabric.mod.json": json.dumps({"id": "orient_framework", "version": version})})}
+        spec=project_env.framework_lock()['artifacts']['fabric']
+        nested = 'META-INF/jars/'+spec['filename']
+        valid = project_env.framework_bundle()['fabric'][1]
+        outer = {'fabric.mod.json':json.dumps({'id':ns,'version':project_env.mod_version(),
+                  'depends':{'orient_framework':spec['dependency_range']},'jars':[{'file':nested}]}).encode(),
+                 'META-INF/MANIFEST.MF':b'Fabric-Mapping-Namespace: intermediary',
+                 'orients_hotpot_chronicles.fabric.mixins.json':b'{"mixins":["SyncedBlockEntityRenderDataMixin"]}',
+                 nested:valid}
         with tempfile.TemporaryDirectory() as folder, patch("check_final_jar.resource_problems", return_value=[]):
             p = Path(folder) / "a.jar"
             p.write_bytes(archive(outer))

@@ -1,10 +1,11 @@
+// mryt233 改：26.3 正式接口描述符。
 package mezz.jei.api.recipe.category;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
@@ -16,9 +17,12 @@ import net.minecraft.network.chat.Component;
  * 作者：mryt233 */
 
 public interface IRecipeCategory<T> {
-    RecipeType<T> getRecipeType();
+    IRecipeType<T> getRecipeType();
 
     Component getTitle();
+
+    // mryt233 改：保留旧版 JEI 的必需签名，编译时即可发现配方页漏实现。
+    IDrawable getBackground();
 
     default int getWidth() {
         return 0;

@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:dark_forest",
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:river",
+    {
+      "id": "#c:is_swamp",
+      "required": false
+    },
+    {
+      "id": "#c:is_wet/overworld",
+      "required": false
+    }
+  ]
+}

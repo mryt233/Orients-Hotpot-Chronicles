@@ -10,6 +10,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.JsonOps;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.function.Predicate;
+import net.minecraft.world.item.crafting.Ingredient;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +49,59 @@ public final class HotPotRecipes {
 
     private static final Map<RecipeManager, Map<RecipeType<?>, CachedType<?>>> SNAPSHOTS = new WeakHashMap<>();
 
+    private static final Map<RecipeManager, Snapshot> COOKING = new WeakHashMap<>();
+    private static volatile Predicate<Ingredient> inspectable = ingredient -> ingredient.getClass() == Ingredient.class;
+
+    /** mryt233 改：只对两端确认可枚举的原生原料做精确反查。 */
+    public static void installIngredientClassifier(Predicate<Ingredient> classifier) {
+        inspectable = java.util.Objects.requireNonNull(classifier);
+        invalidateCookingIndex();
+    }
+
+    public static void invalidateCookingIndex() {
+        synchronized (COOKING) { COOKING.clear(); }
+    }
+
+    private static final class Snapshot {
+        final Object generation;
+        final CookingRecipeIndex cooking;
+        final CookingRecipeIndex.Entries<net.minecraft.world.item.crafting.StonecutterRecipe> cuts = new CookingRecipeIndex.Entries<>();
+        final Map<Item, PotBoilingRecipe> overcooked = new IdentityHashMap<>();
+
+        Snapshot(RecipeManager manager, Object generation, Level level, List<PotBoilingRecipe> ordered) {
+            this.generation = generation;
+            this.cooking = new CookingRecipeIndex(manager, ordered, level, inspectable);
+            int order = 0;
+            for (var recipe : manager.getAllRecipesFor(RecipeType.STONECUTTING)) {
+                var ingredient = recipe.getClass() == net.minecraft.world.item.crafting.StonecutterRecipe.class
+                    ? CookingRecipeIndex.firstIngredient(recipe.getIngredients()) : null;
+                cuts.add(order++, recipe, ingredient != null && inspectable.test(ingredient) ? ingredient : null);
+            }
+            for (PotBoilingRecipe recipe : ordered) {
+                if (!recipe.overcookResult().isEmpty()) overcooked.putIfAbsent(recipe.result().getItem(), recipe);
+            }
+        }
+    }
+
+    static CookingRecipeIndex cooking(Level level) { return snapshot(level).cooking; }
+
+    private static Snapshot snapshot(Level level) {
+        RecipeManager manager = level.getRecipeManager();
+        Object generation = manager instanceof RecipeGenerationView access ? access.hotpot$generation() : null;
+        synchronized (COOKING) {
+            Snapshot previous = COOKING.get(manager);
+            if (previous != null && generation != null && previous.generation == generation) return previous;
+            Snapshot next = new Snapshot(manager, generation, level, all(level, PotBoilingRecipe.TYPE));
+            if (generation != null) COOKING.put(manager, next);
+            return next;
+        }
+    }
+
+    public static List<Item> cookingCandidates(Level level) {
+        return level == null ? java.util.stream.StreamSupport.stream(BuiltInRegistries.ITEM.spliterator(),false).toList()
+            : cooking(level).candidates();
+    }
+
     private HotPotRecipes() { }
 
     public static void register(RegistrationApi registration) {
@@ -64,8 +120,22 @@ public final class HotPotRecipes {
         ConditionalCraftingRecipe.register(registration);
     }
 
+    // mryt233 改：1.20.1 的配方管理器使用原生顺序、真实容器与完整 NBT 匹配。
+    static ItemStack cut(Level level, ItemStack stack) {
+        if (level == null) return CuttingBoardBlock.defaultCut(stack);
+        var input = new net.minecraft.world.SimpleContainer(stack.copy());
+        ItemStack first = snapshot(level).cuts.firstResult(stack.getItem(), recipe -> {
+            if (!recipe.matches(input, level)) return null;
+            ItemStack result = recipe.assemble(input, level.registryAccess());
+            if (result.isEmpty() || (result.is(HotPotContent.MILLET_CHILI) && !IngredientTags.isChili(stack))) return null;
+            return result.copy();
+        });
+        return first != null ? first : CuttingBoardBlock.defaultCut(stack);
+    }
+
     static void clearCache() {
         synchronized (SNAPSHOTS) { SNAPSHOTS.clear(); }
+        invalidateCookingIndex();
         Soups.clearRuntimeCache();
         Seasonings.clearRuntimeCache();
     }
@@ -108,17 +178,15 @@ public final class HotPotRecipes {
     }
 
     public static PotBoilingRecipe boiling(Level level, ItemStack input) {
-        if (input.isEmpty()) return null;
-        return all(level, PotBoilingRecipe.TYPE).stream()
-            .filter(recipe -> recipe.ingredient().test(input)).findFirst().orElse(null);
+        return input.isEmpty() || level == null ? null : cooking(level).boiling(input);
     }
 
     public static PotBoilingRecipe overcooking(Level level, ItemStack cooked) {
-        if (cooked.isEmpty()) return null;
-        return all(level, PotBoilingRecipe.TYPE).stream()
-            .filter(recipe -> !recipe.overcookResult().isEmpty()
-                && recipe.result().is(cooked.getItem()))
-            .findFirst().orElse(null);
+        return cooked.isEmpty() ? null : overcookingItem(level, cooked.getItem());
+    }
+
+    static PotBoilingRecipe overcookingItem(Level level, Item cooked) {
+        return level == null ? null : snapshot(level).overcooked.get(cooked);
     }
 
     public static PoundingRecipe pounding(Level level, ItemStack input) {

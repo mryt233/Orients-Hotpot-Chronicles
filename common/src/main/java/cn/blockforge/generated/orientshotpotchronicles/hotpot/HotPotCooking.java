@@ -29,7 +29,7 @@ public final class HotPotCooking {
     /** 没有熔炉配方的食材（焯熟蔬菜等）的兜底耗时与经验：这里是默认值，配置文件里的 cooking.* 可以覆盖。 */
     public static final int DEFAULT_FALLBACK_TICKS = 200;
     public static final float DEFAULT_FALLBACK_XP = 0.15F;
-    /** 无配方食材的兜底经验（按份计）。 */
+    /** 采用适用加热配方的经验时，每份经验的默认下限；不覆盖锅内配方显式经验。mryt233 改。 */
     public static final float DEFAULT_XP_PER_ITEM = 0.7F;
 
     /**
@@ -55,7 +55,7 @@ public final class HotPotCooking {
         // 快熟：肥牛卷、羊肉卷、土豆片、冷豆腐块、火腿肠片、虾仁（5 秒）
         // r137 追加藕片、鱿鱼卷、腐竹、苕皮
         putItemCookTicks(100, "fatty_beef_roll", "mutton_roll", "potato_slice", "cold_tofu_cube",
-            "ham_sausage_slice", "peeled_shrimp", "filefish", "peeled_filefish",
+            "ham_sausage_slice", "peeled_shrimp", "filefish", "peeled_filefish", "crab", "crab_meat",
             "lotus_root_slice", "squid_roll", "tofu_skin", "sweet_potato_skin",
             "boneless_chicken_feet");
         // 中等：带壳虾、虾滑、生火腿肠（7.5 秒）；r137 追加豆干、宽粉、生酥肉、酥肉；鸡爪 7.5 秒
@@ -104,6 +104,22 @@ public final class HotPotCooking {
     public static final TagKey<Item> TOFU_COAGULANTS =
         TagKey.create(Registries.ITEM, HotPot.id("tofu_coagulants"));
 
+    // mryt233 改：标记跟着物品走，分堆、换锅或重进都不能再次领取涮煮经验。
+    static final TagKey<Item> KEEP_ORIGINAL = TagKey.create(Registries.ITEM, HotPot.id("keep_pot_ingredient"));
+
+    static boolean externalFood(ResourceLocation id, ItemStack stack) {
+        return id != null && !id.getNamespace().equals("minecraft") && !id.getNamespace().equals(HotPot.MOD_ID)
+            && stack.has(DataComponents.FOOD);
+    }
+
+    static boolean generic(ItemStack stack) {
+        return externalFood(BuiltInRegistries.ITEM.getKey(stack.getItem()), stack);
+    }
+
+    static boolean resimmer(ItemStack stack) {
+        return HotPotContent.COOKED_IN_SOUP != null && stack.has(HotPotContent.COOKED_IN_SOUP) && generic(stack);
+    }
+
     private HotPotCooking() {
     }
 
@@ -118,17 +134,25 @@ public final class HotPotCooking {
                 || Soups.fromStack(stack) != null || TableObjects.item(stack) != null) return false;
         CookingRecipeIndex index = world == null ? null : HotPotRecipes.cooking(world);
         var item = stack.getItem();
+        // mryt233 改：专用输入优先，专用产物不兜底；通用回锅只覆盖外来普通食物。
         if (index != null && index.boiling(stack) != null) return true;
-        boolean legacyInput = POT_RESULTS.containsKey(item);
         boolean food = foodFurnaceInput(stack);
-        boolean heatChecked = false;
-        if (!legacyInput) {
-            if (POT_RESULTS.containsValue(item) || (index != null && index.potOutput(item))) return false;
-            if (index != null && index.vanillaOutput(item)) {
-                if (index.heating(world, stack, food).isEmpty()) return false;
-                heatChecked = true;
-            }
+        if (POT_RESULTS.containsKey(item)) {
+            // 旧 Java 登记只指定产物，不能把非食物无条件变为可食材。
+            return food || stack.is(IngredientTags.TOMATO) || HotPotHooks.extraCookable(stack)
+                || (index != null && index.heating(world, stack, false).isPresent());
         }
+        if (POT_RESULTS.containsValue(item) || (index != null && index.potOutput(item))) return false;
+        if (generic(stack)) {
+            if (resimmer(stack)) return Config.genericFoodEnabled() && Config.allowResimmer()
+                && !canOvercook(world, item);
+            if (Config.genericFoodEnabled()) return true;
+            // 关闭通用分支不影响真实配方、已有番茄和明确的扩展入口。
+            return stack.is(IngredientTags.TOMATO) || HotPotHooks.extraCookable(stack)
+                || (index != null && index.heating(world, stack, food).isPresent());
+        }
+        boolean heatChecked = index != null && index.vanillaOutput(item);
+        if (heatChecked && index.heating(world, stack, food).isEmpty()) return false;
         // 热源可支持没有 FOOD 组件的营火原料；熔炉仍只能作为食物分支的后备。
         return stack.is(IngredientTags.TOMATO) || food || heatChecked
             || (index != null && index.heating(world, stack, false).isPresent()) || HotPotHooks.extraCookable(stack);
@@ -191,6 +215,14 @@ public final class HotPotCooking {
         return result.isEmpty() ? null : result.getItem();
     }
 
+    // mryt233 改：索引只收有久煮结果的配方。每次查当前代，旧登记与空物品仍按原规则处理。
+    static boolean canOvercook(Level world, Item cooked) {
+        if (cooked == null) return false;
+        if (HotPotRecipes.overcookingItem(world, cooked) != null) return true;
+        Item legacy = OVERCOOK.get(cooked);
+        return legacy != null && legacy != net.minecraft.world.item.Items.AIR;
+    }
+
     /** mryt233 改（2026-11-11）：运行期保留配方产物组件，旧 Item 返回入口继续兼容。 */
     public static ItemStack overcookResult(Level world, Item cooked) {
         if (cooked == null) return ItemStack.EMPTY;
@@ -236,7 +268,11 @@ public final class HotPotCooking {
                 configured = Config.itemCookTicks(path, ticks == null ? DEFAULT_FALLBACK_TICKS : ticks);
             }
         }
-        return cookingTime(configured, HotPotRecipes.boiling(world, stack), () -> smeltingRecipe(world, stack)
+        var recipe = HotPotRecipes.boiling(world, stack);
+        if (recipe == null && !POT_RESULTS.containsKey(stack.getItem()) && (resimmer(stack) || keepOriginal(stack))) {
+            return Config.fallbackTicks(DEFAULT_FALLBACK_TICKS);
+        }
+        return cookingTime(configured, recipe, () -> smeltingRecipe(world, stack)
             .map(e -> e.value().getCookingTime()).orElse(Config.fallbackTicks(DEFAULT_FALLBACK_TICKS)));
     }
 
@@ -268,11 +304,20 @@ public final class HotPotCooking {
     }
 
     /** 同上，按登记表里的汤底定义。 */
+    private static boolean keepOriginal(ItemStack stack) {
+        return stack.is(KEEP_ORIGINAL) && Config.genericFoodEnabled() && generic(stack) && !POT_RESULTS.containsKey(stack.getItem());
+    }
+
     public static ItemStack finishWithSoup(Level world, ItemStack raw, SoupDef soup) {
         int portions = Math.max(1, raw.getCount());
         // mryt233 改（2026-11-11）：数据包 > Java 登记 > 烟熏 / 营火 / 食物熔炉 > 原物兜底。
         PotBoilingRecipe recipe = HotPotRecipes.boiling(world, raw);
-        if (recipe != null) return recipe.result().copyWithCount(portions);
+        if (recipe != null) {
+            // mryt233 改：配方访问器已经返回独立副本，不再复制第二次。
+            ItemStack result = recipe.result();
+            result.setCount(portions);
+            return result;
+        }
         Item potOnly = POT_RESULTS.get(raw.getItem());
         if (potOnly != null) {
             return new ItemStack(potOnly, portions);
@@ -282,6 +327,7 @@ public final class HotPotCooking {
         // setCount，所有同配方的熟食就会共用同一个 ItemStack 对象：之后任意一格被
         // copyAndEmpty() 清空，其余同款熟食会跟着变成 0 个——表现为“一键收集只剩一个”。
         // 因此这里必须取一份自有拷贝，绝不持有或改动配方缓存的那个对象。
+        if (resimmer(raw) || keepOriginal(raw)) return raw.copy();
         ItemStack result = smeltingRecipe(world, raw)
             .map(entry -> entry.value().getResultItem(world.registryAccess()).copy())
             .orElseGet(() -> raw.copyWithCount(portions));
@@ -291,9 +337,19 @@ public final class HotPotCooking {
 
     /** 煮熟一份食材应给的经验（熔炉同款：优先取配方经验，没有则兜底）。 */
     public static float xpFor(Level world, ItemStack raw) {
+        return xpFor(world, raw, null);
+    }
+
+    // mryt233 改：实锅复用本次产物，独立查询才按需解析。改变汤底不是加工成另一种食物。
+    static float xpFor(Level world, ItemStack raw, ItemStack cooked) {
+        if (HotPotContent.COOKED_IN_SOUP != null && raw.has(HotPotContent.COOKED_IN_SOUP)) {
+            ItemStack output = cooked != null ? cooked : finishWithSoup(world, raw, null);
+            if (output.is(raw.getItem())) return 0F;
+        }
         // mryt233 改（2026-11-11）：显式配方经验直接采用，缺省保留原来的经验下限与兜底。
         PotBoilingRecipe recipe = HotPotRecipes.boiling(world, raw);
         if (recipe != null && recipe.experience().isPresent()) return recipe.experience().get();
+        if (recipe == null && keepOriginal(raw)) return Config.fallbackXp(DEFAULT_FALLBACK_XP);
         return smeltingRecipe(world, raw).map(e -> Math.max(e.value().getExperience(), Config.xpPerItem(DEFAULT_XP_PER_ITEM)))
             .orElse(Config.fallbackXp(DEFAULT_FALLBACK_XP));
     }

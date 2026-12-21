@@ -57,7 +57,7 @@ class MinigameAuthorityTest {
         assertEquals(1, roster.acceptedCount());
     }
 
-    @Test void disablingBeforeSettlementClearsBothGamesAndNotifiesEachPlayerOnce() {
+    @Test void disablingCancelsInvitesButKeepsActiveSessions() {
         var rooms = new MinigameAuthority.Rooms<Integer, Runnable>();
         var food = new AtomicInteger(2);
         rooms.sessions.put(1, food::decrementAndGet); rooms.sessions.put(2, food::decrementAndGet);
@@ -69,10 +69,11 @@ class MinigameAuthorityTest {
         assertFalse(rooms.enabled(false, notices::add));
         assertTrue(rooms.enabled(true, notices::add));
         rooms.sessions.values().forEach(Runnable::run);
-        assertEquals(2, food.get()); assertEquals(3, notices.size());
-        assertEquals(new HashSet<>(List.of(a, b, c)), new HashSet<>(notices));
-        assertTrue(rooms.invites.isEmpty()); assertTrue(rooms.sessions.isEmpty());
-        assertTrue(rooms.playing.isEmpty()); assertTrue(rooms.invited.isEmpty());
+        assertEquals(0, food.get()); assertEquals(List.of(c), notices);
+        assertTrue(rooms.invites.isEmpty()); assertEquals(2, rooms.sessions.size());
+        assertEquals(2, rooms.playing.size()); assertTrue(rooms.invited.isEmpty());
+        assertFalse(rooms.reserve(a, 4));
+        rooms.clear();
         assertTrue(rooms.reserve(a, 4));
     }
 

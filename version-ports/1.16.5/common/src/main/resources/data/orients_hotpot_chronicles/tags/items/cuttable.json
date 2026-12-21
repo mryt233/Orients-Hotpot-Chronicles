@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:beef",
+    "minecraft:mutton",
+    "orients_hotpot_chronicles:beef_loin",
+    "minecraft:potato",
+    "#orients_hotpot_chronicles:ingredients/shrimp",
+    "minecraft:porkchop",
+    "orients_hotpot_chronicles:ham_sausage",
+    "#orients_hotpot_chronicles:ingredients/tofu",
+    "orients_hotpot_chronicles:hot_tofu",
+    "#orients_hotpot_chronicles:ingredients/chili_pepper",
+    "#orients_hotpot_chronicles:ingredients/lotus_root",
+    "orients_hotpot_chronicles:raw_squid",
+    "#orients_hotpot_chronicles:ingredients/zhe_er_gen",
+    "orients_hotpot_chronicles:chicken_feet",
+    "#orients_hotpot_chronicles:ingredients/butchers_delight_cuts",
+    "#orients_hotpot_chronicles:ingredients/butchery_cuts",
+    "orients_hotpot_chronicles:filefish",
+    "#orients_hotpot_chronicles:ingredients/crab"
+  ]
+}

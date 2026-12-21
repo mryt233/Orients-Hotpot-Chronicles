@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:squid_roll"
+  },
+  "result": "orients_hotpot_chronicles:cooked_squid_roll",
+  "experience": 0.35,
+  "cookingtime": 600
+}

@@ -21,10 +21,7 @@ public record OpenSauceRestockPayload(BlockPos pos) implements CustomPacketPaylo
     }
 
     public void handle(ServerPlayer player) {
-        if (player.distanceToSqr(pos.getCenter()) > 64 || !player.serverLevel().hasChunkAt(pos)
-            || !(player.level().getBlockEntity(pos) instanceof SauceStationBlockEntity be)) {
-            return;
-        }
-        HotpotScreens.openSauce(player, be);
+        SauceStationBlockEntity be = OpenSauceStoragePayload.stationAt(player, pos);
+        if (be != null) HotpotScreens.openSauce(player, be);
     }
 }

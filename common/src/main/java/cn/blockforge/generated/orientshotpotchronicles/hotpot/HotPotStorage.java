@@ -50,6 +50,9 @@ public final class HotPotStorage {
             // 不拷贝就会让 NBT 别名着方块实体的活数组：打包成锅物品之后再清空锅，
             // 熟度 / 过头计时会被一起抹掉。这里的出口虽然都还会再 copy 一次，但不该靠那个巧合。
             w.putIntArray("Doneness", be.slots.doneness().clone());
+            // mryt233 改：可选快照，老存档缺项留给首个有世界的服务端刻补齐。
+            w.putIntArray("CookDuration", be.slots.cookDur().clone());
+            w.putIntArray("OvercookTotal", be.slots.overcookTotal().clone());
             long[] fraction = new long[slots];
             boolean partial = false;
             for (int i = 0; i < slots; i++) {
@@ -119,12 +122,15 @@ public final class HotPotStorage {
             // 按 Slot 索引恢复，不再依赖 SimpleInventory.readNbtList 的顺序重排。
             loadIngredients(be, r);
         });
+        int[] durations = nbt.getIntArray("CookDuration");
+        int[] totals = nbt.getIntArray("OvercookTotal");
         // 兼容处理：旧版本或异常网络包可能曾把堆叠数量写入锅槽；加载时按物理槽语义截断，
         // 但保留每份物品自身的 NBT / Data Component，避免生熟状态被粗暴合并。
         for (int i = 0; i < slots; i++) {
             ItemStack stack = be.slots.ingredients().getItem(i);
             be.slots.tracked()[i] = stack.copy();
-            be.slots.cookDur()[i] = stack.isEmpty() ? 0 : HotPotCooking.cookTicks(be.getLevel(), stack);
+            be.slots.cookDur()[i] = !stack.isEmpty() && i < durations.length ? Math.max(0, durations[i]) : 0;
+            be.slots.overcookTotal()[i] = !stack.isEmpty() && i < totals.length ? Math.max(0, totals[i]) : 0;
         }
         be.markNeedsVisualRepair();
         be.repairVisualState();

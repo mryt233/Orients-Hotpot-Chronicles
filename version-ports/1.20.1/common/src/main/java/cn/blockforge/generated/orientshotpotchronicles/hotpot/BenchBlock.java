@@ -31,15 +31,17 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -54,6 +56,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>模型由 tools/gen_benches.py 生成，形状常量必须与它一致（朝北时长边沿 x，left = 西 / right = 东）。</p>
  */
 public class BenchBlock extends Block implements EntityBlock, ItemInteractionBlock {
+    // mryt233 改：加载器检查原点击与新的承托顶面；实际放置走 ItemStack.useOn。
+    private static java.util.function.BiPredicate<UseOnContext, BlockHitResult> stackUseAllowed = (context, hit) -> true;
+
+    public static void installStackUseGate(java.util.function.BiPredicate<UseOnContext, BlockHitResult> gate) {
+        stackUseAllowed = java.util.Objects.requireNonNull(gate);
+    }
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** 坐着的人的左手边 / 右手边是否接着另一张同朝向的条凳。 */
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
@@ -372,21 +380,10 @@ public class BenchBlock extends Block implements EntityBlock, ItemInteractionBlo
             BlockPos target = findStackTop(world, pos);
             if (target != null) {
                 if (!world.isClientSide) {
-                    // 叠之前先看目标格和这一摞最顶上——别把人顶出座位、别把方块塞进生物身体里
-                    if (!stackSpotFree(world, target, player)) {
-                        player.displayClientMessage(
-                            Component.translatable(HotPotBlockEntity.key("msg.seat_taken")), true);
-                        return Use.blockItem(UseOutcome.FAIL, world.isClientSide);
-                    }
-                    BlockState placed = heldBench.placementStateAt(world, target, player.getDirection());
-                    world.setBlock(target, placed, Block.UPDATE_ALL);
-                    world.playSound(null, target,
-                        heldBench.planks().defaultBlockState().getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS, 1.0F, 1.0F);
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);   // mryt233 改（1.20.1 适配）：1.20.1 没有 ItemStack.consume
-                    }
-                    HotPotCriterion.fire(player, "tall_stool");
+                    InteractionResult result = placeStackedBench(world, player, hand, stack, target, hit);
+                    if (!result.consumesAction()) return ItemInteractionResult.FAIL;
+                    // ItemStack.useOn 已结算物品使用，不让外层方块交互重复记次数。
+                    return ItemInteractionResult.CONSUME;
                 }
                 return Use.blockItem(UseOutcome.SUCCESS_SOFT, world.isClientSide);
             }
@@ -395,6 +392,28 @@ public class BenchBlock extends Block implements EntityBlock, ItemInteractionBlo
                 && !(stack.getItem() instanceof ConfigurableFood)
             ? UseOutcome.SKIPPED
             : UseOutcome.PASS_TO_EMPTY, world.isClientSide);
+    }
+
+    static InteractionResult placeStackedBench(Level world, Player player, InteractionHand hand, ItemStack stack,
+                                                 BlockPos target, BlockHitResult originalHit) {
+        BlockPos support = target.below();
+        if (player.isSpectator() || stack.isEmpty() || player.getCooldowns().isOnCooldown(stack.getItem())
+                || !world.getWorldBorder().isWithinBounds(target)
+                || !world.mayInteract(player, target) || !world.mayInteract(player, support)
+                || (!player.getAbilities().mayBuild
+                    && !stack.hasAdventureModePlaceTagForBlock(world.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BLOCK), new BlockInWorld(world, support, false)))) {
+            return InteractionResult.FAIL;
+        }
+        if (!stackSpotFree(world, target, player)) {
+            player.displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.seat_taken")), true);
+            return InteractionResult.FAIL;
+        }
+        // 冒险谓词检查承托凳的顶面，而非要填的空气格；用真实游戏栈保留组件、音效和平台放置回滚。
+        BlockHitResult top = new BlockHitResult(Vec3.atBottomCenterOf(target), Direction.UP, support, false);
+        UseOnContext context = new UseOnContext(player, hand, top);
+        if (!new BlockPlaceContext(context).getClickedPos().equals(target)) return InteractionResult.FAIL;
+        if (!stackUseAllowed.test(context, originalHit) || player.getItemInHand(hand) != stack) return InteractionResult.FAIL;
+        return stack.useOn(context);
     }
 
     /**

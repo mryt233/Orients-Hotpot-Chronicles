@@ -13,7 +13,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "This guide covers 0.4.1-beta, demonstrated on Minecraft 1.21.1 Fabric (1.21.1 NeoForge, 1.20.1 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3 play the same; see Downloads, Installation & Feedback). The previous version (0.4.0-beta) introduced aligned desktop prep racks for low/tall tables & the two-hook hanging rack rework and zero-hard-dependency third-party ecosystem compatibility (two-way heat sources, staged cutting models, direct tomato sauce / bone broth pouring, and non-draining taps for Farmer's Delight and Kaleidoscope Cookery / Tavern, plus common ingredient tags, wild plant generation toggles, Create Blaze Burner heating, and optional Diet & Tough As Nails tags), while formally freezing block, item, component, and datapack contracts as the mod enters beta."
+        "This guide covers 0.4.3-beta, demonstrated on Minecraft 26.1.2 Fabric. You can also use 26.1.2 NeoForge. This release lets you fish for crabs and extract crab meat. All nine crops have refreshed visuals, and multi-cut ingredients on the cutting board now drop all slices at once on the final cut."
        ],
        "s": "tip"
       },
@@ -120,7 +120,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:hotpot_guide",
-       "t": "Supported versions and downloads　0.4.0-beta simultaneously supports…",
+       "t": "Versions & Downloads: Minecraft 26.1 / 26.1.1 / 26.1.2 (Fabric / NeoForge)",
        "go": [
         0,
         3
@@ -167,6 +167,31 @@
        "d": 0
       },
       {
+       "k": "sub",
+       "t": "◆ Using the settings screen",
+       "l": 3
+      },
+      {
+       "k": "bul",
+       "t": "Red-highlighted number fields are directly editable: Inputs marked red for errors can be clicked directly to keep editing without closing the screen or losing other changes on the page.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Point out invalid settings on save: When clicking Save with invalid inputs on the settings screen, the bottom bar names the first setting that cannot be saved; once fixed, it shows the next one until all are valid and disappears automatically.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Clearer write-failure notices: When saving from the settings screen or a mode command fails, the prompt tells you to close any program using the config file and check that it is writable instead of showing raw errors or full local paths.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Keeping Input in Multiplayer Settings: When the host updates settings, the value you are typing for items shown per slot on prep racks is preserved. You can still edit incorrect input, and out-of-range values cannot be saved; confirming after clearing keeps the original value.",
+       "d": 0
+      },
+      {
        "k": "note",
        "t": "Tip",
        "b": [
@@ -188,7 +213,7 @@
       },
       {
        "k": "p",
-       "t": "Shapelessly craft Iron Kitchen Knife + Book to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press Ctrl + F / /) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows Full Mode or Simple Mode, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 64 core entries, tables, and recipes directly from this web book source."
+       "t": "Shapelessly craft Iron Kitchen Knife + Book to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press Ctrl + F / /) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows Full Mode or Simple Mode, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 71 core entries, tables, and recipes directly from this web book source."
       }
      ]
     },
@@ -198,13 +223,13 @@
      "blocks": [
       {
        "k": "p",
-       "t": "0.4.0-beta simultaneously supports Minecraft 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge), 26.1.x (Fabric, NeoForge), 26.2 (Fabric, NeoForge), and 26.3 (Fabric, NeoForge); this guide demonstrates 1.21.1 Fabric. See Downloads, Installation & Feedback for download links (CurseForge, Modrinth, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group)."
+       "t": "0.4.3-beta supports Minecraft 26.1, 26.1.1, and 26.1.2. Choose the Fabric or NeoForge package for your loader; all three game versions share the same matching package."
       },
       {
        "k": "note",
        "t": "Note",
        "b": [
-        "This mod has entered beta, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from 0.3.2-alpha / 0.3.1-alpha / 0.3.0-alpha / 0.2.2-alpha to 0.4.0-beta fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, while smoothly migrating legacy preset tables and deprecated config keys; however, if upgrading from very early builds such as 0.1.0-alpha.1, always back up your world first."
+        "Back up your world and config before upgrading. Any partially cut ingredient on a legacy cutting board drops once as a whole item when its chunk loads, so remember to pick it up promptly. In multiplayer, both the client and server must run the same mod version."
        ],
        "s": "warn"
       },
@@ -330,7 +355,7 @@
        "k": "note",
        "t": "Note",
        "b": [
-        "Only put food in the pot. It accepts raw cookable foods only; already-cooked food cannot go back in."
+        "Only put food in the pot. Prefer raw ingredients. Version 0.4.3-beta also lets eligible foods from other mods go back in to change broth flavors."
        ],
        "s": "warn"
       },
@@ -560,6 +585,10 @@
        "t": "A tall stove also occupies the block above it with an invisible block — leave that space empty when placing one. Once mounted with a pot, if a click misses the pot slot you can right-click the lower brick body to reliably open the firebox, and the upper hitbox updates immediately whenever a pot is placed or removed. Both short and tall stoves match adjacent vanilla bricks cleanly on all four sides whether lit or unlit, leaving only firebox flames and embers glowing warmly."
       },
       {
+       "k": "p",
+       "t": "Iron and copper pots make the same sound when set on the stove, and the same when lifted. Once the broth starts boiling, you can hear bubbles popping, with an occasional glug."
+      },
+      {
        "k": "sub",
        "t": "◆ Fuel and heat",
        "l": 3
@@ -595,6 +624,15 @@
       {
        "k": "p",
        "t": "The firebox screen has no temperature bar or countdown timer — watch the flame size to see how strongly it burns."
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Manual flame toggle & dry-compartment rules: The flame toggle beside the fuel slot shows three states: a lit flame when actively burning fuel, a dim flame on automatic standby, and a slashed flame when manually put out. During idle simmer the firebox front may glow while lower embers stay unlit and no coal is drained. Clicking \"Put Out\" clears current burn progress, stops cooking and bubbling, and stops refreshing Pot Warmth; unused fuel in the slot stays intact. Adding raw food will not auto-relight until you click \"Light\" to resume automatic cooking (without replaying the loud ignition boom).",
+        "Two players clicking the same action at once will not accidentally flip the fire back on. In Yuanyang and Four-Grid pots, only compartments containing valid broth can cook. Pots with broth but no cookable raw food stay on idle simmer or burn down existing embers only; pots with no broth at all let any already-lit burn finish naturally without drawing more coal from the slot."
+       ],
+       "s": "tip"
       }
      ]
     },
@@ -716,12 +754,12 @@
       },
       {
        "k": "bul",
-       "t": "Remove broth: right-click with an empty bucket to scoop broth back out. Mushroom broth requires a bowl and no food left in the pot — take out all food first.",
+       "t": "Remove / scoop broth: right-click with an empty bucket to scoop that side's broth back out (Mushroom Broth cannot fit in a bucket, so an empty bucket pours it out and stays empty). Clearing a side automatically drops any ingredients on that side, clears the broth, and resets spice to Mild.",
        "d": 0
       },
       {
        "k": "bul",
-       "t": "Serve soup to drink: right-click with a bowl to collect cooked food first, or soup if none is cooked; see Tableware & Drinks.",
+       "t": "Serve food / soup to drink: right-click with an empty bowl to collect cooked food first (up to 3 portions), or serve a soup bowl if none is cooked — without clearing the pot or dropping ingredients (Spicy Red Broth bowls keep their heat level); see Tableware & Drinks.",
        "d": 0
       },
       {
@@ -863,7 +901,7 @@
       },
       {
        "k": "p",
-       "t": "Raw ingredients turn into cooked dishes using their smoker / campfire recipes or pot-only boiling recipes (anything a smoker cooks can simmer in the pot):"
+       "t": "What a pot can cook depends on its pot recipes first. How long it simmers follows the item's pot-simmering time setting first, so don't copy furnace times directly. Estimated at default speed:"
       },
       {
        "k": "note",
@@ -875,17 +913,18 @@
       },
       {
        "k": "p",
-       "t": "For example, raw beef takes 5 seconds in a smoker, so Coal + Clear Broth takes 5 seconds; Spicy Red Broth (×1.3) takes ~3.8 seconds, while wood (×0.65) takes ~7.7 seconds. Small cuts like fatty beef rolls, potato slices, meatballs, and boneless chicken feet take half as long as whole meat."
+       "t": "With coal and Clear Broth, crab, crab meat, and fatty beef rolls each take 5 s. In Spicy Red Broth (×1.3), they finish in about 3.8 s; with wood under Clear Broth (×0.65), they take about 7.7 s. Small as they are, meatballs share the same 10 s base time as whole beef loin."
       },
       {
        "k": "p",
-       "t": "See the \"Cooking\" and \"Pot-Only Boiling\" sections of the Recipe Collection for exact times."
+       "t": "In Recipe Collection, \"Pot Simmering\" lists base simmering times in the pot, while \"Cooking\" lists furnace, smoker, and campfire times separately. One ingredient may have several cooking methods."
       },
       {
        "k": "note",
        "t": "Note",
        "b": [
-        "Only put food in the pot: only raw cookable foods can be inserted; already-cooked food, chili peppers, milled spices, and items tagged orients_hotpot_chronicles:not_pot_ingredient are rejected."
+        "Re-simmering & XP rules. Not all cooked foods can return to the pot — per-item entry limits still apply (for example, hot tofu and boiled crispy pork cannot go back in). Reheating an eligible, already-simmered food item in its original form (including moving to another pot or broth) can swap its broth flavor, but will not turn it into a different dish or grant cooking XP again; moving from spicy broth to clear broth clears the earlier spice level. First-time cooking and recipes that convert into a different result still award XP as before.",
+        "To block an item from entering the pot, add it to orients_hotpot_chronicles:not_pot_ingredient. To keep an external food in its original form and skip generic heating conversion, use orients_hotpot_chronicles:keep_pot_ingredient. Explicit dedicated pot recipes still take priority."
        ],
        "s": "warn"
       },
@@ -924,11 +963,11 @@
       },
       {
        "k": "tr",
-       "t": "Bucket　Pours broth in, or scoops broth out with an empty bucket"
+       "t": "Bucket　Pours broth in, or scoops out with an empty bucket (Mushroom Broth pours out, keeping the empty bucket)"
       },
       {
        "k": "tr",
-       "t": "Bowl　Collects cooked food first, or serves soup"
+       "t": "Bowl　Collects cooked food first (up to 3 portions), or serves soup without clearing the pot (red broth keeps spice)"
       },
       {
        "k": "tr",
@@ -945,6 +984,14 @@
         "Chopsticks and empty hands pick up whichever portion is currently visible at the surface; if it is still raw, a message warns you. A bowl collects the visible cooked portion plus other cooked food, up to 3 portions total."
        ],
        "s": "tip"
+      },
+      {
+       "k": "p",
+       "t": "Per-pot cooking XP tracking. Cooking XP is recorded as soon as food finishes cooking, so later setting changes do not affect already-cooked portions. Reheating an eligible food item in its original form (including swapping pots or broths) no longer grants duplicate XP, while first-time cooking and recipes converting into a different item still award XP as before. Ladling with an empty bowl, picking with chopsticks, or scooping bare-handed all share the same pot's balance; an XP orb drops once a full point accumulates, leaving any fraction for the next serving. Players sharing the same pot share that pot's balance, while separate pots track separately. Taking the last cooked serving from the pot screen via normal click or an empty hotbar slot’s number key accumulates pot XP and serving progress the same way; re-simmering still grants no duplicate XP."
+      },
+      {
+       "k": "p",
+       "t": "Picking Food & Challenge Eating: When picking food with chopsticks or eating cooked food in a minigame, that portion is removed from the pot before triggering advancement rewards. Even if the reward changes the ingredients in the pot at the same time, the same portion will not be taken twice, and newly added ingredients will not be overwritten."
       },
       {
        "k": "sub",
@@ -1130,7 +1177,7 @@
       },
       {
        "k": "tr",
-       "t": "Square-Center Yuanyang　Circular ring with square center　2　44 outer, 9 center"
+       "t": "Square-Center Yuanyang　Circular ring with square center　2　56 outer, 9 center"
       },
       {
        "k": "note",
@@ -1290,7 +1337,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "Every raw ingredient cooks in the hotpot as well as in furnaces, smokers, and campfires — hunger values are listed below. Cooked food cannot go back into the pot."
+        "Raw ingredients cook via their matching recipes, and cooked foods usually cannot go back into the pot. Edible items from other mods follow dedicated pot recipes when available, or otherwise smoker, campfire, or applicable furnace recipes. If none match, the item keeps its original form and effects while gaining that compartment's broth flavor. Without a specific cook time, the default is 10 seconds, scaled by heat and broth."
        ],
        "s": "tip"
       },
@@ -1351,10 +1398,28 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:shrimp",
-       "t": "Shrimp, peeled shrimp & shrimp paste　Shrimp: caught by fishing (~1/6 we…",
+       "t": "Shrimp, peeled shrimp & shrimp paste　Since 0.4.2-beta: raw shrimp with …",
        "go": [
         2,
         6
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "Crabs & crab meat　Raw Crab、Raw Crab Meat、Cooked Crab…",
+       "go": [
+        2,
+        7
+       ]
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Greenfin filefish & peeled filefish　Any water where fishing works norm…",
+       "go": [
+        2,
+        8
        ]
       },
       {
@@ -1363,16 +1428,16 @@
        "t": "Minced pork & ham sausage　Cut raw porkchop once on a cutting…",
        "go": [
         2,
-        7
+        9
        ]
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:stone_mill",
-       "t": "Soybeans & tofu　Soybeans: grow directly on farmlan…",
+       "t": "Soybeans & tofu　If a datapack reload changes a woo…",
        "go": [
         2,
-        8
+        10
        ]
       },
       {
@@ -1381,7 +1446,7 @@
        "t": "Crispy pork　Crisp golden bites that always dis…",
        "go": [
         2,
-        9
+        11
        ]
       },
       {
@@ -1390,7 +1455,7 @@
        "t": "Tofu products & noodles　Arrange cold tofu or potato slices…",
        "go": [
         2,
-        10
+        12
        ]
       },
       {
@@ -1399,7 +1464,7 @@
        "t": "Mushrooms, greens & seafood　Enoki mushroom: craft from 2 brown…",
        "go": [
         2,
-        11
+        13
        ]
       },
       {
@@ -1408,7 +1473,7 @@
        "t": "Egg fried rice　Shapelessly craft 1 wheat + 1 egg …",
        "go": [
         2,
-        12
+        14
        ]
       },
       {
@@ -1417,7 +1482,7 @@
        "t": "Chili pepper　Source: grow on farmland or harves…",
        "go": [
         2,
-        13
+        15
        ]
       },
       {
@@ -1426,7 +1491,7 @@
        "t": "Houttuynia root　Source: grow on farmland or gather…",
        "go": [
         2,
-        14
+        16
        ]
       },
       {
@@ -1435,7 +1500,7 @@
        "t": "Chicken feet & boneless chicken feet　Source: killing adult chickens has…",
        "go": [
         2,
-        15
+        17
        ]
       },
       {
@@ -1444,7 +1509,7 @@
        "t": "Standalone orange trees & 9 crops　Standalone orange trees: naturally…",
        "go": [
         2,
-        16
+        18
        ]
       },
       {
@@ -1453,16 +1518,16 @@
        "t": "Scallions & cilantro　Source: scallions, cilantro, garli…",
        "go": [
         2,
-        17
+        19
        ]
       },
       {
        "k": "tr",
        "icon": "minecraft:cooked_beef",
-       "t": "Hunger restoration reference　Unsure how long something cooks? R…",
+       "t": "Hunger restoration reference　With coal and Clear Broth at defau…",
        "go": [
         2,
-        18
+        20
        ]
       },
       {
@@ -1471,7 +1536,7 @@
        "t": "Common ingredient tags & wild plant toggles　This mod's ingredients and Iron Ki…",
        "go": [
         2,
-        19
+        21
        ]
       },
       {
@@ -1480,7 +1545,7 @@
        "t": "Optional cutting, broth & nutrition compatibility　With Farmer's Delight or Kaleidosc…",
        "go": [
         2,
-        20
+        22
        ]
       }
      ]
@@ -1508,7 +1573,7 @@
       },
       {
        "k": "bul",
-       "t": "Great for quick dipping: finishes in ~2.5 seconds (twice as fast as whole beef).",
+       "t": "Tripe is great for quick dipping: with coal and Clear Broth by default, it finishes in about 2.5 s — half the time of a fatty beef roll.",
        "d": 0
       },
       {
@@ -1609,7 +1674,7 @@
       },
       {
        "k": "bul",
-       "t": "Right-click with sliceable or poundable food to place; empty-hand right-click picks back up.",
+       "t": "Right-click with sliceable or poundable food to place; empty-hand right-click picks back up (in 0.4.3-beta, multi-cut ingredients can be retrieved whole mid-way and restart from scratch when placed back; see Cutting for legacy half-cut upgrade rules).",
        "d": 0
       },
       {
@@ -1636,7 +1701,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "Locked texture orientation: handle bottom-left ↙, tip top-right ↗, blade edge bottom-right ↘ across inventory, hand, guidebook, web guide, and viewer alike."
+        "In the inventory, the handle sits bottom-left with the bright edge facing bottom-right. In first- and third-person views, the blade faces toward the cutting side."
        ],
        "s": "tip"
       },
@@ -1686,7 +1751,7 @@
       },
       {
        "k": "tr",
-       "t": "3 cuts (1 per cut)　3 portions Potato Slices (3 slices each)　Cooked 2",
+       "t": "3 cuts (all at once on the 3rd cut)　3 portions Potato Slices (3 slices each)　Cooked 2",
        "icon": "minecraft:potato"
       },
       {
@@ -1721,7 +1786,7 @@
       },
       {
        "k": "tr",
-       "t": "3 cuts (1 per cut)　3 slices Lotus Root Slice　Cooked 3",
+       "t": "3 cuts (all at once on the 3rd cut)　3 slices Lotus Root Slice　Cooked 3",
        "icon": "orients_hotpot_chronicles:lotus_root"
       },
       {
@@ -1747,6 +1812,17 @@
         "orients_hotpot_chronicles:potato_slice",
         "orients_hotpot_chronicles:cold_tofu_cube"
        ]
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Multi-cut prep: For ingredients requiring 3 cuts (such as potatoes and lotus root), the first two cuts only record progress, and the 3rd cut drops all slices at once. Each cut still consumes durability; right-clicking empty-handed mid-way retrieves the whole ingredient, and placing it back restarts from scratch. 1-cut recipes and rolling-pin pounding are unchanged.",
+        "Cutting Board Output Redelivery: After cutting an ingredient, if the output fails to spawn on the ground, the game records the undelivered output and retries when this area loads again. Outputs that have already dropped on the ground or been picked up will not be redelivered, and the ingredient will not be refunded at the same time.",
+        "JEI cutting pages: Layout changed left-to-right to \"Input → Output → Knife\", so hovering over a knife no longer obscures the output or count; on narrow screens with multiple candidate knives, the three slots pull closer together and cutting notes wrap across lines.",
+        "Legacy half-cut upgrade notice: After upgrading to 0.4.3-beta, if a cutting board in an old save holds a partially cut ingredient, it drops once as a whole item above the board as soon as that chunk loads (not waiting for a player to get close—chunk-loaded areas may trigger before you arrive). No remaining slices are granted and previously taken slices are not reclaimed; the board and any planted knife remain. The dropped whole ingredient can be picked up and despawns under normal item rules. New half-cut progress started in 0.4.3-beta stays resumable across reloads without dropping."
+       ],
+       "s": "tip"
       }
      ]
     },
@@ -1756,7 +1832,7 @@
      "blocks": [
       {
        "k": "p",
-       "t": "Poundable items: raw beef, porkchop, mutton, cod, salmon, garlic, peeled shrimp, peanuts, and houttuynia root."
+       "t": "Poundable items: raw beef, porkchop, mutton, cod, salmon, greenfin filefish, peeled filefish, eligible external raw fish matching pounding_raw_fish (#minecraft:fishes, #c:foods/raw_fish) and not excluded by not_pounding_raw_fish (cooked fish, pufferfish, tropical fish, poisonous fish #c:foods/poisonous_fish, venomous fish #c:foods/venomous_fish, etc.), garlic, peeled shrimp, peanuts, and houttuynia root."
       },
       {
        "k": "num",
@@ -1838,6 +1914,10 @@
      "title": "Shrimp, peeled shrimp & shrimp paste",
      "blocks": [
       {
+       "k": "p",
+       "t": "Since 0.4.2-beta: raw shrimp with a shared tag can be peeled on a Farmer’s Delight or Kaleidoscope Cookery cutting board. Tagged raw peeled shrimp can be pounded with a Rolling Pin. Eligible raw fish from other mods make fish balls; cooked fish, pufferfish, tropical fish, poisonous fish, and venomous fish do not."
+      },
+      {
        "k": "icons",
        "ids": [
         "orients_hotpot_chronicles:shrimp",
@@ -1847,7 +1927,7 @@
       },
       {
        "k": "bul",
-       "t": "Shrimp: caught by fishing (~1/6 weight).",
+       "t": "Shrimp: caught by fishing. In 0.4.3-beta, shell-on shrimp, crab, and greenfin filefish share one fish-pool draw with default weights of 20, 8, and 8 rather than percentages.",
        "d": 0
       },
       {
@@ -1870,6 +1950,57 @@
        "ids": [
         "orients_hotpot_chronicles:peeled_shrimp",
         "orients_hotpot_chronicles:cooked_shrimp_paste"
+       ]
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:crab",
+     "title": "Crabs & crab meat",
+     "blocks": [
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Raw Crab、Raw Crab Meat、Cooked Crab、Cooked Crab Meat",
+        "You have a chance to catch Crabs while fishing. Simmer one whole for convenience—Cooked Crab restores 5 hunger. For 1 extra hunger point, place a raw whole crab on a cutting board and slice once with a kitchen knife to extract Raw Crab Meat, then simmer it into Cooked Crab Meat. Both raw items can also be cooked in a furnace, smoker, or campfire.",
+        "You can also use a stonecutter or a cutting board from Farmer's Delight or Kaleidoscope Cookery. For crabs from other mods, the tags in your modpack determine what you can do: cut a raw whole crab for meat, or simmer raw crab meat directly.",
+        "Want to adjust crab fishing chances? Edit loot.crab_fishing.weight in singleplayer Config and save, or ask a server admin to edit the file and run /orientshotpot reload config. The new weight applies on the next draw. Set it to 0 to disable, and raising it later does not require re-entering the world. Some loot-inspection mods may not list these dynamic fishing entries."
+       ],
+       "s": "tip"
+      }
+     ]
+    },
+    {
+     "icon": "orients_hotpot_chronicles:filefish",
+     "title": "Greenfin filefish & peeled filefish",
+     "blocks": [
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Any water where fishing works normally gives you a chance to catch Greenfin Filefish; Expert fishermen may sell 1 for 3 emeralds, and Master fishermen may sell 2 for 5 emeralds. These are candidate vanilla trades and are not guaranteed on every fisherman.",
+        "• Whole fish can be roasted or simmered in the hotpot. Slice once on a cutting board with a kitchen knife to head and peel it into Peeled Filefish; stonecutters and Farmer's Delight / Kaleidoscope Cookery cutting boards work too.",
+        "• Either raw fish can be pounded 3 times with a rolling pin to yield 3 fish balls; neither cooked fish can be pounded. Both raw fish restore 2 hunger each, cooked whole filefish restores 5, and cooked peeled filefish restores 6.",
+        "• Red Broth Pairing: only Peeled Filefish simmered to doneness in Spicy Red Broth gains an extra tooltip line and grants 5 seconds of Regeneration I by default when eaten. Whole fish, other broths, and roasting do not trigger this bonus. Fishing weight and the pairing bonus can be adjusted or disabled by server admins in Config."
+       ],
+       "s": "tip"
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:peeled_filefish",
+        "orients_hotpot_chronicles:cooked_filefish",
+        "orients_hotpot_chronicles:cooked_peeled_filefish"
        ]
       }
      ]
@@ -1942,6 +2073,10 @@
      "icon": "orients_hotpot_chronicles:stone_mill",
      "title": "Soybeans & tofu",
      "blocks": [
+      {
+       "k": "p",
+       "t": "If a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses. Right-click with an empty hand to see why and handle the contents using normal container rules; processing can resume once a matching recipe is restored."
+      },
       {
        "k": "bul",
        "t": "Soybeans: grow directly on farmland or harvest wild soybean clusters, with a fallback grass drop (2% default; restores 15% in Simple Mode).",
@@ -2191,12 +2326,12 @@
       },
       {
        "k": "bul",
-       "t": "Greens: farm on farmland or gather wild greens (2% sparse grass fallback; 15% in Simple Mode). Cooks whole in 2.5 seconds (3 hunger) for the freshest bite at a spicy table.",
+       "t": "Bok Choy (greens): farm on farmland or gather wild greens (default grass drop rate 2%; 15% default in Simple Mode). Cooks whole in 2.5 seconds (3 hunger) for the freshest bite at a spicy table.",
        "d": 0
       },
       {
        "k": "bul",
-       "t": "Lotus root: 50% drop from breaking lily pads (shears drop lily pads instead). Slice whole roots on a cutting board (3 cuts, 1 slice each) or stonecutter (3 slices at once). Slices cook in 5 seconds (3 hunger) with crisp holes full of broth.",
+       "t": "Lotus root: 50% drop from breaking lily pads (shears drop lily pads instead). Whole roots cannot go into the pot — slice on a cutting board with a kitchen knife in 3 cuts (all slices drop at once on the final cut), or use a stonecutter to get 3 lotus root slices at once. Slices simmer for 5 seconds, and cooked lotus root slices restore 3 hunger.",
        "d": 0
       },
       {
@@ -2225,7 +2360,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "Enoki and greens tie with beef loin slices and tripe for fastest cooking; lotus slices and squid rolls take medium time; whole lotus root and whole squid prompt you to slice them first."
+        "With coal and Clear Broth by default, enoki mushrooms and bok choy finish in 2.5 s, just like beef loin slices and tripe. Lotus root slices and squid rolls take 5 s, while dried tofu and wide potato noodles take 7.5 s. Slice whole lotus root and whole raw squid before putting them in the pot."
        ],
        "s": "tip"
       }
@@ -2339,7 +2474,7 @@
       },
       {
        "k": "num",
-       "t": "Crunchy white root edible raw (1 hunger) with an unmistakable botanical punch.",
+       "t": "Crunchy white Houttuynia Root (fish mint) edible raw (1 hunger) with an unmistakable botanical punch.",
        "n": 2,
        "d": 0
       },
@@ -2445,14 +2580,35 @@
       },
       {
        "k": "bul",
-       "t": "9 plantable farmland crops: Scallion, Cilantro, Soybean, Garlic, Tomato, Chili Pepper, Peanut, Bok Choy, and Houttuynia Root require no separate seeds — recolored into vanilla moss/olive-green palettes with clear stage 2 → stage 3 mature silhouettes (umbels, exposed peanut pods, garlic bulbs, leafy bok choy heads), simply right-click farmland with the crop itself (bonemeal supported; drops 2–4 upon maturity; growth rate & bonemeal toggled in Config under \"Crops & Fruit Trees\").",
+       "t": "9 plantable farmland crops: Scallion, Cilantro, Soybean, Garlic, Tomato, Chili Pepper, Peanut, Bok Choy, and Houttuynia Root require no separate seeds — simply right-click farmland with the crop itself (bonemeal supported; drops 2–4 upon maturity; growth rate & bonemeal toggled in Config under \"Crops & Orange Tree\").",
        "d": 0,
        "icon": "orients_hotpot_chronicles:scallion"
       },
       {
        "k": "bul",
-       "t": "Wild plants & grass fallback: wild clusters spawn naturally across plains/forest/savanna/jungle/riverbank biomes with vanilla small-flower tags for grass blending and shader waving, dropping 1–2 starter crops (shears / Silk Touch collect the decorative bush). With \"Crops Replace Grass Drops\" active (default on), breaking grass acts only as a sparse fallback (2% each); disabling it or switching to Simple Mode restores legacy grass drop rates (15%–25%). Enoki (mushrooms) and lotus root (lily pads) keep their original gathering methods.",
+       "t": "Crop Growth Rate: adjustable under \"Advanced → Crops & Orange Tree\" (default 1, range 0–10). When set to 10, each random tick runs 10 growth attempts (no longer 1 short), still judged by the original probability without guaranteeing a growth stage or instant maturity every time.",
        "d": 0
+      },
+      {
+       "k": "p",
+       "t": "Growth stages: all nine crops have refreshed looks for seedlings, sprouting leaves, late growth stages, and wild plants. Tomatoes with yellow blossoms on farmland are not ripe yet—wait until the fruit turns red. Wild plants have their own distinct appearance rather than being the next growth stage of farmland crops."
+      },
+      {
+       "k": "p",
+       "t": "Recognizing ripe crops: look for white stalks on scallions, branched leaf clusters on cilantro, and golden-brown pods on soybeans. Garlic tips curve outward as outer leaves begin to yellow; tomatoes grow round red fruit and chili peppers hang slender red pods. Peanuts show low compound leaves and yellow flowers without pods poking above ground. Greens form a pale-stemmed rosette, and houttuynia blooms with small white flowers among heart-shaped leaves."
+      },
+      {
+       "k": "bul",
+       "t": "Wild plants & grass fallback: wild clusters spawn naturally across plains/forest/savanna/jungle/riverbank biomes with vanilla small-flower tags for grass blending and shader waving, dropping 1–2 starter crops (shears / Silk Touch collect the decorative bush). With \"Crops Replace Grass Drops\" active (default on), breaking grass acts only as a sparse fallback (2% each); disabling it or switching to Simple Mode restores the old rates (15%–25%) for ingredients still using the default rate. After saving in Config, run /reload to rebuild loot tables. Enoki (mushrooms) and lotus root (lily pads) keep their original gathering methods.",
+       "d": 0
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Where to find wild crops: look for Scallions in Plains and Meadows, and Bok Choy in Plains or Flower Forests; Soybeans in regular Forests and both Birch Forests, with Cilantro also in Flower Forests and regular Rivers. Garlic favors non-snowy Taigas, Meadows, and Cherry Groves; Tomatoes grow in Savannas and Peanuts also appear in Sparse Jungles; Chili Peppers grow in regular Jungles, Bamboo Jungles, and Wooded Badlands (no need to search bare Red Sand). Houttuynia grows in Swamps, Mangrove Swamps, lush forests, and regular Rivers. Newly generated wild crops are sparser; if you cannot find them right away, breaking grass still offers a fallback. Already-explored chunks are unaffected."
+       ],
+       "s": "tip"
       },
       {
        "k": "note",
@@ -2472,7 +2628,7 @@
      "blocks": [
       {
        "k": "bul",
-       "t": "Source: scallions, cilantro, garlic, tomatoes, and soybeans now grow via farmland farming & wild clusters, keeping a 2% grass fallback (25% / 15% restored in Simple Mode).",
+       "t": "Source: scallions, cilantro, garlic, tomatoes, and soybeans now grow via farmland farming & wild clusters, with a default 2% grass drop rate (in Simple Mode, 25% default for scallions and cilantro, 15% for the rest).",
        "d": 0
       },
       {
@@ -2482,7 +2638,7 @@
       },
       {
        "k": "bul",
-       "t": "Grass, lily pad, mushroom, cow, and chicken drop chances can all be configured in Configurable values under \"Loot Drop Chances\" (including the standalone tomato key; run /reload after editing).",
+       "t": "Grass, lily pad, mushroom, cow, and chicken drop chances can all be configured in Configurable values under \"Loot Drop Chances\" (tomatoes can be configured separately; run /reload after saving in Config or /orientshotpot reload after editing the file manually).",
        "d": 0
       },
       {
@@ -2522,7 +2678,11 @@
       },
       {
        "k": "tr",
-       "t": "Tofu (cold / hot) / Cubes (cold / hot)　2 / 1　2 / 2"
+       "t": "Tofu (Cold / Hot)　2 (Cold)　2 (Hot)"
+      },
+      {
+       "k": "tr",
+       "t": "Tofu Cube (Cold / Hot)　1 (Cold)　2 (Hot)"
       },
       {
        "k": "tr",
@@ -2629,10 +2789,26 @@
        "t": "Boneless / Cooked boneless chicken feet　1　4"
       },
       {
+       "k": "tr",
+       "t": "Greenfin Filefish (Whole)　2　5"
+      },
+      {
+       "k": "tr",
+       "t": "Peeled Filefish　2　6"
+      },
+      {
+       "k": "tr",
+       "t": "Crab (Whole)　2　5"
+      },
+      {
+       "k": "tr",
+       "t": "Crab Meat　2　6"
+      },
+      {
        "k": "note",
        "t": "Tip",
        "b": [
-        "Unsure how long something cooks? Remember four tiers: beef loin slices, tripe, enoki, greens finish fastest; rolls, potato slices, tofu cubes, sausage slices, peeled shrimp, lotus slices, squid rolls, tofu skin, sweet potato skin, boneless chicken feet cook quickly; dried tofu, wide noodles, meatballs, crispy pork, chicken feet are medium; and whole beef loin and houttuynia slices take longest. Exact seconds are in Recipe Collection under \"Cooking\" and \"Pot-Only Boiling\"."
+        "With coal and Clear Broth at default settings, remember four tiers: 2.5 s for beef loin slices and tripe; 5 s for fatty beef rolls, crab, and crab meat; 7.5 s for crispy pork and chicken feet; 10 s for whole beef loin, all eight meatballs, and houttuynia root slices. See \"Pot Simmering\" in Recipe Collection for other ingredients."
        ],
        "s": "tip"
       }
@@ -2698,6 +2874,18 @@
        "t": "Tip",
        "b": [
         "All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts."
+       ],
+       "s": "tip"
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Butcher's Delight integration: cleavers from Butcher's Delight Reborn can slice ingredients on the hotpot cutting board and hang on the two-hook rack, though they cannot be planted in the board's knife slot. Raw meat cuts come from the standalone food add-on rather than Reborn itself. With that food add-on installed, raw meat cuts can simmer in the pot into the add-on's original cooked meats, or be sliced on the cutting board into raw beef, porkchop, or mutton to use however you like. Neither mod is a required dependency.",
+        "Minced Pork",
+        "Butchery integration: this is a separate mod. Five beef cuts, five pork cuts, and five mutton cuts can be sliced on the hotpot cutting board into minced beef, Minced Pork, and minced mutton. Its cleavers and skinning knives can slice ingredients and hang on the two-hook rack, though not in the cutting board's knife slot. Its meat cuts simmer in the pot using their existing cooked recipes, and edible cuts can also be displayed on prep racks like other ingredients.",
+        "Tofu (Cold)、Tofu (Hot)、Soymilk Bucket",
+        "TofuCraftReload integration: Onigiri and Ceramic Bowls combined with Cold Tofu or Hot Tofu craft Tofu Rice, while Soymilk Buckets, glass bottles, and apples craft Apple Soymilk and return the empty bucket. Both recipes craft in a crafting table using TofuCraftReload's own methods and do not appear when that mod is absent."
        ],
        "s": "tip"
       },
@@ -2847,12 +3035,46 @@
       },
       {
        "k": "sub",
+       "t": "◆ Two styles",
+       "l": 3
+      },
+      {
+       "k": "bul",
+       "t": "Cabinet Sauce Station: previously placed sauce stations convert in place into double-door cabinets with recessed porcelain bowls — no need to recraft or empty ingredients, and the original recipes stay unchanged.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Open Sauce Station: a standalone block with an open lower frame whose shelves display stored items. Wood variants use matching planks and fences, while the iron variant uses iron ingots and iron bars. Dark slate tops only the bowl steps, keeping the three tiers flush with the outer legs and uniting the rear first tier with the side panels across all 11 wood variants plus iron.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Same usage: both occupy two blocks; right-click the top counter or guard board for the overview, and hold a bowl aiming directly at a stocked porcelain bowl to scoop sauce. Targeting a bowl outlines only that bowl; open stations do not treat shelf gaps or rear fence openings as solid faces. Breaking either block emits one burst of regular break particles. You'll hear a bottling sound when scooping sauce.",
+       "d": 0
+      },
+      {
+       "k": "icons",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station"
+       ]
+      },
+      {
+       "k": "sub",
        "t": "◆ Restocking the bowls",
        "l": 3
       },
       {
        "k": "p",
-       "t": "Right-click the sauce station with an empty hand to open its restocking screen:"
+       "t": "Right-click the sauce station's top counter with an empty hand to view the nine-bowl overview first, then click \"Restock\" to open the restocking screen:"
       },
       {
        "k": "bul",
@@ -2886,6 +3108,19 @@
         "The ingredient reference uses a single paginated column. Clicking ? opens a narrow panel matching the main GUI width with wrapped names and effects; page via bottom arrows or mouse wheel, and reopening remembers your last page. JEI and REI automatically keep clear of the combined panel area."
        ],
        "s": "tip"
+      },
+      {
+       "k": "sub",
+       "t": "◆ Lower storage",
+       "l": 3
+      },
+      {
+       "k": "p",
+       "t": "Right-click the cabinet doors or open shelves, or click \"Lower Storage\" in the top overview screen. Underneath are two independent rows (18 slots) that store any item and support Shift-click quick-move. Sneak while holding a block to build against the station normally."
+      },
+      {
+       "k": "p",
+       "t": "Open shelves display the first four non-empty slots in a 2×2 layout. Full blocks and large 3D items show 1 copy; meatballs and shrimp paste show up to 3 side-by-side per slot; thin items like wooden bowls or meat slices lie flat and stagger up to 3 layers. This is purely visual and does not affect storage capacity. Cabinet stations do not render items behind closed doors. Breaking the station drops both unmixed seasoning ingredients and all lower storage contents."
       }
      ]
     },
@@ -3198,6 +3433,10 @@
       },
       {
        "k": "p",
+       "t": "If another mod adds items such as chives to the common onion tag, you can use them to restock chopped scallion. The not_scallion tag is empty by default so modpacks can exclude specific mod items as needed. Simply renaming an item “chives” or “scallion” does not change how it is used."
+      },
+      {
+       "k": "p",
        "t": "0.4.1-beta"
       },
       {
@@ -3407,6 +3646,11 @@
       },
       {
        "k": "bul",
+       "t": "When replacing the support beneath plates, their selection outline and hitbox update immediately to match the table height. If a legacy save is missing one tableware type, other items in the same block continue working normally while unrecognized entries remain preserved in the save.",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "Plates hug the tabletop automatically (5 px lower on low tables, 7 px higher on tall tables), and items placed on every plate size — including five-slot long plates, eight-slot platters, and small dishes — render cleanly layered without z-fighting or sinking under shaders.",
        "d": 0
       },
@@ -3495,7 +3739,7 @@
       },
       {
        "k": "bul",
-       "t": "Right-click a pot with a bowl: collects cooked food first (up to 3 portions), or ladles soup if none is cooked (without draining pot broth).",
+       "t": "Right-click a pot with a bowl: collects cooked food first (up to 3 portions), or ladles soup if none is cooked (without draining pot broth; red broth keeps its current spice level).",
        "d": 0
       },
       {
@@ -3560,7 +3804,7 @@
        "k": "note",
        "t": "Tip",
        "b": [
-        "Always use an empty bucket to change broth in the pot — ladling bowls is solely for drinking."
+        "Always use an empty bucket to change broth in the pot (Mushroom Broth pours out and keeps the empty bucket; ingredients drop and spice resets to Mild). An empty bowl only collects cooked food (up to 3 portions) or serves a soup bowl (red broth keeps spice) without clearing the pot."
        ],
        "s": "tip"
       }
@@ -3595,7 +3839,7 @@
       },
       {
        "k": "tr",
-       "t": "Restores 2 hunger; Speed and Haste 15 s; fizzes with bubbles",
+       "t": "Restores 2 hunger; Speed and Haste 15 s; cools spice (clears Hunger from Spicy Red Broth); fizzes with bubbles",
        "icon": "orients_hotpot_chronicles:orient_cola"
       },
       {
@@ -3606,6 +3850,11 @@
       {
        "k": "bul",
        "t": "Place drinks on tables and right-click to sip; tooltips show remaining sips.",
+       "d": 0
+      },
+      {
+       "k": "bul",
+       "t": "Nutritious bottled/cupped drinks and Soymilk Buckets resolve eating via vanilla food mechanics, and each sip of a bottled drink also triggers matching drinking advancements. Water, milk, and soymilk keep their existing effects.",
        "d": 0
       },
       {
@@ -3645,7 +3894,7 @@
       },
       {
        "k": "bul",
-       "t": "Finished bottles leave empty bottles (Empty Orange Drink BottleEmpty Plant Protein Drink Bottle) for decoration or refilling from cauldrons.",
+       "t": "Finished bottles leave empty bottles (Empty Orange Drink BottleEmpty Plant Protein Drink BottleEmpty Orient Cola Bottle) for decoration or refilling from cauldrons.",
        "d": 0,
        "icon": "orients_hotpot_chronicles:empty_orange_drink_bottle"
       },
@@ -3692,7 +3941,11 @@
       },
       {
        "k": "p",
-       "t": "A crisp double chime plays alongside rim splashes and cheerful music notes. Both players receive Luck I for 30 s + Regeneration I for 5 s, and the cup records +1 bonus hunger on its next sip (tooltip reads \"Toasted · Restores +1 bonus Hunger when drunk\")."
+       "t": "When you toast, a small ring of splashes rises from the cup rims alongside cheerful music notes. Both players receive Luck I for 30 s + Regeneration I for 5 s, and the cup records +1 bonus hunger on its next sip (tooltip reads \"Toasted · Restores +1 bonus Hunger when drunk\")."
+      },
+      {
+       "k": "p",
+       "t": "Toasting plays once using one of two finalized glass-clink recordings; toast buffs, cooldown, and particles are unchanged."
       },
       {
        "k": "p",
@@ -3906,6 +4159,11 @@
       },
       {
        "k": "bul",
+       "t": "Using chopsticks to pick food up from a plate, put it back on the plate, or dip it in sauce on the table—or using a bowl to scoop sauce from the sauce station—plays a sound whenever it succeeds.",
+       "d": 0
+      },
+      {
+       "k": "bul",
        "t": "Rest on bowl or plate rims: Shift + right-click the rim to perch chopsticks inward from that side (carrying held food along); clicking the center empty-handed rests on your facing side, snapped to 22.5° steps (empty-hand right-click picks back up; breaking drops both).",
        "d": 0
       },
@@ -4073,7 +4331,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
-       "t": "Three prep racks　All three prep racks support GUI-l…",
+       "t": "Three prep racks　Placing or taking an item updates …",
        "go": [
         5,
         5
@@ -4178,6 +4436,11 @@
        "t": "Small decorations (lanterns, flower pots, candles, cakes, and table_decorations blocks such as Desktop Prep Rack) snap flush to the tabletop instead of floating.",
        "d": 0,
        "icon": "orients_hotpot_chronicles:desktop_prep_rack"
+      },
+      {
+       "k": "bul",
+       "t": "With Kaleidoscope Cookery installed, placeable single-slot soup bowls and plated dishes also sit flush on both tall and low tabletops. Each dish occupies one slot and is still eaten using Kaleidoscope Cookery's usual controls; multi-slot platters are not adjusted yet.",
+       "d": 0
       },
       {
        "k": "bul",
@@ -4307,6 +4570,10 @@
      "icon": "orients_hotpot_chronicles:multi_tier_prep_rack",
      "title": "Three prep racks",
      "blocks": [
+      {
+       "k": "p",
+       "t": "Placing or taking an item updates the selection outline, and displayed items on racks never block player movement; desktop racks still keep their outline and frame flush with the table."
+      },
       {
        "k": "icons",
        "ids": [
@@ -4478,6 +4745,10 @@
        "d": 0
       },
       {
+       "k": "p",
+       "t": "Stacking upwards follows vanilla placement permissions at the top target slot. Adventure mode requires an item permitted on the top supporting block, and protected-area denials never consume a bench."
+      },
+      {
        "k": "num",
        "t": "Mining removes one bench at a time and drops anyone sitting on it safely.",
        "n": 5,
@@ -4568,6 +4839,17 @@
        "k": "bul",
        "t": "Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.",
        "d": 0
+      },
+      {
+       "k": "note",
+       "t": "Tip",
+       "b": [
+        "Choosing a prep rack capacity policy: most foods and blocks already have datapack-defined limits, so in \"Data Pack Rules\" mode, \"Default Slot Capacity\" only fills in for items without a limit. To apply one limit across all regular shelves, switch to \"Server Override\". The inactive setting is grayed out while keeping its saved value. After editing datapacks, run /reload or /orientshotpot reload to refresh; hanging hooks still follow hanging rules.",
+        "If a prep-rack datapack file has encoding errors or exceeds the size limit after editing, reloading keeps the last successfully loaded rules active. Fix the file and run /reload again.",
+        "Changing grass drops. After saving grass drop chances or toggling Crops Replace Grass Drops in Config, run /reload to rebuild loot tables. When turning off Crops Replace Grass Drops, rates near the default return to the legacy values while other custom rates stay as set. If you edit the config file directly, run /orientshotpot reload.",
+        "Reloading only live settings on a server: use /orientshotpot reload config to re-read and sync only config values (only syncing when config changes), without reloading rhythm tracks or rebuilding datapacks. When changing recipes, tags, prep rack rules, or datapack rhythm tracks, use the full /orientshotpot reload."
+       ],
+       "s": "tip"
       }
      ]
     }
@@ -4775,7 +5057,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
-       "t": "Pot-Only Boiling　",
+       "t": "Pot Simmering　Based on default coal and Clear Br…",
        "go": [
         6,
         9
@@ -5004,6 +5286,28 @@
      "icon": "orients_hotpot_chronicles:oak_sauce_station",
      "title": "Sauce Stations",
      "blocks": [
+      {
+       "k": "sub",
+       "t": "Sauce Station (12 types)",
+       "l": 3
+      },
+      {
+       "k": "recipes",
+       "ids": [
+        "orients_hotpot_chronicles:oak_open_sauce_station",
+        "orients_hotpot_chronicles:acacia_open_sauce_station",
+        "orients_hotpot_chronicles:bamboo_open_sauce_station",
+        "orients_hotpot_chronicles:birch_open_sauce_station",
+        "orients_hotpot_chronicles:cherry_open_sauce_station",
+        "orients_hotpot_chronicles:crimson_open_sauce_station",
+        "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+        "orients_hotpot_chronicles:iron_open_sauce_station",
+        "orients_hotpot_chronicles:jungle_open_sauce_station",
+        "orients_hotpot_chronicles:mangrove_open_sauce_station",
+        "orients_hotpot_chronicles:spruce_open_sauce_station",
+        "orients_hotpot_chronicles:warped_open_sauce_station"
+       ]
+      },
       {
        "k": "sub",
        "t": "Sauce Station (12 types)",
@@ -5376,7 +5680,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "Stonecutter (15 types)",
+       "t": "Stonecutter (17 types)",
        "l": 3
       },
       {
@@ -5385,6 +5689,7 @@
         "orients_hotpot_chronicles:beef_loin_slice",
         "orients_hotpot_chronicles:boneless_chicken_feet",
         "orients_hotpot_chronicles:cold_tofu_cube",
+        "orients_hotpot_chronicles:crab_meat",
         "orients_hotpot_chronicles:dried_tofu",
         "orients_hotpot_chronicles:fatty_beef_roll",
         "orients_hotpot_chronicles:ham_sausage_slice",
@@ -5393,6 +5698,7 @@
         "orients_hotpot_chronicles:millet_chili",
         "orients_hotpot_chronicles:minced_pork",
         "orients_hotpot_chronicles:mutton_roll",
+        "orients_hotpot_chronicles:peeled_filefish",
         "orients_hotpot_chronicles:peeled_shrimp",
         "orients_hotpot_chronicles:potato_slice",
         "orients_hotpot_chronicles:squid_roll",
@@ -5448,7 +5754,7 @@
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peeled_shrimp",
-       "t": "Shrimp Paste ×1 (pound 3× on board)"
+       "t": "Raw Peeled Shrimp → Shrimp Paste ×1 (pound 3× on board)"
       },
       {
        "k": "tr",
@@ -5531,17 +5837,21 @@
     },
     {
      "icon": "orients_hotpot_chronicles:iron_nine_grid_hotpot",
-     "title": "Pot-Only Boiling",
+     "title": "Pot Simmering",
      "blocks": [
       {
        "k": "sub",
-       "t": "Pot-Only Boiling (4 types)",
+       "t": "Pot Simmering (39 types)",
        "l": 3
+      },
+      {
+       "k": "p",
+       "t": "Based on default coal and Clear Broth. Heat, broth, and settings change times; other mods' items sharing the same tag may differ. See \"Cooking\" for furnace and campfire times."
       },
       {
        "k": "tr",
        "icon": "minecraft:kelp",
-       "t": "Cooked Kelp (hotpot only · 10 s)"
+       "t": "Cooked Kelp · Pot Simmering (time depends on recipe or settings)"
       },
       {
        "k": "tr",
@@ -5550,13 +5860,188 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "Cooked Crab · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "Cooked Crab Meat · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:crispy_pork",
-       "t": "Boiled Crispy Pork (hotpot only · 10 s)"
+       "t": "Boiled Crispy Pork · Pot base · 7.5 s"
       },
       {
        "k": "tr",
        "icon": "orients_hotpot_chronicles:zhe_er_gen_slice",
-       "t": "Cooked Houttuynia Root Slice (hotpot only · 10 s)"
+       "t": "Cooked Houttuynia Root Slice · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin",
+       "t": "Cooked Beef Loin · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_loin_slice",
+       "t": "Cooked Beef Loin Slice · Pot base · 2.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:beef_meatball",
+       "t": "Cooked Beef Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:boneless_chicken_feet",
+       "t": "Cooked Boneless Chicken Feet · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:chicken_feet",
+       "t": "Cooked Chicken Feet · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_beef_meatball",
+       "t": "Cooked Cilantro Beef Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_fish_ball",
+       "t": "Cooked Cilantro Fish Ball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_mutton_meatball",
+       "t": "Cooked Cilantro Mutton Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cilantro_pork_meatball",
+       "t": "Cooked Cilantro Pork Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cold_tofu_cube",
+       "t": "Tofu Cube (Hot) · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:dried_tofu",
+       "t": "Cooked Dried Tofu · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:enoki_mushroom",
+       "t": "Cooked Enoki Mushroom · Pot base · 2.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fatty_beef_roll",
+       "t": "Cooked Fatty Beef Roll · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Cooked Greenfin Filefish · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:fish_ball",
+       "t": "Cooked Fish Ball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:greens",
+       "t": "Cooked Bok Choy · Pot base · 2.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:ham_sausage_slice",
+       "t": "Cooked Ham Sausage Slice · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:lotus_root_slice",
+       "t": "Cooked Lotus Root Slice · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_meatball",
+       "t": "Cooked Mutton Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mutton_roll",
+       "t": "Cooked Mutton Roll · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "Cooked Peeled Filefish · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_shrimp",
+       "t": "Cooked Peeled Shrimp · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:pork_meatball",
+       "t": "Cooked Pork Meatball · Pot base · 10 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:potato_slice",
+       "t": "Cooked Potato Slices · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_crispy_pork",
+       "t": "Crispy Pork · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:raw_ham_sausage",
+       "t": "Ham Sausage · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp",
+       "t": "Cooked Shrimp · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:shrimp_paste",
+       "t": "Cooked Shrimp Paste · Pot base · 7.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:squid_roll",
+       "t": "Cooked Squid Roll · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:sweet_potato_skin",
+       "t": "Cooked Sweet Potato Skin · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tofu_skin",
+       "t": "Cooked Tofu Skin · Pot base · 5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:tripe",
+       "t": "Cooked Tripe · Pot base · 2.5 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:wide_noodles",
+       "t": "Cooked Wide Potato Noodles · Pot base · 7.5 s"
       }
      ]
     },
@@ -5566,7 +6051,7 @@
      "blocks": [
       {
        "k": "sub",
-       "t": "Raw → Cooked (32 types)",
+       "t": "Raw → Cooked (36 types)",
        "l": 3
       },
       {
@@ -5621,6 +6106,16 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "Cooked Crab　Furnace 10 s　Smoker 5 s　Campfire 30 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "Cooked Crab Meat　Furnace 10 s　Smoker 5 s　Campfire 30 s"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:dried_tofu",
        "t": "Cooked Dried Tofu　Furnace 10 s　Smoker 5 s　Campfire 30 s"
       },
@@ -5633,6 +6128,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:fatty_beef_roll",
        "t": "Cooked Fatty Beef Roll　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Cooked Greenfin Filefish　Furnace 10 s　Smoker 5 s　Campfire 30 s"
       },
       {
        "k": "tr",
@@ -5663,6 +6163,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:mutton_roll",
        "t": "Cooked Mutton Roll　Furnace 5 s　Smoker 2.5 s　Campfire 15 s"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "Cooked Peeled Filefish　Furnace 10 s　Smoker 5 s　Campfire 30 s"
       },
       {
        "k": "tr",
@@ -6116,8 +6621,13 @@
       },
       {
        "k": "sub",
-       "t": "Sauce Stations (12 types)",
+       "t": "Sauce Stations (24 types)",
        "l": 2
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:acacia_open_sauce_station",
+       "t": "Open Acacia Sauce Station　acacia_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6126,8 +6636,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:bamboo_open_sauce_station",
+       "t": "Open Bamboo Sauce Station　bamboo_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:bamboo_sauce_station",
        "t": "Bamboo Sauce Station　bamboo_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:birch_open_sauce_station",
+       "t": "Open Birch Sauce Station　birch_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6136,8 +6656,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cherry_open_sauce_station",
+       "t": "Open Cherry Sauce Station　cherry_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cherry_sauce_station",
        "t": "Cherry Sauce Station　cherry_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crimson_open_sauce_station",
+       "t": "Open Crimson Sauce Station　crimson_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6146,8 +6676,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:dark_oak_open_sauce_station",
+       "t": "Open Dark Oak Sauce Station　dark_oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:dark_oak_sauce_station",
        "t": "Dark Oak Sauce Station　dark_oak_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:iron_open_sauce_station",
+       "t": "Open Iron Sauce Station　iron_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6156,8 +6696,18 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:jungle_open_sauce_station",
+       "t": "Open Jungle Sauce Station　jungle_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:jungle_sauce_station",
        "t": "Jungle Sauce Station　jungle_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:mangrove_open_sauce_station",
+       "t": "Open Mangrove Sauce Station　mangrove_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6166,13 +6716,28 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:oak_open_sauce_station",
+       "t": "Open Oak Sauce Station　oak_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:oak_sauce_station",
        "t": "Oak Sauce Station　oak_sauce_station"
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:spruce_open_sauce_station",
+       "t": "Open Spruce Sauce Station　spruce_open_sauce_station"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:spruce_sauce_station",
        "t": "Spruce Sauce Station　spruce_sauce_station"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:warped_open_sauce_station",
+       "t": "Open Warped Sauce Station　warped_open_sauce_station"
       },
       {
        "k": "tr",
@@ -6451,7 +7016,7 @@
       },
       {
        "k": "sub",
-       "t": "Ingredients (89 types)",
+       "t": "Ingredients (97 types)",
        "l": 2
       },
       {
@@ -6571,6 +7136,16 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab",
+       "t": "Cooked Crab　cooked_crab"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_crab_meat",
+       "t": "Cooked Crab Meat　cooked_crab_meat"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_dried_tofu",
        "t": "Cooked Dried Tofu　cooked_dried_tofu"
       },
@@ -6583,6 +7158,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_fatty_beef_roll",
        "t": "Cooked Fatty Beef Roll　cooked_fatty_beef_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_filefish",
+       "t": "Cooked Greenfin Filefish　cooked_filefish"
       },
       {
        "k": "tr",
@@ -6618,6 +7198,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:cooked_mutton_roll",
        "t": "Cooked Mutton Roll　cooked_mutton_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:cooked_peeled_filefish",
+       "t": "Cooked Peeled Filefish　cooked_peeled_filefish"
       },
       {
        "k": "tr",
@@ -6676,6 +7261,16 @@
       },
       {
        "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab",
+       "t": "Raw Crab　crab"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:crab_meat",
+       "t": "Raw Crab Meat　crab_meat"
+      },
+      {
+       "k": "tr",
        "icon": "orients_hotpot_chronicles:crispy_pork",
        "t": "Crispy Pork　crispy_pork"
       },
@@ -6703,6 +7298,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:fatty_beef_roll",
        "t": "Fatty Beef Roll　fatty_beef_roll"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:filefish",
+       "t": "Greenfin Filefish　filefish"
       },
       {
        "k": "tr",
@@ -6793,6 +7393,11 @@
        "k": "tr",
        "icon": "orients_hotpot_chronicles:peanut",
        "t": "Peanut　peanut"
+      },
+      {
+       "k": "tr",
+       "icon": "orients_hotpot_chronicles:peeled_filefish",
+       "t": "Peeled Filefish　peeled_filefish"
       },
       {
        "k": "tr",

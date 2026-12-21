@@ -78,6 +78,9 @@ public final class HotPotStorage {
         // mryt233 改（2026-11-07）：IntArrayTag 是直接存数组引用（不 clone），
         // 不拷贝就会让 NBT 别名着方块实体的活数组：打包成锅物品之后再清空锅，
         // 熟度 / 过头计时会被一起抹掉。这里的出口虽然都还会再 copy 一次，但不该靠那个巧合。
+        // mryt233 改：下锅时的目标与熟度一同保存。
+        w.putIntArray("CookDuration", be.slots.cookDur().clone());
+        w.putIntArray("OvercookTotal", be.slots.overcookTotal().clone());
         w.putIntArray("Doneness", be.slots.doneness().clone());
         byte[] cookedBytes = new byte[slots];
         for (int i = 0; i < slots; i++) {
@@ -144,6 +147,13 @@ public final class HotPotStorage {
         be.slots.pendingXp(r.getFloat("PendingXp", 0F));
         // 按 Slot 索引恢复，不再依赖 SimpleInventory.readNbtList 的顺序重排。
         loadIngredients(be, r);
+        int[] durations = r.getIntArray("CookDuration");
+        int[] totals = r.getIntArray("OvercookTotal");
+        for (int i = 0; i < slots; i++) {
+            ItemStack stack = be.slots.ingredients().getItem(i);
+            be.slots.cookDur()[i] = !stack.isEmpty() && i < durations.length ? Math.max(0, durations[i]) : 0;
+            be.slots.overcookTotal()[i] = !stack.isEmpty() && i < totals.length ? Math.max(0, totals[i]) : 0;
+        }
     }
 
     private static void finishRead(HotPotBlockEntity be) {
@@ -153,7 +163,6 @@ public final class HotPotStorage {
         for (int i = 0; i < slots; i++) {
             ItemStack stack = be.slots.ingredients().getItem(i);
             be.slots.tracked()[i] = stack.copy();
-            be.slots.cookDur()[i] = stack.isEmpty() ? 0 : HotPotCooking.cookTicks(be.getLevel(), stack);
         }
         be.markNeedsVisualRepair();
         be.repairVisualState();

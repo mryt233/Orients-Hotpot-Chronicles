@@ -70,7 +70,7 @@ public final class ClothApronProtection {
      * 穿着布围裙时，这一下「烫伤」是否被挡住。给 {@code LivingEntity.hurt} 的注入点用。
      */
     public static boolean blocksBurn(Player player, DamageSource source) {
-        if (player == null || source == null || !ClothApronItem.wornBy(player)) {
+        if (player == null || player.level().isClientSide() || source == null || !ClothApronItem.wornBy(player)) {
             return false;
         }
         // mryt233 改（2026-11-07）：岩浆伤害不豁免——布围裙挡的是溅过来的热油，挡不住整片岩浆

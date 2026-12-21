@@ -1,6 +1,9 @@
 # 作者：mryt233
 .gradle/
 build/
-run*/
+run/
+runs/
+run-client/
+run-server/
 logs/
 *.log

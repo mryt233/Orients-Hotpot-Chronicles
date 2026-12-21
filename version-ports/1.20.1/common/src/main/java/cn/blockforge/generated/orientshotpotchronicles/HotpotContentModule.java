@@ -63,7 +63,7 @@ public final class HotpotContentModule implements ContentModule {
         });
     }
 
-    /** mryt233 改（2026-11-10）：数据包重载使已下锅的食材时长失效并同步音游谱面。 */
+    /** mryt233 改（2026-11-10）：重载后刷新索引，保留在途任务。 */
     @Override
     public void onReload() {
         HotPotRuntime.onDataReloaded();

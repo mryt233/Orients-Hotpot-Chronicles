@@ -27,9 +27,10 @@ import java.util.stream.Collectors;
 public final class Config {
     private static final String NOTE = """
         之晗的火锅物语 · 数值配置
-        修改后执行 /orientshotpot reload，食物营养、汤底、燃料、蘸料和烹饪参数立即生效。
-        配方数值在数据包 recipe 里，使用原版 /reload。
-        缺项使用默认值；写错一项仅回退该项并警告；坏文件原样保留。联机只改服务端，数值自动同步。""";
+        手改玩法参数后由管理员执行 /orientshotpot reload config。营养与蘸料在食用时读取，火力和汤底倍率在下次计算时读取。
+        基础时长下次下锅生效，磨制、木桶加工和小游戏从下一次任务生效。烹饪经验在煮熟时确定，取出时结算。
+        钓鱼权重下次抽取生效。打草模式及草、睡莲、蘑菇、牛、鸡的掉率改后用 /orientshotpot reload；只改数据包用 /reload。
+        粒子强度和备菜架显示数量只改本机。缺项使用默认值；单项无效时回退并警告；运行中重载失败保留上次有效配置。""";
 
     /** 一次重载的结果；警告带语言键（前置检查 W5，mryt233 改 2026-11-01），用 {@link #describe} 显示。 */
     // mryt233 改（2026-11-10）：保留原有构造入口，同时携带保存回执。
@@ -41,6 +42,11 @@ public final class Config {
 
         public Loaded {
             warnings = List.copyOf(warnings);
+        }
+
+        // mryt233 改：写盘异常只留在日志；字段冲突等由本类给出的说明照常显示。
+        public Component saveReason() {
+            return WRITE_RETRY.equals(reason) ? Component.translatable(WRITE_RETRY) : Component.literal(reason);
         }
     }
 
@@ -61,9 +67,11 @@ public final class Config {
     private static final Map<String, String> WILD_CROP_PATHS = WILD_CROP_IDS.stream()
         .collect(Collectors.toUnmodifiableMap(Function.identity(), crop -> "worldgen.wild_crops." + crop));
 
-    private static final ConfigStore STORE = new ConfigStore(
-        FILE_NAME, 1, MAX_BYTES, NOTE, Config::rule, Config::typedRule, Config::fieldHelp,
-        message -> HotPot.LOGGER.warn("[hotpot] {}", message));
+    private static ConfigStore newStore() {
+        return new ConfigStore(FILE_NAME, 1, MAX_BYTES, NOTE, Config::rule, Config::typedRule, Config::fieldHelp,
+            message -> HotPot.LOGGER.warn("[hotpot] {}", message));
+    }
+    private static final ConfigStore STORE = newStore();
     private static final ConfigBase BASE = new ConfigBase(STORE);
 
     static {
@@ -81,8 +89,12 @@ public final class Config {
         var wildCrops = ConfigStore.make(worldgen, "wild_crops");
         for (String crop : WILD_CROP_IDS) wildCrops.addProperty(crop, true);
         // mryt233 改（第四批 4I / 4J / 4K）：围锅回血、冷锅反胃、干杯、辣度递增与战利品默认值一并进入模板，
-        // 保证单测直接查 defaultsCopy() 或 load() 时不漏键；HotPotRuntime 启动期也会在 init 前再登记一次。
+        // mryt233 改：这些默认值只在这里登记。HotPotRuntime 在 init 前另行触发 HotPotCooking 登记烹饪兜底与物品时长。
         rememberGameplayDefaults();
+        // mryt233 改：只控制第三方通用涮煮，不关闭已有专用配方。
+        var cooking = ConfigStore.make(STORE.defaults(), "cooking");
+        cooking.addProperty("generic_food_enabled", true);
+        cooking.addProperty("allow_resimmer", true);
     }
 
     /** mryt233 改（2026-11-05，r134b）：记住配置目录，读文件前先做旧键迁移（见 {@link ConfigMigration}）。 */
@@ -135,14 +147,50 @@ public final class Config {
         bumpRevision();
     }
 
-    public static Loaded reload() {
-        defaultNumbers = null;
+    // mryt233 改：运行中先只读校验；启动仍由独立前置按原有规则兜底。
+    private static boolean invalidDocument(ConfigStore.Loaded candidate) {
+        return candidate.details().stream().anyMatch(w -> switch (w.key()) {
+            case "orient_framework.config.too_large", "orient_framework.config.read_failed",
+                 "orient_framework.config.json_invalid", "orient_framework.config.root_not_object",
+                 "orient_framework.config.format_unsupported", "orient_framework.config.format_invalid" -> true;
+            default -> false;
+        });
+    }
+
+    private static boolean inconsistent(JsonObject data) {
+        int perfect = STORE.integer(data, "minigame.rhythm_perfect_ms", 60);
+        int good = STORE.integer(data, "minigame.rhythm_good_ms", 130);
+        int miss = STORE.integer(data, "minigame.rhythm_miss_ms", 220);
+        return perfect > good || good > miss
+            || STORE.integer(data, "cooking.tofu_cook_ticks", 200) >= STORE.integer(data, "cooking.tofu_overcook_ticks", 600);
+    }
+
+    private static final String WRITE_RETRY = "text." + HotPot.MOD_ID + ".config.msg.write_retry";
+
+    private static Loaded reject(String reason) {
+        return new Loaded(STORE.serverData().deepCopy(), List.of(), ConfigStore.SaveStatus.FAILED, reason, null);
+    }
+
+    public static synchronized Loaded reload() {
+        if (directory == null) return reject("配置目录未初始化");
         migrateLegacyKeys();
-        ConfigStore.Loaded loaded = BASE.reload();
+        Path file = directory.resolve(FILE_NAME);
+        var loaded = STORE.read(file);
+        if (!java.nio.file.Files.isRegularFile(file) || invalidDocument(loaded) || inconsistent(loaded.data())) {
+            String reason = !java.nio.file.Files.isRegularFile(file) ? "找不到配置文件"
+                : invalidDocument(loaded) ? "配置文件损坏或不可读" : "久煮时间或节奏判定窗口冲突";
+            reason += "，已保留原有设置";
+            HotPot.LOGGER.warn("[hotpot] {} ({})", reason, loaded.details().stream().map(ConfigWarning::key).toList());
+            return new Loaded(STORE.serverData().deepCopy(), loaded.details(), ConfigStore.SaveStatus.FAILED, reason, null);
+        }
+        loaded.details().forEach(w -> HotPot.LOGGER.warn("[hotpot] {}", w.text()));
+        if (STORE.serverData().equals(loaded.data())) return new Loaded(loaded.data(), loaded.details());
+        defaultNumbers = null;
+        STORE.replaceServer(loaded.data());
         // mryt233 改（2026-11-05，r135e）：热重载也要刷新本地粒子强度
         readLocalParticleIntensity();
         HotPotMinigames.onConfigChanged(activeServer);
-        HotPotCooking.reviseCookTimes(); // mryt233 改（2026-11-10）：已下锅食材保留熟度并刷新时长。
+        HotPotCooking.reviseCookTimes(); // mryt233 改（2026-11-10）：已下锅食材保留基础时长。
         bumpRevision();
         return new Loaded(loaded.data(), loaded.details());
     }
@@ -199,6 +247,26 @@ public final class Config {
         return data;
     }
 
+    public static boolean localPreference(String key) {
+        return PARTICLE_INTENSITY.equals(key) || "rack.rack_max_visual_items".equals(key);
+    }
+
+    public static JsonObject localChanges(JsonObject changes) {
+        JsonObject local = new JsonObject();
+        for (String group : List.of("client", "rack")) {
+            if (changes.get(group) instanceof JsonObject fields) {
+                fields.entrySet().forEach(e -> {
+                    if (localPreference(group + "." + e.getKey())) ConfigStore.make(local, group).add(e.getKey(), e.getValue().deepCopy());
+                });
+            }
+        }
+        return local;
+    }
+
+    public static JsonObject remoteView(JsonObject local) {
+        return ConfigStore.merge(ConfigStore.merge(STORE.defaults(), STORE.clientData()), localChanges(local));
+    }
+
     public static boolean hasAuthorityChanges(JsonObject changes) {
         return changes.entrySet().stream().anyMatch(e -> switch (e.getKey()) {
             case "client" -> false;
@@ -235,16 +303,23 @@ public final class Config {
         pair.addProperty("red_broth_regen_level", STORE.integer(remote, FILEFISH_PAIRING_LEVEL, DEFAULT_FILEFISH_REGEN_LEVEL));
         ConfigStore.make(view, "loot", "filefish_fishing").addProperty("weight",
             STORE.integer(remote, FILEFISH_FISHING_WEIGHT, DEFAULT_FILEFISH_WEIGHT));
+        ConfigStore.make(view, "loot", "shrimp_fishing").addProperty("weight",
+            STORE.integer(remote, SHRIMP_FISHING_WEIGHT, DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT));
+        ConfigStore.make(view, "loot", "crab_fishing").addProperty("weight",
+            STORE.integer(remote, CRAB_FISHING_WEIGHT, DEFAULT_CRAB_WEIGHT));
     }
 
     public static boolean filefishAuthorityKey(String path) {
-        return FILEFISH_FISHING_WEIGHT.equals(path) || path.startsWith("filefish.");
+        return SHRIMP_FISHING_WEIGHT.equals(path) || FILEFISH_FISHING_WEIGHT.equals(path)
+            || CRAB_FISHING_WEIGHT.equals(path) || path.startsWith("filefish.");
     }
 
     public static void keepLocalFilefishSettings(JsonObject changes) {
         changes.remove("filefish");
         if (changes.get("loot") instanceof JsonObject loot) {
             loot.remove("filefish_fishing");
+            loot.remove("shrimp_fishing");
+            loot.remove("crab_fishing");
             if (loot.isEmpty()) changes.remove("loot");
         }
     }
@@ -339,10 +414,46 @@ public final class Config {
 
     /** mryt233 改（2026-11-10）：保存结果如实回传；文件备份和安全写入统一交给 ConfigStore。 */
     public static synchronized Loaded saveAndReload(JsonObject edited) {
-        defaultNumbers = null;
+        return saveChanges(null, edited);
+    }
+
+    private static boolean conflict(JsonObject opening, JsonObject disk, JsonObject edited) {
+        for (var e : edited.entrySet()) {
+            var base = opening.get(e.getKey());
+            var now = disk.get(e.getKey());
+            if (base instanceof JsonObject before && now instanceof JsonObject current && e.getValue() instanceof JsonObject child) {
+                if (conflict(before, current, child)) return true;
+            } else if (!java.util.Objects.equals(base, now) && !e.getValue().equals(now)) return true;
+        }
+        return false;
+    }
+
+    public static synchronized Loaded saveChanges(JsonObject opening, JsonObject edited) {
         migrateLegacyKeys();
-        ConfigStore.Saved saved = STORE.saveEdited(edited);
-        if (saved.status() != ConfigStore.SaveStatus.FAILED) {
+        // 前置 0.2.4 写盘失败也会发布内存值。临时实例仅负责校验、原子写盘和备份，成功才发布。
+        if (directory == null) return reject("配置目录未初始化");
+        ConfigStore staging = newStore();
+        STORE.defaults().deepCopy().entrySet().forEach(e -> staging.defaults().add(e.getKey(), e.getValue()));
+        staging.init(directory);
+        var disk = staging.read(directory.resolve(FILE_NAME));
+        JsonObject patch = edited == null ? new JsonObject() : edited;
+        if (invalidDocument(disk)) {
+            if (opening != null && !hasAuthorityChanges(patch)) return reject("原配置不可读，请先修复，未覆盖本地文件");
+            patch = ConfigStore.merge(STORE.serverData(), patch);
+        } else if (opening != null && conflict(opening, disk.data(), patch)) {
+            return reject("同一设置已在别处修改，请重新打开设置页");
+        }
+        var preview = staging.parse(ConfigStore.merge(disk.data(), patch).toString());
+        if (invalidDocument(preview) || inconsistent(preview.data())) return reject("配置字段冲突，请核对久煮时间和节奏判定窗口");
+        ConfigStore.Saved saved = staging.saveEdited(patch);
+        if (saved.status() != ConfigStore.SaveStatus.WRITTEN) {
+            HotPot.LOGGER.warn("[hotpot] {}", saved.reason());
+            return new Loaded(STORE.serverData().deepCopy(), saved.loaded().details(),
+                ConfigStore.SaveStatus.FAILED, WRITE_RETRY, saved.backup());
+        }
+        if (!STORE.serverData().equals(saved.loaded().data())) {
+            defaultNumbers = null;
+            STORE.replaceServer(saved.loaded().data());
             readLocalParticleIntensity();
             HotPotCooking.reviseCookTimes();
             HotPotMinigames.onConfigChanged(activeServer);
@@ -609,6 +720,9 @@ public final class Config {
     static final int DEFAULT_SPICY_MOUTH_FIRE_TICKS = 40;
 
     static final int DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT = 20;
+    private static final int DEFAULT_CRAB_WEIGHT = 8;
+    public static final String SHRIMP_FISHING_WEIGHT = "loot.shrimp_fishing.weight";
+    public static final String CRAB_FISHING_WEIGHT = "loot.crab_fishing.weight";
     // mryt233 改：耗儿鱼和原有虾池的配置相互独立。
     public static final String FILEFISH_FISHING_WEIGHT = "loot.filefish_fishing.weight";
     public static final String FILEFISH_PAIRING_ENABLED = "filefish.red_broth_enabled";
@@ -635,6 +749,7 @@ public final class Config {
     static final boolean DEFAULT_MODE_SIMPLE_UI_COLLAPSE = false;
 
     static final float DEFAULT_CROPS_GROWTH_RATE = 1.0F;
+    static final int MAX_CROPS_GROWTH_RATE = 10; // mryt233 改：校验与随机刻共用。
     static final boolean DEFAULT_CROPS_BONEMEAL_ENABLED = true;
 
     static final float DEFAULT_MILL_TURNS_MULTIPLIER = 1.0F;
@@ -748,6 +863,9 @@ public final class Config {
         return integer("spicy.mouth_fire_ticks", DEFAULT_SPICY_MOUTH_FIRE_TICKS);
     }
 
+    public static boolean genericFoodEnabled() { return flag("cooking.generic_food_enabled", true); }
+    public static boolean allowResimmer() { return flag("cooking.allow_resimmer", true); }
+
     public static int lootFilefishFishingWeight() {
         return STORE.integer(STORE.serverData(), FILEFISH_FISHING_WEIGHT, DEFAULT_FILEFISH_WEIGHT);
     }
@@ -757,35 +875,40 @@ public final class Config {
     public static int filefishPairingLevel() { return integer(FILEFISH_PAIRING_LEVEL, DEFAULT_FILEFISH_REGEN_LEVEL); }
 
     public static int lootShrimpFishingWeight() {
-        return integer("loot.shrimp_fishing.weight", DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT);
+        return STORE.integer(STORE.serverData(), SHRIMP_FISHING_WEIGHT, DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT);
     }
 
+    public static int lootCrabFishingWeight() {
+        return STORE.integer(STORE.serverData(), CRAB_FISHING_WEIGHT, DEFAULT_CRAB_WEIGHT);
+    }
+
+    // mryt233 改：战利品表的工作线程并非客户端，不等待配置包回送。
     public static float lootGarnishChance(String id, float fallback) {
-        return (float) real("loot.garnish." + id + ".chance", fallback);
+        return (float) STORE.real(STORE.serverData(), "loot.garnish." + id + ".chance", fallback);
     }
 
     public static float lootLilyPadLotusRootChance() {
-        return (float) real("loot.lily_pad.lotus_root.chance", DEFAULT_LOOT_LILY_PAD_LOTUS_ROOT_CHANCE);
+        return (float) STORE.real(STORE.serverData(), "loot.lily_pad.lotus_root.chance", DEFAULT_LOOT_LILY_PAD_LOTUS_ROOT_CHANCE);
     }
 
     public static float lootMushroomEnokiChance() {
-        return (float) real("loot.mushroom.enoki.chance", DEFAULT_LOOT_MUSHROOM_ENOKI_CHANCE);
+        return (float) STORE.real(STORE.serverData(), "loot.mushroom.enoki.chance", DEFAULT_LOOT_MUSHROOM_ENOKI_CHANCE);
     }
 
     public static float lootCowBeefLoinChance() {
-        return (float) real("loot.cow.beef_loin.chance", DEFAULT_LOOT_COW_BEEF_LOIN_CHANCE);
+        return (float) STORE.real(STORE.serverData(), "loot.cow.beef_loin.chance", DEFAULT_LOOT_COW_BEEF_LOIN_CHANCE);
     }
 
     public static float lootCowBeefLoinLootingBonus() {
-        return (float) real("loot.cow.beef_loin.looting_bonus", DEFAULT_LOOT_COW_BEEF_LOIN_LOOTING_BONUS);
+        return (float) STORE.real(STORE.serverData(), "loot.cow.beef_loin.looting_bonus", DEFAULT_LOOT_COW_BEEF_LOIN_LOOTING_BONUS);
     }
 
     public static float lootChickenFeetChance() {
-        return (float) real("loot.chicken.chicken_feet.chance", DEFAULT_LOOT_CHICKEN_FEET_CHANCE);
+        return (float) STORE.real(STORE.serverData(), "loot.chicken.chicken_feet.chance", DEFAULT_LOOT_CHICKEN_FEET_CHANCE);
     }
 
     public static float lootChickenFeetLootingBonus() {
-        return (float) real("loot.chicken.chicken_feet.looting_bonus", DEFAULT_LOOT_CHICKEN_FEET_LOOTING_BONUS);
+        return (float) STORE.real(STORE.serverData(), "loot.chicken.chicken_feet.looting_bonus", DEFAULT_LOOT_CHICKEN_FEET_LOOTING_BONUS);
     }
 
     // ------------------------------------------------------------------ 精简 / 完整模式开关组
@@ -807,7 +930,7 @@ public final class Config {
     }
 
     public static boolean cropsReplaceGrass() {
-        return flag("mode.crops_replace_grass", DEFAULT_MODE_CROPS_REPLACE_GRASS);
+        return STORE.flag(STORE.serverData(), "mode.crops_replace_grass", DEFAULT_MODE_CROPS_REPLACE_GRASS);
     }
 
     public static boolean minigamesEnabled() {
@@ -922,7 +1045,7 @@ public final class Config {
 
     /** 服务端命令或快捷切换使用：套用模式预设并立即持久化与热重载。 */
     public static synchronized Loaded switchMode(String preset) {
-        JsonObject edited = BASE.serverSnapshot();
+        JsonObject edited = new JsonObject();
         applyModePreset(edited, preset);
         return saveAndReload(edited);
     }
@@ -1174,6 +1297,7 @@ public final class Config {
             DEFAULT_LOOT_COW_BEEF_LOIN_LOOTING_BONUS);
         rememberChickenLoot(DEFAULT_LOOT_CHICKEN_FEET_CHANCE, DEFAULT_LOOT_CHICKEN_FEET_LOOTING_BONUS);
         ConfigStore.make(STORE.defaults(), "loot", "filefish_fishing").addProperty("weight", DEFAULT_FILEFISH_WEIGHT);
+        ConfigStore.make(STORE.defaults(), "loot", "crab_fishing").addProperty("weight", DEFAULT_CRAB_WEIGHT);
         JsonObject filefish = ConfigStore.make(STORE.defaults(), "filefish");
         filefish.addProperty("red_broth_enabled", true);
         filefish.addProperty("red_broth_regen_ticks", DEFAULT_FILEFISH_REGEN_TICKS);
@@ -1209,6 +1333,7 @@ public final class Config {
             || "mode.minigames_enabled".equals(path)
             || "mode.rack_swap_materials".equals(path)
             || "mode.simple_ui_collapse".equals(path)
+            || "cooking.generic_food_enabled".equals(path) || "cooking.allow_resimmer".equals(path)
             || "crops.bonemeal_enabled".equals(path)
             || WILD_CROPS_ENABLED.equals(path) || WILD_CROP_PATHS.containsValue(path)
             || "minigame.allow_virtual_plate".equals(path) || FILEFISH_PAIRING_ENABLED.equals(path)) {
@@ -1222,7 +1347,7 @@ public final class Config {
         if (path.equals("rack.rack_max_visual_items")) return new NumericConfig.Rule(1, RackRuleDef.VISUAL_LIMIT, true);
         // mryt233 改（2026-11-05，r135e）：客户端粒子强度百分比 0～100 整数，0=关闭粒子
         if (path.equals("client.particle_intensity")) return new NumericConfig.Rule(0, 100, true);
-        if (path.equals("crops.growth_rate")) return new NumericConfig.Rule(0, 10, false);
+        if (path.equals("crops.growth_rate")) return new NumericConfig.Rule(0, MAX_CROPS_GROWTH_RATE, false);
         if (path.equals(WILD_CROP_DENSITY_KEY)) return new NumericConfig.Rule(0, 4, false);
         if (path.equals("processing.mill_turns_multiplier")) return new NumericConfig.Rule(0.25, 5, false);
         if (path.equals("processing.vat_time_multiplier")) return new NumericConfig.Rule(0.1, 5, false);
@@ -1318,16 +1443,20 @@ public final class Config {
         help.addProperty("soup_speed.<汤底>", "这种汤底把菜涮熟的速度：1 = 标准，1.3 = 快三成，0.5 = 慢一半。范围 0.1～10");
         help.addProperty("fuel.<燃料>.power", "这种燃料的灶火有多旺（影响涮熟快慢）：1 = 标准，越大越快。范围 0.1～10");
         help.addProperty("fuel.<燃料>.burn_ticks", "联动模组登记的燃料能烧多久（20 tick = 1 秒）；原版燃料照原版自己的时长，不受这项影响。范围 0～100000");
-        help.addProperty("seasoning.<蘸料>.duration", "这个蘸料的效果持续多久，0 = 不加效果，20 tick = 1 秒。范围 0～100000");
-        help.addProperty("seasoning.<蘸料>.amplifier", "这个蘸料的效果等级：0 = I 级，1 = II 级，最多 9。范围 0～9");
-        help.addProperty("seasoning.msg.hunger", "蘸了味精的菜多吃回几点饥饿；2 点 = 一个鸡腿图标，其他蘸料不读这一项。范围 0～100");
+        // mryt233 改：区分默认值、配置覆盖与界面可编辑项，不改变蘸料结算。
+        help.addProperty("seasoning.<蘸料>.duration", "仅对有主效果的蘸料生效，食用时取值。20 刻 = 1 秒，范围 0～100000 刻；设回模板默认值时沿用蘸料定义");
+        help.addProperty("seasoning.<蘸料>.amplifier", "有主效果的蘸料在食用时读取等级：0 = I 级，1 = II 级。范围 0～9");
+        help.addProperty("seasoning.<蘸料>.hunger", "食用时额外恢复的饥饿点数，范围 0～100。内置蘸料除味精外默认 0，仅可手改这些项；与模板相同时沿用蘸料定义");
+        help.addProperty("seasoning.msg.hunger", "味精默认额外恢复 2 点饥饿（一个鸡腿图标），可在设置页调整。范围 0～100，食用时生效");
         help.addProperty("drink.sip.hunger", "饮料每口回几点饥饿；2 点 = 一个鸡腿图标，水和牛奶不回。范围 0～100");
         help.addProperty("drink.sip.saturation", "饮料每口的饱和度系数（不是点数），越大越顶饿。范围 0～10");
         help.addProperty("drink.<饮料>.duration", "这种饮料每口的效果持续多久，0 = 不加，20 tick = 1 秒。范围 0～100000");
         help.addProperty("drink.<饮料>.amplifier", "这种饮料每口的效果等级：0 = I 级，1 = II 级，最多 9。范围 0～9");
-        help.addProperty("cooking.fallback_ticks", "没在配置里单独写时间的食材（原版 / 第三方）按这个时长涮熟，20 tick = 1 秒。范围 1～100000");
-        help.addProperty("cooking.fallback_xp", "没有熔炉配方的食材出锅时给的经验值。范围 0～100");
-        help.addProperty("cooking.xp_per_item", "有熔炉配方的食材每份至少给的经验值。范围 0～100");
+        help.addProperty("cooking.generic_food_enabled", "第三方通用食物可以下锅；不改变专用配方。下次下锅生效");
+        help.addProperty("cooking.allow_resimmer", "允许再次涮煮第三方食物；覆盖原汤底且不重复给经验。下次下锅生效");
+        help.addProperty("cooking.fallback_ticks", "下次下锅生效。无已配置时长和适用配方时使用，通用保留原物及回锅也使用。20 刻 = 1 秒，范围 1～100000");
+        help.addProperty("cooking.fallback_xp", "无适用加热配方或通用保留原物时的每份经验，默认 0.15。煮熟时记入锅槽，取出时结算；专用配方指定的经验优先，通用回锅为 0。范围 0～100");
+        help.addProperty("cooking.xp_per_item", "采用加热配方经验时的每份下限，默认 0.7。煮熟时确定，不改已熟锅槽或专用配方指定的经验。范围 0～100");
         help.addProperty("cooking.tofu_cook_ticks", "整块冷豆腐放进锅里煮多久才变成热豆腐，20 tick = 1 秒。范围 1～100000");
         help.addProperty("cooking.tofu_overcook_ticks", "豆腐从下锅到煮碎的总时长，要比 tofu_cook_ticks 大，20 tick = 1 秒。范围 1～100000");
         help.addProperty("cooking.items.<食材>", "这种食材要涮多久才熟，20 tick = 1 秒；改这里不用去动数据包里的熔炉配方。范围 1～100000");
@@ -1360,8 +1489,9 @@ public final class Config {
         help.addProperty(FILEFISH_PAIRING_ENABLED, "去皮耗儿鱼在原生麻辣红汤中煮熟时是否获得红汤绝配；关闭后已有成品也不结算彩蛋");
         help.addProperty(FILEFISH_PAIRING_TICKS, "食用红汤绝配成品的再生时长，20 tick = 1 秒。范围 0～600，0 = 不施加再生");
         help.addProperty(FILEFISH_PAIRING_LEVEL, "红汤绝配的再生等级；1 = 再生 I，2 = 再生 II。范围 1～2");
-        help.addProperty("loot.shrimp_fishing.weight", "原版钓鱼鱼池中钓到虾的权重，0 = 钓不到（改后需 /reload 生效）。范围 0～1000");
-        help.addProperty("loot.garnish.<配菜>.chance", "打草掉落该配菜的概率（0 = 不掉，1 = 必掉；改后需 /reload 生效）。范围 0～1");
+        help.addProperty(SHRIMP_FISHING_WEIGHT, "原版鱼池中带壳虾的权重，0 = 不出。范围 0～1000，配置重载后下次抽取生效");
+        help.addProperty(CRAB_FISHING_WEIGHT, "原版鱼池中螃蟹的权重，0 = 不出。范围 0～1000，配置重载后下次抽取生效");
+        help.addProperty("loot.garnish.<配菜>.chance", "打草配菜概率，范围 0～1。关闭独立作物替代打草时，默认 0.02 按旧概率处理（小葱、香菜 0.25，其余 0.15）。手改后执行 /orientshotpot reload；保存设置后用 /reload 重建掉落池");
         help.addProperty("loot.lily_pad.lotus_root.chance", "破坏睡莲（非剪刀）掉落莲藕的概率（改后需 /reload 生效）。范围 0～1");
         help.addProperty("loot.mushroom.enoki.chance", "破坏棕色 / 红色蘑菇掉落金针菇的概率（改后需 /reload 生效）。范围 0～1");
         help.addProperty("loot.cow.beef_loin.chance", "击杀牛 / 哞菇掉落牛脊肉的基础概率（改后需 /reload 生效）。范围 0～1");
@@ -1371,7 +1501,7 @@ public final class Config {
         help.addProperty("mode.preset", "模组游玩模式预设：full = 完整模式（体验全部细化工序与机关），simple = 精简模式（直合、无惩罚、折叠复杂项）");
         help.addProperty("mode.detailed_tofu_processing", "开启后豆腐走细化工序（关闭则开启快捷直合豆干/豆腐）；需配套模式开关与数据包条件配方生效");
         help.addProperty("mode.penalties_enabled", "开启冷锅反胃、特辣饥饿与嘴上冒火等负面反馈；关闭后全部跳过");
-        help.addProperty("mode.crops_replace_grass", "开启后独立作物接管对应调料获取（打草退化为低概率找种兜底）；关闭后保持传统高概率打草获取");
+        help.addProperty("mode.crops_replace_grass", "打草配菜概率使用默认值时，开启用稀疏兜底，关闭用旧概率。手改后执行 /orientshotpot reload；切换预设或保存设置后用 /reload 重建掉落池");
         help.addProperty("mode.minigames_enabled", "开启多人/单人火锅即时小游戏与加分增益；关闭后不触发小游戏");
         help.addProperty("mode.rack_swap_materials", "开启火锅桌与备菜架换材质功能；关闭后保留已装材质，仍可空手潜行拆回");
         help.addProperty("mode.simple_ui_collapse", "开启后在指南与配方查看中折叠复杂工序，优先展示常用基础用法");

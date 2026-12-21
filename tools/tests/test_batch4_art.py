@@ -15,9 +15,9 @@ from gen_pbr import generate_pair
 from pixkit.paths import ASSETS, MOD, MODID
 
 RGBA = {
-    'raw_crispy_pork': '8224daecef812adc1d3aff15e0a8536bb8492171d4029ee7c66f4f14ba22a93d',
-    'crispy_pork': '2209daa6d5573e8acb674a1b5a81fe139762e7e0fd45286ae04bd5329d8d0c22',
-    'boiled_crispy_pork': '2c2e10b096d92e8289949376d8d11894c4a3fa1e25e3823a0d8d1fb2b3aab271',
+    'raw_crispy_pork': 'fe8c0654b694b1e63d45eb84524cebf79f8f0e781b6a4d7b74bc4c1232265a17',
+    'crispy_pork': 'abea45c720493c51c0bc8adecad0c88e19cc018462d04fabc484c2f5f9d96395',
+    'boiled_crispy_pork': 'aa689596dfdc12af427941077d2d80429257f59640ce7c2f6e2f1a49f1dcae16',
     'wide_noodles': '8b35adf5d7a8d5b59484b56eff4f9c7c6da1a76c3b3fd93c88b2420143821758',
     'cooked_wide_noodles': 'd9769264df07e81c8ef47293f9ae73a2c46c3f358288ac09bd2181ee02d54215',
     'sesame_paste': 'e83bbe4bc6d5560c3fb92b71eda80766054dc25d9232a8130662f8ed4753c750',

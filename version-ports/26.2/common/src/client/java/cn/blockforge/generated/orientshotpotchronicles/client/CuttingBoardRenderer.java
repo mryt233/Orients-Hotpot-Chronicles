@@ -1,4 +1,7 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 package cn.blockforge.generated.orientshotpotchronicles.client;
+
+import cn.blockforge.orient.framework.client.RenderFrame;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.BoardKnifePose;
@@ -16,6 +19,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import com.mojang.math.Axis;
 
 /**
@@ -33,8 +37,11 @@ public class CuttingBoardRenderer extends cn.blockforge.orient.framework.client.
     @Override
     protected void extractFrame(CuttingBoardBlockEntity be, float tickDelta, PoseStack matrices, cn.blockforge.orient.framework.client.RenderFrame consumers,
                        int light, int overlay) {
-        if (!be.item().isEmpty()) renderFood(be, matrices, consumers, light);
+        ItemStack food = be.item();
         ItemStack knife = be.storedKnife();
+        // mryt233 改：阶段 0 不做配方查询，空板仍允许显示存放的刀。
+        if (food.isEmpty() && knife.isEmpty()) return;
+        if (!food.isEmpty()) renderFood(be, food, matrices, consumers, light);
         if (!knife.isEmpty()) {
             matrices.pushPose();
             try {
@@ -46,8 +53,12 @@ public class CuttingBoardRenderer extends cn.blockforge.orient.framework.client.
         }
     }
 
-    private static void renderFood(CuttingBoardBlockEntity be, PoseStack matrices, cn.blockforge.orient.framework.client.RenderFrame consumers, int light) {
-        ItemStack stack = Pounding.display(be.getLevel(), be.item(), be.cuts());
+    static ItemStack displayFood(Level level, ItemStack food, int stage) {
+        return stage <= 0 || food.isEmpty() ? food : Pounding.display(level, food, stage);
+    }
+
+    private static void renderFood(CuttingBoardBlockEntity be, ItemStack food, PoseStack matrices, RenderFrame consumers, int light) {
+        ItemStack stack = displayFood(be.getLevel(), food, be.cuts());
         matrices.pushPose();
         try {
             matrices.translate(0.5, CuttingBoardBlock.TOP + 0.02, 0.5);
@@ -55,8 +66,8 @@ public class CuttingBoardRenderer extends cn.blockforge.orient.framework.client.
             matrices.mulPose(Axis.YP.rotationDegrees(-away.toYRot()));
             matrices.mulPose(Axis.XP.rotationDegrees(90));
             matrices.scale(0.5F, 0.5F, 0.5F);
-            RenderItems.INSTANCE.renderStatic(stack, ItemDisplayContext.FIXED, light,
-                OverlayTexture.NO_OVERLAY, matrices, consumers, be.getLevel(), 0);
+            FoodBallRenderer.renderFood(stack, ItemDisplayContext.FIXED,
+                light, matrices, consumers, be.getLevel(), 0);
         } finally { matrices.popPose(); }
     }
 }

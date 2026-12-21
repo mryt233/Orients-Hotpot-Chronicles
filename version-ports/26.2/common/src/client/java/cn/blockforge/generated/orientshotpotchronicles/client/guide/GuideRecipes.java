@@ -66,8 +66,25 @@ public final class GuideRecipes {
         return ids;
     }
 
+    // mryt233 改：仅排版时查找指定配方，绘制时复用当前同步代的索引。
+    public static int compactHeight(Identifier id, int fallback) {
+        Minecraft mc = Minecraft.getInstance();
+        if (id == null || mc.level == null) return fallback;
+        for (RecipeHolder<?> entry : RecipeSync.recipes(mc.level)) {
+            if (!entry.id().identifier().equals(id)) continue;
+            if (entry.value() instanceof ConditionalCraftingRecipe cond && !cond.isConditionMet()) break;
+            if (entry.value().display().stream().findFirst().orElse(null) instanceof ShapedCraftingRecipeDisplay shape) {
+                return Math.min(fallback, 16 + 18 * shape.height());
+            }
+            break;
+        }
+        return fallback;
+    }
+
+    private final Map<Identifier, RecipeHolder<?>> byId = new HashMap<>();
+
     /** 配方块：26.2 配方结果与原料走 {@code RecipeDisplay} / {@code SlotDisplay}，配方来源从 {@link RecipeSync} 取。 */
-    public void draw(GuiGraphicsExtractor g, Font font, Minecraft minecraft, int x, int y, List<Identifier> ids, HoverSink sink) {
+    public void draw(GuiGraphicsExtractor g, Font font, Minecraft minecraft, int x, int y, List<Identifier> ids, Identifier recipeId, int height, HoverSink sink) {
         if (minecraft == null || minecraft.level == null || ids.isEmpty()) {
             return;
         }
@@ -76,6 +93,14 @@ public final class GuideRecipes {
         Item item = BuiltInRegistries.ITEM.getOptional(ids.get(idx)).orElse(Items.BARRIER);
         ContextMap displayContext = SlotDisplayContext.fromLevel(minecraft.level);
         RecipeHolder<? extends Recipe<?>> holder = findRecipe(minecraft, item);
+        if (recipeId != null && ids.size() == 1) {
+            RecipeHolder<?> exact = byId.get(recipeId);
+            if (exact != null && !(exact.value() instanceof ConditionalCraftingRecipe c && !c.isConditionMet())
+                    && exact.value().display().stream().findFirst().stream()
+                        .flatMap(view -> view.result().resolveForStacks(displayContext).stream()).anyMatch(result -> result.is(item))) {
+                holder = exact;
+            }
+        }
         Recipe<?> rawRecipe = holder == null ? null : holder.value();
         Recipe<?> recipe = rawRecipe instanceof ConditionalCraftingRecipe cond ? cond.inner() : rawRecipe;
         RecipeDisplay display = recipe != null
@@ -93,9 +118,24 @@ public final class GuideRecipes {
         } else {
             out = new ItemStack(item);
         }
+        boolean compact = height < 66 && display instanceof ShapedCraftingRecipeDisplay shaped && height == 16 + 18 * shaped.height();
+        if (height < 66 && !compact) {
+            // 数据包热重载改变了形状时，不将旧高度的格子画到下一个步骤上。
+            g.item(out, x, y);
+            sink.track(x, y, 16, 16, out);
+            g.text(font, font.split(out.getHoverName(), COL_W - 20).getFirst(), x + 20, y + 4, NUMBER, false);
+            return;
+        }
         if (grid) {
-            for (int r = 0; r < 3; r++) {
-                for (int c = 0; c < 3; c++) {
+            int rows = compact ? ((ShapedCraftingRecipeDisplay) display).height() : 3;
+            int cols = compact ? ((ShapedCraftingRecipeDisplay) display).width() : 3;
+            if (compact) {
+                gx = x;
+                gy = y + 13;
+                g.text(font, font.split(out.getHoverName(), COL_W).getFirst(), x, y, 0xFF2E5E1E, false);
+            }
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
                     g.blit(RenderPipelines.GUI_TEXTURED, TEX, gx + c * 18, gy + r * 18, 340, 0, 18, 18, TEX_W, TEX_H);
                 }
             }
@@ -116,8 +156,8 @@ public final class GuideRecipes {
                     }
                 }
             }
-            g.blit(RenderPipelines.GUI_TEXTURED, TEX, gx + 58, gy + 23, 340, 18, 12, 8, TEX_W, TEX_H);
-            int ox = gx + 74, oy = gy + 18;
+            g.blit(RenderPipelines.GUI_TEXTURED, TEX, gx + cols * 18 + 4, gy + rows * 9 - 4, 340, 18, 12, 8, TEX_W, TEX_H);
+            int ox = gx + cols * 18 + 20, oy = gy + rows * 9 - 9;
             g.blit(RenderPipelines.GUI_TEXTURED, TEX, ox, oy, 340, 0, 18, 18, TEX_W, TEX_H);
             g.item(out, ox + 1, oy + 1);
             g.itemDecorations(font, out, ox + 1, oy + 1);
@@ -185,6 +225,7 @@ public final class GuideRecipes {
             String label = how.getString();
             g.text(font, label, x + (COL_W - font.width(label)) / 2, gy + 28, MUTED, false);
         }
+        if (compact) return;
         Component name = out.getHoverName();
         String count = ids.size() > 1 ? "  " + (idx + 1) + "/" + ids.size() : "";
         FormattedCharSequence line = font.split(name, COL_W - font.width(count)).get(0);
@@ -202,7 +243,9 @@ public final class GuideRecipes {
         }
         Object source = RecipeSync.source(minecraft.level);
         long rev = Config.revision();
-        if (recipeCache == null || recipeCacheKey != source || recipeCacheConfigRevision != rev) {
+        // mryt233 改：客户端代次按数值比较，配方表仍按对象身份比较。
+        boolean sameSource = source instanceof Integer ? source.equals(recipeCacheKey) : source == recipeCacheKey;
+        if (recipeCache == null || !sameSource || recipeCacheConfigRevision != rev) {
             Map<Item, RecipeHolder<? extends Recipe<?>>> cache = new HashMap<>();
             ContextMap displayContext = SlotDisplayContext.fromLevel(minecraft.level);
             // putIfAbsent = 先找到的那一类优先；工作台条件配方生效时优先于默认配方
@@ -213,6 +256,10 @@ public final class GuideRecipes {
             index(minecraft, cache, RecipeType.SMELTING, displayContext);
             index(minecraft, cache, RecipeType.SMOKING, displayContext);
             index(minecraft, cache, RecipeType.CAMPFIRE_COOKING, displayContext);
+            byId.clear();
+            for (RecipeHolder<?> entry : RecipeSync.recipes(minecraft.level)) {
+                byId.put(entry.id().identifier(), entry);
+            }
             recipeCache = cache;
             recipeCacheKey = source;
             recipeCacheConfigRevision = rev;

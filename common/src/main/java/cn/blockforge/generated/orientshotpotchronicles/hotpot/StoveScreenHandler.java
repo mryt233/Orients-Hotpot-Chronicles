@@ -101,12 +101,13 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
     public boolean stillValid(Player player) {
         // 以前走 SimpleContainer.stillValid（恒为 true）：走远不关界面，灶台被挖掉后往里放的东西直接消失
         // （mryt233 2026-11-01，代码检查 B2）。改成和原版熔炉一样的判断。
-        return stove == null || Container.stillValidBlockEntity(stove, player);
+        return stove == null || (!stove.isRemoved() && stove.getLevel() == player.level()
+            && player.level().hasChunkAt(stove.getBlockPos()) && Container.stillValidBlockEntity(stove, player));
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int slotId) {
-        return super.quickMoveStack(player, slotId);
+        return stillValid(player) ? super.quickMoveStack(player, slotId) : ItemStack.EMPTY;
     }
 
     @Override
@@ -134,4 +135,8 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
 
     @Override
     protected int containerSlots() { return 1; }
+
+    // mryt233 改：已有同类栈时原版合并不再询问目标槽 mayPlace。
+    @Override
+    protected boolean acceptsQuickMove(ItemStack stack) { return HotPotFuel.isFuel(stack); }
 }

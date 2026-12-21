@@ -33,4 +33,8 @@ public interface IModPlugin {
     /** 注册每种配方的工作台（在 JEI 里作为“可用工作台”显示）。 */
     default void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
     }
+
+    // mryt233 改：使用对应正式包的运行时发布签名。
+    default void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) { }
+    default void onRuntimeUnavailable() { }
 }

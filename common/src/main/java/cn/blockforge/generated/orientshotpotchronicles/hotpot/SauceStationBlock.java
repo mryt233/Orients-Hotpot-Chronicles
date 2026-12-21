@@ -275,7 +275,7 @@ public class SauceStationBlock extends Block implements PartOutline, EntityBlock
             openStorage(world, pos, player);
             return Use.blockItem(UseOutcome.SUCCESS_SOFT, world.isClientSide);
         }
-        if (!(stack.is(Items.BOWL) || stack.getItem() instanceof DippingSauceItem)) {
+        if (!SauceStationBlockEntity.acceptsBowl(stack)) {
             return Use.blockItem(UseOutcome.PASS_TO_EMPTY, world.isClientSide);
         }
         int bowl = aimed(state, pos, hit);

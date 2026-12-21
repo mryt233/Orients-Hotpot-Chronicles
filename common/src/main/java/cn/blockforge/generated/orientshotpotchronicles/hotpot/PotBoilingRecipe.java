@@ -30,6 +30,8 @@ public record PotBoilingRecipe(Ingredient ingredient, ItemStack result, Optional
     }
     @Override public ItemStack result() { return result.copy(); }
     @Override public ItemStack overcookResult() { return overcookResult.copy(); }
+    // mryt233 改：查询久煮资格无需复制物品栈；实际取产物仍给调用者独立副本。
+    boolean hasOvercookResult() { return !overcookResult.isEmpty(); }
     @Override public boolean matches(SingleRecipeInput input, Level level) { return ingredient.test(input.item()); }
     @Override public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) { return result(); }
     @Override public boolean canCraftInDimensions(int width, int height) { return width * height >= 1; }

@@ -128,6 +128,8 @@ public final class ConfigSchema {
         out.add(new Section(k("group.minigame"), minigame));
 
         List<Field> cooking = new ArrayList<>();
+        cooking.add(toggle("cooking.generic_food_enabled", prop("generic_food_enabled"), "generic_food_enabled"));
+        cooking.add(toggle("cooking.allow_resimmer", prop("allow_resimmer"), "allow_resimmer"));
         cooking.add(field("cooking.fallback_ticks", true, 1, 100000, 10, Unit.TICK,
             prop("fallback_ticks"), "fallback_ticks"));
         cooking.add(field("cooking.fallback_xp", false, 0, 100, 0.05, Unit.POINTS,
@@ -315,6 +317,8 @@ public final class ConfigSchema {
             false, 1, 0.05, "loot_looting_bonus", "loot_chicken_looting_bonus"));
         loot.add(lootField("loot.shrimp_fishing.weight", "shrimp",
             true, 1000, 5, "loot_shrimp_fishing_weight", "loot_shrimp_fishing_weight"));
+        loot.add(lootField(Config.CRAB_FISHING_WEIGHT, "crab",
+            true, 1000, 1, "loot_shrimp_fishing_weight", "loot_crab_fishing_weight"));
         loot.add(lootField(Config.FILEFISH_FISHING_WEIGHT, "filefish",
             true, 1000, 1, "loot_shrimp_fishing_weight", "loot_filefish_fishing_weight"));
         out.add(new Section(k("group.loot"), loot));

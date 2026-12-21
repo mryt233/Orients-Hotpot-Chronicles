@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/greens"
+  },
+  "result": "orients_hotpot_chronicles:cooked_greens",
+  "experience": 0.35,
+  "cookingtime": 100
+}

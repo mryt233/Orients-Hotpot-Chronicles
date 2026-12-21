@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "orients_hotpot_chronicles:orange_log"
+    }
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:orange_wood",
+    "count": 3
+  }
+}

@@ -1,6 +1,7 @@
+// mryt233 改：26.2 正式接口描述符。
 package mezz.jei.api.registration;
 
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -11,5 +12,5 @@ import net.minecraft.world.item.ItemStack;
  * 作者：mryt233 */
 
 public interface IRecipeCatalystRegistration {
-    void addRecipeCatalyst(ItemStack ingredient, RecipeType<?>... recipeTypes);
+    void addRecipeCatalyst(ItemStack ingredient, IRecipeType<?>... recipeTypes);
 }

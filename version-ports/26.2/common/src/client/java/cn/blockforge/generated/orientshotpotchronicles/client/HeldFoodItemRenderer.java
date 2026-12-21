@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
@@ -99,7 +100,7 @@ public final class HeldFoodItemRenderer {
             items.renderStatic(base, ItemDisplayContext.NONE, light, overlay, matrices, consumers, null, 0);
             matrices.popPose();
             matrices.translate(HAND_TIP_X - 0.5F, HAND_TIP_Y - 0.5F, 0.03F);
-            items.renderStatic(food, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(food, ItemDisplayContext.NONE, light, matrices, consumers, null, 0);
             matrices.popPose();
             return;
         }
@@ -110,8 +111,8 @@ public final class HeldFoodItemRenderer {
             matrices.pushPose();
             matrices.translate(TIP_X, TIP_Y, 0.5F + 0.04F);
             matrices.scale(HELD_SCALE, HELD_SCALE, HELD_SCALE);
-            RenderItems.INSTANCE.renderStatic(food, ItemDisplayContext.NONE,
-                light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(food, ItemDisplayContext.NONE,
+                light, matrices, consumers, null, 0);
             matrices.popPose();
         });
     }

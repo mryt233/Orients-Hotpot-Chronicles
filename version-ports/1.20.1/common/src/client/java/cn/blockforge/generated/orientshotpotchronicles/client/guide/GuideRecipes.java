@@ -7,6 +7,7 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.ConditionalCraftin
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.Config;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotContent;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.RecipeGenerationView;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoneMillRecipe;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.WoodenVatRecipe;
 import com.google.gson.JsonArray;
@@ -45,12 +46,7 @@ public final class GuideRecipes {
 
     /** 产物物品 → 做出它的配方；配方表换了（/reload、换世界）就整份重建。mryt233 改：每帧查表改成一次 HashMap.get。 */
     private Object recipeCacheOwner;
-    /**
-     * 建缓存时 {@code RecipeManager.getRecipes()} 返回的那个集合实例。
-     * mryt233 改：客户端收到配方同步走的是 {@code RecipeManager.replaceRecipes}（原地换内容、实例不变），
-     * 只比 RecipeManager 实例的话 /reload 之后缓存永远不刷新；{@code getRecipes()} 背后是 ImmutableMap 的
-     * values（每次重建配方表都是新 map、新 view 实例），用它当「配方表换代了」的 O(1) 判据。
-     */
+    // mryt233 改：旧版 getRecipes 每次收集新集合；直接比较配方管理器换表时替换的对象。
     private Object recipeCacheKey;
     private long recipeCacheConfigRevision = -1L;
     private Map<Item, Recipe<?>> recipeCache;
@@ -68,23 +64,51 @@ public final class GuideRecipes {
         return ids;
     }
 
+    // mryt233 改：只按本次收到的有序配方高度排紧凑格。
+    public static int compactHeight(ResourceLocation id, int fallback) {
+        Minecraft mc = Minecraft.getInstance();
+        if (id == null || mc.level == null) return fallback;
+        Recipe<?> exact = mc.level.getRecipeManager().byKey(id).orElse(null);
+        return exact instanceof ShapedRecipe ? Math.min(fallback, 16 + 18 * ((ShapedRecipe) exact).getHeight()) : fallback;
+    }
+
     /** 配方块：工作台画九宫格，切石机 / 熔炉 / 石磨 / 木桶一类画「原料 → 产物」两格；
      *  下面一行写产物名；几个配方 2 秒换一个，标「1/5」，原料有几种可选的每秒轮换。 */
-    public void draw(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft minecraft, int x, int y, List<ResourceLocation> ids, HoverSink sink) {
+    public void draw(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft minecraft, int x, int y, List<ResourceLocation> ids, ResourceLocation recipeId, int height, HoverSink sink) {
         if (minecraft == null || minecraft.level == null || ids.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
         int idx = (int) ((now / 2000) % ids.size());
         Item item = BuiltInRegistries.ITEM.getOptional(ids.get(idx)).orElse(Items.BARRIER);
-        Recipe<?> rawRecipe = findRecipe(minecraft, item);
+        Recipe<?> rawRecipe = recipeId == null || ids.size() != 1 ? null
+            : minecraft.level.getRecipeManager().byKey(recipeId).orElse(null);
+        if (rawRecipe == null || (rawRecipe instanceof ConditionalCraftingRecipe && !((ConditionalCraftingRecipe) rawRecipe).isConditionMet())
+                || rawRecipe.getResultItem(minecraft.level.registryAccess()).getItem() != item) {
+            rawRecipe = findRecipe(minecraft, item);
+        }
         Recipe<?> recipe = rawRecipe instanceof ConditionalCraftingRecipe cond ? cond.inner() : rawRecipe;
         boolean grid = recipe == null || recipe instanceof CraftingRecipe;
         int gx = x + 10, gy = y + 1;
         ItemStack out = recipe != null ? recipe.getResultItem(minecraft.level.registryAccess()) : new ItemStack(item);
+        boolean compact = height < 66 && recipe instanceof ShapedRecipe shaped && height == 16 + 18 * shaped.getHeight();
+        if (height < 66 && !compact) {
+            // 数据包热重载改变了形状时，不将旧高度的格子画到下一个步骤上。
+            g.renderItem(out, x, y);
+            sink.track(x, y, 16, 16, out);
+            g.drawString(font, font.split(out.getHoverName(), COL_W - 20).get(0), x + 20, y + 4, NUMBER, false);
+            return;
+        }
         if (grid) {
-            for (int r = 0; r < 3; r++) {
-                for (int c = 0; c < 3; c++) {
+            int rows = compact ? ((ShapedRecipe) recipe).getHeight() : 3;
+            int cols = compact ? ((ShapedRecipe) recipe).getWidth() : 3;
+            if (compact) {
+                gx = x;
+                gy = y + 13;
+                g.drawString(font, font.split(out.getHoverName(), COL_W).get(0), x, y, 0xFF2E5E1E, false);
+            }
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
                     g.blit(TEX, gx + c * 18, gy + r * 18, 340, 0, 18, 18, TEX_W, TEX_H);
                 }
             }
@@ -101,8 +125,8 @@ public final class GuideRecipes {
                     }
                 }
             }
-            g.blit(TEX, gx + 58, gy + 23, 340, 18, 12, 8, TEX_W, TEX_H);
-            int ox = gx + 74, oy = gy + 18;
+            g.blit(TEX, gx + cols * 18 + 4, gy + rows * 9 - 4, 340, 18, 12, 8, TEX_W, TEX_H);
+            int ox = gx + cols * 18 + 20, oy = gy + rows * 9 - 9;
             g.blit(TEX, ox, oy, 340, 0, 18, 18, TEX_W, TEX_H);
             g.renderItem(out, ox + 1, oy + 1);
             g.renderItemDecorations(font, out, ox + 1, oy + 1);
@@ -146,6 +170,7 @@ public final class GuideRecipes {
             String label = how.getString();
             g.drawString(font, label, x + (COL_W - font.width(label)) / 2, gy + 28, MUTED, false);
         }
+        if (compact) return;
         Component name = out.getHoverName();
         String count = ids.size() > 1 ? "  " + (idx + 1) + "/" + ids.size() : "";
         FormattedCharSequence line = font.split(name, COL_W - font.width(count)).get(0);
@@ -165,9 +190,9 @@ public final class GuideRecipes {
             return null;
         }
         RecipeManager rm = minecraft.level.getRecipeManager();
-        Object key = rm.getRecipes();
+        Object key = rm instanceof RecipeGenerationView ? ((RecipeGenerationView) rm).hotpot$generation() : null;
         long rev = Config.revision();
-        if (recipeCache == null || recipeCacheOwner != rm || recipeCacheKey != key || recipeCacheConfigRevision != rev) {
+        if (recipeCache == null || recipeCacheOwner != rm || key == null || recipeCacheKey != key || recipeCacheConfigRevision != rev) {
             Map<Item, Recipe<?>> cache = new HashMap<>();
             RegistryAccess registries = minecraft.level.registryAccess();
             // putIfAbsent = 先找到的那一类优先；工作台条件配方生效时优先于默认配方

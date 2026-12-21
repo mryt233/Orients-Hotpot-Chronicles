@@ -10,6 +10,9 @@
 // 且那套机制的用途是「跨映射重映射」；本工程 common 与 fabric 同映射同版本，不需要。
 // 每个子工程各用 fabric-loom，靠普通 Gradle 工程依赖连接——更少抽象、更容易排查。
 
+// mryt233 改：仅从消费锁核验并取得双端独立前置。
+apply from: 'gradle/framework.gradle'
+
 allprojects {
     apply plugin: 'java'
 

@@ -268,6 +268,56 @@ class OptimizationBatch1ABehaviorTest {
         }
     }
 
+    // mryt233 改：走实际盛菜入口，验证取出的份数和同一口锅的经验余额。
+    private static void serveBowl(StoveBlockEntity pot, Player player, float... xp) {
+        for (int slot = 0; slot < xp.length; slot++) {
+            pot.slots.ingredients().setItem(slot, new ItemStack(Items.CARROT));
+            pot.slots.cooked()[slot] = true;
+            pot.slots.xpValue()[slot] = xp[slot];
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOWL));
+        assertTrue(pot.serveWithBowl(player, InteractionHand.MAIN_HAND, 0));
+        var contents = player.getMainHandItem().get(DataComponents.CONTAINER);
+        assertNotNull(contents);
+        assertEquals(xp.length, contents.nonEmptyStream().count());
+    }
+
+    @Test void bowlsShareFractionalXpWithOtherPlayersTakingFoodFromTheSamePot() {
+        var world = new Batch1ALevel(false);
+        var pot = stove(world, PotLayout.NINE_GRID);
+        var a = new TestPlayer(world);
+        var b = new TestPlayer(world);
+        serveBowl(pot, a, .15F);
+        assertEquals(.15F, pot.slots.pendingXp(), 1e-6F);
+        serveBowl(pot, a, .15F, .15F, .15F);
+        assertEquals(.60F, pot.slots.pendingXp(), 1e-6F);
+        pot.slots.ingredients().setItem(0, new ItemStack(Items.CARROT));
+        pot.slots.cooked()[0] = true;
+        pot.slots.xpValue()[0] = .15F;
+        assertEquals(1, HotPotFoodOps.transferCookedSlot(pot, b, 0));
+        assertEquals(.75F, pot.slots.pendingXp(), 1e-6F);
+        serveBowl(pot, b, .15F, .15F, 0F);
+        assertEquals(.05F, pot.slots.pendingXp(), 1e-6F);
+        serveBowl(pot, a, 0F);
+        assertEquals(.05F, pot.slots.pendingXp(), 1e-6F);
+    }
+
+    @Test void bowlXpSurvivesSavingAndDoesNotLeakToAnotherPot() {
+        var world = new Batch1ALevel(false);
+        var pot = stove(world, PotLayout.NINE_GRID);
+        var player = new TestPlayer(world);
+        serveBowl(pot, player, .25F, .5F);
+        var tag = new CompoundTag();
+        HotPotStorage.write(pot, tag, world.registryAccess());
+        var restored = stove(world, PotLayout.NINE_GRID);
+        assertEquals(0F, restored.slots.pendingXp());
+        HotPotStorage.read(restored, tag, world.registryAccess());
+        assertEquals(.75F, restored.slots.pendingXp());
+        serveBowl(restored, player, .25F);
+        assertEquals(0F, restored.slots.pendingXp());
+        assertEquals(.75F, pot.slots.pendingXp());
+    }
+
     @Test void bowlTakesOneFromAnAbnormalCookedStackAndKeepsMetadata() {
         var stove = stove(new Batch1ALevel(false), PotLayout.NINE_GRID);
         var food = new ItemStack(Items.CARROT, 3);
@@ -288,6 +338,232 @@ class OptimizationBatch1ABehaviorTest {
             assertEquals(9, stove.slots.overcook()[0]);
             assertEquals(1.3F, stove.slots.xpValue()[0]);
             assertEquals(HotPotCooking.FULL_DONE, stove.slots.doneness()[0]);
+        }
+    }
+
+    // mryt233 改：久煮最后一刻才生成独立成品；同管理器删配方时暂停，恢复后按原总时长继续。
+    @Test void simmerDefersOutputAndPreservesCountOnReload() {
+        var world = new Batch1ALevel(false);
+        var stove = stove(world, PotLayout.NINE_GRID);
+        loadFuel(world, stove, 120, 120, false);
+        stove.setBaseOfSide(0, 0);
+        var target = new ItemStack(Items.APPLE);
+        target.set(DataComponents.CUSTOM_NAME, Component.literal("久煮结果"));
+        var recipe = new RecipeHolder<>(HotPot.id("simmer_fixture"), new PotBoilingRecipe(
+            Ingredient.of(Items.BEEF), new ItemStack(Items.COOKED_BEEF), Optional.of(10),
+            Optional.empty(), target, Optional.of(13)));
+        world.getRecipeManager().replaceRecipes(List.of(recipe));
+        stove.slots.replaceCooked(80, new ItemStack(Items.COOKED_BEEF, 3));
+        stove.slots.cookDur()[80] = 10;
+        stove.slots.overcookTotal()[80] = 13;
+        stove.serverTick(world);
+        assertEquals(1, stove.slots.overcook()[80]);
+        world.getRecipeManager().replaceRecipes(List.of());
+        stove.serverTick(world);
+        assertEquals(1, stove.slots.overcook()[80]);
+        world.getRecipeManager().replaceRecipes(List.of(recipe));
+        stove.serverTick(world);
+        assertTrue(stove.getItem(80).is(Items.COOKED_BEEF));
+        stove.serverTick(world);
+        assertEquals(3, stove.getItem(80).getCount());
+        assertTrue(ItemStack.isSameItemSameComponents(target, stove.getItem(80)));
+        assertEquals(0, stove.slots.overcook()[80]);
+        assertTrue(ItemStack.matches(target, recipe.value().overcookResult()));
+    }
+
+    // mryt233 改：同种食物跨位段，空结果不能跨刻复用，换代后第一刻就要查新配方。
+    @Test void identicalCookedSlotsRecheckEligibilityAfterReload() {
+        var world = new Batch1ALevel(false);
+        var pot = stove(world, PotLayout.NINE_GRID);
+        loadFuel(world, pot, 120, 120, false);
+        pot.setBaseOfSide(0, 0);
+        for (int i = 0; i < 81; ++i) pot.slots.replaceCooked(i, new ItemStack(Items.COOKED_BEEF));
+        pot.serverTick(world);
+        assertEquals(0, pot.slots.overcook()[80]);
+        var recipe = new RecipeHolder<>(HotPot.id("later"), new PotBoilingRecipe(
+            Ingredient.of(Items.BEEF), new ItemStack(Items.COOKED_BEEF), Optional.of(1),
+            Optional.empty(), new ItemStack(Items.APPLE), Optional.of(2)));
+        world.getRecipeManager().replaceRecipes(List.of(recipe));
+        pot.serverTick(world);
+        for (int i = 0; i < 81; ++i) {
+            assertTrue(pot.getItem(i).is(Items.APPLE));
+            assertNotSame(pot.getItem(i), pot.slots.tracked()[i]);
+        }
+        pot.getItem(63).shrink(1);
+        assertFalse(pot.slots.tracked()[63].isEmpty());
+        assertFalse(pot.getItem(64).isEmpty());
+    }
+
+    // mryt233 改：第一锅原样加热，分堆换锅后更新汤底但不能重复记经验。
+    @Test void reheatingVanillaFoodInAnotherPotDoesNotPayTwice() {
+        var soup = HotPotContent.COOKED_IN_SOUP;
+        var chili = HotPotContent.SPICY_LEVEL;
+        try {
+            HotPotContent.COOKED_IN_SOUP = net.minecraft.core.component.DataComponentType.<String>builder()
+                .persistent(com.mojang.serialization.Codec.STRING).build();
+            HotPotContent.SPICY_LEVEL = net.minecraft.core.component.DataComponentType.<Integer>builder()
+                .persistent(com.mojang.serialization.Codec.INT).build();
+            var world = new Batch1ALevel(false);
+            var first = stove(world, PotLayout.NINE_GRID);
+            loadFuel(world, first, 400, 400, false);
+            first.setBaseOfSide(0, 0);
+            var food = new ItemStack(Items.BREAD, 2);
+            food.set(DataComponents.CUSTOM_NAME, Component.literal("面包"));
+            assertTrue(HotPotCooking.acceptable(world, food));
+            float fresh = HotPotCooking.xpFor(world, food);
+            assertTrue(fresh > 0);
+            first.setItem(0, food.split(1));
+            first.setItem(1, food);
+            for (int i = 0; i < 300 && !first.getItem(0).has(HotPotContent.COOKED_IN_SOUP); i++) first.serverTick(world);
+            assertEquals(fresh, first.slots.xpValue()[0]);
+            assertEquals(fresh, first.slots.xpValue()[1]);
+            var stack = first.removeItem(0, 1);
+            var rest = first.removeItem(1, 1);
+            assertEquals("clear", stack.get(HotPotContent.COOKED_IN_SOUP));
+            assertTrue(ItemStack.isSameItemSameComponents(stack, rest));
+            stack.grow(rest.getCount());
+            var portion = stack.split(1);
+            assertEquals(1, stack.getCount());
+            assertEquals(0F, HotPotCooking.xpFor(world, stack));
+            var other = new Batch1ALevel(false);
+            var second = stove(other, PotLayout.NINE_GRID);
+            loadFuel(other, second, 400, 400, false);
+            second.setBaseOfSide(0, 0);
+            HotPotCookingRun.applyBroth(portion, SoupBase.SPICY.def(), 2);
+            assertTrue(HotPotCooking.acceptable(other, portion));
+            second.setItem(0, portion);
+            for (int i = 0; i < 300 && second.getItem(0).has(HotPotContent.SPICY_LEVEL); i++) second.serverTick(other);
+            assertEquals("clear", second.getItem(0).get(HotPotContent.COOKED_IN_SOUP));
+            assertFalse(second.getItem(0).has(HotPotContent.SPICY_LEVEL));
+            assertEquals("面包", second.getItem(0).getHoverName().getString());
+            assertEquals(0F, second.slots.xpValue()[0]);
+            assertEquals(0F, HotPotCooking.xpFor(other, second.getItem(0)));
+        } finally {
+            HotPotContent.COOKED_IN_SOUP = soup;
+            HotPotContent.SPICY_LEVEL = chili;
+        }
+    }
+
+    @Test void explicitXpOnlyRepeatsWhenBoilingChangesTheItem() {
+        var soup = HotPotContent.COOKED_IN_SOUP;
+        try {
+            HotPotContent.COOKED_IN_SOUP = net.minecraft.core.component.DataComponentType.<String>builder()
+                .persistent(com.mojang.serialization.Codec.STRING).build();
+            var world = new Batch1ALevel(false);
+            var raw = new ItemStack(Items.BREAD);
+            var recipe = new PotBoilingRecipe(Ingredient.of(Items.BREAD), raw, Optional.of(1), Optional.of(.25F),
+                ItemStack.EMPTY, Optional.empty());
+            world.getRecipeManager().replaceRecipes(List.of(new RecipeHolder<>(HotPot.id("bread"), recipe)));
+            assertEquals(.25F, HotPotCooking.xpFor(world, raw));
+            raw.set(HotPotContent.COOKED_IN_SOUP, "clear");
+            assertEquals(0F, HotPotCooking.xpFor(world, raw));
+            assertEquals(0F, HotPotCooking.xpFor(world, raw, recipe.result()));
+        } finally {
+            HotPotContent.COOKED_IN_SOUP = soup;
+        }
+    }
+
+    @Test void completedRecipeKeepsIndependentInventorySnapshotAndTemplate() {
+        var world = new Batch1ALevel(false);
+        var pot = stove(world, PotLayout.NINE_GRID);
+        loadFuel(world, pot, 120, 120, false);
+        pot.setBaseOfSide(0, 0);
+        var soup = HotPotContent.COOKED_IN_SOUP;
+        var chili = HotPotContent.SPICY_LEVEL;
+        try {
+            HotPotContent.COOKED_IN_SOUP = net.minecraft.core.component.DataComponentType.<String>builder()
+                .persistent(com.mojang.serialization.Codec.STRING).build();
+            HotPotContent.SPICY_LEVEL = net.minecraft.core.component.DataComponentType.<Integer>builder()
+                .persistent(com.mojang.serialization.Codec.INT).build();
+            var target = new ItemStack(Items.COOKED_BEEF);
+            target.set(DataComponents.CUSTOM_NAME, Component.literal("组件"));
+            var recipe = new RecipeHolder<>(HotPot.id("portions"), new PotBoilingRecipe(
+                Ingredient.of(Items.BEEF), target, Optional.of(1), Optional.of(.25F), ItemStack.EMPTY, Optional.empty()));
+            world.getRecipeManager().replaceRecipes(List.of(recipe));
+            var many = HotPotCooking.finishWithSoup(world, new ItemStack(Items.BEEF, 3), null);
+            assertEquals(3, many.getCount());
+            for (int slot : List.of(63, 64)) pot.setItem(slot, new ItemStack(Items.BEEF));
+            pot.serverTick(world);
+            assertTrue(pot.getItem(63).is(Items.COOKED_BEEF));
+            assertEquals(.25F, pot.slots.xpValue()[63]);
+            pot.getItem(63).remove(DataComponents.CUSTOM_NAME);
+            assertTrue(pot.slots.tracked()[63].has(DataComponents.CUSTOM_NAME));
+            assertEquals("clear", pot.getItem(64).get(HotPotContent.COOKED_IN_SOUP));
+            assertTrue(ItemStack.matches(target, recipe.value().result()));
+        } finally {
+            HotPotContent.COOKED_IN_SOUP = soup;
+            HotPotContent.SPICY_LEVEL = chili;
+        }
+    }
+
+    @Test void simmerCallbackCannotAdvanceRemovedDryOrUnlitPotOrReenterTick() {
+        var previous = HotPotContent.HOT_TOFU_CUBE;
+        try {
+            HotPotContent.HOT_TOFU_CUBE = Items.APPLE;
+            for (String action : List.of("remove", "drain", "off", "replace", "remount", "recursive")) {
+                var world = new Batch1ALevel(false);
+                var pot = stove(world, PotLayout.NINE_GRID);
+                loadFuel(world, pot, 120, 120, false);
+                pot.setBaseOfSide(0, 0);
+                var recipe = new RecipeHolder<>(HotPot.id("notify"), new PotBoilingRecipe(
+                    Ingredient.of(Items.BEEF), new ItemStack(Items.COOKED_BEEF), Optional.of(1),
+                    Optional.empty(), new ItemStack(Items.APPLE), Optional.of(2)));
+                world.getRecipeManager().replaceRecipes(List.of(recipe));
+                for (int i : List.of(63, 64)) pot.slots.replaceCooked(i, new ItemStack(Items.COOKED_BEEF));
+                pot.slots.overcookTotal()[64] = 20;
+                world.onPlayerQuery = () -> {
+                    world.onPlayerQuery = null;
+                    switch (action) {
+                        case "remove" -> pot.setRemoved();
+                        case "drain" -> pot.setBaseOfSide(0, SoupIds.EMPTY);
+                        case "off" -> pot.setManualOff(true);
+                        case "replace" -> pot.setItem(64, ItemStack.EMPTY);
+                        case "remount" -> {
+                            try {
+                                var generation = StoveBlockEntity.class.getDeclaredField("potGeneration");
+                                generation.setAccessible(true);
+                                generation.setInt(pot, pot.potGeneration() + 1);
+                            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                        }
+                        case "recursive" -> pot.serverTick(world);
+                    }
+                };
+                pot.serverTick(world);
+                assertNull(world.onPlayerQuery, action);
+                assertEquals(action.equals("recursive") ? 1 : 0, pot.slots.overcook()[64], action);
+            }
+        } finally {
+            HotPotContent.HOT_TOFU_CUBE = previous;
+        }
+    }
+
+    @Test void simmerCommitsBeforeNotifyingNearbyPlayers() {
+        var world = new Batch1ALevel(false);
+        var pot = stove(world, PotLayout.NINE_GRID);
+        loadFuel(world, pot, 120, 120, false);
+        pot.setBaseOfSide(0, 0);
+        var previous = HotPotContent.HOT_TOFU_CUBE;
+        try {
+            HotPotContent.HOT_TOFU_CUBE = Items.APPLE;
+            var recipe = new RecipeHolder<>(HotPot.id("notify"), new PotBoilingRecipe(
+                Ingredient.of(Items.BEEF), new ItemStack(Items.COOKED_BEEF), Optional.of(1),
+                Optional.empty(), new ItemStack(Items.APPLE), Optional.of(2)));
+            world.getRecipeManager().replaceRecipes(List.of(recipe));
+            pot.slots.replaceCooked(63, new ItemStack(Items.COOKED_BEEF));
+            world.onPlayerQuery = () -> {
+                assertTrue(pot.getItem(63).is(Items.APPLE));
+                assertEquals(0, pot.slots.overcook()[63]);
+                assertTrue(pot.slots.cooked()[63]);
+                assertEquals(HotPotCooking.FULL_DONE, pot.slots.doneness()[63]);
+                assertNotSame(pot.getItem(63), pot.slots.tracked()[63]);
+                pot.setItem(63, new ItemStack(Items.CARROT));
+            };
+            pot.serverTick(world);
+            assertTrue(pot.getItem(63).is(Items.CARROT));
+            assertFalse(pot.slots.cooked()[63]);
+            assertEquals(0, pot.slots.doneness()[63]);
+        } finally {
+            HotPotContent.HOT_TOFU_CUBE = previous;
         }
     }
 

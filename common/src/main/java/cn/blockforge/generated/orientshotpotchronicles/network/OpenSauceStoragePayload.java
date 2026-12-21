@@ -22,14 +22,20 @@ public record OpenSauceStoragePayload(BlockPos pos) implements CustomPacketPaylo
     public Type<? extends CustomPacketPayload> type() { return ID; }
 
     public void handle(ServerPlayer player) {
+        var station = stationAt(player, pos);
+        if (station != null) HotpotScreens.openSauceStorage(player, station);
+    }
+
+    static SauceStationBlockEntity stationAt(ServerPlayer player, BlockPos pos) {
+        if (!KitchenAccess.allowed(player, pos)) return null;
         var level = player.serverLevel();
-        if (!level.isInWorldBounds(pos) || player.distanceToSqr(pos.getCenter()) > 64 || !level.hasChunkAt(pos)) return;
         var state = level.getBlockState(pos);
         if (state.getBlock() instanceof SauceStationBlock
             && level.getBlockEntity(pos) instanceof SauceStationBlockEntity station
             && !station.isRemoved() && station.getBlockState().is(state.getBlock())
             && Container.stillValidBlockEntity(station, player)) {
-            HotpotScreens.openSauceStorage(player, station);
+            return station;
         }
+        return null;
     }
 }

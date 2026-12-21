@@ -30,7 +30,9 @@ public class WildCropBlock extends VegetationBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+        // mryt233 改：26.1 将旧 dirt 拆成多个基底标签；不漏草方块、灰化土、菌丝与泥地。
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.MUD)
+            || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.FARMLAND);
     }
 
     @Override

@@ -1,6 +1,6 @@
 # 之晗的火锅物语 · NeoForge 元数据（mryt233 2026-10-30）
 #
-# 26.1.x 移植版（mryt233 2026-11-02）：只认 Minecraft 26.1.2（26.1 / 26.1.1 的 NeoForge 没有正式版）。
+# mryt233 改：26.1、26.1.1 与 26.1.2 共用一份 NeoForge 包，前两版需匹配的测试版加载器。
 modLoader="javafml"
 loaderVersion="[4,)"
 license="MIT AND CC-BY-NC-SA-4.0"
@@ -22,19 +22,19 @@ config="orients_hotpot_chronicles.mixins.json"
 [[mixins]]
 config="orients_hotpot_chronicles.neoforge.mixins.json"
 
-# 依赖：Minecraft 26.1.2 与 NeoForge 26.1.2.x，两边都是必需项
+# 三版均须搭配对应游戏版本的 NeoForge。
 [[dependencies.orients_hotpot_chronicles]]
 modId="neoforge"
 type="required"
 # mryt233 改：最低运行版本按实测写（独立于编译依赖）。
-versionRange="[26.1.2.71,)"
+versionRange="[26.1.0.19-beta,26.1.1.0-beta),[26.1.1.15-beta,26.1.2.0-beta),[26.1.2.71,26.2.0.0-beta)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.orients_hotpot_chronicles]]
 modId="minecraft"
 type="required"
-versionRange="[26.1.2]"
+versionRange="[26.1],[26.1.1],[26.1.2]"
 ordering="NONE"
 side="BOTH"
 

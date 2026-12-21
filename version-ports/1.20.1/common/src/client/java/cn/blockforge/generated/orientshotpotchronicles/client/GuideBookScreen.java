@@ -3,6 +3,7 @@ package cn.blockforge.generated.orientshotpotchronicles.client;
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：图标和排版职责迁出。
 import net.minecraft.Util;
+import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideAreaFont;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideContent;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuidePager;
 import cn.blockforge.generated.orientshotpotchronicles.client.guide.GuideRecipes;
@@ -93,16 +94,33 @@ public class GuideBookScreen extends Screen {
         super(Component.translatable("item." + HotPot.MOD_ID + ".hotpot_guide"));
     }
 
+    private net.minecraft.client.gui.Font bookFont;
+    private GuideAreaFont areaFont;
+
+    private void releaseGuideFont() {
+        if (areaFont != null) {
+            areaFont.close();
+            areaFont = null;
+        }
+    }
+
     @Override
     protected void init() {
+        // mryt233 改：使用实际缩放而非设置项（自动为 0），切换倍率时重建本页画笔。
+        releaseGuideFont();
+        bookFont = minecraft.font;
+        if (minecraft.getWindow().getGuiScale() == 3.0) {
+            areaFont = new GuideAreaFont(minecraft);
+            bookFont = areaFont.bookFont();
+        }
         cats = GuideContent.build();
         bx = (width - BOOK_W) / 2 + 12;
         by = Math.max(24, (height - BOOK_H) / 2 + 8);
-        pager.init(cats, font, bx, by);
+        pager.init(cats, bookFont, bx, by);
         columns = pager.columns;
         layoutRevision = Config.revision();
         searchIndex = GuideSearch.build(cats);
-        searchBox = new EditBox(font, searchX() + 29, searchY() + 11, SEARCH_W - 54, 12,
+        searchBox = new EditBox(bookFont, searchX() + 29, searchY() + 11, SEARCH_W - 54, 12,
             Component.literal(ui("搜索", "搜尋", "Search")));
         searchBox.setBordered(false);
         searchBox.setTextColor(TEXT);
@@ -125,6 +143,7 @@ public class GuideBookScreen extends Screen {
     /** 合上书（关界面、换成别的界面都算）：原版把书放上讲台那声「啪」。 */
     @Override
     public void removed() {
+        releaseGuideFont();
         sound(SoundEvents.BOOK_PUT, 1.0F);
         super.removed();
     }
@@ -151,6 +170,8 @@ public class GuideBookScreen extends Screen {
         if (rev != layoutRevision && !cats.isEmpty()) {
             pager.open(pager.cat, pager.entry);
             columns = pager.columns;
+            searchIndex = GuideSearch.build(cats);
+            runSearch();
             layoutRevision = rev;
         }
         hoverRects.clear();
@@ -205,9 +226,8 @@ public class GuideBookScreen extends Screen {
         g.renderItem(new ItemStack(Items.COMPASS), pager.searchTabX() + 4, by - 18 - (searchOpen || hoverSearch ? 3 : 0));
         g.disableScissor();
         if (pager.maxEntryScroll() > 0) {
-            g.drawString(font, "<", bx + 6, by - 16, pager.targetEntryScroll > 0 ? HEADING : MUTED, false);
-            g.drawString(font, ">", pager.stripRight() + 1, by - 16,
-                pager.targetEntryScroll < pager.maxEntryScroll() ? HEADING : MUTED, false);
+            scrollArrow(g, bx + 9, by - 12, -1, pager.targetEntryScroll > 0);
+            scrollArrow(g, pager.rightArrowX() + 3, by - 12, 1, pager.targetEntryScroll < pager.maxEntryScroll());
         }
         // 两页内容
         int c0 = pager.spread * 2;
@@ -225,30 +245,38 @@ public class GuideBookScreen extends Screen {
         }
         if (pager.spreads() > 1) {
             String p = (pager.spread + 1) + " / " + pager.spreads();
-            g.drawString(font, p, bx + RIGHT_X + COL_W / 2 - font.width(p) / 2, by + 160, MUTED, false);
+            g.drawString(bookFont, p, bx + RIGHT_X + COL_W / 2 - bookFont.width(p) / 2, by + 160, MUTED, false);
         }
         Component modeBadge = Component.translatable(
             "text." + HotPot.MOD_ID + ".config.mode." + Config.modePreset());
-        g.drawString(font, modeBadge, bx + LEFT_X + COL_W / 2 - font.width(modeBadge) / 2, by + 160, MUTED, false);
+        g.drawString(bookFont, modeBadge, bx + LEFT_X + COL_W / 2 - bookFont.width(modeBadge) / 2, by + 160, MUTED, false);
         if (searchOpen) {
             renderSearchOverlay(g, mouseX, mouseY, delta);
         }
         if (hoverSearch) {
-            g.renderTooltip(font, Component.literal(ui("搜索", "搜尋", "Search")), mouseX, mouseY);
+            g.renderTooltip(bookFont, Component.literal(ui("搜索", "搜尋", "Search")), mouseX, mouseY);
         } else if (searchOpen) {
             return;
         } else if (hoverCat >= 0) {
-            g.renderTooltip(font, cats.get(hoverCat).title(), mouseX, mouseY);
+            g.renderTooltip(bookFont, cats.get(hoverCat).title(), mouseX, mouseY);
         } else if (hoverEntry >= 0) {
-            g.renderTooltip(font, entries.get(hoverEntry).title(), mouseX, mouseY);
+            g.renderTooltip(bookFont, entries.get(hoverEntry).title(), mouseX, mouseY);
         } else {
             for (int i = 0; i < hoverRects.size(); i++) {
                 int[] r = hoverRects.get(i);
                 if (hit(mouseX, mouseY, r[0], r[1], r[2], r[3])) {
-                    g.renderTooltip(font, hoverStacks.get(i), mouseX, mouseY);
+                    g.renderTooltip(minecraft.font, hoverStacks.get(i), mouseX, mouseY);
                     break;
                 }
             }
+        }
+    }
+
+    private static void scrollArrow(GuiGraphics g, int x, int y, int direction, boolean active) {
+        int color = active ? 0xFFFFDC90 : 0xFF988675;
+        for (int step = -3; step <= 3; step++) {
+            int left = x + direction * (1 - Math.abs(step));
+            g.fill(left, y + step, left + 2, y + step + 1, color);
         }
     }
 
@@ -260,17 +288,38 @@ public class GuideBookScreen extends Screen {
                     track(x, y, 16, 16, el.icon);
                     int ty = y + (el.lines.size() == 1 ? 4 : 1);
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x + 20, ty, HEADING, false);
-                        ty += 9;
+                        g.drawString(bookFont, t, x + 20, ty, HEADING, false);
+                        ty += GuideLayout.HEADING_STEP;
                     }
                     g.fill(x, y + el.height - 4, x + COL_W, y + el.height - 3, RULE);
                 }
-                case TEXT -> g.drawString(font, el.lines.get(0), x, y, el.color, false);
+                case TEXT -> g.drawString(bookFont, el.lines.get(0), x, y, el.color, false);
+                case READING -> {
+                    if (el.minor) g.fill(x, y + 2, x + COL_W, y + 3, RULE);
+                    int ty = y + (el.minor ? 9 : 0);
+                    for (FormattedCharSequence line : el.lines) {
+                        g.drawString(bookFont, line, x, ty, el.color, false);
+                        ty += 12;
+                    }
+                }
+                case CELLS -> {
+                    boolean heat = !el.icon.isEmpty();
+                    if (heat) {
+                        g.renderItem(el.icon, x, y);
+                        track(x, y, 16, 16, el.icon);
+                    }
+                    for (int i = 0; i < el.lines.size(); i++) {
+                        Elem.Position pos = el.positions.get(i);
+                        int color = heat ? (i == 0 ? HEADING : i % 2 == 0 ? NUMBER : MUTED) : el.color;
+                        g.drawString(bookFont, el.lines.get(i), x + pos.x(), y + pos.y(), color, false);
+                    }
+                    g.fill(x, y + el.height - 5, x + COL_W, y + el.height - 4, RULE);
+                }
                 case SUB -> {
                     int ty = y + 1;
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x, ty, el.color, false);
-                        ty += 9;
+                        g.drawString(bookFont, t, x, ty, el.color, false);
+                        ty += GuideLayout.HEADING_STEP;
                     }
                     g.fill(x, y + el.height - 3, x + COL_W, y + el.height - 2, RULE);
                 }
@@ -278,14 +327,14 @@ public class GuideBookScreen extends Screen {
                     g.fill(x, y, x + 2, y + el.height - 2, el.color);
                     int ty = y + 1;
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x + 6, ty, el.color, false);
+                        g.drawString(bookFont, t, x + 6, ty, el.color, false);
                         ty += 9;
                     }
                 }
                 case TH -> {
                     int ty = y;
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x, ty, el.color, false);
+                        g.drawString(bookFont, t, x, ty, el.color, false);
                         ty += 9;
                     }
                     g.fill(x, y + el.height - 3, x + COL_W, y + el.height - 2, RULE);
@@ -293,7 +342,7 @@ public class GuideBookScreen extends Screen {
                 case ROW -> drawRow(g, el, x, y);
                 case BUL, NUM -> {
                     int off = el.indent * 4;
-                    g.drawString(font, el.number, x + off + 1, y, numberColor(el), false);
+                    g.drawString(bookFont, el.number, x + off + 1, y, numberColor(el), false);
                     int textX = el.kind == Kind.NUM ? 11 : 8;
                     if (!el.icon.isEmpty()) {
                         smallIcon(g, el.icon, x + off + (el.kind == Kind.NUM ? 7 : 4), y);
@@ -301,7 +350,7 @@ public class GuideBookScreen extends Screen {
                     }
                     int ty = y;
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x + off + textX, ty, el.color, false);
+                        g.drawString(bookFont, t, x + off + textX, ty, el.color, false);
                         ty += 9;
                     }
                 }
@@ -313,12 +362,12 @@ public class GuideBookScreen extends Screen {
                         track(ix, iy, 16, 16, el.icons.get(i));
                     }
                 }
-                case RECIPE -> recipes.draw(g, font, minecraft, x, y, el.recipes, this::track);
+                case RECIPE -> recipes.draw(g, bookFont, minecraft, x, y, el.recipes, el.recipeId, el.height, this::track);
                 case CODE -> {
                     g.fill(x - 1, y, x + COL_W, y + el.height - 3, CODE_BG);
                     int ty = y + 2;
                     for (FormattedCharSequence t : el.lines) {
-                        g.drawString(font, t, x + 2, ty, el.color, false);
+                        g.drawString(bookFont, t, x + 2, ty, el.color, false);
                         ty += 9;
                     }
                 }
@@ -348,12 +397,19 @@ public class GuideBookScreen extends Screen {
     }
 
     private void drawRow(GuiGraphics g, Elem el, int x, int y) {
-        int tx = x + 15 + el.indent * 4;
-        smallIcon(g, el.icon, x, y + 1);
-        int ty = y + (el.lines.size() == 1 ? 3 : 2);
+        int tx = x + (el.fullIcon ? 20 : 15) + el.indent * 4;
+        if (el.fullIcon) {
+            int top = y + (el.height - 3 - 16) / 2;
+            g.renderItem(el.icon, x, top);
+            track(x, top, 16, 16, el.icon);
+            if (!el.time.isEmpty()) g.drawString(bookFont, el.time, x + COL_W - bookFont.width(el.time), top + 4, NUMBER, false);
+        } else {
+            smallIcon(g, el.icon, x, y + 1);
+        }
+        int ty = y + (el.lines.size() == 1 ? (el.fullIcon ? 4 : 3) : 2);
         for (FormattedCharSequence t : el.lines) {
-            g.drawString(font, t, tx, ty, el.color, false);
-            ty += 9;
+            g.drawString(bookFont, t, tx, ty, el.color, false);
+            ty += el.fullIcon ? 11 : 9;
         }
         if (el.goCat >= 0) {   // 本章目录：点这一行翻到那一条
             linkRects.add(new int[]{x, y, COL_W, el.height});
@@ -405,7 +461,7 @@ public class GuideBookScreen extends Screen {
     }
 
     private String fitSearchText(String text, int maxWidth) {
-        return font.width(text) <= maxWidth ? text : font.plainSubstrByWidth(text, maxWidth - font.width("…")) + "…";
+        return bookFont.width(text) <= maxWidth ? text : bookFont.plainSubstrByWidth(text, maxWidth - bookFont.width("…")) + "…";
     }
 
     private void drawSearchSnippet(GuiGraphics g, String snippet, int x, int y, int maxWidth) {
@@ -413,15 +469,15 @@ public class GuideBookScreen extends Screen {
         String query = searchQuery.strip().toLowerCase(Locale.ROOT);
         int at = shown.toLowerCase(Locale.ROOT).indexOf(query);
         if (at < 0 || query.isEmpty()) {
-            g.drawString(font, shown, x, y, MUTED, false);
+            g.drawString(bookFont, shown, x, y, MUTED, false);
             return;
         }
         String before = shown.substring(0, at), match = shown.substring(at, Math.min(shown.length(), at + query.length()));
-        int hx = x + font.width(before);
-        g.fill(hx, y - 1, hx + font.width(match), y + 9, 0x50DFC9A3);
-        g.drawString(font, before, x, y, MUTED, false);
-        g.drawString(font, match, hx, y, HEADING, false);
-        g.drawString(font, shown.substring(at + match.length()), hx + font.width(match), y, MUTED, false);
+        int hx = x + bookFont.width(before);
+        g.fill(hx, y - 1, hx + bookFont.width(match), y + 9, 0x50DFC9A3);
+        g.drawString(bookFont, before, x, y, MUTED, false);
+        g.drawString(bookFont, match, hx, y, HEADING, false);
+        g.drawString(bookFont, shown.substring(at + match.length()), hx + bookFont.width(match), y, MUTED, false);
     }
 
     private void renderSearchOverlay(GuiGraphics g, int mx, int my, float delta) {
@@ -435,7 +491,7 @@ public class GuideBookScreen extends Screen {
         g.renderItem(new ItemStack(Items.COMPASS), x + 7, y + 7);
         g.fill(x + 6, y + 26, x + SEARCH_W - 6, y + 27, 0xFFDFC9A3);
         boolean closeHover = hit(mx, my, x + SEARCH_W - 20, y + 5, 16, 18);
-        g.drawString(font, "×", x + SEARCH_W - 16, y + 10, closeHover ? WARN : HEADING, false);
+        g.drawString(bookFont, "×", x + SEARCH_W - 16, y + 10, closeHover ? WARN : HEADING, false);
         searchBox.render(g, mx, my, delta);
         g.enableScissor(x + 5, y + 31, x + SEARCH_W - 5, y + 31 + SEARCH_LIST_H);
         for (int i = 0; i < searchHits.size(); i++) {
@@ -450,14 +506,14 @@ public class GuideBookScreen extends Screen {
             Entry item = cats.get(hit.cat()).entries().get(hit.entry());
             g.renderItem(item.icon(), x + 7, ry + 4);
             String title = cats.get(hit.cat()).title().getString() + " · " + item.title().getString();
-            g.drawString(font, fitSearchText(title, SEARCH_W - 38), x + 28, ry + 2, HEADING, false);
+            g.drawString(bookFont, fitSearchText(title, SEARCH_W - 38), x + 28, ry + 2, HEADING, false);
             drawSearchSnippet(g, hit.snippet(), x + 28, ry + 13, SEARCH_W - 38);
         }
         if (searchHits.isEmpty()) {
             String hint = searchQuery.isBlank()
                 ? ui("输入关键词查找物品、玩法或配方", "輸入關鍵字查找物品、玩法或配方", "Type to find items, gameplay or recipes")
                 : ui("没有找到相关条目", "沒有找到相關條目", "No matching entries");
-            g.drawString(font, fitSearchText(hint, SEARCH_W - 16), x + 8, y + 36, MUTED, false);
+            g.drawString(bookFont, fitSearchText(hint, SEARCH_W - 16), x + 8, y + 36, MUTED, false);
         }
         g.disableScissor();
         int maxScroll = Math.max(0, searchHits.size() * SEARCH_ROW_H - SEARCH_LIST_H);
@@ -466,7 +522,7 @@ public class GuideBookScreen extends Screen {
             int top = y + 31 + searchScroll * (SEARCH_LIST_H - thumb) / maxScroll;
             g.fill(x + SEARCH_W - 5, top, x + SEARCH_W - 4, top + thumb, MUTED);
         }
-        g.drawString(font, searchHits.size() + ui(" 条结果 · 回车打开首项", " 條結果 · Enter 開啟首項", " results · Enter opens first"),
+        g.drawString(bookFont, searchHits.size() + ui(" 条结果 · 回车打开首项", " 條結果 · Enter 開啟首項", " results · Enter opens first"),
             x + 8, y + SEARCH_H - 13, MUTED, false);
         g.pose().popPose();
     }
@@ -500,11 +556,11 @@ public class GuideBookScreen extends Screen {
         if (button == 0) {
             if (pager.maxEntryScroll() > 0) {
                 if (hit(mouseX, mouseY, bx + 6, by - 26, 8, 26)) {
-                    pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll - ENTRY_STEP * 3);
+                    pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll - ENTRY_STEP * 3);
                     return true;
                 }
-                if (hit(mouseX, mouseY, pager.stripRight(), by - 26, 8, 26)) {
-                    pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll + ENTRY_STEP * 3);
+                if (hit(mouseX, mouseY, pager.rightArrowX(), by - 26, 8, 26)) {
+                    pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll + ENTRY_STEP * 3);
                     return true;
                 }
             }
@@ -561,7 +617,7 @@ public class GuideBookScreen extends Screen {
         if (hit(mouseX, mouseY, bx, by - 26, BOOK_W, 28)) {
             if (pager.maxEntryScroll() > 0) {
                 // mryt233 改（1.20.1 适配）：1.20.1 的滚轮回调只有一个纵向增量
-                pager.targetEntryScroll = pager.clampEntryScroll(pager.targetEntryScroll - (float) verticalAmount * ENTRY_STEP * 2);
+                pager.targetEntryScroll = pager.snapEntryScroll(pager.targetEntryScroll - (float) verticalAmount * ENTRY_STEP * 2);
             }
             return true;
         }

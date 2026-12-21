@@ -9,8 +9,9 @@ plugins {
 // 资源（assets / data）统一放在 common，这里把它的资源目录并入 fabric 的资源集：
 // 合成一个模组打包，Fabric 才会去扫描这些配方和贴图（mryt233 2026-10-29）。
 sourceSets.main.resources.srcDirs += project(':common').file('src/main/resources')
-// mryt233 改（2026-11-10）：开发与生产均加载前置自带语言。
-sourceSets.main.resources.srcDirs += project(':framework:loader').file('src/main/resources')
+// mryt233 改：遗留平台前置不参与编译/资源处理；火锅自己的材质 mixin 不在此过滤范围。
+sourceSets.main.java.exclude 'cn/blockforge/orient/framework/**'
+sourceSets.main.resources.exclude 'orient_framework.fabric.mixins.json', 'assets/orient_framework/**'
 // mryt233 改：同一份原版客户端绘制在两个加载器各自编译，不混入 common 核心。
 sourceSets.main.java.srcDir project(':common').file('src/client/java')
 sourceSets.main.java.srcDir project(':common').file('src/mixin/java')
@@ -23,6 +24,8 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Loom 按开发映射重映射，不能用 implementation；不使用 include，打包器是唯一内嵌入口。
+    modImplementation files(rootProject.frameworkJar('fabric'))
 
     // 核心工程：同映射同版本，直接当普通依赖用（mryt233 2026-10-29）。
     // 用 implementation 而不是 modImplementation：后者会让 loom 去读 common 的 jar 元数据并重映射，
@@ -30,11 +33,6 @@ dependencies {
     // 直接吃 common 的编译产物（classes + resources），不经 loom 的 jar 重映射：
     // 成品 jar 是 intermediary 名，和 Yarn 名源码对不上（2026-10-29 实测 NoSuchMethodError）。
     implementation files(project(':common').sourceSets.main.output)
-    // mryt233 加（P1 第一批）：框架契约与纯逻辑
-    implementation files(project(':framework:pure').sourceSets.main.output,
-                         project(':framework:loader').sourceSets.main.output,
-                         project(':framework:game').sourceSets.main.output,
-                         project(':framework:client').sourceSets.main.output)
     // 注意：**不能**在这里写 include project(':common')。loom 的 include 会把 common 的
     // 已重映射（intermediary 名）jar 嵌进来，开发期运行时会优先用那份，和 Yarn 名的源码对不上，
     // 直接 NoSuchMethodError（mryt233 2026-10-29 实测）。打包成品的做法等打包时再定。
@@ -54,19 +52,14 @@ tasks.named('jar') { exclude 'cn/blockforge/generated/orientshotpotchronicles/de
 tasks.named('sourcesJar') { exclude 'cn/blockforge/generated/orientshotpotchronicles/devtest/**', 'mezz/jei/**', 'me/shedaniel/**', 'com/terraformersmc/**', 'snownee/jade/**' }
 
 // 先编 common 再编 fabric（用 files() 依赖不会自动建任务依赖）
-tasks.named('compileJava') { dependsOn ':common:classes', ':framework:pure:classes', ':framework:loader:classes', ':framework:game:classes', ':framework:client:classes' }
+tasks.named('compileJava') { dependsOn ':common:classes' }
 tasks.named('processResources') { dependsOn ':common:processResources' }
-tasks.matching { it.name in ['runServer', 'runClient'] }.configureEach { dependsOn ':common:classes', ':framework:loader:classes' }
+tasks.matching { it.name in ['runServer', 'runClient'] }.configureEach { dependsOn ':common:classes' }
 
 // 核心类不在本工程的 sourceSet 产出里，打包时必须显式并进来，
 // 否则成品 jar 只有平台代码、没有 hotpot 核心（mryt233 2026-10-30）。
 tasks.named('jar') {
     from(project(':common').sourceSets.main.output.classesDirs)
-    // mryt233 加（P1 第一批）：框架类随 Jar 分发
-    from(project(':framework:pure').sourceSets.main.output.classesDirs)
-    from(project(':framework:loader').sourceSets.main.output.classesDirs)
-    from(project(':framework:game').sourceSets.main.output.classesDirs)
-    from(project(':framework:client').sourceSets.main.output.classesDirs)
 }
 tasks.named('sourcesJar') {
     from(project(':common').sourceSets.main.allSource)

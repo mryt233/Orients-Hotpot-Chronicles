@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // 作者：mryt233；mryt233 改（2026-11-11）
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -12,10 +13,15 @@ import static cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlock
 /** 81 格并行状态、槽位查找与 Container 规则；不负责存档格式。 */
 final class HotPotSlots implements Container {
     private final HotPotBlockEntity pot;
-    private final SimpleContainer ingredients = new SimpleContainer(SLOTS);
+    private final SimpleContainer ingredients = new SimpleContainer(SLOTS) {
+        @Override public void setChanged() { touch(); }
+    };
     private final int[] doneness = new int[SLOTS];
     private final double[] fraction = new double[SLOTS];
     private final int[] cookDur = new int[SLOTS];
+    // mryt233 改：一份食材的基础时长和久煮总时长不随配置换代；0 仅表示旧档待补。
+    private final int[] overcookTotal = new int[SLOTS];
+    // mryt233 改（2026-11-10）：只在修订号变化时重算，doneness 始终保留千分比。
     private long cookRevision = -1;
     private final float[] xpValue = new float[SLOTS];
     private final boolean[] cooked = new boolean[SLOTS];
@@ -23,6 +29,13 @@ final class HotPotSlots implements Container {
     private final ItemStack[] tracked = new ItemStack[SLOTS];
     private float pendingXp = 0F;
     private boolean slotsTouched = true;
+    // mryt233 改：漏斗拒收时紧接着写回原份。熟度、经验仍在原槽，不复制也不存盘。
+    private int extractedSlot = -1;
+    private long extractedAt;
+    // mryt233 改：候选与当前库存、熟旗标同源，不存盘，不绑定某一种锅型。
+    private boolean candidatesDirty = true;
+    private final long[] rawCandidates = new long[2];
+    private final long[] cookedCandidates = new long[2];
 
     HotPotSlots(HotPotBlockEntity pot) {
         this.pot = pot;
@@ -42,6 +55,7 @@ final class HotPotSlots implements Container {
     }
 
     int[] cookDur() { return cookDur; }
+    int[] overcookTotal() { return overcookTotal; }
     float[] xpValue() { return xpValue; }
     boolean[] cooked() { return cooked; }
     int[] overcook() { return overcook; }
@@ -51,11 +65,71 @@ final class HotPotSlots implements Container {
     float pendingXp() { return pendingXp; }
     void pendingXp(float value) { pendingXp = value; }
 
-    void touch() { slotsTouched = true; }
+    void touch() {
+        // 成功抽取会调用源容器 setChanged；其他写入也会结束这次尝试。
+        extractedSlot = -1;
+        slotsTouched = true;
+        candidatesDirty = true;
+    }
+
+    private void collectCandidates() {
+        Arrays.fill(rawCandidates, 0L);
+        Arrays.fill(cookedCandidates, 0L);
+        for (int slot = 0; slot < SLOTS; slot++) {
+            long bit = 1L << (slot & 63);
+            if (cooked[slot]) cookedCandidates[slot >>> 6] |= bit;
+            else if (!ingredients.getItem(slot).isEmpty()) rawCandidates[slot >>> 6] |= bit;
+        }
+        candidatesDirty = false;
+    }
+
+    void replaceCooked(int slot, ItemStack stored) {
+        boolean wasDirty = candidatesDirty;
+        ingredients.setItem(slot, stored);
+        tracked[slot] = stored.copy();
+        cooked[slot] = true;
+        if (!wasDirty) {
+            int word = slot >>> 6;
+            long bit = 1L << (slot & 63);
+            rawCandidates[word] &= ~bit;
+            cookedCandidates[word] |= bit;
+            candidatesDirty = false;
+        }
+    }
+
+    boolean candidatesDirty() { return candidatesDirty; }
+
+    // mryt233 改：不额外扫描库存。熟食即使在空烧时仍需走久煮判定。
+    boolean hasCandidates(boolean canCookRaw) {
+        if (candidatesDirty) collectCandidates();
+        return (cookedCandidates[0] | cookedCandidates[1]) != 0L
+            || canCookRaw && (rawCandidates[0] | rawCandidates[1]) != 0L;
+    }
+
+    long cookCandidates(PotLayout layout, int wetSides, int word, boolean canCookRaw) {
+        if (candidatesDirty) collectCandidates();
+        return cookedCandidates[word] | (canCookRaw ? rawCandidates[word] & layout.wetSlots(wetSides, word) : 0L);
+    }
+
+    boolean hasRawIn(PotLayout layout, int wetSides) {
+        if (wetSides == 0) return false;
+        if (candidatesDirty) collectCandidates();
+        for (int word = 0; word < rawCandidates.length; word++) {
+            long bits = rawCandidates[word] & layout.wetSlots(wetSides, word);
+            while (bits != 0) {
+                int slot = (word << 6) + Long.numberOfTrailingZeros(bits);
+                // Container 栈可原地耗尽；过期的正命中不能点火。
+                if (!cooked[slot] && !ingredients.getItem(slot).isEmpty()) return true;
+                bits &= bits - 1;
+            }
+        }
+        return false;
+    }
     @Override
     public void setChanged() { pot.setChanged(); }
 
     void trackSlotChanges() {
+        extractedSlot = -1;
         if (!slotsTouched) {
             return;
         }
@@ -74,13 +148,21 @@ final class HotPotSlots implements Container {
         cookRevision = HotPotCooking.cookRevision();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = ingredients.getItem(i);
-            if (!stack.isEmpty() && !cooked[i]) {
-                cookDur[i] = HotPotCooking.cookTicks(pot.getLevel(), stack);
+            if (!stack.isEmpty() && cookDur[i] <= 0) {
+                if (!cooked[i]) {
+                    cookDur[i] = HotPotCooking.cookTicks(pot.getLevel(), stack);
+                } else if (stack.is(HotPotContent.HOT_TOFU)) {
+                    cookDur[i] = Config.tofuCookTicks(HotPotContent.TOFU_COOK_TICKS);
+                } else {
+                    var recipe = HotPotRecipes.overcooking(pot.getLevel(), stack);
+                    cookDur[i] = recipe == null ? 1 : recipe.cookTicks().orElse(1);
+                }
             }
         }
     }
 
     void resetSlot(int slot, ItemStack stack) {
+        candidatesDirty = true;
         tracked[slot] = stack.copy();
         doneness[slot] = 0;
         fraction[slot] = 0;
@@ -88,6 +170,17 @@ final class HotPotSlots implements Container {
         overcook[slot] = 0;
         xpValue[slot] = 0F;
         cookDur[slot] = stack.isEmpty() ? 0 : HotPotCooking.cookTicks(pot.getLevel(), stack);
+        overcookTotal[slot] = 0;
+        if (!stack.isEmpty()) {
+            if (stack.is(HotPotContent.COLD_TOFU)) {
+                overcookTotal[slot] = HotPotCooking.overcookTicks(pot.getLevel(), HotPotContent.HOT_TOFU);
+            } else {
+                var recipe = HotPotRecipes.boiling(pot.getLevel(), stack);
+                if (recipe != null && recipe.hasOvercookResult()) {
+                    overcookTotal[slot] = recipe.overcookTicks().orElse(HotPotCooking.DEFAULT_OVERCOOK_TICKS);
+                }
+            }
+        }
     }
 
     void onSlotStackChanged(int slot) {
@@ -195,9 +288,15 @@ final class HotPotSlots implements Container {
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
+        extractedSlot = -1;
         ItemStack result = ingredients.removeItem(slot, amount);
         if (!result.isEmpty()) {
             pot.markDirtyAndSync();
+            if (cooked[slot] && result.getCount() == 1 && ingredients.getItem(slot).isEmpty()
+                    && pot.getLevel() != null) {
+                extractedSlot = slot;
+                extractedAt = pot.getLevel().getGameTime();
+            }
         }
         return result;
     }
@@ -217,13 +316,20 @@ final class HotPotSlots implements Container {
             return;
         }
         ItemStack single = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        boolean returned = slot == extractedSlot && cooked[slot] && ingredients.getItem(slot) == stack
+            && pot.getLevel() != null && pot.getLevel().getGameTime() == extractedAt
+            && stack.getCount() == 1 && ItemStack.isSameItemSameComponents(tracked[slot], stack);
         ingredients.setItem(slot, single);
-        onSlotStackChanged(slot);
+        if (returned) pot.markDirtyAndSync();
+        else onSlotStackChanged(slot);
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return !pot.isRemoved() && player.isWithinBlockInteractionRange(pot.getBlockPos(), 5.0);
+        var level = pot.getLevel();
+        return level != null && level == player.level() && !pot.isRemoved() && pot.hasPot()
+            && player.isWithinBlockInteractionRange(pot.getBlockPos(), 5.0) && level.hasChunkAt(pot.getBlockPos())
+            && level.getBlockEntity(pot.getBlockPos()) == pot;
     }
 
     @Override

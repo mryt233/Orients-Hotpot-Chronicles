@@ -455,6 +455,16 @@ def install_prep_racks() -> None:
 
 
 # ------------------------------------------------------------------ 标签、战利品表、配方
+def install_table_decorations() -> None:
+    # mryt233 改：保留已有摆件顺序，菜品明细由兼容脚本生成。
+    path = DATA_MOD / "tags/block/table_decorations.json"
+    tag = json.loads(path.read_text(encoding="utf-8"))
+    for ref in (f"{MODID}:desktop_prep_rack", f"#{MODID}:cookery_dishes"):
+        if ref not in tag["values"]:
+            tag["values"].append(ref)
+    write_json(path, tag)
+
+
 def install_data() -> None:
     write_json(DATA_MOD / "tags/block/table_materials_allow.json", {"replace": False, "values": []})
     write_json(DATA_MOD / "tags/block/table_materials_deny.json", {
@@ -467,13 +477,7 @@ def install_data() -> None:
         ],
     })
 
-    # 追加 desktop_prep_rack 到桌面装饰物抬高标签（保留原有 17 条顺序）
-    td_path = DATA_MOD / "tags/block/table_decorations.json"
-    td = json.loads(td_path.read_text(encoding="utf-8"))
-    desktop_ref = f"{MODID}:desktop_prep_rack"
-    if desktop_ref not in td["values"]:
-        td["values"].append(desktop_ref)
-    write_json(td_path, td)
+    install_table_decorations()
 
     rack_plates = [f"{MODID}:{mat}_{shape}" for mat in PLATE_MATERIALS for shape in PLATE_SHAPES] + ["minecraft:bowl"]
     write_json(DATA_MOD / "tags/item/rack_plates.json", {"replace": False, "values": rack_plates})
@@ -611,6 +615,9 @@ def install_rack_hangables() -> None:
 def main() -> None:
     args = sys.argv[1:]
     # mryt233 改：只有纯标签入口支持隔离输出；其他入口还会写教程图标。
+    if args == ["--decor-only"] or (len(args) == 3 and args[:2] == ["--decor-only", "--out"]):
+        install_table_decorations()
+        return
     if args == ["--hangables-only"] or (len(args) == 3 and args[:2] == ["--hangables-only", "--out"]):
         install_rack_hangables()
         return
@@ -624,7 +631,7 @@ def main() -> None:
         print("三种备菜架模型、架体碰撞和图标已生成。")
         return
     if args:
-        raise SystemExit("用法：gen_phase4_furniture.py [--racks-only|--hangables-only|--hanging-models-only] [--out 隔离资源目录]")
+        raise SystemExit("用法：gen_phase4_furniture.py [--racks-only|--hangables-only|--decor-only|--hanging-models-only] [--out 隔离资源目录]")
     textures = install_textures()
     install_tables()
     install_prep_racks()

@@ -1,6 +1,8 @@
+// mryt233 改：0.4.2-beta 适配 26.1。
 // 作者：mryt233；mryt233 改（2026-11-11）
 // mryt233 改：26.1 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -41,7 +43,7 @@ final class HotPotFoodOps {
         be.slots.ingredients().setItem(slot, food.copyWithCount(1));
         Chopsticks.hold(chopsticks, ItemStack.EMPTY);
         be.onSlotStackChanged(slot);
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.35F);
+        playSingleDrop(be);
         return true;
     }
 
@@ -121,8 +123,7 @@ final class HotPotFoodOps {
         be.slots.ingredients().setItem(slot, handStack.copyWithCount(1));
         consumeHand(player, hand, Items.AIR);
         be.onSlotStackChanged(slot);
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP,
-            SoundSource.BLOCKS, 0.35F, 1.35F);
+        playSingleDrop(be);
         return true;
     }
 
@@ -144,17 +145,21 @@ final class HotPotFoodOps {
 
     static boolean pickWithChopsticks(HotPotBlockEntity be, Player player, ItemStack chopsticks, int slot) {
         if (be.getLevel() == null || be.getLevel().isClientSide() || slot < 0 || slot >= SLOTS || !be.slots.cooked()[slot]
-            || !Chopsticks.held(chopsticks).isEmpty()) {
+            || chopsticks.isEmpty() || !Chopsticks.held(chopsticks).isEmpty()) {
             return false;
         }
         ItemStack stored = be.slots.ingredients().getItem(slot);
         if (stored.isEmpty()) {
             return false;
         }
+        takeOne(be, player, slot, stored, chopsticks);
+        return true;
+    }
+
+    // mryt233 改：夹菜和挑战共用一次扣槽。奖励可以同步取菜、换料甚至拆锅，通知之后不再写旧槽。
+    private static ItemStack takeOne(HotPotBlockEntity be, Player player, int slot, ItemStack stored, ItemStack chopsticks) {
         float slotXp = be.slots.xpValue()[slot];
-        // mryt233 改（2026-11-05，r136a）：夹起来的是熟虾 / 热豆腐块，记一条对应的成就
-        HotPotCookingRun.fireTakeCriteria(player, stored);
-        Chopsticks.hold(chopsticks, stored.copyWithCount(1));
+        ItemStack single = stored.copyWithCount(1);
         if (stored.getCount() > 1) {
             ItemStack rest = stored.copyWithCount(stored.getCount() - 1);
             be.slots.ingredients().setItem(slot, rest);
@@ -163,10 +168,15 @@ final class HotPotFoodOps {
             be.slots.ingredients().setItem(slot, ItemStack.EMPTY);
             be.resetSlot(slot, ItemStack.EMPTY);
         }
+        if (!chopsticks.isEmpty()) Chopsticks.hold(chopsticks, single);
         HotPotCookingRun.grantExperience(be, slotXp, 1);
+        if (!be.isRemoved()) {
+            if (chopsticks.isEmpty()) be.finishCollection();
+            else be.markDirtyAndSync();
+        }
+        HotPotCookingRun.fireTakeCriteria(player, single);
         HotPotCriterion.fire(player, "pot_cooked");
-        be.finishCollection();
-        return true;
+        return single;
     }
 
     static boolean pickShown(HotPotBlockEntity be, Player player, ItemStack chopsticks, int bigCell) {
@@ -221,6 +231,8 @@ final class HotPotFoodOps {
         }
 
         float slotXp = be.slots.xpValue()[slot];
+        int duration = be.slots.cookDur()[slot], overcookTotal = be.slots.overcookTotal()[slot];
+        int overcook = be.slots.overcook()[slot];
         // 不用 copyAndEmpty()：它会把库存里那个 ItemStack 对象自己清成 0 个。
         // 只要该对象被别处共享（旧存档、第三方配方缓存等），就会连带抹掉其它槽位。
         // 这里只接管一份拷贝，再显式把锅格置空。
@@ -246,7 +258,9 @@ final class HotPotFoodOps {
                 be.slots.cooked()[slot] = true;
                 be.slots.doneness()[slot] = HotPotCooking.FULL_DONE;
                 be.slots.xpValue()[slot] = slotXp;
-                be.slots.cookDur()[slot] = HotPotCooking.cookTicks(be.getLevel(), remainder);
+                be.slots.cookDur()[slot] = duration;
+                be.slots.overcookTotal()[slot] = overcookTotal;
+                be.slots.overcook()[slot] = overcook;
             }
         }
         if (delivered > 0) {
@@ -256,8 +270,7 @@ final class HotPotFoodOps {
     }
 
     static void finishCollection(HotPotBlockEntity be) {
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP,
-            SoundSource.BLOCKS, 0.35F, 1.2F);
+        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.2F);
         be.markDirtyAndSync();
     }
 
@@ -295,22 +308,12 @@ final class HotPotFoodOps {
                 be.resetSlot(slot, ItemStack.EMPTY);
                 continue;
             }
-            float slotXp = be.slots.xpValue()[slot];
-            ItemStack single = stored.copyWithCount(1);
-            HotPotCookingRun.fireTakeCriteria(player, stored);
-            if (stored.getCount() > 1) {
-                ItemStack rest = stored.copyWithCount(stored.getCount() - 1);
-                be.slots.ingredients().setItem(slot, rest);
-                be.slots.tracked()[slot] = rest.copy();
-            } else {
-                be.slots.ingredients().setItem(slot, ItemStack.EMPTY);
-                be.resetSlot(slot, ItemStack.EMPTY);
-            }
-            HotPotCookingRun.grantExperience(be, slotXp, 1);
-            HotPotCriterion.fire(player, "pot_cooked");
-            be.finishCollection();
-            return single;
+            return takeOne(be, player, slot, stored, ItemStack.EMPTY);
         }
         return ItemStack.EMPTY;
+    }
+    // mryt233 改：单件下锅减轻拾取声，夹取本身不播放。
+    private static void playSingleDrop(HotPotBlockEntity be) {
+        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.35F);
     }
 }

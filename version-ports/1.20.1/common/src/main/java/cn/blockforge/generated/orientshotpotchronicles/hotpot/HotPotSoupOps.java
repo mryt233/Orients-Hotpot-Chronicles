@@ -1,5 +1,6 @@
 // 作者：mryt233；mryt233 改（2026-11-11）
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.api.HotpotScreens;
 import cn.blockforge.orient.framework.compat.DataComponents;
@@ -118,11 +119,9 @@ final class HotPotSoupOps {
         return true;
     }
 
-    static boolean serveWithBowl(HotPotBlockEntity be, Player player, InteractionHand hand, int bigCell) {
-        if (be.getLevel() == null || be.getLevel().isClientSide || !be.hasPot()) {
-            return false;
-        }
-        ItemStack held = player.getItemInHand(hand);
+    record Serving(List<ItemStack> food, float xp) { }
+
+    static Serving scoopCooked(HotPotBlockEntity be, int bigCell, int shown) {
         List<ItemStack> scooped = new ArrayList<>();
         float xp = 0;
         List<Integer> order = new ArrayList<>();
@@ -134,51 +133,56 @@ final class HotPotSoupOps {
                 order.add(cell);
             }
         }
-        int shown = be.shownIn(player, bigCell);
-        if (shown >= 0 && be.slots.cooked()[shown]) {
-            ItemStack food = be.slots.ingredients().getItem(shown).copy();
-            xp += be.slots.xpValue()[shown] * food.getCount();
-            be.slots.ingredients().setItem(shown, ItemStack.EMPTY);
-            be.resetSlot(shown, ItemStack.EMPTY);
-            scooped.add(food.copyWithCount(1));
-            if (food.getCount() > 1) {
-                be.slots.ingredients().setItem(shown, food.copyWithCount(food.getCount() - 1));
-            }
+        // mryt233 改：每个槽一次只盛一份；异常余栈不能在本次遍历再中选。
+        boolean[] taken = new boolean[HotPotBlockEntity.SLOTS];
+        if (shown >= 0 && shown < taken.length && be.slots.cooked()[shown]
+                && !be.slots.ingredients().getItem(shown).isEmpty()) {
+            xp += scoopSlot(be, shown, scooped, taken);
         }
-        outer:
         for (int cell : order) {
-            int slot;
-            while (scooped.size() < 3 && (slot = be.firstCookedSlotInCell(cell)) >= 0) {
-                ItemStack food = be.slots.ingredients().getItem(slot).copy();
-                xp += be.slots.xpValue()[slot] * food.getCount();
-                be.slots.ingredients().setItem(slot, ItemStack.EMPTY);
-                be.resetSlot(slot, ItemStack.EMPTY);
-                scooped.add(food.copyWithCount(1));
-                if (food.getCount() > 1) {
-                    be.slots.ingredients().setItem(slot, food.copyWithCount(food.getCount() - 1));
-                }
-                if (scooped.size() >= 3) {
-                    break outer;
-                }
+            while (scooped.size() < 3) {
+                int slot = be.firstSlotInCell(cell, i -> !taken[i] && be.slots.cooked()[i]
+                    && !be.slots.ingredients().getItem(i).isEmpty());
+                if (slot < 0) break;
+                xp += scoopSlot(be, slot, scooped, taken);
             }
+            if (scooped.size() == 3) break;
         }
+        return new Serving(scooped, xp);
+    }
+
+    private static float scoopSlot(HotPotBlockEntity be, int slot, List<ItemStack> scooped, boolean[] taken) {
+        ItemStack food = be.slots.ingredients().getItem(slot);
+        float xp = be.slots.xpValue()[slot];
+        taken[slot] = true;
+        scooped.add(food.copyWithCount(1));
+        if (food.getCount() == 1) {
+            be.slots.ingredients().setItem(slot, ItemStack.EMPTY);
+            be.resetSlot(slot, ItemStack.EMPTY);
+        } else {
+            ItemStack remaining = food.copyWithCount(food.getCount() - 1);
+            be.slots.ingredients().setItem(slot, remaining);
+            be.slots.tracked()[slot] = remaining.copy();
+        }
+        return xp;
+    }
+
+    static boolean serveWithBowl(HotPotBlockEntity be, Player player, InteractionHand hand, int bigCell) {
+        if (be.getLevel() == null || be.getLevel().isClientSide || !be.hasPot()) {
+            return false;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        Serving serving = scoopCooked(be, bigCell, be.shownIn(player, bigCell));
+        List<ItemStack> scooped = serving.food();
+        float xp = serving.xp();
         ItemStack result;
         if (!scooped.isEmpty()) {
-            HotPotCriterion.fire(player, "pot_cooked");
-            for (ItemStack food : scooped) {
-                if (food.is(HotPotContent.COOKED_SHRIMP) || food.is(HotPotContent.COOKED_PEELED_SHRIMP)
-                    || food.is(HotPotContent.COOKED_SHRIMP_PASTE)) {
-                    HotPotCriterion.fire(player, "cook_shrimp");
-                }
-            }
             result = new ItemStack(Items.BOWL);
             ItemData.set(result, DataComponents.CONTAINER,
                 ItemContainerContents.fromItems(scooped));
             PlateItem.syncPlateModel(result);
-            if (xp > 0) {
-                ExperienceOrb.award((ServerLevel) be.getLevel(),
-                    Vec3.atCenterOf(be.getBlockPos()).add(0, 0.6, 0), Math.max(1, Math.round(xp)));
-            }
+            // mryt233 改：已合计本碗实际盛出的各份经验，只入账一次，余数留在这口锅中。
+            if (xp > 0) HotPotCookingRun.grantExperience(be, xp, 1);
             be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.2F);
         } else if (Soups.byIndex(be.bowlSoup(bigCell)) != null) {
             SoupDef bowl = Soups.byIndex(be.bowlSoup(bigCell));
@@ -201,6 +205,16 @@ final class HotPotSoupOps {
         }
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result));
         be.markDirtyAndSync();
+        // mryt233 改：奖励函数可换手或拆锅，交付并同步后再通知。
+        if (!scooped.isEmpty()) {
+            HotPotCriterion.fire(player, "pot_cooked");
+            for (ItemStack food : scooped) {
+                if (food.is(HotPotContent.COOKED_SHRIMP) || food.is(HotPotContent.COOKED_PEELED_SHRIMP)
+                    || food.is(HotPotContent.COOKED_SHRIMP_PASTE)) {
+                    HotPotCriterion.fire(player, "cook_shrimp");
+                }
+            }
+        }
         return true;
     }
 
@@ -247,10 +261,10 @@ final class HotPotSoupOps {
         }
         be.setBaseOfSide(side, Soups.indexOf(soup));
         be.setSpicyOfSide(side, 0);   // mryt233 改（2026-11-05）：倒新汤，辣度回到 0 档（微辣）（r136a）
-        consumeHand(player, hand, directRemainder != null ? directRemainder : soup.remainder());
+        Item remainder = directRemainder != null ? directRemainder : soup.remainder();
+        consumeHand(player, hand, remainder);
         be.updateSoupVisual();
-        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.BUCKET_EMPTY,
-            SoundSource.BLOCKS, 1.0F, 1.15F);
+        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.15F);
         be.markDirtyAndSync();
         return true;
     }

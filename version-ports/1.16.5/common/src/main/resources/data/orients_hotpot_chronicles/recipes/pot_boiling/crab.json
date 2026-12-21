@@ -1,0 +1,9 @@
+{
+  "type": "orients_hotpot_chronicles:pot_boiling",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/crab"
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:cooked_crab"
+  }
+}

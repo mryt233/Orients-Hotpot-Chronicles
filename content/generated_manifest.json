@@ -1934,16 +1934,16 @@
     },
     "tools/gen_lang.py": {
       "files": {
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/de_de.json": "d644eca622244bf450113f5ed70c528fa688eb912f9212462084b4a8621f1aa2",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/es_es.json": "d0c8b71e0c6562425e3d2d58ea7556c9683fe9c8914940e8d72c04a8c4283daa",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/fr_fr.json": "a405e564e2428e6f7fd3f4641e47ae17bf1fb0bd418015ea3e5f06637526e289",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ja_jp.json": "381947c73cef4b2fd0cf05d6bd0a6a3eedeaafb04d9134d6dff550e43ae7774a",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ko_kr.json": "1c63e8d90b525508572e12c14fa9caa924004b2c2373aae7c4dba6caf00dda19",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/pt_br.json": "3f15fdd32cb5951b21740302338b7505238b58f222eb34c3e028c8d65df3e489",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ru_ru.json": "5b1937c8ce368132f92f82c4c718b7d1b99d44b214527c3c96e48985d687d716",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_tw.json": "416107123d74c827d2cccc9c82fda61318475c505ac5d51288dd198296a35d8e",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/en_us.json": "b53c3c9a3b1effcb067ea7eddb458494b96c0522f70825d709c4054771d0f847",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_cn.json": "092c4e5a818bdd61c9e5726621cfffa21f1f9827ccc85386ae3332f41d673e67"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/de_de.json": "f48ce645216861cdd58e88b39a4072d00d0a41f79e43713d7ed1d74c0569bbc2",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/es_es.json": "6b49e71a085d3c21b8aff25e2bd2ea1b615d09d1f1ea5fc4b78c4af65dd58654",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/fr_fr.json": "8bf9522ccaef1c97d5f0e4e0c705b8a54e471db6eb4696181013ac3e1b2f2278",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ja_jp.json": "f45cc9b92f87890a327e816f8ee9ad95062e21e8bf4d6e302fac6703416b0ed2",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ko_kr.json": "d2bf263a29efe8a9bff8c25846211066dd0f0fa05497a356aa82c77cbbbd615c",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/pt_br.json": "f26a97e6da5adfa0ff6894fc79618dd34a8e0700c81d72c4549090d57e0d59ad",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/ru_ru.json": "41ea112e3fb7efc287d097a153259d2993481aa8eef0113882921a36300a80ff",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_tw.json": "51f55a82509a22c76942055e0495b493ff78c2326b751eabc7e81c211da8e88f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/en_us.json": "4ddb7a5ccd8446225eeb8d558f9c1b67aec7fce2935344b6af37dad481cd271a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/lang/zh_cn.json": "ab5a425fd5d78521cc4d6e66ad9694cb03fa29438614f4790d48bb2cb1bd5623"
       }
     },
     "tools/gen_cup.py": {
@@ -1991,9 +1991,9 @@
     },
     "tools/gen_guide_book.py": {
       "files": {
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/en_us.json": "46335bf8b0e45eb13f64bf608f8bdde738bdf02af41ba39a3d885f4b3ec52d3b",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_cn.json": "db9bdc03db083cad0dd230c7df585f1db557b370e5648fceb2284aa11a235358",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_tw.json": "05cb6d70f17051936daaae111a13a596305e222e78a4ac0be149629fc9645216"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/en_us.json": "4c0229e97cd408dffbf175560d87e34a548d2e93b08b2f5cf723ba0906192366",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_cn.json": "161f8824507453b316a9bf540bbdda1dd954491609b2f1e1c93d579781b10d7f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/guide/zh_tw.json": "ba58beb067c2311c553e168ea0f4087b17b9b1c86e52e0954f9c2624ccdac971"
       }
     },
     "tools/gen_cutting.py": {
@@ -2008,7 +2008,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cooked_mutton_roll.json": "a23b14d1fb3577de740b27ec16baa6b0c06479f849241b8b2209f808a6aa7dac",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cutting_board.json": "a2cfc415db4630bbfe5283a708714ee9f66642fb4b0facb8e3f533019127a152",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/fatty_beef_roll.json": "597d8f9ecde770acda134fd8340709c4a6af386c9eb3236e308228884c0105d8",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/iron_kitchen_knife.json": "a23bbca155489c3a114e349b6471eab8cb1d2baa61f0ac48a95edc7711849b29",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/iron_kitchen_knife.json": "4a61e7c29da2ed837fca315fc791ab9174fa5874d41cd7aba53ffd838664abba",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/mutton_roll.json": "1358fdaeb84a04b6aeafb0e1e1dc1ba7c741bf07ca41f581f0f3c17b422579c9",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cutting_board_side.png": "e443e814d11b3b190fb61adae484ae96e76cfe49ddd772ee9ced7a5dfbac49ad",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cutting_board_top.png": "701dd9c3a84788d1b0a556084f75399c874d7f5e11fa1e7a716edfc1fc100e95",
@@ -2021,7 +2021,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/fatty_beef_roll.png": "50788d67497ffb1ebe2b46f1939312ba6493e56827985c9065473cde3abbfd14",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/iron_kitchen_knife.png": "17794efb20d5ff80114873552f27963e454c5e62f232fa966282d38e9d60596c",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/mutton_roll.png": "95677d256463b7919d1a533470fbeeee5f8937886f7233510354b15687bba515",
-        "common/src/main/resources/data/minecraft/tags/block/mineable/axe.json": "8f6aa2dbe99708a322fbf64eb101f82ceace0382f3c17080d5ab6cd13dad186f",
+        "common/src/main/resources/data/minecraft/tags/block/mineable/axe.json": "66bb9a2710f4385ecb18fd6041cbb2e3d5e110116edb2c4d037fdf0d1ede2044",
         "common/src/main/resources/data/minecraft/tags/item/meat.json": "dcb852774250ec37ca3eaf891090976a5a18292ce45798d73fd60ddcc3a4c21b",
         "common/src/main/resources/data/orients_hotpot_chronicles/loot_table/blocks/cutting_board.json": "c7afeb566ac21490383f003a46370ecfa66643ce21370e0bc84735745d8c8ef4",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/beef_loin_slice_from_stonecutting.json": "3f9c491c36af22853deff3f2d542d5b9786e3114d2a59e41be0592a1da871436",
@@ -2041,7 +2041,7 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/fatty_beef_roll_from_stonecutting.json": "581c209e330cf1f6e9f71125e2da91d34b66a34c1a2053dac97d926c6ed9d7f3",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/iron_kitchen_knife.json": "2eea2258263a51af3a04db7fbf444b4a54dbc606aba14456dccfae23de080805",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/mutton_roll_from_stonecutting.json": "9736435fadb887803f9ed655aba44872f421e3a8566701bfdff4c173c54a0cfb",
-        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/cuttable.json": "c78c2fbaabb0005f02541453bb9dbf483e06bec2be1275d5748c135a63f02692",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/cuttable.json": "c99b33a7891fdcfdc349faf968b2fd1aa9a07bd8147db1707e100c6f7c69f459",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/boneless_chicken_feet.json": "d44332a2a799df012a94a407d256f3c664c64419d166318101800902f4571a63",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/chicken_feet.json": "61d682ccc93f5da14e0ba0adfdcc20fb7f09acc041bfa0a8bb8aa186be447b9c",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cooked_boneless_chicken_feet.json": "d691cc32bb5f141a7e6776d14358e9345f08d5da884336f6147d53d4a90ec527",
@@ -2057,7 +2057,9 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_chicken_feet.json": "cf03f3bcad1b8bd8461a23c9a8f54914825f30a3d9b7732dfcbe79b909b3bcde",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_chicken_feet_from_campfire_cooking.json": "509078900c0c48a5582c1108b64dd8edbaf421197a33b219e346abaa6676e0b7",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_chicken_feet_from_smoking.json": "42fe39ba71d1ce0bea951a9502c8ff6fad2321a36f7a6817449c50e2960b6a34",
-        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/cut_piece_by_piece.json": "02ab39d60d599953c6918821ff83277a57365cd8aef08f18213fbd8882133540"
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/cut_piece_by_piece.json": "02ab39d60d599953c6918821ff83277a57365cd8aef08f18213fbd8882133540",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/iron_kitchen_knife_in_hand.json": "c2e0b56a9922b1c61ba71a38df9960a5bd0a9fbfd58ed7bdcf209cf8481821e9",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/hand/iron_kitchen_knife_in_hand.png": "a73e058f6825d6e2273fa3700a702b2b1f06670c16606ef18ccf6d8ce6efde96"
       }
     },
     "tools/gen_meatballs.py": {
@@ -2404,7 +2406,7 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/hotpot_table.json": "5994103e9848d5ef0522e4465e8e25a788b6ffa05119f6b7aaf2213cd72ec361",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/multi_tier_prep_rack.json": "c09053e3e6edab05a188becab97453a187eb845d4e53b6bb3a6a809db8b7a8bb",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/tall_hotpot_table.json": "0759a6b651a06add54dddfb09007f7f8e17659e602c1608748f016fcdf134832",
-        "common/src/main/resources/data/orients_hotpot_chronicles/tags/block/table_decorations.json": "a9c8bcf4a1ff1d16854c734a3cd2e55bfcf516336b959c9b10d319b09fa76171",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/block/table_decorations.json": "7fd200d719d680bb101164bbe0d8288ae02dafab64a8b4ce7fca8beabeb01eec",
         "common/src/main/resources/data/orients_hotpot_chronicles/tags/block/table_materials_allow.json": "0c615d27d6e7932dab70603593b0d4b2098f06e605c17c7e8549a677ec84ef94",
         "common/src/main/resources/data/orients_hotpot_chronicles/tags/block/table_materials_deny.json": "8b85f47c8e281f2453d930940a304c12543ef58432fdd0aa32f935b89a080789",
         "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/rack_hangables.json": "26abcb70c8ae74db64ef58a1dec0995238f9b47e6d384164d1ba02a17524289f",
@@ -2624,7 +2626,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/blue_print_cloth_apron_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/blue_print_cloth_apron_s.png": "f0bcad0b024f2930aebb10fc827581a4579097dab4423e0ff4286721008a43ef",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork_s.png": "ceb4804c9d0b6b98ec3d49c123da9c71abc60af4ba438046bd70dddbcfbf46fd",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork_s.png": "5b3bd53bd56b0752db4bb2519f1c380321d523bf49396225e3d97608706d5210",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boneless_chicken_feet_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boneless_chicken_feet_s.png": "c1d83c91c5e18fcc349de42cd8f046c57db3b5a5abb6e8ea9f3194b1f65f7683",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/brown_trim_cloth_apron_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
@@ -2710,7 +2712,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_zhe_er_gen_slice_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_zhe_er_gen_slice_s.png": "d2184cf4e1efd93fa61d58c2d2856ff2df44b96ad1bbb3d617a9f0ddf3687b64",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork_s.png": "2cef64a4318bde1eaa7fb1bca09725216d63233830eeaa876d299331d90ddbf1",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork_s.png": "7634677b9b4e6c724ed99691b5228553a8dce266dc6bb5f2086d21dc99228cf4",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crushed_peanuts_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crushed_peanuts_s.png": "f44909e014d5526fe0155a5bce6dc13e6b53b2993f06b05863906b57681413a3",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/dried_tofu_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
@@ -2748,7 +2750,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/mutton_roll_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/mutton_roll_s.png": "1345a7d8f237de6cfb2bb16abb7499246e668c57b9896c8f4297ce0c8e1c3b6d",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/orange_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/orange_s.png": "2398b9abfff56cc3d31f3f05c79c39f17e2468998dd0c0976c5c2ea6fba7feca",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/orange_s.png": "24aafa0c0cd89879b2acb30fd11200c29f4511f4266127e2c0e0d53b2bcfaf29",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peanut_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peanut_s.png": "87197dc3aaf7dd06a174432bcfbbe1dd32c8878dcaec3311edc62f2b41714eb4",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_shrimp_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
@@ -2758,7 +2760,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/potato_slice_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/potato_slice_s.png": "da7154a6c85229d20343eaa9b0acc3a1f900b6f8e0810d4ff63969d560cfa560",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork_s.png": "4c57254d2e5d563a8eaf6b5a6c9d7097817a912e7c9a655762624492bac54cb3",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork_s.png": "4574de893c2bd37a2236c2ddd57c8100cbea9dff57dab5e94e47dc5527ea6389",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_ham_sausage_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_ham_sausage_s.png": "938d3c5489a759c854fbf89e6cb39ff8fa20c12164b63242675905c8edd58ba9",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_squid_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
@@ -2770,7 +2772,7 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/shrimp_paste_s.png": "a301b5612644af642b1caf16c286b83e8fa24a3bce1069ed74e84b645c1f4724",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/shrimp_s.png": "3ad5a13983ed44398ef8acf70766bc42455c6e0b4538270d2a09ecc9185da738",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soybean_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soybean_s.png": "b2de8a6b7335e1d0a6194d9bcaabc8af68ff554211d31d870ae8e4aa7baeba4e",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soybean_s.png": "2a1ef42f6b13eefe70522d2560cc222fcc003bfcd4b5e65eefc5d2c3360b3856",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/squid_roll_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/squid_roll_s.png": "47a6c483e8132f83f71c99898a1e5bb858bafc13167b577835ace4d79da80471",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sweet_potato_skin_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
@@ -2796,9 +2798,19 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_filefish_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_filefish_s.png": "1b5b5780c49cc82d1486211b55464a840c60f3e4d7f7c57f5a8e336fd434539f",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_filefish_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_filefish_s.png": "efcb8b4add4c861505148f15ac7af9cdefca4d1e51c764369cbc7ae0dfff177a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_filefish_s.png": "5f929bd473a571436f887c9df58081af2adde2264cf3edc310bdf1a5bbb38a36",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_peeled_filefish_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_peeled_filefish_s.png": "517dde9be2b34da6b4ee86c65ee7e692a4962b982aa4583b2611ee9e3a1c8e4a"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_peeled_filefish_s.png": "109d24a326bc697abd2caca809dc7048d440453090a63bf17480e75ea42c3b83",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab_meat_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab_meat_s.png": "a37b157e2c076d7a4983530c376cb0e76d661ce874a1c8b8bb2c07dbce0142a7",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab_s.png": "2f555ac3129e2a363f4d358518aa8a72c5c7f344330107473c5d5e190c8dd54e",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab_meat_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab_meat_s.png": "a4215900adbdb2693e3e5bf7156b5c32471fe60479e550d9c73b871ab83610ba",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab_n.png": "30dd0e95d3fda123a8b48a8fe9859aa66ef2e862fb1b5b5c7aec114c5ac3adff",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab_s.png": "85f65b6c5ef75de143de4801e5ef9322c1e6ba04a9b2304c54ab76e66c51e5f3",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/hand/iron_kitchen_knife_in_hand_n.png": "77a13710d98032d825ae21c05df36578a6c32df44a653950203854ab51b78574",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/hand/iron_kitchen_knife_in_hand_s.png": "45ee994f128fc3d1dea65f558b78e01ac404e977a8def7facfff0743b8f46300"
       }
     },
     "tools/gen_processing.py": {
@@ -2861,7 +2873,7 @@
         "common/src/main/resources/data/c/tags/item/crops/tomato.json": "c1441bbb0593544babeba5c63546b6529e90641accb073b712a06892c799aa54",
         "common/src/main/resources/data/c/tags/item/crops/zhe_er_gen.json": "8025650863785f9d6267e39cdef8981c4df41330813d403a6b0bf9c8befa3379",
         "common/src/main/resources/data/c/tags/item/drinks.json": "b8971b85100fb003354e50a24606c6a34b3ffa56e2be20cb8f19f36a990cd46e",
-        "common/src/main/resources/data/c/tags/item/foods.json": "a6df291ba40c355490cfcdddfa51aef6a2208e868bb6ddc2e58f82df6efef763",
+        "common/src/main/resources/data/c/tags/item/foods.json": "c098b323f62ee215a73ff955e93018750365f91cc44b7d68a7aeeb07ac895dbf",
         "common/src/main/resources/data/c/tags/item/foods/cooked_beef.json": "102950cf6e183ebd09b136715d90b4890a1fc206f01ab4d2cae4ea7fe21f619c",
         "common/src/main/resources/data/c/tags/item/foods/cooked_chicken.json": "44fdbe8106f649371bbd6019bdf39ba40df97188c1c98c3e81e839ab6335ab48",
         "common/src/main/resources/data/c/tags/item/foods/cooked_fish.json": "dae7c20d5b53bad6064a5885bf9056b2e65a89026d93e6eb769048a62f12509e",
@@ -2877,7 +2889,7 @@
         "common/src/main/resources/data/c/tags/item/foods/raw_mutton.json": "e9cd2ae4c429437cf2c55ca28b2bc4408bffeed724b68f259a39d6bb411f9466",
         "common/src/main/resources/data/c/tags/item/foods/raw_pork.json": "a147da31da5ccf88b7489012bc8ffd643954e7d476688ef5c3a2e60c84b8c2b7",
         "common/src/main/resources/data/c/tags/item/foods/raw_shrimp.json": "1f03b87612bdfb938e2a76a23a531c3c848aa2ad5c9d17cd61a374d5a1a83967",
-        "common/src/main/resources/data/c/tags/item/foods/seafood.json": "5cc693aeb4f69590b38e54fb8e5336175fd0d841ae064a26f897e122d4c889ea",
+        "common/src/main/resources/data/c/tags/item/foods/seafood.json": "fbcd0a99f1e0768a2442f5f1a3ab245f69ad3aa8c595ce4ba6116cf2744b27aa",
         "common/src/main/resources/data/c/tags/item/foods/shrimp.json": "1f03b87612bdfb938e2a76a23a531c3c848aa2ad5c9d17cd61a374d5a1a83967",
         "common/src/main/resources/data/c/tags/item/foods/squid.json": "9e4d8cd2f128f8fef2895153c5fe882af00cd8ea7851bd6c5b489ad3318dd187",
         "common/src/main/resources/data/c/tags/item/foods/tofu.json": "b5ab86936578544eb76ee13b30550dbfa81f1b0bb63b4fb5d9eb98f9dc2a0799",
@@ -2933,10 +2945,21 @@
         "common/src/main/resources/data/c/tags/item/vegetables/cabbage.json": "6fa9ce100e9cb7afbf14fe62416ab4b9b3a3dc674895d9a58a53a73dec0ad8bb",
         "common/src/main/resources/data/c/tags/item/vegetables/greenonion.json": "c17c3c3854ab2545369975a7785aa71fc91af612ae73ac788b8d35a71627dd08",
         "common/src/main/resources/data/c/tags/item/vegetables/soybean.json": "2e11a7f7eeedb068ab303135b1cdfbd69427cf3edbf0261058eb60734ecf4923",
-        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/not_pounding_raw_fish.json": "b5856ac1d0a92ab2ec8073a31a7d4ef88d52c59d396a2bbef31ae9fc509f1bb5",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/not_pounding_raw_fish.json": "a99e577a3512d467ca585f13dd79e2ab8de6416d678b18f601524258da2fcfb7",
         "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/peeled_shrimp.json": "e53db400166227f8b3ea220f23bc99e85c7ae496688863c5f6bb98083a8c685d",
         "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/pounding_raw_fish.json": "6623c2bc9504db79ac4d9dd0ca9a430f6048b02d32b6ea1c697d9f49e8a2ac9e",
-        "common/src/main/resources/data/minecraft/tags/item/fishes.json": "0f23702f974c1706c957edac5bdf6a40cef967cab875c278d4ed6a0426c3dda2"
+        "common/src/main/resources/data/minecraft/tags/item/fishes.json": "0f23702f974c1706c957edac5bdf6a40cef967cab875c278d4ed6a0426c3dda2",
+        "common/src/main/resources/data/c/tags/item/foods/cooked_crab.json": "870e018a39a70aa46989d9787f359effee7cd705e67ae0bbf4cd5f1a0d91078c",
+        "common/src/main/resources/data/c/tags/item/foods/cooked_crab_meat.json": "819170a5f24f9c185545dee9b58ef8772a95dfd68f16452501cfb7c7783b9182",
+        "common/src/main/resources/data/c/tags/item/foods/raw_crab.json": "163d84555de192401ba6843eb5aa8659224282e16cbd1f9850d2308ffffdd6d3",
+        "common/src/main/resources/data/c/tags/item/foods/raw_crab_meat.json": "780dd5602c7ef69414edf2bd1d236721f1f328013e522d958d1cb1ca5f0dcbb4",
+        "common/src/main/resources/data/c/tags/item/raw_crab.json": "163d84555de192401ba6843eb5aa8659224282e16cbd1f9850d2308ffffdd6d3",
+        "common/src/main/resources/data/c/tags/item/raw_crab_meat.json": "780dd5602c7ef69414edf2bd1d236721f1f328013e522d958d1cb1ca5f0dcbb4",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/crab.json": "ae759fc00068377e256dc43a709e7e6372084f44b4aa0501e37ffe46b762040e",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/ingredients/crab_meat.json": "06c2770616d7f3c02172c33af7c8f7e071631ca4871ddc43bd3d42ae90462f4b",
+        "common/src/main/resources/data/c/tags/item/crabs.json": "163d84555de192401ba6843eb5aa8659224282e16cbd1f9850d2308ffffdd6d3",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/keep_pot_ingredient.json": "0c615d27d6e7932dab70603593b0d4b2098f06e605c17c7e8549a677ec84ef94",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/not_scallion.json": "0c615d27d6e7932dab70603593b0d4b2098f06e605c17c7e8549a677ec84ef94"
       }
     },
     "tools/gen_ingredients.py": {
@@ -3014,7 +3037,52 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/worldgen/configured_feature/wild_scallion.json": "1b0dc269d03c07de0bdc62f6873119b75cfc56f4e48e7a8b91df4f40c6c7fc32",
         "common/src/main/resources/data/orients_hotpot_chronicles/worldgen/configured_feature/wild_soybean.json": "44f8324904334c515af58c2fdb01a22d227dc806cc39bf641f57e32bcb5dbc76",
         "common/src/main/resources/data/orients_hotpot_chronicles/worldgen/configured_feature/wild_tomato.json": "0e60b4d305ec2b98ab80d3d35ab7d7c8f79f5793998e41614e2b0948c0363970",
-        "common/src/main/resources/data/orients_hotpot_chronicles/worldgen/configured_feature/wild_zhe_er_gen.json": "1731b80e1d4c60e9d0e53fe9d265ea3e27a07a2060b549ce3ce0efe441ac47fb"
+        "common/src/main/resources/data/orients_hotpot_chronicles/worldgen/configured_feature/wild_zhe_er_gen.json": "1731b80e1d4c60e9d0e53fe9d265ea3e27a07a2060b549ce3ce0efe441ac47fb",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/chili_pepper_stage3.png": "f9e86d0a2fa7ce43117abba80aa3193368dc7957b08ddb9d0b25b59a4f7397aa",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cilantro_stage3.png": "328b4eec1d9eb4ac48d8394a5bd11895b7a8705400aff421a0e6e4e794321c5a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/garlic_stage3.png": "3cf82ffe90ebb952e14fda0007de6f5048385550ac5971e6ac554c0fc5d85012",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/greens_stage3.png": "375f6b634dc11eeae0d28be9c5eaa2b11a04fdcd69153b5be953663c4140bc2f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/peanut_stage3.png": "74222b15d2d0088030ffc0f24daa74473cdb6f30c4bfcc98efc87ef8ba89e545",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/scallion_stage3.png": "1ccd8cc3587b75dfb4590d6c0043f00834e9bef004dcb16a39844591c4caf7cf",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/soybean_stage3.png": "64a1671a7066de8c20c33ec4c51d8973af48925ba965a220d71af763481fbc94",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/tomato_stage3.png": "28bd9bea5e3f2a6cbefb5531bbf6a564e1a9b8b648ab56db632d30c6fa8caab3",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/zhe_er_gen_stage3.png": "b81c07f5e37a98fff480f2ab6331db62ad184db7a03352431d6c8b0ed7eb181f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/chili_pepper_stage0.png": "3429e01c6ad173878ad20fe6aca27666cca43f442fb7790363c018dedf55b9f1",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/chili_pepper_stage1.png": "0f6f37009fab03031041d47b336a371140593e9339af4664f23d84e5e15d736a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/chili_pepper_stage2.png": "eda822f963de50aef0ed8f98203d77ecdb0a7a9bfeb45e2a09dfc74c139a329b",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cilantro_stage0.png": "ae0553b4fa9c298affba5fbd952ded93c81a038ad733690200ecb9e12da59091",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cilantro_stage1.png": "b468f6563deae627562121c00f203266e53ad1a71500a1ccfb5ee912cd6387fb",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/cilantro_stage2.png": "430b192ba14feeab19ee14df78681e717a940903cfdce55aa3bdeea331f0cb7c",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/garlic_stage0.png": "79131b9108f3b8f5a7c85e9b29c44a24c8aa40ec35e1230679f0d0996c780bf6",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/garlic_stage1.png": "3259606de59a8a9bb8a684af3f39fde7d9909b7a62313926f86dbc8a2ffce654",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/garlic_stage2.png": "6986d8835cda35d1aae2c9daa7b84cca152da4f987747ee786fd76358e8fb58c",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/greens_stage0.png": "7aa4dc9eb3ca724475e045603dd7d3756d5090b2f3d186a3cf2207e123fbdb96",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/greens_stage1.png": "9e8331780e2896fda841a380c81a3bb0d6ae5bbc87070f22e1490500efdcd72a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/greens_stage2.png": "02582036e881ff059eff13fe6b73d13bd2da5b01d9fa3135bfc53aa63710d035",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/peanut_stage0.png": "4cceda3f683165b0d46c07fec845331ffc9829544d8ebdba496a5644c6d27d4d",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/peanut_stage1.png": "53aa0549db09e59a998948e741767756bee945299838ad577f1d1f6b050e4cc3",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/peanut_stage2.png": "737eb5072f6c9cbe9cc9f64880e66890459f8eaaef872abb402928ed450a846f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/scallion_stage0.png": "8b4f22cce344d1e1de02374dc60f935afa93956cded6bd96a6a65096716a0d65",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/scallion_stage1.png": "8bcb963dc2132613244d4d80536e58b4fd191074284e793601d98fa4e45a19ee",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/scallion_stage2.png": "6af61444454725a1000e78bd323de23b4b291596a61582a3351fcf4468a78405",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/soybean_stage0.png": "55e884d4b214f42a23945bf2e6d70e2663fd9b64566d4e8e9cb0473a64ea71cb",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/soybean_stage1.png": "921026bf6fc3acba1971775f851c560b16817cc0ed0ef91d31a22d465de044d6",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/soybean_stage2.png": "84dc0376cf30d989658405ed2e6875febb3da099c59ec69b9274b90993febb6a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/tomato_stage0.png": "0b60f39d5a7bebad7a628fc6667cb086ed6906ef28c44b111fd8ce07fffde58f",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/tomato_stage1.png": "a0dca3d8196859110d4db430cceeb7cabad5ff8d8049d7c4b88324d0bd91f2fa",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/tomato_stage2.png": "91b1f7c9d4bc5cc87bfd07c096a283bb037709e4cd3d3aa25095e829d06abc7a",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_chili_pepper.png": "3e3c6ff7d6c1b86112e6e8895ac7440623b13878232f2a546b2b4a1401d6c9d6",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_cilantro.png": "24b0a9c6fd521ca8eed5e9dbb36183b905e5902752482e5815d0cb8895ab33df",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_garlic.png": "dbccff9e22221005a71f7ab0df5bb5fce7236472a57cb35051b17a0fcc7ae5ce",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_greens.png": "90eeffc22c97c745d33a5b95a9f29edad65e9400e0858e5addc05dcc48ccca94",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_peanut.png": "ee337a24acd28f13ce1c7fb034b647dbd7ffed4bc3193d40ac8178f90dc68ebe",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_scallion.png": "d624fbcf44a0872a00d3e9a6fccefcf92be715ecd307dd2a2c469e3a7e9c7e5c",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_soybean.png": "46d921e768b9e40b3fffae4a916a9a726b0feaa96cd8104d8561736a88bdf5e7",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_tomato.png": "04452b8cd3db0e37dce331ecd3aabdd6a555c6250cb6142e3779ed4afffdcacd",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/wild_zhe_er_gen.png": "35d522472884ec710f0c89b6f446591c5e4440be7136edd230022d9bfcc99df9",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/zhe_er_gen_stage0.png": "7b72b5c48ca03468773460915ece0baefd95985effa0303ed36272a78791657e",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/zhe_er_gen_stage1.png": "1b24abf934ddf6beaff27f88154cbeafd332f9304ee8954c3bd6494360454bed",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/block/zhe_er_gen_stage2.png": "d41ea00b34200131a942c03f403f6a9ce7a087ce7bf8d1396f4927c9ba36ae21"
       }
     },
     "tools/gen_compat_cookery.py": {
@@ -3070,14 +3138,19 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/compat/farmersdelight/cutting_filefish.json": "7da8dc2e0a173095f4dbb882d5c6663a57675c63c0ba598ed4f786e3c81e3324",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/compat/kaleidoscope_cookery/chopping_filefish.json": "1fcbb9bb0088ef450a8aeb34462c9a0d0e971b068c1f5db2f4bb7f720fbbdd5f",
         "common/src/main/resources/assets/kaleidoscope_cookery/models/chopping_board/orients_hotpot_chronicles/filefish/0.json": "3caf2aa7b7ab07d0633340f4e82278e759b7478f5ce1f6dacb5c9bf38ea40f81",
-        "common/src/main/resources/assets/kaleidoscope_cookery/models/chopping_board/orients_hotpot_chronicles/filefish/1.json": "9178a7720d5dd03a44fec57a06088fdb93610fa1e04eabc0cc894b3bba45ec75"
+        "common/src/main/resources/assets/kaleidoscope_cookery/models/chopping_board/orients_hotpot_chronicles/filefish/1.json": "9178a7720d5dd03a44fec57a06088fdb93610fa1e04eabc0cc894b3bba45ec75",
+        "common/src/main/resources/data/orients_hotpot_chronicles/tags/block/cookery_dishes.json": "73bc9a13551887453e1009cc9797ac8ba755ea13057fa0f059607affacd2031a",
+        "common/src/main/resources/assets/kaleidoscope_cookery/models/chopping_board/orients_hotpot_chronicles/crab/0.json": "19a2e8e4747b77682ef3d7c11151340bc4ee701ddf29f6bb7e5287ac1aa0231c",
+        "common/src/main/resources/assets/kaleidoscope_cookery/models/chopping_board/orients_hotpot_chronicles/crab/1.json": "6c81ed966056b99a91330f2a604eece02c3cdf013bc6c569f7d596cbb5bf7e19",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/compat/farmersdelight/cutting_crab.json": "34b98e8f16ba65c52c017a7767d8d4b2d5b21a43cf627b3164d1df98301af9f0",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/compat/kaleidoscope_cookery/chopping_crab.json": "22191fc4c6f5cf5e0373042dc098fdf78785ea9fe3b23e382b8b65877d18a6e1"
       }
     },
     "tools/gen_ecosystem_nutrition.py": {
       "files": {
         "common/src/main/resources/data/diet/tags/item/fruits.json": "88ef4b19d0086177d02a12a21e7f41e70b5cba82a624f5ee7f8904c7231f88cc",
         "common/src/main/resources/data/diet/tags/item/grains.json": "3b6bc068db8c70e9834cd3a8ad4af0981a5024d8fb5a1ad82ed9b6d043b2dcf2",
-        "common/src/main/resources/data/diet/tags/item/proteins.json": "100bb7cb49a91038acb8811ee48af00cb76c0cbbe5dbc85afd514c4dc02e0e3f",
+        "common/src/main/resources/data/diet/tags/item/proteins.json": "aaf912126f704389b9b895cf2ff0e86f913479be8949ef58853dfb57326fb11b",
         "common/src/main/resources/data/diet/tags/item/sugars.json": "2df39a64de5bbea1b41b4b815eceba07cb7cc08640c7e40b195c26555e0e6866",
         "common/src/main/resources/data/diet/tags/item/vegetables.json": "5b5102405f1fdf34eafaedc2d327807396aa8861db47b3735e11ac93ecb7b18b",
         "common/src/main/resources/data/toughasnails/tags/item/thirst/2_thirst_drinks.json": "d06d281babf756fa0b7e27dd6f09b370d21ccc5e0ce16bf2d1056e93296f9ed6",
@@ -3087,11 +3160,11 @@
     },
     "tools/gen_batch4_art.py": {
       "files": {
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork.png": "fdabf20a79fd78bc6e65e65f6395844b749d2a71dd8b6f449c29088c00fbdc16",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/boiled_crispy_pork.png": "76b7ca9b230785c07efd254172e30fa25bd3786b48e2d28d086092f3a9fc8940",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_sweet_potato_skin.png": "afea0a67338f1362ba1f259834b57eb301173953f5a32208c79db2db6b168265",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_wide_noodles.png": "32dae5e7f2cf143a3a42bd5f68b1065deb00aa8fcc8fd223c2081f1c0d1bc11b",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork.png": "a506658bd4619625e8fcedec828a48eb1448329dee479ab3764fccad94b1da43",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork.png": "60966d78b1f0e4ec71e363f2d67676a6f65b5b304c0a1886500617872ec39ed1",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crispy_pork.png": "b7baf8eb54e0c9b42737b72a95783c70c7ed6aa00467d6ee16e8e9ff827ade48",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/raw_crispy_pork.png": "c62cc58f34602043901c480914f4677b1333a5935d50b3e24ce333eb7d96c999",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sesame_paste.png": "12e7cc61308e8617d516d645ed8e9038d7215e535c5e67ca3772eb1ad3cfc1d6",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/sweet_potato_skin.png": "9da8f26de281b93f3ed9fb4efca9d7f2c472259545cdae2115b71b7fea6f8290",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/wide_noodles.png": "aabc6801ca5550a86576e1a681802bbecfe2a0c423f98083c4750b20473ee1ff"
@@ -3102,8 +3175,8 @@
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/chili_pepper.png": "dde6d3ce82778ee046caea2fa11c5238f96dccef071559274ff09b689779249f",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_lotus_root_slice.png": "cd1e7d1fff144499d1ebe5d14c49217f05d431b9f8944bda51fab044dd0e549c",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/lotus_root_slice.png": "fde4e667039d294e2a9f2ffe053e0af0c3e9170c4694334e339acde2031bd1de",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/orange.png": "7cfead4492324d92e2bdb51cdadbbe769328aab08eaa4a8964181a72dd156fda",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soybean.png": "ddb984ca1bc9fc669e7f00e206c6289a75c764993ca282c64259708ed35dcc53"
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/orange.png": "51627a2e1c400fcb477b978e507a85d078e022a1b98aa626e5a81ff47a1f5570",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/soybean.png": "9a91634ed81f9fd85f32ccf808ab0396a103d4f435f79ff6f3e9fbcae30dfe74"
       }
     },
     "tools/gen_butchers_delight_compat.py": {
@@ -3169,8 +3242,8 @@
       "files": {
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/filefish.png": "d0219999729146826a4014267e30669e54ad3f1424d1df34b76c782b2f92d640",
         "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_filefish.png": "e4b40be73ab20fa23af8633355803f4f07857b0efe1fc53462dc5143a5512400",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_filefish.png": "1a515292a5adcee385c20ae12a8c10a8d03f34e564953eafb5682e37e130be08",
-        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_peeled_filefish.png": "5e15cfa95d6a931bb4d0d8e1ae2b0d9a8448b608617de792ebe286ff698ad9c4",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/peeled_filefish.png": "c9ab6f99ad5e685cb4ef0938bece435a4e5ac270d1f57714e80dc864747569b6",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_peeled_filefish.png": "ba2a07d6aa80cd8ae97770638f72648810ba427f04509c56be57646d3a4e4e81",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/filefish.json": "e5f6ac63ed580c4097042f09272553e628e232e90e549bc3a9cf7a1770119540",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cooked_filefish.json": "671c8e36f77d28b45276a68c4326e56b195fd870a20725b327315b6a775c574f",
         "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/peeled_filefish.json": "d42d80cbfd35e78fa2210f84f19d7e10a5c41d4336ee4896eaaf47a13a8a972b",
@@ -3182,6 +3255,27 @@
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_peeled_filefish_from_smoking.json": "dfdf0c49b6c6c9fb0ff169961c4ebcbbed463b340fd8cce362eb81fd4f4ea9c5",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_peeled_filefish_from_campfire_cooking.json": "27c4a62f5eb641c8d03ce01e53461b21dc2e1df5dda32a1eeddd258ecac39f5e",
         "common/src/main/resources/data/orients_hotpot_chronicles/recipe/peeled_filefish_from_stonecutting.json": "6a9414e82bd8a97cadd2d1e088c7a7d17aaf3412024c48930c905fd86780f2e4"
+      }
+    },
+    "tools/gen_crab.py": {
+      "files": {
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cooked_crab.json": "f66e178133a84e3804f5fb068aa03506107a30ede0ef305c8d63a61cceefc304",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/cooked_crab_meat.json": "62d64c20b00a8e118155e3281b4b583cf5e73023f0ab0c963987581bf9e0bf19",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/crab.json": "a80cb9556d220e69d15ff9f2516d721ba994db4ec7cfa2d9160e36a61c0bf820",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/models/item/crab_meat.json": "2c3cecf28fcbd6803f2a5d82b273a86b888502c95884c7649065127571139d98",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab.png": "71f9f816c6cb69aa101daa8e6c517f3420cb989f952f10c69a8a400b3d08e478",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/cooked_crab_meat.png": "0ea2e8af9ea2365d9381b863d23df5734214352f542183024b57321051149e53",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab.png": "bd05d4f2b05a1fb5ff16b218a982539a80d3572de31aa41406db4617fd2d31a5",
+        "common/src/main/resources/assets/orients_hotpot_chronicles/textures/item/crab_meat.png": "1131ddabf2f4143caa4a3a0fa1fa972ae44dcc478cfa3a6b54433b140bbe2ca3",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab.json": "30af6f4a21e3bb0a6fe5e144d4ef50a23a40d4098732e2df482d8e72e703bf18",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab_from_campfire_cooking.json": "63d912e8d8cc5f707b2d96e404e5ee7fe5593b2e71bc63677c70444078578e1c",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab_from_smoking.json": "af794d9d95cda7fc1a5f7c44a8364e20b9994ab6707d9d4bf4dbde09d305034f",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab_meat.json": "659ea6bb90294918ba5887022d47e74cb1aa6aba4aea855c679f4903a62bb2cf",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab_meat_from_campfire_cooking.json": "4b43640192965dcaf8e430f9d034148cafbb7aedbd59c6e7cc7271f783681f28",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/cooked_crab_meat_from_smoking.json": "615639240fbe5de18703bf96ff16b0369852e7174d67ed2f370503593f7cf41c",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/crab_meat_from_stonecutting.json": "c39b2a9abd99880e2a9e768408adf4012c0a1704acaaf1141e76dced5ef6538f",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/pot_boiling/crab.json": "e10f28964c0e1ed8ea4e314916215a628c40857b15584f5fb11515163d967143",
+        "common/src/main/resources/data/orients_hotpot_chronicles/recipe/pot_boiling/crab_meat.json": "cb43ea44fda774c8b56c49585fcf6f04f78318d503b28950802161e9f819ca2b"
       }
     }
   },
@@ -3863,7 +3957,7 @@
         "tools/gen_butchery_compat.py"
       ],
       "reason": "保留原砧板食材，以及屠夫乐事与独立 Butchery 两套可选食材。",
-      "sha256": "c78c2fbaabb0005f02541453bb9dbf483e06bec2be1275d5748c135a63f02692"
+      "sha256": "c99b33a7891fdcfdc349faf968b2fd1aa9a07bd8147db1707e100c6f7c69f459"
     },
     "common/src/main/resources/data/orients_hotpot_chronicles/tags/item/rack_hangables.json": {
       "order": [

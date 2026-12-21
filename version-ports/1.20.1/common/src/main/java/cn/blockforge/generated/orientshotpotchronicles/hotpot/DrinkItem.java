@@ -1,5 +1,7 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
+import net.minecraft.sounds.SoundEvent;
+
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -45,9 +47,11 @@ public class DrinkItem extends Item implements TableItem {
     private final DrinkKind kind;
 
     public DrinkItem(DrinkKind kind) {
-        super(new Item.Properties().durability(SIPS));
+        super(new Item.Properties().durability(SIPS).food(sipFood()));
         this.kind = kind;
     }
+
+    @Override public FoodProperties getFoodProperties() { return sipFood(); }
 
     public DrinkKind kind() {
         return kind;
@@ -80,6 +84,11 @@ public class DrinkItem extends Item implements TableItem {
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return UseAnim.DRINK;
+    }
+
+    @Override
+    public SoundEvent getEatingSound() {
+        return getDrinkingSound(); // mryt233 改：标准 eat 的完成声仍是喝，不是咀嚼。
     }
 
     @Override

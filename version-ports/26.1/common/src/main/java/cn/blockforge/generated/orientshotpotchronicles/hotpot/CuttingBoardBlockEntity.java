@@ -33,6 +33,13 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
      * 食材敲一下就被当成「切过了」，之后菜刀永远切不动（玩家看不到任何提示）。现在两个计数器分开存。
      */
     private int cuts;
+    // mryt233 改：旧进度可能已逐刀出片。待退的是这一份原料，不是砧板本身。
+    private boolean legacyCuts;
+
+    boolean needsCutRefund() {
+        return legacyCuts && !item.isEmpty() && cuts > 0 && pounds == 0;
+    }
+
     /** 擀面杖已经捣了几下（和 cuts 分开记账，见上）。 */
     private int pounds;
     /** 板上食物的朝向（放食物时人站的那一边），和砧板自己的 facing 分开（用户 0.1.2-alpha 后要求）。 */
@@ -70,8 +77,9 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
         if (detaching || isRemoved() || taken.isEmpty()) return false;
         int oldCuts = cuts, oldPounds = pounds;
         Direction oldFacing = itemFacing;
+        boolean oldLegacyCuts = legacyCuts;
         if (knife) storedKnife = ItemStack.EMPTY;
-        else { item = ItemStack.EMPTY; cuts = pounds = 0; }
+        else { item = ItemStack.EMPTY; cuts = pounds = 0; legacyCuts = false; }
         boolean accepted = false;
         try {
             accepted = deliver.test(taken.copy());
@@ -81,7 +89,7 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
             if (!accepted) {
                 if (detaching || isRemoved() || !(knife ? storedKnife : item).isEmpty()) retain.accept(taken);
                 else if (knife) storedKnife = taken;
-                else { item = taken; cuts = oldCuts; pounds = oldPounds; itemFacing = oldFacing; }
+                else { item = taken; cuts = oldCuts; pounds = oldPounds; itemFacing = oldFacing; legacyCuts = oldLegacyCuts; }
             }
             if (!detaching && !isRemoved()) sync();
         }
@@ -92,6 +100,7 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
         detaching = true;
         ItemStack food = item, knife = storedKnife;
         item = storedKnife = ItemStack.EMPTY;
+        legacyCuts = false;
         cuts = pounds = 0;
         try { if (!food.isEmpty()) deliver.accept(food); }
         finally { if (!knife.isEmpty()) deliver.accept(knife); }
@@ -148,6 +157,7 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
     /** 换东西：两个进度计数一起清零。mryt233 改（2026-11-07）：走统一的 sync()。 */
     public void setItem(ItemStack stack) {
         item = stack;
+        legacyCuts = false;
         cuts = 0;
         pounds = 0;
         sync();
@@ -163,6 +173,8 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
             // 板空了也要写点东西：原版客户端收到空的方块实体数据会直接跳过，板上的东西就一直画着
             // （用户报：捣完丸子、切完肉卷，板上的东西都不消失——凡是把板拿空的都这样；修复）
             w.putInt("Cuts", cuts);
+            // 仅标记新版末刀结算的进度，拒绝掉落或回调前存盘不得把旧进度升级。
+            if (cuts > 0 && !legacyCuts) w.putInt("BatchCuts", 1);
             // mryt233 改（2026-11-07）：捣的下数单独存一个键，老存档没有 Pounds 时按 0 读（等价于没捣过）
             w.putInt("Pounds", pounds);
             w.putString("ItemFacing", itemFacing.getSerializedName());
@@ -186,6 +198,9 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity {
             }
             cuts = r.getInt("Cuts", 0);
             pounds = r.getInt("Pounds", 0);   // mryt233 改（2026-11-07）：老存档没有这个键，按 0 读
+            // 更早没有 Pounds 的存档曾把捣制也记在 Cuts，不能把普通肉浆当成半切食材。
+            legacyCuts = !r.has("BatchCuts") && cuts > 0 && pounds == 0 && !item.isEmpty()
+                && (r.has("Pounds") || item.is(CuttingBoardBlock.CUT_PIECE_BY_PIECE));
             Direction f = Direction.byName(r.getString("ItemFacing", ""));
             itemFacing = f != null && f.getAxis().isHorizontal() ? f : Direction.SOUTH;
         });

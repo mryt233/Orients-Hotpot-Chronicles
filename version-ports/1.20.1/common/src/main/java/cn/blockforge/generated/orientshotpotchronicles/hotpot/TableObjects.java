@@ -94,10 +94,10 @@ public final class TableObjects {
         return tableItem != null && tableItem.keepsSelf(stack);
     }
 
-    /** 能不能作为菜放进桌上的盘子或碗：所有 {@link TableItem} 一律不能当成菜塞进盘子。 */
+    /** mryt233 改：能饮用的整桶豆浆和桌面餐具一样，不算可装进盘碗的菜。 */
     public static boolean holdsFood(Level world, ItemStack stack) {
-        return stack != null && !stack.isEmpty() && item(stack) == null
-            && (stack.getItem().isEdible() || HotPotCooking.acceptable(world, stack));
+        return stack != null && !stack.isEmpty() && !(stack.getItem() instanceof SoymilkBucketItem)
+            && item(stack) == null && (stack.getItem().isEdible() || HotPotCooking.acceptable(world, stack));
     }
 
     /** 摆上桌前做无副作用规整。 */
@@ -180,7 +180,7 @@ public final class TableObjects {
         Direction.Axis axis = HotPotBlock.handleAxisFor(context.getHorizontalDirection());
         if (!be.tryAdd(plate, axis, hx, hz, stack, keepSelf, context.getHorizontalDirection())) {
             context.getPlayer().displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.plate_no_room")), true);
-            if (be.plates().isEmpty()) {
+            if (be.canRemoveWhenEmpty()) {
                 world.removeBlock(target, false);
             }
             return UseOutcome.FAIL;

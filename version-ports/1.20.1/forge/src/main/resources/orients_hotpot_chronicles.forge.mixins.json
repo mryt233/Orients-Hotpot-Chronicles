@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "orients_hotpot_chronicles.refmap.json",
   "client": [
-    "ItemClientExtensionsMixin"
+    "ItemClientExtensionsMixin",
+    "ForgePartRenderBoundsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

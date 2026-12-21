@@ -1,6 +1,7 @@
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.Level;
 /** 26.2 客户端不再接收完整配方，随现有配置通道同步厨具与数据包定义实际使用的配方。 */
 public final class RecipeSync {
     private static volatile List<RecipeHolder<?>> clientRecipes = List.of();
+    private static volatile int clientGeneration;
 
     private RecipeSync() {
     }
@@ -45,6 +47,7 @@ public final class RecipeSync {
     /** 平台网络接收器在客户端主线程调用。 */
     public static void accept(List<RecipeHolder<?>> recipes) {
         clientRecipes = List.copyOf(recipes);
+        clientGeneration++;
         HotPotRecipes.clearRuntimeCache();
         Soups.clearRuntimeCache();
         Seasonings.clearRuntimeCache();
@@ -52,18 +55,21 @@ public final class RecipeSync {
 
     public static void clearClient() {
         clientRecipes = List.of();
+        clientGeneration++;
         HotPotRecipes.clearRuntimeCache();
         Soups.clearRuntimeCache();
         Seasonings.clearRuntimeCache();
     }
 
-    /** 当前配方来源的身份对象（26.2 服务端每次 /reload 返回新的 ImmutableMap.values 实例），给缓存当键用。作者：mryt233 */
-    public static Object source(Level level) {
-        return level instanceof ServerLevel server ? server.recipeAccess().getRecipes() : clientRecipes;
+    // mryt233 改：服务端沿用原生配方集合；客户端用整数代次区分每次同步或断线。
+    public static Object source(Level level) { return generation(level); }
+
+    static Object generation(Level level) {
+        return level != null && !level.isClientSide() && level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager manager ? manager.getRecipes() : Integer.valueOf(clientGeneration);
     }
 
-    public static Iterable<RecipeHolder<?>> recipes(Level level) {
-        return level instanceof ServerLevel server ? server.recipeAccess().getRecipes() : clientRecipes;
+    public static Collection<RecipeHolder<?>> recipes(Level level) {
+        return level != null && !level.isClientSide() && level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager manager ? manager.getRecipes() : clientRecipes;
     }
 
     @SuppressWarnings("unchecked")

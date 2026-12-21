@@ -64,6 +64,11 @@ public abstract class PlayerInventoryMenu extends AbstractContainerMenu {
         int moved = before - stack.getCount();
         if (requireMovedCount() && moved <= 0) return ItemStack.EMPTY;
         onQuickMoved(player, slot, fromContainer, moved, cookedOutput);
+        // mryt233 改：奖励已补入新料时，不按原空栈清槽，也不让原版 Shift 循环再取同种新料。
+        if (cookedOutput && stack.isEmpty() && slot.hasItem()) {
+            afterQuickMove();
+            return ItemStack.EMPTY;
+        }
         if (stack.isEmpty()) {
             slot.set(ItemStack.EMPTY);
             onQuickEmptied(slot, fromContainer);

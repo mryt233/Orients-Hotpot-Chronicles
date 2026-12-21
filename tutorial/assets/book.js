@@ -4,18 +4,33 @@
   var $ = function (id) { return document.getElementById(id); };
   // 多语言（mryt233 改，2026-11-02）：三种语言的书都在页面里，地球按钮切换；记在本机，换语言时停在同一条目
   var BOOKS = window.BOOKS, LANG = "zh_cn", B, SIDX, UI;
+  var TITLE_SUFFIX = (function () {
+    var m = /[（(]([^()（）]+)[)）]\s*$/.exec(document.title);
+    return m ? m[1].trim() : "";
+  })();
+  var DRAFT_EL = document.querySelector(".bar .draft");
+  var DRAFT_BASE = DRAFT_EL ? DRAFT_EL.textContent.trim() : "";
   function U(t) { return (UI && UI[t]) || t; }
   function pickLang() {
-    var m = /[?&]lang=(\w+)/.exec(location.search) || /-(zh_cn|zh_tw|en)$/.exec(location.hash);
+    // 锚点深链语言后缀优先于查询参数，避免 ?lang=zh_cn#8-0-0-en 刷新回退（mryt233 改）
+    var m = /-(zh_cn|zh_tw|en)$/.exec(location.hash) || /[?&]lang=(\w+)/.exec(location.search);
     if (m && BOOKS[m[1]]) return m[1];
     try { var s = localStorage.getItem("hpt-book-lang"); if (s && BOOKS[s]) return s; } catch (x) {}
+    var dl = document.documentElement.dataset.defaultLang;
+    if (dl && BOOKS[dl]) return dl;
     var nl = (navigator.language || "").toLowerCase();
     return nl.indexOf("zh") === 0 ? (/tw|hk|mo|hant/.test(nl) ? "zh_tw" : "zh_cn") : "en";
   }
   function useLang(l) {
     LANG = l; B = BOOKS[l].meta; SIDX = BOOKS[l].sidx; UI = BOOKS[l].ui;
     document.documentElement.lang = { zh_cn: "zh-CN", zh_tw: "zh-TW", en: "en" }[l] || l;
-    document.title = U("_我的世界[之晗的火锅物语]模组-游玩教程");
+    var baseTitle = U("_我的世界[之晗的火锅物语]模组-游玩教程");
+    document.title = TITLE_SUFFIX ? baseTitle + (l === "en" ? " (" + TITLE_SUFFIX + ")" : "（" + TITLE_SUFFIX + "）") : baseTitle;
+    if (DRAFT_EL && DRAFT_BASE) {
+      DRAFT_EL.textContent = l === "en"
+        ? DRAFT_BASE.replace(/（/g, " (").replace(/）/g, ")").replace(/\s+\(/g, " (")
+        : DRAFT_BASE.replace(/\s*\(([^()]+)\)/g, "（$1）");
+    }
     document.querySelectorAll("[data-ui]").forEach(function (n) { n.textContent = U("_" + n.dataset.ui); });
     document.querySelectorAll("[data-ui-label]").forEach(function (n) { n.setAttribute("aria-label", U("_" + n.dataset.uiLabel)); });
     document.querySelectorAll("[data-ui-ph]").forEach(function (n) { n.placeholder = U("_" + n.dataset.uiPh); });
@@ -24,16 +39,49 @@
   function pid(id) { return LANG + "-" + id; }
   useLang(pickLang());
   var flow = $("flow"), view = $("view"), cats = $("cats"), tabs = $("tabs"), tip = $("tip");
+  var barEl = document.querySelector(".bar"), stageEl = document.querySelector(".stage"),
+    coverEl = document.querySelector(".cover"), paperEl = document.querySelector(".paper");
   var st = { c: 0, e: 0, p: 0, pages: 1 };
 
+  // 按实际顶栏换行高度与视高动态计算正文高 --ph，确保翻页按钮首屏可用（mryt233 改）
+  function fitHeight() {
+    if (!barEl || !stageEl || !coverEl || !paperEl) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (vh <= 0) return;
+    var sCS = getComputedStyle(stageEl), cCS = getComputedStyle(coverEl), pCS = getComputedStyle(paperEl);
+    var overhead = barEl.getBoundingClientRect().height
+      + (parseFloat(sCS.paddingTop) || 0)
+      + (parseFloat(cCS.paddingTop) || 0)
+      + (parseFloat(pCS.paddingTop) || 0)
+      + (parseFloat(pCS.paddingBottom) || 0)
+      + (parseFloat(cCS.paddingBottom) || 0)
+      + 14;
+    var maxH = mobile() ? 680 : 580;
+    var avail = Math.floor(vh - overhead);
+    var ph = Math.max(Math.min(280, Math.max(180, avail)), Math.min(maxH, avail));
+    document.documentElement.style.setProperty("--ph", ph + "px");
+  }
+
   function fillImgs(root) {
-    root.querySelectorAll("img[data-k]").forEach(function (i) { if (!i.src) i.src = IMG[i.dataset.k]; });
+    if (!root || !IMG) return;
+    root.querySelectorAll("img[data-k]").forEach(function (i) {
+      var k = i.dataset.k;
+      if (!i.src && k && IMG[k]) i.src = IMG[k];
+    });
   }
   function iconHTML(id) { var n = $(pid(id)); return n ? n.innerHTML : ""; }
 
-  // 一屏几页：宽屏两页（左右），窄屏一页
-  function mobile() { return window.matchMedia("(max-width:820px)").matches; }
+  // 一屏几页：宽屏两页（左右），窄屏一页（mryt233 改）
+  function mobile() { return window.matchMedia("(max-width:960px)").matches; }
   function perScreen() { return mobile() ? 1 : 2; }
+  function updateTabsFade() {
+    if (mobile() || tabs.scrollWidth <= tabs.clientWidth + 1) {
+      tabs.classList.remove("can-left", "can-right");
+      return;
+    }
+    tabs.classList.toggle("can-left", tabs.scrollLeft > 2);
+    tabs.classList.toggle("can-right", tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2);
+  }
   // 手机：点「目录」书签滑出菜单（分类书签 + 条目书签），点遮罩或选了条目就收回
   function menu(open) {
     $("drawer").classList.toggle("open", open); $("backdrop").classList.toggle("open", open);
@@ -51,6 +99,7 @@
     B.forEach(function (c, i) {
       var b = document.createElement("button");
       b.className = (i === st.c ? "on " : "") + (c.todo ? "todo" : "");
+      if (c.dev) b.dataset.dev = "1";
       b.innerHTML = iconHTML("ci-" + i);
       b.dataset.tip = c.t + "";
       b.onclick = function () { go(i, 0, 0); };   // 手机菜单里点分类：书翻过去，菜单留着让你再挑条目
@@ -84,6 +133,7 @@
     // 电脑：条目多了书签会在书顶横向滚动，切换条目时把选中的那个挪到中间（mryt233 改，2026-11-06）
     var ton = tabs.querySelector(".on");
     if (ton && !mobile()) tabs.scrollLeft = Math.max(0, ton.offsetLeft - tabs.clientWidth / 2 + ton.offsetWidth / 2);
+    updateTabsFade();
   }
 
 
@@ -110,7 +160,8 @@
       var allDev = g.v.every(function (v) { return v.dev; });
       var chips = g.v.length > 1 ? '<div class="rg-chips">' + g.v.map(function (v, i) {
         var m = v.mat || v.out;
-        return '<button data-i="' + i + '" data-tip="' + esc(m[1] + (v.mat && v.out[1] !== m[1] ? " → " + v.out[1] : "")) + '"' + (v.dev ? ' class="dev"' : "") + ">" +
+        var chipTip = m[1] + (v.mat && v.out[1] !== m[1] ? " → " + v.out[1] : "") + (v.dev ? "\n" + U("开发版预览") : "");
+        return '<button data-i="' + i + '" data-tip="' + esc(chipTip) + '"' + (v.dev ? ' class="dev"' : "") + ">" +
           (m[0] ? '<img src="' + IMG[m[0]] + '" alt="">' : "?") + "</button>";
       }).join("") + "</div>" : "";
       el.innerHTML = '<div class="rg-t">' + esc(g.title) + (allDev ? '<span class="tag dev">' + esc(U("开发版预览")) + "</span>" : "") + "</div>" +
@@ -127,13 +178,17 @@
   }
   // ---------- 锅形展示：先选铜 / 铁，再点锅形；大图斜看、小图俯看，点大图两张互换 ----------
   function renderPotViewers(root) {
+    if (!root) return;
     root.querySelectorAll(".potviewer[data-p]").forEach(function (el) {
-      var pots = JSON.parse(el.dataset.p), mat = "copper", k = pots[0].k, swap = false;
+      var pots;
+      try { pots = JSON.parse(el.dataset.p); } catch (x) { return; }
+      if (!Array.isArray(pots) || !pots.length) return;
+      var mat = "copper", k = pots[0].k, swap = false;
       var src = {};   // 书里图片都是内嵌的：从静态图里拿到地址
       el.querySelectorAll("img").forEach(function (i) { src[i.getAttribute("src") || i.dataset.k] = i.src; });
-      function img(m, kk, v) { var key = "img/pot_" + m + "_" + kk + "_" + v + ".png"; return IMG[key] || src[key] || ""; }
+      function img(m, kk, v) { var key = "img/pot_" + m + "_" + kk + "_" + v + ".png"; return (IMG && IMG[key]) || src[key] || ""; }
       function draw() {
-        var p = pots.filter(function (x) { return x.k === k; })[0], a = swap ? "top" : "iso", b = swap ? "iso" : "top";
+        var p = pots.filter(function (x) { return x.k === k; })[0] || pots[0], a = swap ? "top" : "iso", b = swap ? "iso" : "top";
         el.innerHTML =
           '<div class="pv-stage"><img class="pv-main" src="' + img(mat, k, a) + '" alt="" title="' + esc(U("点一下换个角度")) + '">' +
           '<img class="pv-alt" src="' + img(mat, k, b) + '" alt="" title="' + esc(U("点一下换个角度")) + '"></div>' +
@@ -154,6 +209,7 @@
     });
   }
   setInterval(function () {
+    if (document.hidden || reduced()) return;
     flow.querySelectorAll(".rg").forEach(function (el) {
       if (!el._g || el._pin || el._g.v.length < 2 || el.matches(":hover")) return;
       el._i = (el._i + 1) % el._g.v.length; drawGroup(el);
@@ -161,6 +217,7 @@
   }, 1600);
 
   function layout(anim) {
+    var prevP = st.p;
     var m = metrics();
     st.pages = m.pages;
     if (st.p === "last") st.p = m.pages - 1;
@@ -171,6 +228,13 @@
     var last = st.c === B.length - 1 && st.e === B[st.c].e.length - 1 && st.p === m.pages - 1;
     $("prev").hidden = first; $("next").hidden = last;
     $("pno").textContent = m.pages > 1 ? (st.p + 1) + " / " + m.pages : "";
+    return st.p !== prevP;
+  }
+  function relayout() {
+    fitHeight();
+    var clamped = layout(false);
+    updateTabsFade();
+    if (booted && clamped) syncHash();
   }
 
   // 翻页音效：同游戏里的指南，翻页、换条目、换分类都响一声原版翻书声（3 段随机）；右上角喇叭能关，记在本机
@@ -184,12 +248,26 @@
     if (sndOn) flip();
   };
   drawSnd();
-  var booted = false;
+  var booted = false, flipPool = [];
+  function ensureFlipPool() {
+    if (flipPool.length || !window.SND || !SND.length) return;
+    SND.slice(0, 3).forEach(function (src) {
+      try {
+        var a = new Audio(src);
+        a.preload = "auto";
+        a.volume = 0.28;   // 用户 2026-10-27：小 50%
+        flipPool.push(a);
+      } catch (x) {}
+    });
+  }
+  ensureFlipPool();
   function flip() {
-    if (!sndOn || !booted || !window.SND || !SND.length) return;
+    if (!sndOn || !booted) return;
+    ensureFlipPool();
+    if (!flipPool.length) return;
     try {
-      var a = new Audio(SND[Math.floor(Math.random() * SND.length)]);
-      a.volume = 0.28;   // 用户 2026-10-27：小 50% a.playbackRate = 0.9 + Math.random() * 0.2;
+      var a = flipPool[Math.floor(Math.random() * flipPool.length)];
+      a.currentTime = 0;
       a.play().catch(function () {});
     } catch (x) {}
   }
@@ -202,7 +280,14 @@
   }
   // 翻页（电脑上）：盖一张「真纸」绕书脊翻过去——正面是翻走的那页（旧内容的复制品），背面是翻过来的新页；
   // 纸翻到一半前，被它盖住那一侧照旧显示旧的一页；翻动时正反面随角度变暗变亮，下面的页上投一道影子
-  var TURN_MS = 620;
+  var TURN_MS = 620, turnTimer = null, turnUnderTimer = null;
+  function clearTurnFx() {
+    if (turnTimer) { clearTimeout(turnTimer); turnTimer = null; }
+    if (turnUnderTimer) { clearTimeout(turnUnderTimer); turnUnderTimer = null; }
+    var paper = flow.parentNode && flow.parentNode.parentNode;
+    if (!paper) return;
+    paper.querySelectorAll(".pg-under,.pg-shade,.pg-shade1,.sheet3d,.sheet1").forEach(function (n) { n.remove(); });
+  }
   function reduced() { return window.matchMedia("(prefers-reduced-motion:reduce)").matches; }
   function cloneView(left, top) {
     var v = flow.parentNode, c = v.cloneNode(true);
@@ -216,6 +301,7 @@
   // 竖屏（单页）翻页：书脊在左边。往后翻 = 当前这页从左边掀起、翻过去消失，露出下一页；
   // 往前翻 = 上一页从左边翻回来盖住当前页（用户 2026-10-27：竖屏只有左右平移，没有翻页的样子）
   function turnPageSingle(fwd, apply) {
+    clearTurnFx();
     var paper = flow.parentNode.parentNode, view = flow.parentNode;
     var W = paper.clientWidth, H = paper.clientHeight, pad = view.offsetLeft, top = view.offsetTop;
     var old = cloneView(pad, top);
@@ -233,12 +319,15 @@
     var under = null;
     if (!fwd) { under = box("pg-under"); under.appendChild(old); paper.appendChild(under); }   // 往回翻：新页翻回来盖住之前，下面还是旧页
     paper.appendChild(shade); paper.appendChild(sheet);
-    sheet.addEventListener("animationend", function (ev) {
-      if (ev.target === sheet) { sheet.remove(); shade.remove(); if (under) under.remove(); }
-    });
+    function onEnd(ev) {
+      if (ev.target === sheet) { sheet.removeEventListener("animationend", onEnd); clearTurnFx(); }
+    }
+    sheet.addEventListener("animationend", onEnd);
+    turnTimer = setTimeout(clearTurnFx, 650);
   }
 
   function turnPage(fwd, apply) {
+    clearTurnFx();
     var paper = flow.parentNode.parentNode, view = flow.parentNode;
     var W = paper.clientWidth / 2, H = paper.clientHeight, pad = view.offsetLeft, top = view.offsetTop;
     var oldFront = cloneView(fwd ? pad - W : pad, top);     // 翻走的那页
@@ -260,10 +349,12 @@
     sheet.appendChild(front); sheet.appendChild(back);
     var shade = box("pg-shade " + (fwd ? "fwd" : "bwd"), fwd ? "left:" + W + "px" : "left:0");
     paper.appendChild(under); paper.appendChild(shade); paper.appendChild(sheet);
-    setTimeout(function () { under.remove(); }, TURN_MS * 0.5);
-    sheet.addEventListener("animationend", function (ev) {
-      if (ev.target === sheet) { sheet.remove(); shade.remove(); }
-    });
+    turnUnderTimer = setTimeout(function () { if (under.parentNode) under.remove(); turnUnderTimer = null; }, TURN_MS * 0.5);
+    function onEnd(ev) {
+      if (ev.target === sheet) { sheet.removeEventListener("animationend", onEnd); clearTurnFx(); }
+    }
+    sheet.addEventListener("animationend", onEnd);
+    turnTimer = setTimeout(clearTurnFx, 650);
   }
 
   function go(c, e, p, anchor) {
@@ -275,11 +366,27 @@
     else if (anim) turnPageSingle(fwd, function () { apply(c, e, p, anchor, fwd, true); });
     else apply(c, e, p, anchor, fwd, false);
   }
+  function buildUrl(hash) {
+    var search = location.search;
+    if (/[?&]lang=/.test(search)) {
+      try {
+        var sp = new URLSearchParams(search);
+        sp.set("lang", LANG);
+        var qs = sp.toString();
+        search = qs ? "?" + qs : "";
+      } catch (x) {}
+    }
+    return search + hash;
+  }
+  function syncHash() {
+    try { history.replaceState(null, "", buildUrl("#" + st.c + "-" + st.e + "-" + st.p + "-" + LANG)); } catch (x) {}
+  }
   function apply(c, e, p, anchor, fwd, turning) {
     var changed = c !== st.c || e !== st.e || !flow.childElementCount;
     st.c = c; st.e = e; st.p = p;
     if (changed) {
-      flow.innerHTML = $(pid("t-" + c + "-" + e)).innerHTML;
+      var tpl = $(pid("t-" + c + "-" + e));
+      flow.innerHTML = tpl ? tpl.innerHTML : "";
       if (booted && !turning) {   // 手机上没有翻纸，正文从翻页方向浮入
         flow.classList.remove("enter", "back"); void flow.offsetWidth;
         flow.classList.add("enter"); if (!fwd) flow.classList.add("back");
@@ -287,8 +394,12 @@
       fillImgs(flow);
       renderGroups(flow);
       renderPotViewers(flow);
-      // 图片解码完分栏会变长，重新数一次页
-      flow.querySelectorAll("img").forEach(function (i) { if (!i.complete) i.addEventListener("load", function () { layout(false); }, { once: true }); });
+      // 图片解码完分栏会变长，重新数一次页；若钳制了页码同步 hash（mryt233 改）
+      flow.querySelectorAll("img").forEach(function (i) {
+        if (!i.complete) i.addEventListener("load", function () {
+          if (layout(false)) syncHash();
+        }, { once: true });
+      });
       drawTabs();
     }
     layout(!changed && !turning);
@@ -299,7 +410,7 @@
       var t = document.getElementById(anchor);
       if (t && flow.contains(t)) { st.p = Math.floor(t.offsetLeft / metrics().step); layout(false); }
     }
-    try { history.replaceState(null, "", "#" + c + "-" + e + "-" + st.p + "-" + LANG); } catch (x) {}
+    syncHash();
   }
 
   // ---------- 搜索（右上角放大镜书签；手机在书顶那排最右边） ----------
@@ -377,9 +488,15 @@
   $("find").onclick = function () { openFind(findbox.hidden); };
   $("mfind").onclick = function () { menu(false); openFind(findbox.hidden); };
   $("fclose").onclick = function () { openFind(false); };
+  var closeLangMenu = function () {};
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && !findbox.hidden) openFind(false);
-    else if ((ev.key === "/" || (ev.key === "f" && (ev.ctrlKey || ev.metaKey))) && findbox.hidden && document.activeElement !== fq) { ev.preventDefault(); openFind(true); }
+    if (ev.key === "Escape") {
+      if (!findbox.hidden) openFind(false);
+      if ($("drawer").classList.contains("open")) menu(false);
+      closeLangMenu();
+    } else if ((ev.key === "/" || (ev.key.toLowerCase() === "f" && (ev.ctrlKey || ev.metaKey))) && findbox.hidden && document.activeElement !== fq) {
+      ev.preventDefault(); openFind(true);
+    }
   });
 
   function next() {
@@ -439,10 +556,11 @@
     e.preventDefault();
     tabs.scrollLeft += e.deltaY;
   }, { passive: false });
+  tabs.addEventListener("scroll", updateTabsFade, { passive: true });
   $("menu").onclick = function () { menu(!$("drawer").classList.contains("open")); };
   $("backdrop").onclick = function () { menu(false); };
   document.addEventListener("keydown", function (ev) {
-    if (document.activeElement === fq) return;
+    if (document.activeElement === fq || !findbox.hidden) return;
     if (ev.key === "ArrowRight" || ev.key === "PageDown") next();
     else if (ev.key === "ArrowLeft" || ev.key === "PageUp") prev();
   });
@@ -453,43 +571,40 @@
     if (!a) return;
     if (a.dataset.go) { ev.preventDefault(); var g = a.dataset.go.split(","); go(+g[0], +g[1], 0, g[2] || null); }
     else if (a.dataset.todo) { ev.preventDefault(); showTip(a, "…", ev); setTimeout(hideTip, 1200); }
-    else if (/^https?:/.test(a.getAttribute("href") || "")) a.target = "_blank";
+    else if (/^https?:/.test(a.getAttribute("href") || "")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
   });
 
   // 鼠标提示：书签名、物品名（原版深紫色提示框）
   function showTip(el, text, ev) {
     var lines = String(text).split("\n");
-    tip.innerHTML = lines[0].replace(/</g, "&lt;") + (lines[1] ? "<small>" + lines.slice(1).join(" ").replace(/</g, "&lt;") + "</small>" : "");
+    tip.innerHTML = esc2(lines[0]) + (lines[1] ? "<small>" + esc2(lines.slice(1).join(" ")) + "</small>" : "");
     tip.hidden = false; moveTip(ev);
   }
   function moveTip(ev) {
-    var x = ev.clientX + 14, y = ev.clientY - 30, w = tip.offsetWidth;
+    var x = ev.clientX + 14, y = ev.clientY - 30, w = tip.offsetWidth, h = tip.offsetHeight;
     if (x + w > innerWidth - 4) x = ev.clientX - w - 14;
-    tip.style.left = x + "px"; tip.style.top = Math.max(4, y) + "px";
+    if (y + h > innerHeight - 4) y = innerHeight - h - 4;
+    tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
   }
   function hideTip() { tip.hidden = true; }
   document.addEventListener("mouseover", function (ev) {
     var el = ev.target.closest("[data-tip],[title]");
     if (!el) return hideTip();
     if (el.title) { el.dataset.tip = el.title; el.removeAttribute("title"); }
+    // 正文里物品小图标（.it）自带 title=物品 ID，合并为「名字 + ID」（mryt233 改）
+    if (el.classList.contains("it") && el.dataset.tip && el.dataset.tip.indexOf(":") > 0 && !el.dataset.done) {
+      el.dataset.tip = (el.textContent.trim() || el.dataset.tip) + "\n" + el.dataset.tip;
+      el.dataset.done = 1;
+    }
     showTip(el, el.dataset.tip, ev);
   });
   document.addEventListener("mousemove", function (ev) { if (!tip.hidden) moveTip(ev); });
   document.addEventListener("mouseout", function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest("[data-tip]")) hideTip(); });
-  // 正文里物品小图标（.it）也给提示：取旁边的名字
-  // （.it 自带 title=物品 ID，换成「名字 + ID」）
-  document.addEventListener("mouseover", function (ev) {
-    var it = ev.target.closest(".it");
-    if (it && it.dataset.tip && it.dataset.tip.indexOf(":") > 0 && !it.dataset.done) {
-      it.dataset.tip = (it.textContent.trim() || it.dataset.tip) + "\n" + it.dataset.tip; it.dataset.done = 1;
-      showTip(it, it.dataset.tip, ev);
-    }
-  });
 
   var wasMobile = mobile();
   window.addEventListener("resize", function () {
     if (mobile() !== wasMobile) { wasMobile = mobile(); menu(false); drawTabs(); }
-    layout(false);
+    relayout();
   });
   // 换语言：地球按钮弹出语言表；三种语言的书目录结构相同，换完停在同一分类、同一条目
   (function () {
@@ -498,6 +613,7 @@
     box.innerHTML = window.LANGS.map(function (l) { return '<button data-l="' + l.k + '">' + esc(l.n) + "</button>"; }).join("");
     function mark() { box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.l === LANG); }); }
     function open(on) { box.hidden = !on; btn.classList.toggle("on", on); if (on) mark(); }
+    closeLangMenu = function () { if (!box.hidden) open(false); };
     btn.onclick = function (ev) { ev.stopPropagation(); open(box.hidden); };
     box.onclick = function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
@@ -505,7 +621,7 @@
       if (b.dataset.l === LANG) return;
       try { localStorage.setItem("hpt-book-lang", b.dataset.l); } catch (x) {}
       var c = st.c, e = st.e;
-      useLang(b.dataset.l); drawSnd();
+      useLang(b.dataset.l); drawSnd(); fitHeight();
       if (!B[c]) c = 0;
       if (B[c].e[e] === undefined) e = 0;
       flow.innerHTML = ""; st.c = -1;
@@ -515,10 +631,46 @@
     };
     document.addEventListener("click", function (ev) { if (!box.hidden && !ev.target.closest(".langw")) open(false); });
   })();
-  var h = (location.hash.slice(1) || "0-0-0").split("-").map(Number);
-  var c0 = B[h[0]] ? h[0] : 0, e0 = B[c0].e[h[1]] !== undefined ? h[1] : 0;
-  go(c0, e0, h[2] || 0);
+  function parseHash() {
+    var raw = location.hash.slice(1);
+    if (!raw) return { c: 0, e: 0, p: 0, lang: null };
+    var parts = raw.split("-");
+    var c = Number(parts[0]), e = Number(parts[1]), p = Number(parts[2]);
+    var lang = parts[3] && BOOKS[parts[3]] ? parts[3] : null;
+    var targetB = lang ? BOOKS[lang].meta : B;
+    var ci = Number.isInteger(c) && c >= 0 && targetB[c] ? c : 0;
+    var ei = Number.isInteger(e) && e >= 0 && targetB[ci].e[e] !== undefined ? e : 0;
+    var pi = Number.isFinite(p) && p >= 0 ? Math.floor(p) : 0;
+    return { c: ci, e: ei, p: pi, lang: lang };
+  }
+  // 同时监听 hashchange 与 popstate：当 ?lang= 被 replaceState 同步后，后退/前进跨不同 query 会仅触发 popstate（mryt233 改）
+  function syncFromLocation() {
+    var h = parseHash();
+    var targetLang = h.lang || (function () {
+      var m = /[?&]lang=(\w+)/.exec(location.search);
+      return m && BOOKS[m[1]] ? m[1] : null;
+    })();
+    if (targetLang && targetLang !== LANG) {
+      useLang(targetLang); drawSnd(); fitHeight();
+      var nc = B[h.c] ? h.c : 0, ne = B[nc].e[h.e] !== undefined ? h.e : 0;
+      flow.innerHTML = ""; st.c = -1;
+      apply(nc, ne, h.p, null, true, false);
+      if (!findbox.hidden) runFind();
+      return;
+    }
+    if (h.c !== st.c || h.e !== st.e || h.p !== st.p) {
+      apply(h.c, h.e, h.p, null, forward(h.c, h.e, h.p), false);
+    }
+  }
+  window.addEventListener("hashchange", syncFromLocation);
+  window.addEventListener("popstate", syncFromLocation);
+  fitHeight();
+  var h0 = parseHash();
+  go(h0.c, h0.e, h0.p);
   booted = true;   // 打开页面那一下不响，之后翻页才响
-  // 图片和字体加载完，分栏会变，重新排一次
-  window.addEventListener("load", function () { layout(false); });
+  // 图片和字体加载完，分栏会变，重新排一次并同步被钳制的页码
+  window.addEventListener("load", relayout);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(relayout);
+  }
 })();

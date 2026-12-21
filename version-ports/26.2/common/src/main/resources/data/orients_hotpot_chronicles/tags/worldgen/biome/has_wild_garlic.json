@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:windswept_forest",
+    {
+      "id": "#c:is_tree/coniferous",
+      "required": false
+    }
+  ]
+}

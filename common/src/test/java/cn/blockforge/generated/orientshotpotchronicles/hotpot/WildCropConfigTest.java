@@ -54,9 +54,11 @@ class WildCropConfigTest {
         assertTrial(tomato, 0F, true, 0);
         assertTrial(garlic, 0F, false, 0);
         Files.writeString(file, "{broken");
-        assertFalse(Config.reload().warnings().isEmpty());
+        var bad = Config.reload();
+        assertEquals(cn.blockforge.orient.framework.pure.ConfigStore.SaveStatus.FAILED, bad.saveStatus());
+        assertFalse(bad.reason().isBlank());
         Config.saveDefaultsIfNeeded();
-        assertTrial(garlic, 0F, true, 0);
+        assertTrial(garlic, 0F, false, 0);
         assertEquals("{broken", Files.readString(file));
     }
 

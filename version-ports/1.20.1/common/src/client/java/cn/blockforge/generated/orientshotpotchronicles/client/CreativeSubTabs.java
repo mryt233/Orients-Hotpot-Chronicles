@@ -8,6 +8,7 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.CupBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.DippingSauceItem;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.DrinkBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlock;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoymilkBucketItem;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.TableItem;
 import java.util.function.Consumer;
 
@@ -79,6 +80,8 @@ public final class CreativeSubTabs {
     }
 
     public static Sub categoryOf(ItemStack stack) {
+        // mryt233 改：整桶豆浆的旧版营养属性不改变原创造子类。
+        if (stack.getItem() instanceof SoymilkBucketItem) return Sub.ALL;
         // mryt233 改（4H）：餐具与桌面容器/饮品判断收敛到 TableItem / TableBlock 接口，分类结果与原逻辑不变。
         if (stack.getItem() instanceof TableItem tableItem
             && (tableItem.tableBlock(stack) instanceof ChopstickRestBlock

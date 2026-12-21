@@ -40,6 +40,7 @@ public final class ConfigPainter {
         boolean confirmReset();
         boolean modeDrawerOpen();
         String activeModePreset();
+        boolean remoteReadOnly();
         boolean modeIsCustom();
         List<int[]> clickRects();
         List<Runnable> clickActions();
@@ -170,6 +171,11 @@ public final class ConfigPainter {
     private void drawModeButton(GuiGraphics g, int mouseX, int mouseY, int x, int y, int w,
                                 Component label, boolean active, boolean highlightBorder,
                                 String tipKey, Runnable action) {
+        if (host.remoteReadOnly() && !tipKey.equals(k("tooltip.mode.custom"))) {
+            valueBox(g, x, y, w, MODE_H, INACTIVE_BG, active ? GuiKit.BRASS_HI : INACTIVE_EDGE);
+            fittedText(g, host.font(), label, x + w / 2, y + 5, w - 8, INACTIVE_TEXT);
+            return;
+        }
         boolean hover = hit(mouseX, mouseY, x, y, w, MODE_H);
         int bg = active ? HOVER : (hover ? 0xFF4A2E12 : PANEL_BG);
         int border = active || highlightBorder ? GuiKit.BRASS_HI : GuiKit.BRASS;
@@ -288,6 +294,14 @@ public final class ConfigPainter {
         int valueX = plusX - CTRL_GAP - vw;
         int minusX = valueX - CTRL_GAP - BTN;
         int by = y + (h - BTN) / 2;
+        if (!enabled && !f.isNumeric()) {
+            int width = plusX + BTN - minusX;
+            Component text = f.kind() == Kind.BOOLEAN ? toggleComponent(host.values().boolValue(f))
+                : choiceComponent(host.values().choiceValue(f));
+            valueBox(g, minusX, by, width, BTN, INACTIVE_BG, INACTIVE_EDGE);
+            fittedText(g, host.font(), text, minusX + width / 2, by + 4, width - 8, INACTIVE_TEXT);
+            return;
+        }
         if (!enabled) {
             drawInactiveButton(g, minusX, by, BTN, "-");
             drawInactiveButton(g, plusX, by, BTN, "+");
@@ -349,15 +363,24 @@ public final class ConfigPainter {
     private void drawValueBox(GuiGraphics g, Field f, int x, int y, int w, int mouseX, int mouseY) {
         boolean hover = hit(mouseX, mouseY, x, y, w, 16);
         valueBox(g, x, y, w, 16, hover ? 0xFF3A2410 : 0xFF1A0E05, hover ? GuiKit.BRASS_HI : GuiKit.BRASS_DARK);
-        if (host.editor().editBox != null && host.editor().editField == f) {
-            return;   // 正在键入：EditBox 自己画
-        }
-        String typedBad = host.editor().bad.get(f.key());
-        if (typedBad != null) {
-            g.drawCenteredString(host.font(), host.font().plainSubstrByWidth(typedBad, w - 4), x + w / 2, y + 4, BAD);
+        // mryt233 改：同步后布局会重建 Field。按键重新定位原输入框，不重置输入和光标。
+        var editor = host.editor();
+        if (editor.editBox != null && f.key().equals(editor.editField.key())) {
+            editor.editField = f;
+            editor.editX = x;
+            editor.editY = y;
+            editor.editW = w;
+            editor.editBox.setPosition(x + 3, y + 2);
+            editor.editBox.setWidth(w - 6);
             return;
         }
-        g.drawCenteredString(host.font(), valueText(f, host.values().value(f), w), x + w / 2, y + 4, GuiKit.RIVET);
+        // mryt233 改：错误文本只影响显示，仍沿用可编辑行的点击和裁剪规则。
+        var invalid = host.editor().bad.get(f.key());
+        if (invalid != null) {
+            g.drawCenteredString(host.font(), host.font().plainSubstrByWidth(invalid.text(), w - 4), x + w / 2, y + 4, BAD);
+        } else {
+            g.drawCenteredString(host.font(), valueText(f, host.values().value(f), w), x + w / 2, y + 4, GuiKit.RIVET);
+        }
         if (hover) {
             host.setHoverTip(tip(k("edit.hint")));
         }
@@ -387,9 +410,9 @@ public final class ConfigPainter {
 
     private void drawScrollbar(GuiGraphics g, int x, int top, int view, int total) {
         g.fill(x, top, x + SCROLL_W, top + view, 0x40FFFFFF);
-        int thumbH = Math.max(12, view * view / Math.max(1, total));
-        int max = Math.max(1, total - view);
-        int thumbY = top + (view - thumbH) * host.scroll() / max;
+        var metrics = new cn.blockforge.orient.framework.client.ScrollMetrics(total, view, host.scroll(), view, 12);
+        int thumbH = (int) Math.round(metrics.thumbHeight());
+        int thumbY = top + (int) Math.round(metrics.thumbOffset());
         g.fill(x, thumbY, x + SCROLL_W, thumbY + thumbH, GuiKit.BRASS);
     }
 

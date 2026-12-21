@@ -1,3 +1,4 @@
+// mryt233 改：0.4.3-beta 适配 26.2。
 package cn.blockforge.generated.orientshotpotchronicles;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
@@ -67,7 +68,7 @@ public final class HotpotContentModule implements ContentModule {
         });
     }
 
-    /** mryt233 改（2026-11-10）：数据包重载使已下锅的食材时长失效并同步音游谱面。 */
+    /** mryt233 改（2026-11-10）：服务端成功提交后失效配方索引，按需同步曲谱；保留在途任务。 */
     @Override
     public void onReload() {
         HotPotRuntime.onDataReloaded();

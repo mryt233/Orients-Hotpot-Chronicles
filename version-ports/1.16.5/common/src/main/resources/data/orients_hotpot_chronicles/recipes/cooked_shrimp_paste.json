@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:shrimp_paste"
+  },
+  "result": "orients_hotpot_chronicles:cooked_shrimp_paste",
+  "experience": 0.35,
+  "cookingtime": 100
+}

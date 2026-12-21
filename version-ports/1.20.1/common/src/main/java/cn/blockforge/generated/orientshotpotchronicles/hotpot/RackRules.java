@@ -5,6 +5,7 @@ import cn.blockforge.generated.orientshotpotchronicles.network.HotPotNetwork;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.RackRuleDef.Category;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.RackRuleDef.Layout;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.RackRuleDef.Patch;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -18,14 +19,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +39,8 @@ import net.minecraft.world.level.Level;
 /** 服务端事务编译标签，客户端只消费服务端映射。独立快照避免单人退出再进串档。 */
 public final class RackRules {
     public static final int MAX_WIRE_BYTES = 256 * 1024;
+    // mryt233 改：原有输入总预算与编码后的网络上限分别校验，不互相抵扣。
+    private static final int MAX_INPUT_BYTES = 256 * 1024;
     private static final int MAX_FILES = 512, MAX_FILE_BYTES = 8192, MAX_ITEMS = 4096;
     private static final FileToIdConverter FILES = FileToIdConverter.json("prep_rack_rules");
     private static final Map<ResourceLocation,RackRuleDef> REGISTERED = new LinkedHashMap<>();
@@ -41,8 +48,19 @@ public final class RackRules {
         .comparing(RackRuleDef::target).thenComparing(Comparator.comparingInt(RackRuleDef::priority).reversed())
         .thenComparing(RackRuleDef::id);
     private static final Snapshot EMPTY = new Snapshot(0, List.of(), Map.of(), Map.of());
-    private static volatile Snapshot server = EMPTY, client = EMPTY;
-    private static volatile String wire = EMPTY.toJson();
+    // mryt233 改：编码也可能失败，规则与待发送文本必须作为同一代一次发布。
+    static final class Generation {
+        final Snapshot snapshot;
+        final String wire;
+
+        Generation(Snapshot snapshot) {
+            this.snapshot = snapshot;
+            this.wire = snapshot.toJson();
+        }
+    }
+    private static final Generation INITIAL = new Generation(EMPTY);
+    private static volatile Generation server = INITIAL;
+    private static volatile Snapshot client = EMPTY;
     private static volatile MinecraftServer owner;
     private static boolean frozen;
     private static long revision;
@@ -60,51 +78,69 @@ public final class RackRules {
 
     static void start(MinecraftServer instance) {
         owner = instance;
-        server = EMPTY;
-        wire = EMPTY.toJson();
+        server = INITIAL;
         reload(instance);
     }
 
     static void stop(MinecraftServer instance) {
         if (owner == instance) {
             owner = null;
-            server = EMPTY;
-            wire = EMPTY.toJson();
+            server = INITIAL;
         }
     }
+
+    /** mryt233 改：只在原版成功提交并绑定标签后，在服务端线程提交规则。 */
+    public static CompletableFuture<Void> afterDataReload(CompletableFuture<Void> data, Executor serverThread,
+                                                          Runnable refreshRules) {
+        return data.thenRunAsync(refreshRules, serverThread);
+    }
+
+    static long serverRevision() { return server.snapshot.revision; }
 
     /** 只在原版成功提交资源和标签后执行；所有失败路径均保留上一整代。 */
     public static void reload(MinecraftServer instance) {
         if (instance != owner) return;
+        Generation previous = server;
+        Generation next = loadOrKeep(previous, revision + 1, () -> FILES.listMatchingResources(instance.getResourceManager()));
+        if (next == previous) return;
+        server = next;
+        revision = next.snapshot.revision;
+        HotPot.LOGGER.info("[hotpot] prep rack rules loaded at {} ({} files, {} matched items)",
+            revision, next.snapshot.profiles.size(), next.snapshot.byItem.size());
+        HotPotNetwork.broadcastRackRules(instance);
+    }
+
+    static Generation loadOrKeep(Generation previous, long nextRevision, Supplier<Map<ResourceLocation,Resource>> source) {
+        return loadOrKeep(previous, nextRevision, source,
+            id -> BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id))
+                .stream().flatMap(set -> set.stream()).map(Holder::value).map(BuiltInRegistries.ITEM::getKey)
+                .limit(MAX_ITEMS+1L).toList());
+    }
+
+    // mryt233 改：标签展开与规则读取分离，离线复验大标签时不污染全局注册表。
+    static Generation loadOrKeep(Generation previous, long nextRevision, Supplier<Map<ResourceLocation,Resource>> source,
+                                 Function<ResourceLocation,List<ResourceLocation>> tagItems) {
         try {
             var rules = new LinkedHashMap<>(REGISTERED);
-            var resources = FILES.listMatchingResources(instance.getResourceManager());
+            var resources = source.get();
             if (resources.size() > MAX_FILES) throw new IllegalArgumentException("too many rack rule files");
-            int bytes = 0;
+            int remaining = MAX_INPUT_BYTES;
             for (var e : resources.entrySet()) {
                 var id = FILES.fileToId(e.getKey());
                 try (var stream = e.getValue().open()) {
-                    var data = stream.readNBytes(MAX_FILE_BYTES+1);
-                    bytes += data.length;
-                    if (data.length > MAX_FILE_BYTES || bytes > MAX_WIRE_BYTES) throw new IllegalArgumentException("input too large");
-                    rules.put(id, RackRuleDef.parse(id, JsonParser.parseString(new String(data,StandardCharsets.UTF_8)).getAsJsonObject()));
+                    var data = BoundedUtf8.read(stream, MAX_FILE_BYTES, remaining);
+                    remaining -= data.bytesRead();
+                    rules.put(id, RackRuleDef.parse(id, JsonParser.parseString(data.text()).getAsJsonObject()));
                 } catch (IOException | RuntimeException error) {
                     throw new IllegalArgumentException(id + ": " + error.getMessage(), error);
                 }
             }
-            Snapshot candidate = compile(revision+1, new ArrayList<>(rules.values()), BuiltInRegistries.ITEM::containsKey,
-                id -> BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id))
-                    .stream().flatMap(set -> set.stream()).map(Holder::value).map(BuiltInRegistries.ITEM::getKey)
-                    .limit(MAX_ITEMS+1L).toList());
-            String encoded = candidate.toJson();
-            server = candidate;
-            wire = encoded;
-            revision = candidate.revision;
+            Snapshot candidate = compile(nextRevision, new ArrayList<>(rules.values()), BuiltInRegistries.ITEM::containsKey, tagItems);
+            return new Generation(candidate);
         } catch (RuntimeException error) {
-            HotPot.LOGGER.warn("[hotpot] prep rack rules kept at {}: {}", server.revision, error.getMessage());
-            return;
+            HotPot.LOGGER.warn("[hotpot] prep rack rules kept at {}: {}", previous.snapshot.revision, error.getMessage());
+            return previous;
         }
-        HotPotNetwork.broadcastRackRules(instance);
     }
 
     static Snapshot compile(long generation, List<RackRuleDef> input, Predicate<ResourceLocation> registered,
@@ -211,7 +247,7 @@ public final class RackRules {
         }
     }
 
-    public static String wireSnapshot() { return wire; }
+    public static String wireSnapshot() { return server.wire; }
 
     public static void acceptClient(String json) {
         try {
@@ -226,14 +262,17 @@ public final class RackRules {
     public static boolean clientReady() { return client.revision > 0; }
 
     public static Patch profile(Level level, ItemStack stack, PrepRackBlock.Kind kind) {
-        var snapshot = level != null && level.isClientSide ? client : server;
+        var snapshot = level != null && level.isClientSide ? client : server.snapshot;
         var category = category(stack);
         return snapshot.resolve(BuiltInRegistries.ITEM.getKey(stack.getItem()), category, kind);
     }
 
     static Category category(ItemStack s) {
-        if (s.getItem().isEdible() || s.getItem() instanceof ConfigurableFood) return Category.FOOD;
-        return s.getItem() instanceof BlockItem ? Category.BLOCK : Category.OTHER;
+        var item = s.getItem();
+        // mryt233 改：饮用营养不改变架板对瓶、杯、整桶的分类。
+        if (item instanceof DrinkItem || item instanceof CupItem || item instanceof SoymilkBucketItem) return Category.OTHER;
+        if (item.isEdible() || item instanceof ConfigurableFood) return Category.FOOD;
+        return item instanceof BlockItem ? Category.BLOCK : Category.OTHER;
     }
 
     public static int capacity(Level level, ItemStack stack, PrepRackBlock.Kind kind) {

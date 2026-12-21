@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/lotus_root"
+  },
+  "result": "orients_hotpot_chronicles:lotus_root_slice",
+  "count": 3
+}

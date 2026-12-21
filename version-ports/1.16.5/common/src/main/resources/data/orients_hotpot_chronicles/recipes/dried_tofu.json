@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TT"
+  ],
+  "key": {
+    "T": {
+      "item": "orients_hotpot_chronicles:cold_tofu"
+    }
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:dried_tofu",
+    "count": 3
+  }
+}

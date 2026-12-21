@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.blockforge.orient.framework.compat.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "orient_framework.client.refmap.json",
+  "client": ["BakedQuadSpriteAccessor", "LegacyArmorLayerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

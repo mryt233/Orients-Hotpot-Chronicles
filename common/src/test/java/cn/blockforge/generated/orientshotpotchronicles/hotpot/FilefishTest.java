@@ -58,17 +58,77 @@ class FilefishTest {
     @Test void remoteViewCopiesServerSettingsWithoutSavingThemLocally() {
         var sync = com.google.gson.JsonParser.parseString("""
             {"filefish":{"red_broth_enabled":false,"red_broth_regen_ticks":300,"red_broth_regen_level":2},
-             "loot":{"filefish_fishing":{"weight":21},"shrimp_fishing":{"weight":20}}}
+             "loot":{"filefish_fishing":{"weight":21},"shrimp_fishing":{"weight":50},"crab_fishing":{"weight":40},"untouched":7}}
             """).getAsJsonObject();
         Config.acceptServer(sync);
         var view = Config.defaultsCopy();
         Config.displaySyncedFilefish(view);
         assertEquals(sync.get("filefish"), view.get("filefish"));
         assertEquals(21, view.getAsJsonObject("loot").getAsJsonObject("filefish_fishing").get("weight").getAsInt());
+        assertEquals(50, view.getAsJsonObject("loot").getAsJsonObject("shrimp_fishing").get("weight").getAsInt());
+        assertTrue(Config.filefishAuthorityKey(Config.SHRIMP_FISHING_WEIGHT));
         Config.keepLocalFilefishSettings(sync);
         assertFalse(sync.has("filefish"));
         assertFalse(sync.getAsJsonObject("loot").has("filefish_fishing"));
-        assertTrue(sync.getAsJsonObject("loot").has("shrimp_fishing"));
+        assertFalse(sync.getAsJsonObject("loot").has("shrimp_fishing"));
+        assertFalse(sync.getAsJsonObject("loot").has("crab_fishing"));
+        assertEquals(7, sync.getAsJsonObject("loot").get("untouched").getAsInt());
+        sync.getAsJsonObject("loot").remove("untouched");
+        Config.keepLocalFilefishSettings(sync);
+        assertFalse(sync.has("loot"));
+    }
+
+    @Test void firstPoolCandidatesSurviveZeroAndRecoverWithoutRebuilding() throws Exception {
+        Config.init(configDir, true);
+        var target = configDir.resolve(HotPot.MOD_ID + ".json");
+        Files.writeString(target, """
+            {"loot":{"shrimp_fishing":{"weight":0},"filefish_fishing":{"weight":0},"crab_fishing":{"weight":0}}}
+            """);
+        assertTrue(Config.reload().warnings().isEmpty());
+        var entries = new ArrayList<FilefishFishing>();
+        var plan = new ShrimpFishing.Plan();
+        plan.append(b -> fail("empty table"));
+        plan.nonEmpty(1);
+        assertEquals(1, plan.target());
+        plan.found(2, Items.COD);
+        assertEquals(2, plan.target());
+        plan.append(b -> entries.add(b.build()));
+        assertEquals(3, entries.size());
+        var selected = new ArrayList<LootPoolEntry>();
+        for (var entry : entries) assertFalse(entry.expand(null, selected::add));
+        assertTrue(selected.isEmpty());
+        Files.writeString(target, """
+            {"loot":{"shrimp_fishing":{"weight":33},"filefish_fishing":{"weight":14},"crab_fishing":{"weight":1000}}}
+            """);
+        assertTrue(Config.reload().warnings().isEmpty());
+        for (var entry : entries) assertTrue(entry.expand(null, selected::add));
+        Files.writeString(target, "{}");
+        assertTrue(Config.reload().warnings().isEmpty());
+        assertEquals(java.util.List.of(33, 14, 1000), selected.stream().map(e -> e.getWeight(3)).toList());
+        selected.clear();
+        for (var entry : entries) assertTrue(entry.expand(null, selected::add));
+        assertEquals(java.util.List.of(20, 8, 8), selected.stream().map(e -> e.getWeight(0)).toList());
+        plan.append(b -> fail("duplicate"));
+        var another = new ShrimpFishing.Plan();
+        another.nonEmpty(0);
+        another.found(entries.get(1).kind());
+        var missing = new ArrayList<FilefishFishing>();
+        another.append(b -> missing.add(b.build()));
+        assertEquals(2, missing.size());
+        assertEquals(FilefishFishing.Catch.SHRIMP, missing.getFirst().kind);
+        assertEquals(FilefishFishing.Catch.CRAB, missing.getLast().kind);
+    }
+
+    @Test void legacyCodecAndNewCatchesRoundTrip() {
+        var codec = FilefishFishing.CODEC.codec();
+        var ops = com.mojang.serialization.JsonOps.INSTANCE;
+        for (var kind : FilefishFishing.Catch.values()) {
+            var json = codec.encodeStart(ops, new FilefishFishing.Builder(kind).build()).getOrThrow();
+            if (kind == FilefishFishing.Catch.FILEFISH) assertFalse(json.getAsJsonObject().has("catch"));
+            else assertEquals(kind.getSerializedName(), json.getAsJsonObject().get("catch").getAsString());
+            assertEquals(json, codec.encodeStart(ops, codec.parse(ops, json).getOrThrow()).getOrThrow());
+        }
+        assertTrue(codec.parse(ops, com.google.gson.JsonParser.parseString("{\"catch\":\"bad\"}")).error().isPresent());
     }
 
     @Test void fishingWeightUpdatesWithoutRebuildingTheEntryAndDoesNotAlterShrimp() throws Exception {

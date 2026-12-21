@@ -9,6 +9,8 @@ function copperButton(g, x, y, w, h, bg, topColor) {
 function valueBox(g, x, y, w, h, bg, topColor) {
   copperButton(g, x, y, w, h, bg, topColor);
 }
+// mryt233 改：取尽熟食按锅累计经验，预览只展示格位，不在本地模拟服务端结算。
+// mryt233 改：仅预览有效锅和可用燃料槽；拆换锅失效、迁移物品及配置写回由游戏校验，布局不变。
 // Web ports of this mod's GUI screens for the workspace mod viewer (../../viewer).
 // Keep in sync with the Java screens when they change:
 //   stove  ← client/StoveScreen.java + hotpot/StoveScreenHandler.java
@@ -399,7 +401,8 @@ const hotpot = {
   name: "火锅界面",
   blocks: ["copper_nine_grid_hotpot", "iron_nine_grid_hotpot", "brick_stove",
     ...["copper", "iron"].flatMap((m) => ["taiji_yuanyang_hotpot", "round_yuanyang_hotpot", "split_yuanyang_hotpot", "four_grid_hotpot"].map((k) => `${m}_${k}`))],
-  open: "手拿筷子右键锅（放在地上的锅、或坐在灶台上的锅都可以）",
+  // mryt233 改：取菜进度在结算后触发，不改变格位或画面；预览只示意操作。
+  open: "手拿筷子，按住 Shift 右键打开锅。Shift 点击熟菜收进背包，光标拿筷子点击熟菜直接吃。",
   size: [HP.W, HP.H],
   params: [
     { key: "pot", label: "锅", options: [["copper", "铜锅"], ["iron", "铁锅"]], default: "copper" },
@@ -1166,6 +1169,8 @@ const GB_PROJECT = (new URLSearchParams(location.hash.slice(1)).get("p")) || "mo
 const GUIDE = await fetch(`/api/file?p=${encodeURIComponent(GB_PROJECT)}&f=src/main/resources/assets/${NS}/guide/zh_cn.json`)
   .then((r) => (r.ok ? r.json() : { categories: [] })).catch(() => ({ categories: [] }));
 const GB_CATS = GUIDE.categories || [];
+// mryt233 改：沿用默认字宽和画笔。游戏仅在三倍时重采样原版汉字，网页无客户端点阵，不模拟其像素。
+function gbPen(gui) { return gui; }
 const GB_INDEX = await fetch(`/api/index?p=${encodeURIComponent(GB_PROJECT)}`).then((r) => r.json()).catch(() => ({ recipes: [], itemTags: {} }));
 
 function gbItemName(g, id) {
@@ -1175,8 +1180,8 @@ function gbItemName(g, id) {
 }
 // result item → { cells: 9 item ids (first item of a tag), count, kind: "grid" | "stonecutter" | "furnace", input }
 // (= GuideRecipes.findRecipe / draw: crafting first, then stonecutting / smelting / smoking / campfire)
-const GB_CRAFT = /crafting_(shaped|shapeless)|soup_bucket/;
-function gbRecipe(id) {
+const GB_CRAFT = /crafting_(shaped|shapeless)|soup_bucket|apron_recolor/;
+function gbRecipe(id, recipeId) {
   const pick = (ing) => {
     if (!ing) return null;
     if (Array.isArray(ing)) return pick(ing[0]);
@@ -1184,18 +1189,22 @@ function gbRecipe(id) {
     if (ing.tag) return ((GB_INDEX.itemTags || {})[ing.tag] || [])[0] || null;
     return null;
   };
-  const outOf = (x) => (x.json.result || {}).id || (x.json.result || {}).item;
-  const r = GB_INDEX.recipes.find((x) => GB_CRAFT.test(x.json.type) && outOf(x) === id)
+  const outOf = (x) => typeof x.json.result === "string" ? x.json.result : (x.json.result || {}).id || (x.json.result || {}).item;
+  // mryt233 改：预览使用完整工艺，条件合成不能覆盖木桶；染色不再误选白羊毛配方。
+  const specified = recipeId && GB_INDEX.recipes.find((x) => x.id === recipeId.split(":").at(-1) && outOf(x) === id);
+  const r = specified || GB_INDEX.recipes.find((x) => /crafting_(shaped|shapeless)|soup_bucket|wooden_vat|stone_mill/.test(x.json.type) && outOf(x) === id)
+    || GB_INDEX.recipes.find((x) => /apron_recolor/.test(x.json.type) && outOf(x) === id)
     || GB_INDEX.recipes.find((x) => /stonecutting|smelting|smoking|campfire_cooking/.test(x.json.type) && outOf(x) === id);
   if (!r) return { cells: Array(9).fill(null), count: 1, kind: "grid", input: null };
   const j = r.json;
   const kind = GB_CRAFT.test(j.type) ? "grid" : /stonecutting/.test(j.type) ? "stonecutter" : "furnace";
   const cells = Array(9).fill(null);
   if (kind === "grid") {
-    if (j.pattern) j.pattern.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== " ") cells[y * 3 + x] = pick(j.key[ch]); }));
+    if (j.apron && j.dye) { cells[0] = pick(j.apron) || `${NS}:cloth_apron`; cells[1] = pick(j.dye); }
+    else if (j.pattern) j.pattern.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== " ") cells[y * 3 + x] = pick(j.key[ch]); }));
     else (j.ingredients || []).forEach((ing, i) => { if (i < 9) cells[i] = pick(ing); });
   }
-  return { cells, count: (j.result && j.result.count) || 1, kind, input: pick(j.ingredient) };
+  return { cells, count: (j.result && j.result.count) || 1, kind, input: j.fluid === "soymilk" ? `${NS}:soymilk_bucket` : pick(j.ingredient), label: /wooden_vat/.test(j.type) ? "开口大木桶" : /stone_mill/.test(j.type) ? "小石磨" : "", rows: j.pattern?.length || 3, cols: j.pattern?.[0]?.length || 3 };
 }
 // "<pot>#<soup>" (a pot holding that broth) → the pot item model with that soup surface, e.g. iron_hot_pot_tomato;
 // "<id>#lit" → the "<id>_lit" item model (the lit stove) (= GuideItems.of)
@@ -1212,10 +1221,43 @@ const GB_ICON_STEP = 18, GB_ICON_PER_ROW = 6;
 function gbWrap(g, text, w) {
   return g.wrap(text === null || text === undefined ? "" : String(text), w);
 }
+// mryt233 改：按查看器字宽重排简中段落，数字与单位、长成品名保持完整。
+function gbReadLines(g, text, width) {
+  const lines = [];
+  for (const para of text.split("\n")) {
+    let row = "";
+    const tokens = para.match(/红砖侧面|灶台顶面|任意一格|按住右键|清汤|饥饿|锅内涮煮|什么区别|Shift *右键|(?:第|约)?\d+(?:\.\d+)?(?:[～~至]\d+)? *(?:分钟|[秒点刀圈片份格步颗下层桶块次样个种排%])?|[a-zA-Z]+|./gu) || [];
+    const groups = [];
+    for (const token of tokens) {
+      if (groups.length && (/^[。、：；，！？）”」】》…％%.,;:!?)]/.test(token) || /[（“「【《(]$/.test(groups.at(-1)))) groups[groups.length - 1] += token;
+      else groups.push(token);
+    }
+    for (const token of groups) {
+      if (row && g.width(row + token) > width) { lines.push(row.trimEnd()); row = ""; }
+      if (g.width(token) > width) {
+        const chunks = gbWrap(g, token, width);
+        row = chunks.pop() || ""; lines.push(...chunks);
+      } else row = (row + token).trimStart();
+    }
+    if (row) lines.push(row.trimEnd());
+  }
+  return lines;
+}
+function gbHeading(g, text, width) {
+  if (!/\p{Script=Han}/u.test(text) || text.includes("\n")) return gbWrap(g, text, width);
+  if (g.width(text) <= width) return [text];
+  for (let i = text.length - 1; i > 0; i--) {
+    if (text[i] !== "（" && !"，：、".includes(text[i - 1])) continue;
+    const a = text.slice(0, i), b = text.slice(i);
+    if (!/^[。、：；，！？）”」】》…％%.,;:!?)]/.test(b) && g.width(a) <= width && g.width(b) <= width) return [a, b];
+  }
+  return gbReadLines(g, text, width);
+}
 function gbLayout(g, e) {
   const flow = [];
-  const title = gbWrap(g, gbTitle(g, e), GB.COL_W - 20);
-  flow.push({ kind: "header", h: Math.max(24, title.length * 9 + 10), lines: title, icon: e.icon });
+  const heading = gbPen(g, true);
+  const title = gbHeading(heading, gbTitle(g, e), GB.COL_W - 20);
+  flow.push({ kind: "header", h: Math.max(24, title.length * 12 + 10), lines: title, icon: e.icon });
   const text = (s, color, after) => {
     if (!s) return;
     for (const t of gbWrap(g, s, GB.COL_W)) flow.push({ kind: "text", h: 9, lines: [t], color });
@@ -1247,14 +1289,60 @@ function gbLayout(g, e) {
     if (e.tip) note("", [e.tip], "tip");
   } else {
     for (const b of e.blocks) {
-      if (b.k === "sub") {
-        const lines = gbWrap(g, b.t, GB.COL_W - 4);
-        flow.push({ kind: "sub", h: lines.length * 9 + 5, lines, color: GB_COL.heading });
+      if (b.k === "break") flow.push({ kind: "break", h: 0 });
+      else if (b.k === "reading") {
+        const lines = gbReadLines(g, b.t, GB.COL_W), top = b.minor ? 9 : 0;
+        let from = 0;
+        const marks = lines.map((row) => {
+          const start = b.t.indexOf(row, from); from = start + row.length;
+          return (b.marks || []).map(([a, z]) => [Math.max(0, a - start), Math.min(row.length, z - start)]).filter(([a, z]) => a < z);
+        });
+        const limit = Math.floor((GB.COL_H - top - 3) / 12);
+        for (let i = 0; i < lines.length; i += limit) {
+          const part = lines.slice(i, i + limit);
+          flow.push({ kind: "reading", top, h: top + part.length * 12 + 3, lines: part, source: b.t, marks: marks.slice(i, i + limit) });
+        }
+      } else if (b.k === "cells") {
+        const lines = [], pos = [];
+        let x = 0, height = 0;
+        b.t.split("\t").forEach((value, col) => {
+          const w = b.widths[col];
+          if (b.portion && col === 2 && g.width(value) > w - 1) value = value.replace(/^(\d+ [份个片段块])/, "$1\n");
+          const rows = gbReadLines(g, value, w - 1);
+          rows.forEach((r, j) => {
+            const space = Math.max(0, w - 1 - g.width(r));
+            const inset = col >= b.numeric_from ? space : col === b.center ? Math.floor(space / 2) : 0;
+            lines.push(r); pos.push([x + inset, j * 10]);
+          });
+          x += w; height = Math.max(height, rows.length * 10);
+        });
+        if (height + 5 > GB.COL_H) text(b.t.replaceAll("\t", " "), GB_COL.text, 4);
+        else flow.push({ kind: "cells", source: b.t, head: b.head, h: height + 5, lines, pos });
+      } else if (b.k === "sub") {
+        const lines = gbHeading(heading, b.t, GB.COL_W - 4);
+        flow.push({ kind: "sub", h: lines.length * 12 + 5, lines, color: GB_COL.heading });
       } else if (b.k === "p") text(b.t, GB_COL.text, 4);
       else if (b.k === "note") note(b.t, b.b, b.s || "tip");
       else if (b.k === "th") {
         const lines = gbWrap(g, b.t, GB.COL_W);
         flow.push({ kind: "th", h: lines.length * 9 + 4, lines, color: GB_COL.heading });
+      } else if (b.k === "tr" && b.reading) {
+        if (b.heat) {
+          const [name, ...times] = b.t.split("\n");
+          const lines = [name], pos = [[20, 4]];
+          if (g.width(name) <= GB.COL_W - 20 && times.every((row, j) => {
+            const cut = row.indexOf(" "), label = row.slice(0, cut), value = row.slice(cut + 1);
+            const right = GB.COL_W - g.width(value), y = 19 + j * 11;
+            lines.push(label, value); pos.push([20, y], [right, y]);
+            return cut > 0 && right >= 24 + g.width(label);
+          })) {
+            flow.push({kind: "cells", icon: b.icon, source: b.t, lines, pos, h: 25 + times.length * 11});
+            continue;
+          }
+        }
+        const lines = gbReadLines(g, b.t, GB.COL_W - 20 - (b.time ? g.width(b.time) + 4 : 0));
+        flow.push({ kind: "readRow", h: Math.max(16, lines.length * 11) + 3, lines, icon: b.icon,
+          time: b.time, result: b.result, go: b.go, source: b.t });
       } else if (b.k === "tr") {
         const lines = gbWrap(g, b.t, GB.COL_W - 15);
         flow.push({ kind: "row", h: lines.length <= 1 ? 14 : lines.length * 9 + 5, lines, icon: b.icon,
@@ -1268,7 +1356,11 @@ function gbLayout(g, e) {
       } else if (b.k === "icons") {
         const ids = b.ids || [];
         if (ids.length) flow.push({ kind: "icons", h: Math.ceil(ids.length / GB_ICON_PER_ROW) * GB_ICON_STEP + 2, ids });
-      } else if (b.k === "recipes") flow.push({ kind: "recipe", h: GB.RECIPE_H, recipes: b.ids });
+      } else if (b.k === "recipes") {
+        const r = b.compact && gbRecipe(b.ids[0], b.recipe_id);
+        const compact = r && r.rows < 3;
+        flow.push({ kind: "recipe", h: compact ? 16 + 18 * r.rows : GB.RECIPE_H, recipes: b.ids, recipeId: b.recipe_id, compact });
+      }
       else if (b.k === "code") {
         const lines = [];
         for (const l of b.l) lines.push(...gbWrap(g, l, GB.COL_W - 6));
@@ -1287,31 +1379,39 @@ function gbLayout(g, e) {
       }
       return out;
     }
-    const pad = el.kind === "note" ? 6 : el.kind === "row" ? 5 : el.kind === "bul" || el.kind === "num" ? 3 : 0;
-    const maxLines = Math.max(1, Math.floor((GB.COL_H - pad) / 9));
+    const step = ["header", "sub"].includes(el.kind) ? 12 : 9;
+    const pad = el.kind === "header" ? 10 : el.kind === "sub" ? 5 : el.kind === "note" ? 6 : el.kind === "row" ? 5 : el.kind === "bul" || el.kind === "num" ? 3 : 0;
+    const maxLines = Math.max(1, Math.floor((GB.COL_H - pad) / step));
     if (el.lines.length <= maxLines) return [el];
     const out = [];
     for (let i = 0; i < el.lines.length; i += maxLines) {
       const lines = el.lines.slice(i, i + maxLines);
-      const part = { ...el, lines, h: Math.max(pad + lines.length * 9, el.kind === "row" ? 9 : 0) };
+      const part = { ...el, lines, h: Math.max(pad + lines.length * step, el.kind === "row" ? 9 : 0) };
       if (i > 0) { part.icon = null; part.n = ""; part.go = null; }
       out.push(part);
     }
     return out;
   };
   const cols = [];
-  let cur = [], used = 0;
-  for (const el of flow) {
-    for (const part of splitBlock(el)) {
-      if (used + part.h > GB.COL_H && cur.length) {
-        cols.push(cur);
-        cur = []; used = 0;
-        if (part.kind === "gap") continue;
-      }
-      cur.push(part); used += part.h;
+  let cur = [], used = 0, header = null;
+  const parts = flow.flatMap(splitBlock);
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (part.kind !== "cells") header = null;
+    if (part.head) header = part;
+    let need = part.h;
+    for (let j = i; j + 1 < parts.length && (parts[j].head || ["th", "sub"].includes(parts[j].kind)); j++) {
+      if (need + parts[j + 1].h > GB.COL_H) break;
+      need += parts[j + 1].h;
     }
+    if ((part.kind === "break" || used + need > GB.COL_H) && cur.length) {
+      cols.push(cur); cur = []; used = 0;
+      if (header && header !== part && header.h + part.h <= GB.COL_H) { cur.push(header); used = header.h; }
+    }
+    if (part.kind === "break" || (part.kind === "gap" && !cur.length)) continue;
+    cur.push(part); used += part.h;
   }
-  cols.push(cur);
+  if (cur.length) cols.push(cur);
   return cols;
 }
 function gbState(s) {
@@ -1324,14 +1424,14 @@ function gbState(s) {
 function gbStrip(s) {
   const { cat, entry, entries } = gbState(s), searchX = GB.BX + GB.W - 6 - GB.ENTRY_W;
   const total = Math.max(0, entries.length * GB.ENTRY_STEP - 2), overflow = total > searchX - (GB.BX + 6) - 6;
-  const left = GB.BX + (overflow ? 14 : 6), right = searchX - (overflow ? 10 : 6), max = Math.max(0, total - (right - left));
+  const left = GB.BX + (overflow ? 20 : 6), right = searchX - (overflow ? 16 : 6), max = overflow ? (entries.length - 8) * GB.ENTRY_STEP : 0;
   const key = `${cat}:${entry}`;
   if (s._stripEntry !== key) {
     s._stripEntry = key;
-    s._entryScroll = entry * GB.ENTRY_STEP + GB.ENTRY_W / 2 - (right - left) / 2;
+    s._entryScroll = (entry - 4) * GB.ENTRY_STEP;
   }
   s._entryScroll = Math.max(0, Math.min(max, s._entryScroll || 0));
-  return { left, right, max, searchX, x: (i) => left + i * GB.ENTRY_STEP - Math.round(s._entryScroll) };
+  return { left, right, max, searchX, arrowX: searchX - 10, x: (i) => left + i * GB.ENTRY_STEP - Math.round(s._entryScroll) };
 }
 const GB_FIND = { x: GB.BX + 18, y: GB.BY + 16, w: 236, h: 148, row: 25, listH: 100 };
 function gbFind(g, s) {
@@ -1344,7 +1444,7 @@ function gbFind(g, s) {
     const c = GB_CATS[ci], e = c.entries[ei], title = `${c.title} · ${gbTitle(g, e)}`;
     const text = [gbItemName(g, e.icon.split("#")[0])];
     for (const b of e.blocks || []) {
-      text.push(...parts(b.t), ...parts(b.b), ...parts(b.l));
+      text.push(...parts(b.t), ...parts(b.b), ...parts(b.l), ...parts(b.result), ...parts(b.time));
       if (b.icon) text.push(gbItemName(g, b.icon.split("#")[0]));
       for (const id of b.ids || []) text.push(gbItemName(g, id.split("#")[0]));
     }
@@ -1353,7 +1453,7 @@ function gbFind(g, s) {
       for (const [id, label] of e.rows || []) text.push(gbItemName(g, id), label);
       for (const id of e.recipes || []) text.push(gbItemName(g, id));
     }
-    const body = text.join(" "), at = body.toLowerCase().indexOf(q), titleHit = title.toLowerCase().includes(q);
+    const body = text.join(" ").replace(/[\t\n\r]/g, " "), at = body.toLowerCase().indexOf(q), titleHit = title.toLowerCase().includes(q);
     if (at < 0 && !titleHit) continue;
     const from = Math.max(0, at - 12);
     const cols = gbLayout(g, e), offsets = [];
@@ -1361,7 +1461,7 @@ function gbFind(g, s) {
     for (const col of cols) {
       offsets.push(laid.length);
       for (const el of col) {
-        laid += (el.lines || []).join("");
+        laid += [el.source || (el.lines || []).join(""), el.result, el.time].filter(Boolean).join(" ").replace(/[\t\n\r]/g, " ");
         for (const id of [el.icon, ...(el.ids || []), ...(el.recipes || [])].filter(Boolean)) laid += " " + gbItemName(g, id.split("#")[0]);
         if (el.kind !== "text") laid += " ";
       }
@@ -1426,9 +1526,9 @@ const guideBook = {
   ],
   icons() {
     const ids = new Set(["minecraft:compass"]);
-    const rec = (r) => {
+    const rec = (r, recipeId) => {
       ids.add(r);
-      const d = gbRecipe(r);
+      const d = gbRecipe(r, recipeId);
       d.cells.forEach((x) => x && ids.add(x));
       if (d.input) ids.add(d.input);
     };
@@ -1437,11 +1537,11 @@ const guideBook = {
       for (const e of c.entries) {
         ids.add(gbIcon(e.icon));
         (e.rows || []).forEach((r) => ids.add(r[0]));
-        (e.recipes || []).forEach(rec);
+        (e.recipes || []).forEach(id => rec(id));
         for (const b of e.blocks || []) {
           if (b.icon) ids.add(gbIcon(b.icon));
           (b.ids || []).forEach((x) => ids.add(gbIcon(x)));
-          (b.recipes || []).forEach(rec);
+          (b.recipes || (b.k === "recipes" ? b.ids : [])).forEach(id => rec(id, b.recipe_id));
         }
       }
     }
@@ -1453,6 +1553,8 @@ const guideBook = {
     const { BX: bx, BY: by } = GB;
     const { cat, entry, entries, e } = gbState(s);
     if (!e) return;
+    g = gbPen(g);
+    const heading = gbPen(g, true);
     const cols = gbLayout(g, e);
     const spreads = Math.max(1, Math.ceil(cols.length / 2));
     const spread = Math.min(parseInt(s.spread, 10) || 0, spreads - 1);
@@ -1492,8 +1594,12 @@ const guideBook = {
     g.item("minecraft:compass", strip.searchX + 4, by - 18 - (s._searchOpen || hoverSearch ? 3 : 0));
     g.disableScissor();
     if (strip.max > 0) {
-      g.text("<", bx + 6, by - 16, GB_COL.heading);
-      g.text(">", strip.right + 1, by - 16, GB_COL.heading);
+      for (const [cx, dir, active] of [[bx + 9, -1, s._entryScroll > 0], [strip.arrowX + 3, 1, s._entryScroll < strip.max]]) {
+        for (let i = -3; i <= 3; i++) {
+          const x = cx + dir * (1 - Math.abs(i));
+          g.fill(x, by - 12 + i, x + 2, by - 11 + i, active ? 0xffffdc90 : 0xff988675);
+        }
+      }
     }
     const links = [];   // table-of-contents rows: [x, y, w, h, cat, entry], clicked in click()
     for (let k = 0; k < 2 && spread * 2 + k < cols.length; k++) {
@@ -1503,12 +1609,26 @@ const guideBook = {
         if (el.kind === "header") {
           g.item(gbIcon(el.icon), x, y);
           let ty = y + (el.lines.length === 1 ? 4 : 1);
-          for (const t of el.lines) { g.text(t, x + 20, ty, GB_COL.heading); ty += 9; }
+          for (const t of el.lines) { heading.text(t, x + 20, ty, GB_COL.heading); ty += 12; }
           g.fill(x, y + el.h - 4, x + GB.COL_W, y + el.h - 3, GB_COL.rule);
         } else if (el.kind === "text") g.text(el.lines[0], x, y, el.color);
-        else if (el.kind === "sub") {
+        else if (el.kind === "reading") {
+          if (el.top) g.fill(x, y + 2, x + GB.COL_W, y + 3, GB_COL.rule);
+          el.lines.forEach((t, j) => {
+            const ty = y + el.top + j * 12;
+            g.text(t, x, ty, el.top ? 0xff55412c : GB_COL.text);
+            for (const [a, z] of el.marks[j]) g.fill(x + g.width(t.slice(0, a)), ty + 9, x + g.width(t.slice(0, z)), ty + 10, GB_COL.heading);
+          });
+        } else if (el.kind === "cells") {
+          if (el.icon) g.item(gbIcon(el.icon), x, y);
+          el.lines.forEach((t, j) => {
+            const color = el.icon ? (!j ? GB_COL.heading : j % 2 ? GB_COL.muted : GB_COL.number) : el.head ? GB_COL.tip : GB_COL.text;
+            g.text(t, x + el.pos[j][0], y + el.pos[j][1], color);
+          });
+          g.fill(x, y + el.h - 5, x + GB.COL_W, y + el.h - 4, GB_COL.rule);
+        } else if (el.kind === "sub") {
           let ty = y + 1;
-          for (const t of el.lines) { g.text(t, x, ty, el.color); ty += 9; }
+          for (const t of el.lines) { heading.text(t, x, ty, el.color); ty += 12; }
           g.fill(x, y + el.h - 3, x + GB.COL_W, y + el.h - 2, GB_COL.rule);
         } else if (el.kind === "note") {
           g.fill(x, y, x + 2, y + el.h - 2, el.color);
@@ -1518,6 +1638,12 @@ const guideBook = {
           let ty = y;
           for (const t of el.lines) { g.text(t, x, ty, el.color); ty += 9; }
           g.fill(x, y + el.h - 3, x + GB.COL_W, y + el.h - 2, GB_COL.rule);
+        } else if (el.kind === "readRow") {
+          const top = y + Math.floor((el.h - 19) / 2);
+          g.item(gbIcon(el.icon), x, top);
+          if (el.time) g.text(el.time, x + GB.COL_W - g.width(el.time), top + 4, GB_COL.number);
+          el.lines.forEach((t, i) => g.text(t, x + 20, y + (el.lines.length === 1 ? 4 : 2) + i * 11, el.go ? GB_COL.number : GB_COL.text));
+          if (el.go) links.push([x, y, GB.COL_W, el.h, el.go[0], el.go[1]]);
         } else if (el.kind === "row") {
           const img = g.icons.get(gbIcon(el.icon || ""));
           if (img) g.g.drawImage(img, (g.ox + x) * g.s, (g.oy + y + 1) * g.s, 12 * g.s, 12 * g.s);
@@ -1546,8 +1672,22 @@ const guideBook = {
         } else if (el.kind === "recipe") {
           const idx = Math.floor(time / 2000) % el.recipes.length;
           const id = el.recipes[idx];
-          const { cells, count, kind, input } = gbRecipe(id);
+          const { cells, count, kind, input, label, rows, cols: gridCols } = gbRecipe(id, el.recipeId);
           const gx = x + 10, gy = y + 1;
+          if (el.compact) {
+            g.text(gbItemName(g, id), x, y, GB_COL.tip);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < gridCols; c++) {
+              const sx = x + c * 18, sy = y + 13 + r * 18, cell = cells[r * 3 + c];
+              g.texture(GB_TEX, sx, sy, 340, 0, 18, 18, 512, 256);
+              if (cell) g.item(cell, sx + 1, sy + 1);
+            }
+            const mid = y + 13 + rows * 9, ox = x + gridCols * 18 + 20;
+            g.texture(GB_TEX, ox - 16, mid - 4, 340, 18, 12, 8, 512, 256);
+            g.texture(GB_TEX, ox, mid - 9, 340, 0, 18, 18, 512, 256);
+            g.item(id, ox + 1, mid - 8, count);
+            y += el.h;
+            continue;
+          }
           if (kind === "grid") {
             for (let i = 0; i < 9; i++) {
               g.texture(GB_TEX, gx + (i % 3) * 18, gy + Math.floor(i / 3) * 18, 340, 0, 18, 18, 512, 256);
@@ -1564,7 +1704,7 @@ const guideBook = {
             g.texture(GB_TEX, sx + 26, sy + 5, 340, 18, 12, 8, 512, 256);
             g.texture(GB_TEX, gx + 44, gy + 4, 340, 0, 18, 18, 512, 256);
             g.item(id, gx + 45, gy + 5, count);
-            const how = kind === "stonecutter" ? g.tr("block.minecraft.stonecutter") : g.tr("block.minecraft.furnace");
+            const how = label || (kind === "stonecutter" ? g.tr("block.minecraft.stonecutter") : g.tr("block.minecraft.furnace"));
             g.text(how, x + (GB.COL_W - g.width(how)) / 2, gy + 28, GB_COL.muted);
           }
           const name = gbItemName(g, id), cnt = el.recipes.length > 1 ? `  ${idx + 1}/${el.recipes.length}` : "";
@@ -1604,7 +1744,7 @@ const guideBook = {
     }
     if (strip.max > 0) {
       if (inRect(m, bx + 6, by - 26, 8, 26)) { s._entryScroll = Math.max(0, s._entryScroll - GB.ENTRY_STEP * 3); return true; }
-      if (inRect(m, strip.right, by - 26, 8, 26)) { s._entryScroll = Math.min(strip.max, s._entryScroll + GB.ENTRY_STEP * 3); return true; }
+      if (inRect(m, strip.arrowX, by - 26, 8, 26)) { s._entryScroll = Math.min(strip.max, s._entryScroll + GB.ENTRY_STEP * 3); return true; }
     }
     const catStep = GB_CATS.length <= 1 ? GB.TAB_H
       : Math.min(GB.TAB_H, Math.max(9, Math.floor((GB.H - GB.TAB_H - 6) / (GB_CATS.length - 1))));
@@ -1619,8 +1759,8 @@ const guideBook = {
     const go = (c, en, sp) => { s.cat = String(c); s.entry = String(en); s.spread = String(sp); return true; };
     if (inRect(m, bx + GB.LEFT_X - 2, by + 158, 13, 11)) {
       if (spread > 0) return go(cat, entry, spread - 1);
-      if (entry > 0) return go(cat, entry - 1, 9);
-      if (cat > 0) return go(cat - 1, GB_CATS[cat - 1].entries.length - 1, 9);
+      if (entry > 0) return go(cat, entry - 1, Number.MAX_SAFE_INTEGER);
+      if (cat > 0) return go(cat - 1, GB_CATS[cat - 1].entries.length - 1, Number.MAX_SAFE_INTEGER);
     }
     if (inRect(m, bx + GB.W - GB.LEFT_X - 11, by + 158, 13, 11)) {
       if (spread < spreads - 1) return go(cat, entry, spread + 1);
@@ -1687,9 +1827,12 @@ const CF_HELP = {
   power: "灶火有多旺：越大，同一份菜涮熟得越快。1 = 和现在一样快，2 = 快一倍。",
   burn_ticks: "这种燃料能烧多久（20 tick = 1 秒）。原版燃料照原版自己的时长走，这里只对联动模组登记的燃料生效。",
   speed: "这种汤底把菜涮熟的速度：1 = 标准，1.3 = 快三成。",
-  fallback_ticks: "没在配置里单独写时间的食材，按这个时长涮熟（20 tick = 1 秒）。",
-  fallback_xp: "这类食材出锅时给的经验值。",
-  xp_per_item: "有配方食材至少给的经验值。",
+  generic_food_enabled: "允许其他模组的可食用物品下锅，专用配方不受影响。下次下锅生效。",
+  allow_resimmer: "其他模组的食物再次下锅时只换风味，不重复给经验。下次下锅生效。",
+  fallback_ticks: "未指定时间且无适用加热配方时的基础时长，20 刻为 1 秒。下次下锅生效。",
+  // mryt233 改：经验结算和打草重载提示与简中设置页同步。
+  fallback_xp: "无适用加热配方或通用涮煮保留原物时的每份经验。煮熟时记录，取出时结算。锅内配方指定的经验优先，回锅不重复给。",
+  xp_per_item: "采用加热配方经验时的每份下限，煮熟时确定。不影响已熟食材或锅内配方指定的经验。",
   tofu_cook_ticks: "整块冷豆腐放进锅里要煮多久才变热豆腐（20 tick = 1 秒）。",
   tofu_overcook_ticks: "豆腐从下锅到煮碎的总时间，必须比煮熟时间长（20 tick = 1 秒）。",
   cook_ticks: "这种食材要涮多久才熟（20 tick = 1 秒）。",
@@ -1723,20 +1866,21 @@ const CF_HELP = {
   spicy_hunger_top_bonus: "变态辣（最高档）下，负面饥饿效果在基础值上额外延长的 tick 数。",
   spicy_mouth_fire_ticks: "吃到嘴上冒火档位时着火动画持续多少 tick，0 = 不冒火（穿围裙可免）。",
   spicy_mouth_fire_from_level: "红汤从第几档辣度开始吃完嘴上冒火（3=变态辣，4=不冒火）。",
-  loot_garnish_chance: "打短草或高草掉落这种配菜的基础概率（0 = 不掉，修改后需 /reload 生效）。",
+  loot_garnish_chance: "打草掉率，0 不掉。与 0.02 相差不足 0.000001 时按模式处理。保存后用 /reload，手改文件用 /orientshotpot reload。",
   loot_chance: "采集对应原版方块掉落该食材的概率（0 = 不掉，修改后需 /reload 生效）。",
   loot_cow_chance: "击杀牛或哞菇额外掉落牛脊肉的基础概率（修改后需 /reload 生效）。",
   loot_looting_bonus: "击杀牛或哞菇时，抢夺附魔每级追加多少掉落概率（修改后需 /reload 生效）。",
   loot_chicken_chance: "击杀成年鸡掉落鸡爪的基础概率（修改后需 /reload 生效）。",
-  loot_shrimp_fishing_weight: "钓鱼获得带壳虾的权重，0 = 钓不到（修改后需 /reload 生效）。",
+  loot_shrimp_fishing_weight: "同一鱼池内钓得带壳虾的权重，0 为关闭。配置更新后下次抽取生效。",
   loot_filefish_fishing_weight: "原版鱼池中钓得绿鳍马面鲀的权重；0 = 不出，配置重载立即生效。",
+  loot_crab_fishing_weight: "同一鱼池内钓得螃蟹的权重，0 为关闭。配置更新后下次抽取生效。",
   filefish_pairing: "只在去皮耗儿鱼用原生麻辣红汤涮熟时触发；关闭后已有成品也不结算。",
   filefish_regen_ticks: "食用红汤绝配成品得到的再生时长；0 = 不施加。",
   filefish_regen_level: "1 = 再生 I，2 = 再生 II。",
   mode_preset: "模组游玩模式预设：完整模式体验全部细化工序，精简模式跳过惩罚、使用快捷配方。",
   mode_detailed_tofu_processing: "开启后豆腐走细化工序，关闭后使用工作台快捷直合配方。",
   mode_penalties_enabled: "开启冷锅反胃、特辣饥饿与嘴上冒火等负面效果；关闭后全部跳过。",
-  mode_crops_replace_grass: "开启后独立作物接管对应配菜获取；关闭后恢复高概率打草获取。",
+  mode_crops_replace_grass: "仅影响接近 0.02 的打草掉率：开时少量掉落，关时恢复旧掉率。保存后用 /reload，手改文件用 /orientshotpot reload。",
   mode_minigames_enabled: "开启即时火锅小游戏与奖励增益；关闭后不触发小游戏。",
   mode_rack_swap_materials: "开启火锅桌与备菜架换材质功能；关闭后保留已装材质，可空手潜行拆回。",
   mode_simple_ui_collapse: "开启后在指南与配方查看中折叠复杂工序，优先展示常用基础用法。",
@@ -1795,6 +1939,8 @@ const CF_ITEMS = [
   ["peeled_shrimp", 100],
   ["filefish", 100],
   ["peeled_filefish", 100],
+  ["crab", 100],
+  ["crab_meat", 100],
   ["lotus_root_slice", 100],
   ["squid_roll", 100],
   ["tofu_skin", 100],
@@ -1850,6 +1996,10 @@ const CF_FOODS = [
   ["cooked_filefish", 5, 0.6],
   ["peeled_filefish", 2, 0.2],
   ["cooked_peeled_filefish", 6, 0.6],
+  ["crab", 2, 0.2],
+  ["cooked_crab", 5, 0.6],
+  ["crab_meat", 2, 0.2],
+  ["cooked_crab_meat", 6, 0.6],
   ["raw_ham_sausage", 1, 0.3],
   ["ham_sausage", 3, 0.6],
   ["ham_sausage_slice", 1, 0.3],
@@ -1951,6 +2101,7 @@ const CF_LOOTS = [
   [["loot", "chicken", "chicken_feet", "chance"], "chicken_feet", "鸡爪 · 杀成年鸡基础掉落概率", 0.5, "loot_chicken_chance"],
   [["loot", "chicken", "chicken_feet", "looting_bonus"], "chicken_feet", "鸡爪 · 抢夺每级额外概率", 0.1, "loot_looting_bonus"],
   [["loot", "shrimp_fishing", "weight"], "shrimp", "带壳虾 · 钓鱼权重", 20, "loot_shrimp_fishing_weight", 1000, 5],
+  [["loot", "crab_fishing", "weight"], "crab", "螃蟹 · 钓鱼权重", 8, "loot_crab_fishing_weight", 1000, 1],
   [["loot", "filefish_fishing", "weight"], "filefish", "绿鳍马面鲀 · 钓鱼权重", 8, "loot_filefish_fishing_weight", 1000, 1],
 ];
 // 高级页的分组（= Java sections()）
@@ -1998,6 +2149,8 @@ function cfGroupDefs() {
     { id: "cooking", title: "涮煮时间", fields: [
       { path: ["scald", "damage"], name: "空手捞菜烫伤", def: 1, min: 0, max: 4, step: 0.5, unit: "point", help: "scald_damage" },
       { path: ["scald", "cooldown_ticks"], name: "烫伤冷却", def: 20, min: 0, max: 100, step: 1, unit: "tick", help: "scald_cooldown" },
+      { path: ["cooking", "generic_food_enabled"], name: "通用食物涮煮", kind: "toggle", def: true, help: "generic_food_enabled" },
+      { path: ["cooking", "allow_resimmer"], name: "允许再次涮煮", kind: "toggle", def: true, help: "allow_resimmer" },
       { path: ["cooking", "fallback_ticks"], name: "涮煮兜底时间", def: 200, min: 1, max: 100000, step: 10, unit: "tick", help: "fallback_ticks" },
       { path: ["cooking", "fallback_xp"], name: "无配方出锅经验", def: 0.15, min: 0, max: 100, step: 0.05, unit: "point", help: "fallback_xp" },
       { path: ["cooking", "xp_per_item"], name: "有配方出锅经验下限", def: 0.7, min: 0, max: 100, step: 0.05, unit: "point", help: "xp_per_item" },
@@ -2075,9 +2228,9 @@ function cfGroupDefs() {
 }
 const cfFieldKey = (f) => f.path.join(".");
 // mryt233 改：预览的远程连接固定展示示例服务端值，不继承本机编辑中的倍率。
-// mryt233 改：服务端同步的耗儿鱼键与生态倍率都只读。
-const cfRemoteReadOnly = (s, key) => s.connection === "remote" && (
-  key === "worldgen.wild_crop_density_multiplier" || key === "loot.filefish_fishing.weight" || key.startsWith("filefish."));
+// mryt233 改：与游戏相同，远程只编辑本地偏好。
+const cfRemoteReadOnly = (s, key) => s.connection === "remote" &&
+  key !== "client.particle_intensity" && key !== "rack.rack_max_visual_items";
 // Java formatValue：整数项不留小数，小数项去掉尾零
 function cfFormat(f, v) {
   let s = (Math.round(v * 100) / 100).toFixed(f.step < 1 ? 2 : 0);
@@ -2093,9 +2246,28 @@ function cfParse(f, text) {
   if (f.step >= 1 && Math.abs(v - Math.round(v)) > 1e-6) return null;
   return v < f.min - 1e-6 || v > f.max + 1e-6 ? null : v;
 }
+// mryt233 改：回车和失焦都按游戏的提交规则处理，清空表示沿用原值。
+function cfCommit(s, f) {
+  const key = cfFieldKey(f);
+  const text = String(s.typed ?? "").trim();
+  s.editing = null;
+  if (!text) {
+    delete s.bad[key];
+    return cfValue(s, f);
+  }
+  const value = cfParse(f, text);
+  if (value == null) s.bad[key] = text;
+  else { s.values[key] = value; delete s.bad[key]; }
+  return value;
+}
 function cfState(s) {
   if (!s.values) s.values = {};
   if (!s.bad) s.bad = {};
+  // mryt233 改：刷新远程只读值时，本机偏好的编辑缓冲（包括空串）仍属于原来的键。
+  if (s.editing && cfRemoteReadOnly(s, s.editing)) {
+    s.editing = null;
+    s.typed = "";
+  }
   if (!s.expanded) s.expanded = [];
   if (!s.tab) s.tab = "common";
   if (s.modeDrawer == null) s.modeDrawer = false;
@@ -2103,7 +2275,7 @@ function cfState(s) {
   return s;
 }
 function cfModePreset(s) {
-  return s.values["mode.preset"] === "simple" ? "simple" : "full";
+  return s.connection !== "remote" && s.values["mode.preset"] === "simple" ? "simple" : "full";
 }
 function cfModeIsCustom(s) {
   const full = cfModePreset(s) !== "simple";
@@ -2180,7 +2352,7 @@ function cfLayout(g, s, w) {
     const lines = g.width(name) <= labelW ? [name] : g.wrap(name, labelW);
     out.push({ kind: "row", f, lines, h: Math.max(CF.ROW_MIN_H, lines.length * 10 + 10) });
   };
-  s._fields = {};
+  // mryt233 改：跨页纠错时仍需取得已访问行的名称，点击区域仍按帧重建。
   if (s.tab === "common") {
     if (s.modeDrawer) {
       out.push({ kind: "header", grp: { id: "__mode_drawer__", title: "模式自定义细项", fields: CF_MODE_FLAGS }, h: CF.HEADER_H });
@@ -2265,12 +2437,12 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
   const visible = (yy, hh) => yy >= area.top && yy + hh <= area.bottom;
   if (f.kind === "toggle" || f.kind === "choice") {
     const pillW = plusX + CF.BTN - minusX;
-    const hot = inRect(mouse, minusX, by, pillW, CF.BTN);
+    const hot = enabled && inRect(mouse, minusX, by, pillW, CF.BTN);
     const cur = cfValue(s, f);
     const activeVisual = f.kind === "toggle" ? !!cur : cur === "simple";
-    copperButton(g, minusX, by, pillW, CF.BTN, activeVisual ? CF_COL.hover : (hot ? 0xff4a2e12 : CF_COL.panel), activeVisual ? BRASS_HI : BRASS);
-    fittedText(g, cfFormatAny(f, cur), minusX + pillW / 2, by + 4, pillW - 8, activeVisual ? TITLE : CF_COL.muted);
-    if (visible(by, CF.BTN)) {
+    copperButton(g, minusX, by, pillW, CF.BTN, !enabled ? inactive.bg : activeVisual ? CF_COL.hover : (hot ? 0xff4a2e12 : CF_COL.panel), !enabled ? inactive.edge : activeVisual ? BRASS_HI : BRASS);
+    fittedText(g, cfFormatAny(f, cur), minusX + pillW / 2, by + 4, pillW - 8, !enabled ? inactive.text : activeVisual ? TITLE : CF_COL.muted);
+    if (enabled && visible(by, CF.BTN)) {
       s._acts.push({ x: minusX, y: by, w: pillW, h: CF.BTN, run: () => {
         s.values[key] = f.kind === "toggle" ? !cur : f.options[(f.options.indexOf(cur) + 1) % f.options.length];
         if (key === "rack.capacity_policy") {
@@ -2338,7 +2510,8 @@ function cfFieldRow(g, s, el, lx, y, lw, mouse) {
     const meta = f.kind === "toggle" || f.kind === "choice"
       ? f.name + "｜默认 " + cfFormatAny(f, f.def)
       : f.name + "｜范围 " + cfFormat(f, f.min) + "～" + cfFormat(f, f.max) + "，默认 " + cfFormat(f, f.def);
-    s._tips = [help, meta, "配置键：" + cfFieldKey(f)].filter(Boolean);
+    // mryt233 改：同游戏设置页按 200 像素折行，避免较长的重载说明超出画布。
+    s._tips = [...g.wrap(help, 200), meta, "配置键：" + cfFieldKey(f)].filter(Boolean);
   }
 }
 
@@ -2356,7 +2529,7 @@ const configScreen = {
     { key: "tab", label: "页签", options: [["common", "常用"], ["advanced", "高级"]], default: "common" },
     { key: "particles", label: "粒子强度", range: [0, 100, 5], default: 100 },
     { key: "connection", label: "连接", options: [["local", "本机"], ["remote", "远程服务器"]], default: "local" },
-    { key: "saveResult", label: "保存回执演示", options: [["written", "已写盘"], ["memory", "仅内存"], ["failed", "失败"], ["backup", "坏文件备份"]], default: "written" },
+    { key: "saveResult", label: "保存回执演示", options: [["written", "已写盘"], ["failed", "失败"], ["backup", "坏文件备份"]], default: "written" },
     { key: "shift", label: "按住 Shift（± 一次 10 步）", options: [["off", "没按"], ["on", "按着"]], default: "off" },
   ],
   icons() {
@@ -2372,8 +2545,8 @@ const configScreen = {
     s._acts = [];
     s._tips = null;
     s._saveMessages = {
-      memory: g.tr(CF_KEY("msg.memory_only"), "Permission denied"),
-      failed: g.tr(CF_KEY("msg.save_failed"), "Permission denied"),
+      // mryt233 改：与游戏保持一致，不在玩家提示里嵌入异常或路径。
+      failed: g.tr(CF_KEY("msg.save_failed"), g.tr(CF_KEY("msg.write_retry"))),
       backup: g.tr(CF_KEY("msg.broken_backup"), "orients_hotpot_chronicles.json.broken-20261110-120000"),
     };
     const tab = s.tab === "advanced" ? "advanced" : "common";
@@ -2404,9 +2577,9 @@ const configScreen = {
     const drawerActive = tab === "common" ? !!s.modeDrawer : s.expanded.indexOf("mode") >= 0;
     [
       { x: barLeft, bw: mBtnW, label: "完整模式", active: preset === "full" && !custom, borderHi: false,
-        run: () => { cfApplyModePreset(s, "full"); s._tip = "切换到完整模式预设"; } },
+        run: () => { if (s.connection === "remote") return; cfApplyModePreset(s, "full"); s._tip = "切换到完整模式预设"; } },
       { x: barLeft + mBtnW + mGap, bw: mBtnW, label: "精简模式", active: preset === "simple" && !custom, borderHi: false,
-        run: () => { cfApplyModePreset(s, "simple"); s._tip = "切换到精简模式预设"; } },
+        run: () => { if (s.connection === "remote") return; cfApplyModePreset(s, "simple"); s._tip = "切换到精简模式预设"; } },
       { x: barLeft + (mBtnW + mGap) * 2, bw: mDrawerW,
         label: (drawerActive ? "\u25BE " : "\u25B8 ") + (custom ? "自定义细项 *" : "自定义细项"),
         active: drawerActive, borderHi: custom,
@@ -2416,6 +2589,11 @@ const configScreen = {
           else { s.expanded = s.expanded.concat(["mode"]); s._scroll = 0; }
         } },
     ].forEach((b) => {
+      if (s.connection === "remote" && b.x < barLeft + 2 * (mBtnW + mGap)) {
+        copperButton(g, b.x, mY, b.bw, CF.MODE_H, 0xff332a26, b.active ? BRASS_HI : 0xff5d5042);
+        fittedText(g, b.label, b.x + b.bw / 2, mY + 5, b.bw - 8, CF_COL.muted);
+        return;
+      }
       const hover = inRect(s._mouse, b.x, mY, b.bw, CF.MODE_H);
       copperButton(g, b.x, mY, b.bw, CF.MODE_H, b.active ? CF_COL.hover : (hover ? 0xff4a2e12 : CF_COL.panel),
         b.active || b.borderHi ? BRASS_HI : BRASS);
@@ -2461,7 +2639,10 @@ const configScreen = {
         if (hover) s._tip = "点一下直接切到 " + percent + "%（＝ Java 里的快捷档）";
       });
     }
-    const message = s._saveNotice || (s.connection === "remote" && g.tr(CF_KEY("msg.remote_local_only")));
+    if (s._showInvalid && !Object.keys(s.bad).length) s._showInvalid = false;
+    const firstBad = s._showInvalid && Object.keys(s.bad)[0];
+    const message = firstBad ? g.tr(CF_KEY("msg.invalid")) + " · " + (s._fields?.[firstBad]?.name || firstBad)
+      : s._saveNotice || (s.connection === "remote" && g.tr(CF_KEY("msg.remote_local_only")));
     const notice = message ? g.wrap(message, w - 24) : [];
     s._noticeHeight = notice.length * 10;
     // 列表（= Java drawList）
@@ -2481,10 +2662,14 @@ const configScreen = {
       if (y > area.bottom) break;
     }
     g.disableScissor();
+    s._scrollBar = null;
     if (total > area.view) {
-      const thumbH = Math.max(12, Math.floor((area.view * area.view) / Math.max(1, total)));
+      const height = Math.min(area.view, Math.max(12, area.view * area.view / total));
+      const thumbH = Math.round(height);
       const maxScroll = Math.max(1, total - area.view);
-      const thumbY = area.top + Math.floor(((area.view - thumbH) * (s._scroll || 0)) / maxScroll);
+      const offset = (area.view - height) * (s._scroll || 0) / maxScroll;
+      const thumbY = area.top + Math.round(offset);
+      s._scrollBar = { x: lx + lw + 3, y: area.top, view: area.view, height, offset, maxScroll };
       g.fill(lx + lw + 3, area.top, lx + lw + 3 + CF.SCROLL_W, area.top + area.view, 0x40ffffff);
       g.fill(lx + lw + 3, thumbY, lx + lw + 3 + CF.SCROLL_W, thumbY + thumbH, BRASS);
     }
@@ -2504,15 +2689,17 @@ const configScreen = {
       const act = { x, y: by, w: btnW, h: CF.BOTTOM_H, run: () => {
         if (i === 0) {
           if (Object.keys(s.bad).length) {
-            s._tip = "有 " + Object.keys(s.bad).length + " 项输错了（标红），改对之前不让保存";
+            s._showInvalid = true;
+            s._saveNotice = null;
             return;
           }
           s._saveNotice = s._saveMessages[s.saveResult] || null;
-          if (!s._saveNotice) s._tip = "已保存并生效（预览演示）";
+          if (!s._saveNotice) s._tip = s.connection === "remote" ? g.tr(CF_KEY("msg.local_saved")) : "已保存并生效（预览演示）";
         } else if (i === 1) {
           if (s._confirm === true) {
             s._confirm = false;
-            s.values = {};
+            if (s.connection === "remote") delete s.values["rack.rack_max_visual_items"];
+            else s.values = {};
             s.bad = {};
             s.editing = null;
             s.particles = 100;
@@ -2533,16 +2720,25 @@ const configScreen = {
       s._acts.push(act);
     });
   },
-  foreground(g, s, w, h, slots, time, mouse) {
-    if (mouse) s._mouse = [mouse[0], mouse[1]];
+  // mryt233 改：查看器前景回调没有高度参数，鼠标坐标是第六项。
+  foreground(g, s, w, slots, time, mouse) {
+    s._mouse = mouse ? [mouse[0], mouse[1]] : null;
     const lines = s._tips || (s._tip ? [s._tip] : null);
-    if (lines && mouse) g.tooltip(lines, mouse[0], mouse[1], w, h);
+    if (lines && mouse) g.tooltip(lines, mouse[0], mouse[1], w, CF.H);
     s._tip = null;
     s._tips = null;
   },
   // 点：先判滑块，再走这一帧画出来的命中表（Java 是同一套自绘命中表）
   click(s, mx, my) {
     cfState(s);
+    const bar = s._scrollBar;
+    if (bar && inRect([mx, my], bar.x, bar.y, CF.SCROLL_W, bar.view)) {
+      const pos = my - bar.y;
+      if (bar.view > bar.height && (pos < bar.offset || pos >= bar.offset + bar.height)) {
+        s._scroll = Math.max(0, Math.min(bar.maxScroll, Math.round((pos - bar.height / 2) * bar.maxScroll / (bar.view - bar.height))));
+      }
+      return true;
+    }
     if (s._slider && my >= s._slider.y && my <= s._slider.y + 20
       && mx >= s._slider.x && mx <= s._slider.x + s._slider.w) {
       s.particles = Math.max(0, Math.min(100, Math.round(((mx - s._slider.x) / s._slider.w) * 100)));
@@ -2554,12 +2750,8 @@ const configScreen = {
       if (s.editing) {
         // 点别处：先把这一项的输入结算掉（合法写进副本；不合法标红留着）
         const f = s._fields ? s._fields[s.editing] : null;
-        if (f) {
-          const value = cfParse(f, s.typed);
-          if (value == null) s.bad[s.editing] = String(s.typed == null ? "" : s.typed);
-          else { s.values[s.editing] = value; delete s.bad[s.editing]; }
-        }
-        s.editing = null;
+        if (f) cfCommit(s, f);
+        else s.editing = null;
       }
       if (s._confirm && act !== s._resetAct) s._confirm = false;
       act.run();
@@ -2580,10 +2772,7 @@ const configScreen = {
     if (!f) { s.editing = null; return true; }
     const typed = String(s.typed == null ? "" : s.typed);
     if (event.key === "Enter") {
-      const value = cfParse(f, typed);
-      if (value == null) s.bad[s.editing] = typed;
-      else { s.values[s.editing] = value; delete s.bad[s.editing]; }
-      s.editing = null;
+      const value = cfCommit(s, f);
       s._tip = value == null ? "这一项输错了（要 " + cfFormat(f, f.min) + "～" + cfFormat(f, f.max) + "），改对之前不让保存"
         : f.name + "：" + cfFormat(f, value);
       return true;

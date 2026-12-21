@@ -29,9 +29,10 @@ public final class HotPotTracks {
     private static final Gson GSON = new GsonBuilder().create();
     private static final List<String> BUILTIN_NAMES = List.of("midnight_boil", "bamboo_chopsticks", "red_soup_rush");
 
-    private static volatile Map<ResourceLocation, HotPotTrack> serverTracks = loadBuiltinFallback();
+    private static final Map<ResourceLocation, HotPotTrack> BUILTINS = loadBuiltinFallback();
+    private static volatile Map<ResourceLocation, HotPotTrack> serverTracks = BUILTINS;
     private static volatile Map<ResourceLocation, HotPotTrack> clientTracks = null;
-    private static volatile long revision = 1L;
+    private static final java.util.concurrent.atomic.AtomicLong REVISION = new java.util.concurrent.atomic.AtomicLong(1L);
 
     private HotPotTracks() { }
 
@@ -77,7 +78,34 @@ public final class HotPotTracks {
         }
     }
 
+    static void start(ResourceManager manager) {
+        stop();
+        reload(manager);
+    }
+
+    static void stop() {
+        if (serverTracks == BUILTINS) return;
+        serverTracks = BUILTINS;
+        REVISION.incrementAndGet();
+    }
+
+    // mryt233 改：是否广播仅取决于这次服务端发布，客户端接包不参与判定。
+    static boolean reloadChanged(ResourceManager manager) {
+        var before = serverTracks;
+        reload(manager);
+        return before != serverTracks;
+    }
+
     public static void reload(ResourceManager manager) {
+        try {
+            readAndPublish(manager);
+        } catch (Exception e) {
+            HotPot.LOGGER.warn("[hotpot] 曲谱加载失败，保留上一代", e);
+        }
+    }
+
+    private static void readAndPublish(ResourceManager manager) throws java.io.IOException {
+        long remaining = 2L * 1024 * 1024;
         Map<ResourceLocation, HotPotTrack> next = new LinkedHashMap<>();
         if (manager != null) {
             Map<ResourceLocation, Resource> found = manager.listResources(FOLDER,
@@ -89,24 +117,35 @@ public final class HotPotTracks {
                 if (id == null) {
                     continue;
                 }
-                try (var reader = found.get(loc).openAsReader()) {
-                    JsonElement parsed = JsonParser.parseReader(reader);
+                try (var input = found.get(loc).open()) {
+                    var decoded = cn.blockforge.orient.framework.pure.BoundedUtf8.read(input, 524288, remaining);
+                    remaining -= decoded.bytesRead();
+                    JsonElement parsed = JsonParser.parseString(decoded.text());
                     if (parsed.isJsonObject()) {
                         HotPotTrack track = parseTrack(id, parsed.getAsJsonObject());
                         if (track != null && !track.notes().isEmpty()) {
+                            if (GSON.toJson(track.toJson()).getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 96 * 1024) {
+                                throw new java.io.IOException("track too large for session: " + id);
+                            }
                             next.put(id, track);
                         }
                     }
-                } catch (Exception error) {
-                    HotPot.LOGGER.warn("[hotpot] 加载音游谱面 {} 失败，已跳过", loc, error);
+                    if (!next.containsKey(id)) throw new java.io.IOException("invalid track: " + id);
                 }
             }
         }
         if (next.isEmpty()) {
-            next = loadBuiltinFallback();
+            next = BUILTINS;
         }
+        // mryt233 改：先验证实际编码预算；曲谱内容和顺序未变时不重复广播。
+        String wire = encode(next);
+        if (wire.getBytes(java.nio.charset.StandardCharsets.UTF_8).length >
+                cn.blockforge.generated.orientshotpotchronicles.network.SyncTracksPayload.MAX_JSON) {
+            throw new java.io.IOException("track payload exceeds sync limit");
+        }
+        if (wire.equals(toNetworkJson())) return;
         serverTracks = Collections.unmodifiableMap(next);
-        revision++;
+        REVISION.incrementAndGet();
         HotPot.LOGGER.info("[hotpot] 已加载 {} 首火锅音游谱面", serverTracks.size());
     }
 
@@ -196,14 +235,21 @@ public final class HotPotTracks {
         return map.values().stream().findFirst().orElse(null);
     }
 
-    public static long revision() {
-        return revision;
+    public static HotPotTrack sessionTrack(ResourceLocation id, JsonObject opening) {
+        if (!opening.has("track")) return get(id, true);
+        return parseTrack(id, opening.getAsJsonObject("track"));
     }
 
-    public static String toNetworkJson() {
+    public static long revision() {
+        return REVISION.get();
+    }
+
+    public static String toNetworkJson() { return encode(serverTracks); }
+
+    private static String encode(Map<ResourceLocation, HotPotTrack> tracks) {
         JsonObject envelope = new JsonObject();
         JsonArray arr = new JsonArray();
-        for (HotPotTrack track : serverTracks.values()) {
+        for (HotPotTrack track : tracks.values()) {
             arr.add(track.toJson());
         }
         envelope.add("tracks", arr);
@@ -240,7 +286,7 @@ public final class HotPotTracks {
             }
             if (!parsed.isEmpty()) {
                 clientTracks = Collections.unmodifiableMap(parsed);
-                revision++;
+                REVISION.incrementAndGet();
             }
         } catch (RuntimeException error) {
             HotPot.LOGGER.warn("[hotpot] 客户端解析音游谱面同步包失败", error);
@@ -249,13 +295,12 @@ public final class HotPotTracks {
 
     public static void clearClient() {
         clientTracks = null;
-        revision++;
+        REVISION.incrementAndGet();
     }
 
     private static Map<ResourceLocation, HotPotTrack> activeMap(boolean client) {
-        if (client && clientTracks != null && !clientTracks.isEmpty()) {
-            return clientTracks;
-        }
+        var local = clientTracks;
+        if (client && local != null && !local.isEmpty()) return local;
         return serverTracks;
     }
 

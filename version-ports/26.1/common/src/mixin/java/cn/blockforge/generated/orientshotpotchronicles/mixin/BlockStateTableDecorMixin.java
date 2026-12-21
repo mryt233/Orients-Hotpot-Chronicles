@@ -10,8 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -20,12 +22,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 作者：mryt233 */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 abstract class BlockStateTableDecorMixin {
-    // mryt233 改：区块渲染器可能先查标记，再决定是否读 getOffset。只标动态碰撞的桌面架，
-    // 绝不能对整个标签开标记：minecraft:cake 等仍需正常构建原版形状缓存。
+    // mryt233 改：蛋糕、森罗菜品等有静态碰撞。缓存构建期间保留原标记，完成后才提示钠读取偏移。
+    @Unique private boolean orientsHotpot$cacheReady;
+
+    @Inject(method = "initCache", at = @At("HEAD"))
+    private void orientsHotpot$beforeCache(CallbackInfo ci) {
+        orientsHotpot$cacheReady = false;
+    }
+
+    @Inject(method = "initCache", at = @At("RETURN"))
+    private void orientsHotpot$afterCache(CallbackInfo ci) {
+        orientsHotpot$cacheReady = true;
+    }
+
     @Inject(method = "hasOffsetFunction", at = @At("RETURN"), cancellable = true)
-    private void orientsHotpot$desktopRackOffsetFlag(CallbackInfoReturnable<Boolean> cir) {
-        if (((BlockState) (Object) this).getBlock() instanceof PrepRackBlock rack
-            && rack.kind() == PrepRackBlock.Kind.DESKTOP && rack.hasDynamicShape()) {
+    private void orientsHotpot$tableOffsetFlag(CallbackInfoReturnable<Boolean> cir) {
+        BlockState state = (BlockState) (Object) this;
+        if ((state.getBlock() instanceof PrepRackBlock rack
+            && rack.kind() == PrepRackBlock.Kind.DESKTOP && rack.hasDynamicShape())
+            || (orientsHotpot$cacheReady && state.is(TableDecor.TABLE_DECORATIONS))) {
             cir.setReturnValue(true);
         }
     }

@@ -1,5 +1,10 @@
+// mryt233 改：使用已登记的专属音轨，不叠加替代声。
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+
+import net.minecraft.world.level.ClipContext;
+// mryt233 改：批 2B 专属操作音效。
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
@@ -31,7 +36,6 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -92,16 +96,18 @@ public class CupItem extends Item implements TableItem {
                                             SlotAccess cursorStackReference) {
         DrinkKind bucket = bucketKind(otherStack);
         if (kind != null || clickType != ClickAction.SECONDARY || !(otherStack.getItem() instanceof DrinkItem || bucket != null)
-            || !slot.mayPickup(player)) {
+            || !slot.mayPickup(player) || !slot.mayPlace(stack)) {
             return false;
         }
         ItemStack full;
         if (otherStack.getItem() instanceof DrinkItem drink) {
             full = new ItemStack(HotPotContent.cupFor(drink.kind()));
-            cursorStackReference.set(DrinkItem.pourOne(otherStack));
         } else {
             full = new ItemStack(HotPotContent.cupFor(bucket));   // 桶不变：原版的桶无限倒（用户）
         }
+        // mryt233 改：只读输出槽或不收满杯的目标不消耗光标饮料。
+        if (stack.getCount() == 1 && !slot.mayPlace(full)) return false;
+        if (otherStack.getItem() instanceof DrinkItem && !cursorStackReference.set(DrinkItem.pourOne(otherStack.copy()))) return false;
         if (stack.getCount() == 1) {
             slot.set(full);
         } else {
@@ -200,7 +206,7 @@ public class CupItem extends Item implements TableItem {
     }
 
     /**
-     * 碰杯（干杯）：清脆的双层碰杯声 + 一小捧粒子，两支杯子都记上 CHEERED 组件，
+     * 碰杯（干杯）：玻璃杯碰杯声 + 一小捧粒子，两支杯子都记上 CHEERED 组件，
      * 双方各得幸运与生命恢复（时长与等级由 Config.cheers* 控制），ActionBar 报「干杯！」，并触发 cheers 进度。
      */
     public static void cheers(Level world, Player player, ItemStack cupStack,
@@ -209,10 +215,8 @@ public class CupItem extends Item implements TableItem {
             return;
         }
         player.getCooldowns().addCooldown(cupStack, Math.max(1, Config.cheersCooldownTicks()));
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.AMETHYST_BLOCK_CHIME,
-            SoundSource.PLAYERS, 1.0F, 1.5F);
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.GLASS_PLACE,
-            SoundSource.PLAYERS, 0.6F, 1.7F);
+        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, HotPotSounds.CUP_CHEERS,
+            SoundSource.PLAYERS, 0.8F, 1.0F);
         if (world instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, effectPos.x, effectPos.y, effectPos.z, 8, 0.25, 0.25, 0.25, 0.0);
             server.sendParticles(ParticleTypes.NOTE, effectPos.x, effectPos.y, effectPos.z, 4, 0.2, 0.2, 0.2, 0.0);

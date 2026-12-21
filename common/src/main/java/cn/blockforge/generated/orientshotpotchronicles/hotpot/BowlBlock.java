@@ -1,6 +1,8 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 // mryt233 改：批 2B 专属操作音效。
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -73,6 +75,7 @@ public class BowlBlock extends PlateBlock {
                     target.self = left.getItem() instanceof DippingSauceItem ? left : ItemStack.EMPTY;
                     Chopsticks.hold(stack, dipped);
                     be.changed();
+                    world.playSound(null, pos, SoundEvents.HONEY_BLOCK_STEP, SoundSource.BLOCKS, 0.4F, 1.4F);
                 }
             }
             return UseOutcome.SUCCESS;

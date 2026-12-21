@@ -1,15 +1,20 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-12-09）：按 0.4.2-beta 六版本十二包同步发布口径更新英文安装说明。 -->
+<!-- mryt233 改：2026-12-20，0.4.3-beta。 -->
 # Downloads, Installation & Feedback
 
 ## Supported versions {#versions}
 
-The latest release **0.4.2-beta** simultaneously supports **6 Minecraft version lines (12 packages): 1.21.1, 1.20.1, 1.16.5, 26.1.x, 26.2, and 26.3**. Except for `1.16.5 Forge` (which uses flat dual-mod declarations inside one JAR, including `orient_framework 0.2.2`), all other 11 JARs **bundle `orient_framework 0.2.2`** — no separate framework download is needed; just drop the matching single JAR into `mods`:
+Both **0.4.3-beta** packages are for **Minecraft 1.21.1** and bundle `orient_framework 0.2.4`, so no separate framework is needed. Place the one JAR matching your loader into `mods` — do not install both at once. Fabric also requires the matching **Fabric API**.
 
 | Minecraft | Loader | Java | Also required |
 | --- | --- | --- | --- |
-| **1.21.1** | **Fabric** (used in this guide, **0.4.2-beta**) | 21 or newer | Fabric Loader 0.15.11+, matching **Fabric API** (lowest tested 0.101.2+1.21.1 / 0.116.14+1.21.1) |
-| **1.21.1** | **NeoForge** (**0.4.2-beta**) | 21 or newer | NeoForge 21.1.186 or newer |
+| **1.21.1** | **Fabric** (used in this guide, **0.4.3-beta**) | 21 or newer | Fabric Loader 0.15.11+, matching **Fabric API**  |
+| **1.21.1** | **NeoForge** (**0.4.3-beta**) | 21 or newer | NeoForge 21.1.186 or newer |
+
+Requirements for other versions carry over from the **0.4.2-beta** notes and do not mean 0.4.3-beta packages exist for those versions.
+
+| Minecraft | Loader | Java | Also required |
+| --- | --- | --- | --- |
 | **1.20.1** | **Fabric** (**0.4.2-beta**) | 17 or newer | Fabric Loader 0.14.21+, **Fabric API** 0.89.0+ for 1.20.1 (tested with 0.89.0 and 0.92.12) |
 | **1.20.1** | **Forge** (**0.4.2-beta**) | 17 or newer | Forge 47.0.0+ (47.0.0 dedicated server; 47.4.28 on both sides) |
 | **1.16.5** | **Fabric** (**0.4.2-beta**) | 8 or newer | Fabric Loader 0.20.1+, matching **Fabric API** 0.42.0+1.16+ |
@@ -19,15 +24,14 @@ The latest release **0.4.2-beta** simultaneously supports **6 Minecraft version 
 | **26.2** | **Fabric / NeoForge** (**0.4.2-beta**) | 25 or newer | Fabric Loader 0.19.5+ and **Fabric API** 0.152.0+ for 26.2, or NeoForge 26.2.0.57+ |
 | **26.3** | **Fabric / NeoForge** (**0.4.2-beta**) | 25 or newer | Fabric Loader 0.19.5+ and **Fabric API** 0.160.3+ for 26.3, or NeoForge 26.3.0.76+ |
 
-:::tip
-**This guide demonstrates 1.21.1 Fabric.** Core gameplay, the full filefish chain, both Sauce Station styles and 18-slot lower storage, stove flame toggles, biome-sparse wild crops & density multiplier, faster recipe indexing, cutting board knife storage, bare-hand scalding, prep rack rules & capacity policy, shared ingredient tags, crafting, minigames, swappable tables/racks, and config options stay synchronized across all six version lines in `0.4.2-beta`. Because vanilla **1.16.5** lacks copper and `1.17+` woods, `1.16.5` omits copper hotpots, `1.17+` materials, and the 40 legacy preset tables (retaining iron hotpots, 9 Sauce Station materials, the 2 universal swappable tables, and the tailored trilingual guide). Other vanilla-layer differences are listed under [Differences between versions](#ports) below.
-:::
+**What should I watch out for before upgrading an old save?**
 
-- **Automatic world & config compatibility**:
-  - Upgrading from `0.2.2-alpha`–`0.4.1-beta` to `0.4.2-beta` upgrades existing cabinet Sauce Stations in place with 18-slot lower storage without recrafting; automatically cleans up retired plain water (`water`) left in older Open Wooden Vats (preserving existing soymilk, Wooden Press Lids, finished tofu, and unknown extra data); keeps placed floor and desktop prep rack slots intact; after **Hanging Prep Racks** switch to 2 left/right hooks, overflow items drop safely beneath the rack while preserving components; **all 40 legacy preset hotpot tables** migrate into universal hotpot tables preserving stack counts, custom names, and other components; and the cutting board knife slot and Peeled Filefish Red Broth Pairing markers remain compatible with existing saves and restarts;
-  - Deprecated broth, seasoning, and legacy dry-goods soaking config keys are silently migrated and cleaned up on load with zero reload warnings; backing up worlds before upgrading is still recommended.
+Back up your world and config before upgrading. Any partially cut ingredient on a legacy cutting board drops once as a whole item when its chunk loads, so remember to pick it up promptly. In multiplayer, both the client and server must run the same mod version.
+
+- Upgrading from `0.2.2-alpha`–`0.4.1-beta` to `0.4.2-beta` upgrades existing cabinet Sauce Stations in place with 18-slot lower storage without recrafting; automatically cleans up retired plain water (`water`) left in older Open Wooden Vats (preserving existing soymilk, Wooden Press Lids, finished tofu, and unknown extra data); keeps placed floor and desktop prep rack slots intact; after **Hanging Prep Racks** switch to 2 left/right hooks, overflow items drop safely beneath the rack while preserving components; **all 40 legacy preset hotpot tables** migrate into universal hotpot tables preserving stack counts, custom names, and other components; and the cutting board knife slot and Peeled Filefish Red Broth Pairing markers remain compatible with existing saves and restarts;
+- Deprecated broth, seasoning, and legacy dry-goods soaking config keys are silently migrated and cleaned up on load with zero reload warnings; backing up worlds before upgrading is still recommended.
 - **1.20.4 Fabric** remains on legacy 0.1.1-alpha and is no longer maintained.
-- **Multiplayer requirement**: `0.4.2-beta` includes syncing for filefish pairing, both Sauce Station styles and lower storage, stove flame states, wild crop density, prep rack datapack rules, and capacity policies, so **clients and servers must both run `0.4.2-beta` JARs** — do not mix with `0.4.1-beta` or older versions.
+- **Multiplayer**: Client and server must run the same mod version — do not mix `0.4.3-beta` and `0.4.2-beta`.
 
 ## Where to download {#download}
 
@@ -37,7 +41,7 @@ The latest release **0.4.2-beta** simultaneously supports **6 Minecraft version 
 | **MCMOD** | <https://www.mcmod.cn/class/32185.html> | Chinese mod encyclopedia: overview and community discussion |
 | **GitHub Releases** | <https://github.com/mryt233/Orients-Hotpot-Chronicles/releases> | One page per release with all loader JARs |
 
-**Check two details before downloading: Minecraft version and mod loader.** Both are shown in the filename, e.g. `orients_hotpot_chronicles-1.21.1-fabric-0.4.2-beta.jar`, `orients_hotpot_chronicles-1.21.1-neoforge-0.4.2-beta.jar`, `orients_hotpot_chronicles-1.16.5-forge-0.4.2-beta.jar`, or `orients_hotpot_chronicles-26.3-fabric-0.4.2-beta.jar`. The wrong build will fail to load.
+**Check the filename by Minecraft version and loader**: `orients_hotpot_chronicles-1.21.1-fabric-0.4.3-beta.jar` or `orients_hotpot_chronicles-1.21.1-neoforge-0.4.3-beta.jar`.
 
 ## How to install {#install}
 
@@ -64,6 +68,8 @@ This mod has entered **beta**. Upgrading worlds from very early builds like `0.1
 :::
 
 ## Differences between versions {#ports}
+
+Requirements for other versions carry over from the **0.4.2-beta** notes and do not mean 0.4.3-beta packages exist for those versions.
 
 `0.4.2-beta` aligns core gameplay across **1.21.1, 1.20.1, 1.16.5, 26.1.x, 26.2, and 26.3**, with only vanilla-layer differences:
 

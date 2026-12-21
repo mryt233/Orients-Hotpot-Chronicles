@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "#minecraft:flower_pots",
+    "minecraft:cake",
+    "minecraft:sea_pickle",
+    "minecraft:end_rod",
+    "minecraft:brewing_stand",
+    "minecraft:torch",
+    "minecraft:soul_torch",
+    "minecraft:redstone_torch",
+    "orients_hotpot_chronicles:desktop_prep_rack",
+    "#orients_hotpot_chronicles:cookery_dishes"
+  ]
+}

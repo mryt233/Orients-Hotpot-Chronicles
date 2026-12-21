@@ -21,21 +21,20 @@ from __future__ import annotations
 
 import re
 import sys
+from io import BytesIO
+from zipfile import ZipFile, BadZipFile
 from pathlib import Path
 
 from pixkit.source_guards import check_public_credits, check_regressions
+from project_env import framework_bundle
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # mryt233 改（2026-11-11）：移除重复键，规则不变。
 ALLOWED = {
-    "framework:pure": set(),
-    "framework:loader": {"framework:pure"},
-    "framework:game": {"framework:pure", "framework:loader"},
-    "framework:client": {"framework:pure", "framework:loader", "framework:game"},
-    "common": {"framework:pure", "framework:loader", "framework:game", "framework:client"},      # 过渡：content/hotpot
-    "fabric": {"common", "framework:pure", "framework:loader", "framework:game", "framework:client"},
-    "neoforge": {"common", "framework:pure", "framework:loader", "framework:game", "framework:client"},
+    "common": set(),
+    "fabric": {"common"},
+    "neoforge": {"common"},
     # 实验空服只验证 run/mods 里的真实 jar 解析，不依赖工程内模块
     "experiments:server-fabric": set(),
     "experiments:server-neoforge": set(),
@@ -45,6 +44,7 @@ FORBIDDEN_IMPORTS = re.compile(r"\b(cn\.blockforge\.generated|net\.fabricmc\.|ne
 
 def includes() -> list[str]:
     text = (ROOT / "settings.gradle").read_text(encoding="utf-8")
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
     return re.findall(r"include\s+['\"]([^'\"]+)['\"]", text)
 
 
@@ -96,9 +96,10 @@ def check_edges(projects: list[str]) -> list[str]:
 def check_framework_sources() -> list[str]:
     problems: list[str] = []
     root = ROOT / "framework"
-    if not root.is_dir():
-        return problems
-    for path in root.rglob("*.java"):
+    paths = list(root.rglob("*.java"))
+    if not paths:
+        return ["缺少应保留的停用框架回退源码"]
+    for path in paths:
         for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             code = line.split("//", 1)[0]
             if code.lstrip().startswith("*"):
@@ -127,13 +128,66 @@ def check_client_isolation() -> list[str]:
     return problems
 
 
+# mryt233 改：活跃工程与冻结制品独立验收，不能用停用源码代替类和映射。
+BASE = 'cn/blockforge/orient/framework/'
+LAYERS = ('pure','loader','game','client')
+
+
+def check_locked_framework():
+    problems = []
+    try:
+        bundle = framework_bundle(ROOT)
+        for side, (path, raw) in bundle.items():
+            with ZipFile(BytesIO(raw)) as z:
+                counts = {layer:0 for layer in (*LAYERS,'platform')}
+                for name in z.namelist():
+                    if not name.endswith('.class'):
+                        continue
+                    if not name.startswith(BASE) or name[len(BASE):].split('/')[0] not in counts:
+                        problems.append(f'{side} 冻版含非框架类：{name}')
+                        continue
+                    layer = name[len(BASE):].split('/')[0]
+                    counts[layer] += 1
+                    if layer == 'platform':
+                        continue
+                    content = z.read(name)
+                    blocked = [b'cn/blockforge/generated/', b'net/fabricmc/', b'net/neoforged/', b'net/minecraftforge/']
+                    blocked += [(BASE+target+'/').encode() for target in LAYERS[LAYERS.index(layer)+1:]]
+                    if layer == 'pure':blocked.append(b'net/minecraft/')
+                    if layer in ('loader','game'):blocked.append(b'net/minecraft/client/')
+                    if any(token in content for token in blocked):problems.append(f'{side} 冻版分层引用越界：{name}')
+                if not all(counts.values()):problems.append(f'{side} 冻版四层或平台缺失：{counts}')
+                print(f'{side} 锁定制品：{path.name} {counts}')
+    except (OSError, ValueError, KeyError, BadZipFile) as error:
+        problems.append(f'无法核验锁定双端框架：{error}')
+    return problems
+
+
+def check_source_contract(projects):
+    result=[]
+    if not {'common','fabric','neoforge'} <= set(projects) or any(p.startswith('framework') for p in projects):
+        result.append('活跃子工程不完整或包含停用框架')
+    for side in ('fabric','neoforge'):
+        text=(ROOT/side/'build.gradle').read_text('utf-8')
+        if "java.exclude 'cn/blockforge/orient/framework/**'" not in text:
+            result.append(f'{side} 未排除停用平台源码')
+    common=(ROOT/'common/build.gradle').read_text('utf-8')
+    fabric=(ROOT/'fabric/build.gradle').read_text('utf-8')
+    neo=(ROOT/'neoforge/build.gradle').read_text('utf-8')
+    if "compileOnly files(rootProject.frameworkJar('neoforge'))" not in common or "modImplementation files(rootProject.frameworkJar('fabric'))" not in fabric:
+        result.append('公共层/ Fabric 消费的制品模式不符')
+    if "sourceSet project(':common').sourceSets.main" not in neo or "compileOnly files(runtimeJar)" not in neo:
+        result.append('NeoForge 未保留公共源集或独立前置编译关系')
+    return result
+
+
 def main() -> int:
     strict = "--strict" in sys.argv
     projects = includes()
     # mryt233 改：在依赖图之外，检查动态轮廓的光照边界、关键用例与公开文本。
     credits_scanned, credit_errors = check_public_credits(ROOT)
-    problems = (check_edges(projects) + check_framework_sources() + check_client_isolation()
-                + check_regressions(ROOT) + credit_errors)
+    problems = (check_edges(projects) + check_source_contract(projects) + check_framework_sources()
+                + check_client_isolation() + check_locked_framework() + check_regressions(ROOT) + credit_errors)
     print(f"工程 {len(projects)} 个：{', '.join(projects)}")
     print(f"公开文本扫描 {credits_scanned} 份；署名问题 {len(credit_errors)} 项。")
     if problems:

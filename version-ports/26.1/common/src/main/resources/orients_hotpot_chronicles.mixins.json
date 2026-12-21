@@ -8,13 +8,18 @@
     "BlockStateTableDecorMixin",
     "BowlItemMixin",
     "EntityRaycastMixin",
-    "LivingEntityEatMixin",
     "RackReloadMixin",
     "LootPoolAccessor",
     "LootTableAccessor",
-    "FoodConsumeMixin"
+    "FoodConsumeMixin",
+    "FishItemAccessor",
+    "FishChildrenAccessor"
   ],
   "client": [
+    "GuideUnihexAccessor",
+    "GuideFontAccessor",
+    "GuideSourceAccessor",
+    "GuideSetAccessor",
     "ClientPlayerInteractionManagerMixin",
     "CreativeInventoryScreenAccessor",
     "CreativeInventoryScreenMixin",

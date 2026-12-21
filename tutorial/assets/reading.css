@@ -1,0 +1,42 @@
+/* 作者：mryt233。只排简体中文书页中的内容，沿用书本原字号体系、颜色、纸面和控件。 */
+.flow:has(.readcopy){line-break:strict;word-break:normal;font-variant-numeric:tabular-nums}
+.flow .readcopy:is(h1,h2),.flow .readcopy :is(h1,h2){font-size:22px;line-height:1.35;margin:0;text-wrap:balance}
+.flow .readcopy{break-after:avoid-column}
+.flow .reading,.flow .steps li{font-size:16px;line-height:1.72;margin:.55em 0;orphans:2;widows:2;text-wrap:pretty;overflow-wrap:break-word}
+.flow .reading strong,.flow .steps strong{font-weight:700;color:var(--heading)}
+.flow .reading.minor{font-size:14px;color:#705739;line-height:1.6;margin:.55em 0 .85em}
+.flow h2.section-title{font-size:18px;font-weight:700;line-height:1.42;margin:.94em 0 .34em;break-after:avoid-column;text-wrap:balance}
+.flow .section-title+.reading,.flow .section-title+.steps,.flow .section-title+.steps li:first-child{margin-top:0}
+.flow .readcopy+.section-title{margin-top:0}
+.flow .reading a{font-weight:600;text-underline-offset:3px}
+.flow .steps{padding-left:1.58em;margin:.4em 0}
+.flow .steps li{padding-left:.16em;break-inside:avoid-column;margin:.37em 0}
+.flow .steps li::marker{font-weight:bold;font-variant-numeric:tabular-nums}
+.flow .measure{white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow .readtable{line-height:1.55;font-size:14.5px;margin:.75em 0;break-inside:avoid-column}
+.flow .reading strong,.flow .steps strong{word-break:keep-all;overflow-wrap:anywhere}
+.flow .readtable :is(th,td){word-break:normal;overflow-wrap:break-word;text-wrap:pretty;padding:5px 4px}
+.flow .readtable .number{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow .readtable.soup :is(th,td):first-child{white-space:nowrap;padding-right:.8em}
+.flow .readtable td:first-child{color:var(--heading)}
+.flow .readtable th{break-after:avoid-column}
+.flow .readtable thead{break-after:avoid-column}
+.flow .readtable tbody tr{break-inside:avoid-column}
+.flow .readtable .it{margin:0;white-space:normal;overflow-wrap:anywhere}
+.flow .readtable a{overflow-wrap:anywhere}
+.flow .readtable.hunger td:not(:first-child),.flow .readtable.hunger th:not(:first-child){text-align:right}
+.flow .shot{margin:.85em 0;break-inside:avoid-column}
+.flow .shot .space{border:1px dashed #aa9878;color:var(--muted);display:grid;place-items:center;font-size:14px;height:clamp(84px,calc(var(--ph)*.33),184px)}
+.flow .shot figcaption{font-size:14px;margin-top:.3em;line-height:1.5;text-wrap:pretty;color:#705739}
+.flow:has(.readcopy) .chips{break-inside:avoid-column;line-height:1.55;margin:.65em 0}
+.flow:has(.readcopy) .rlabel,.flow:has(.readcopy) .ck,.flow:has(.readcopy) .rg-pv small{font-size:13.5px;line-height:1.55;color:#705739}
+.flow:has(.readcopy) .rlabel,.flow:has(.readcopy) .rtitle,.flow:has(.readcopy) .rg-t,.flow:has(.readcopy) .toc-h{break-after:avoid-column}
+.flow:has(.readcopy) .recipes{break-inside:auto}
+.flow:has(.readcopy) .rcp{break-inside:avoid-column;margin:.44em 0 .75em}
+.flow:has(.readcopy) .rg-pv{max-width:100%;min-width:0;overflow-wrap:break-word}
+.flow:has(.readcopy) .toc-item small{font-size:13.5px;line-height:1.5}
+.flow:has(.readcopy) .card b{font-size:14px}
+.flow:has(.readcopy) .card{break-inside:avoid-column}
+.flow .breaktext{break-before:column}
+@media(max-width:1090px){.flow .readtable{font-size:13.5px}.flow .readtable :is(th,td){padding:4px 3px}}
+@media(max-width:430px){.flow .reading,.flow .steps li{font-size:15.5px;line-height:1.7}.flow .readcopy :is(h1,h2){font-size:20px}.flow h2.section-title{font-size:17px}.flow .readtable{font-size:13px}.flow .readtable .it{display:inline}.flow .readtable .it .ic{vertical-align:middle;margin-right:3px}.flow .readtable :is(th,td){padding:4px 2px}}

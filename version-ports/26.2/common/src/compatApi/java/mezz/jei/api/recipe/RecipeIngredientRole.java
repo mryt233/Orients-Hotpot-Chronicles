@@ -10,6 +10,6 @@ package mezz.jei.api.recipe;
 public enum RecipeIngredientRole {
     INPUT,
     OUTPUT,
-    CATALYST,
+    CRAFTING_STATION, // mryt233 改：26.1.2 正式配方槽位枚举。
     RENDER_ONLY
 }

@@ -7,7 +7,7 @@ Food is the heart of hotpot. This page explains **where ingredients come from**,
 {{icons:tripe,fatty_beef_roll,mutton_roll,beef_loin_slice,potato_slice,cold_tofu_cube,beef_meatball,fish_ball,chicken_feet,scallion,cilantro,soybean}}
 
 :::tip
-**Every raw ingredient cooks in the hotpot** as well as in furnaces, smokers, and campfires — hunger values are listed below. **Cooked food cannot go back into the pot.**
+Raw ingredients cook via their matching recipes, and cooked foods usually cannot go back into the pot. Edible items from other mods follow dedicated pot recipes when available, or otherwise smoker, campfire, or applicable furnace recipes. If none match, the item keeps its original form and effects while gaining that compartment's broth flavor. Without a specific cook time, the default is 10 seconds, scaled by heat and broth.
 :::
 
 ## Tripe {#tripe}
@@ -16,7 +16,7 @@ Food is the heart of hotpot. This page explains **where ingredients come from**,
 
 - **Source**: dropped by cows and mooshrooms using vanilla beef rules (1–3 pieces, +0–1 per Looting level; killed by fire drops cooked tripe).
 - **Raw tripe** restores 2 hunger; **cooked tripe** restores 5.
-- Great for quick dipping: finishes in ~2.5 seconds (twice as fast as whole beef).
+- Tripe is great for quick dipping: with coal and Clear Broth by default, it finishes in about 2.5 s — half the time of a fatty beef roll.
 
 {{recipe:cooked_tripe}}
 
@@ -51,7 +51,7 @@ Clean **placement facing**, **hand rendering**, **mining only the board's placed
 
 - **Any 2 logs horizontally** craft **2 cutting boards**.
 - Placed items rotate toward your facing direction.
-- **Right-click with sliceable or poundable food** to place; **empty-hand right-click** picks back up.
+- **Right-click with sliceable or poundable food** to place; **empty-hand right-click** picks back up (in 0.4.3-beta, multi-cut ingredients can be retrieved whole mid-way and restart from scratch when placed back; see [Cutting](#cut) for legacy half-cut upgrade rules).
 - Mining the food drops only the food while leaving the board intact.
 
 ### Iron kitchen knife
@@ -61,7 +61,7 @@ Clean **placement facing**, **hand rendering**, **mining only the board's placed
 Square-tipped Chinese cleaver (250 durability, **also deals 4 attack damage**).
 
 :::tip
-**Locked texture orientation**{{since:0.2.2-alpha}}: handle bottom-left ↙, tip top-right ↗, blade edge bottom-right ↘ across inventory, hand, guidebook, web guide, and viewer alike.
+In the inventory, the handle sits bottom-left with the bright edge facing bottom-right. In first- and third-person views, the blade faces toward the cutting side.{{since:0.4.3-beta}}
 :::
 
 ### Rolling pin
@@ -79,23 +79,33 @@ Place food on a cutting board and **right-click with an iron kitchen knife** (or
 | {{i:minecraft:beef}} | 1 cut | 3 × {{i:fatty_beef_roll}} | Cooked 3 |
 | {{i:minecraft:mutton}} | 1 cut | 3 × {{i:mutton_roll}} | Cooked 3 |
 | {{i:beef_loin}} | 1 cut | 3 slices {{i:beef_loin_slice}} | Cooked 3 |
-| {{i:minecraft:potato}} | 3 cuts (1 per cut) | 3 portions {{i:potato_slice}} (3 slices each) | Cooked 2 |
+| {{i:minecraft:potato}} | 3 cuts (all at once on the 3rd cut) | 3 portions {{i:potato_slice}} (3 slices each) | Cooked 2 |
 | {{i:minecraft:porkchop}} | 1 cut | 1 × {{i:minced_pork}} | Intermediate ingredient |
 | {{i:cold_tofu}} | 1 cut | 3 cubes {{i:cold_tofu_cube}} | Cooked 2 |
 | {{i:hot_tofu}} | 1 cut | 3 cubes {{i:hot_tofu_cube}} (already cooked) | 2 |
 | {{i:shrimp}} | 1 cut | 1 × {{i:peeled_shrimp}} | Cooked 3 |
 | {{i:ham_sausage}} | 1 cut | 3 slices {{i:ham_sausage_slice}} | Reheated 2 |
 | {{i:chili_pepper}} | 1 cut | 2 × {{i:millet_chili}} | Raw 1 (seasoning) |
-| {{i:lotus_root}} | 3 cuts (1 per cut) | 3 slices {{i:lotus_root_slice}} | Cooked 3 |
+| {{i:lotus_root}} | 3 cuts (all at once on the 3rd cut) | 3 slices {{i:lotus_root_slice}} | Cooked 3 |
 | {{i:raw_squid}} | 1 cut | 3 portions {{i:squid_roll}} | Cooked 4 |
 | {{i:zhe_er_gen}} | 1 cut | 3 pieces {{i:zhe_er_gen_slice}} | Cooked 3 |
 | {{i:chicken_feet}} | 1 cut | 1 × {{i:boneless_chicken_feet}} | Cooked 4 |
 
 {{recipe:fatty_beef_roll,mutton_roll,potato_slice,cold_tofu_cube}}
 
+:::tip
+**Multi-cut prep**: For ingredients requiring 3 cuts (such as potatoes and lotus root), the first two cuts only record progress, and the 3rd cut drops all slices at once. Each cut still consumes durability; right-clicking empty-handed mid-way retrieves the whole ingredient, and placing it back restarts from scratch. 1-cut recipes and rolling-pin pounding are unchanged.
+
+**Cutting Board Output Redelivery**: After cutting an ingredient, if the output fails to spawn on the ground, the game records the undelivered output and retries when this area loads again. Outputs that have already dropped on the ground or been picked up will not be redelivered, and the ingredient will not be refunded at the same time.
+
+**JEI cutting pages**: Layout changed left-to-right to "Input → Output → Knife", so hovering over a knife no longer obscures the output or count; on narrow screens with multiple candidate knives, the three slots pull closer together and cutting notes wrap across lines.
+
+**Legacy half-cut upgrade notice**: After upgrading to 0.4.3-beta, if a cutting board in an old save holds a partially cut ingredient, it drops once as a whole item above the board as soon as that chunk loads (not waiting for a player to get close—chunk-loaded areas may trigger before you arrive). No remaining slices are granted and previously taken slices are not reclaimed; the board and any planted knife remain. The dropped whole ingredient can be picked up and despawns under normal item rules. New half-cut progress started in 0.4.3-beta stays resumable across reloads without dropping.
+:::
+
 ## Pounding meatballs {#meatball}{{since:0.1.2-alpha}}
 
-**Poundable items**: raw beef, porkchop, mutton, cod, salmon, garlic, peeled shrimp, peanuts, and houttuynia root.
+**Poundable items**: raw beef, porkchop, mutton, cod, salmon, greenfin filefish, peeled filefish, eligible external raw fish matching `pounding_raw_fish` (`#minecraft:fishes`, `#c:foods/raw_fish`) and not excluded by `not_pounding_raw_fish` (cooked fish, pufferfish, tropical fish, poisonous fish `#c:foods/poisonous_fish`, venomous fish `#c:foods/venomous_fish`, etc.), garlic, peeled shrimp, peanuts, and houttuynia root.
 
 1. Place the raw ingredient on the cutting board.
 2. **Right-click three times with a rolling pin**: 1st hit tenderizes, 2nd turns into paste, 3rd pops out the result.
@@ -118,20 +128,32 @@ Combine 2 raw meatballs + 1 {{i:cilantro}} shapelessly for **2** cilantro meatba
 
 ## Shrimp, peeled shrimp & shrimp paste {#shrimp}{{since:0.1.4-alpha}}
 
-Development preview: Raw shrimp with a shared tag can be peeled on a Farmer’s Delight or Kaleidoscope Cookery cutting board. Tagged raw peeled shrimp can be pounded with a Rolling Pin. Eligible raw fish from other mods make fish balls; cooked fish, pufferfish, and tropical fish do not.
+**Since 0.4.2-beta**: raw shrimp with a shared tag can be peeled on a Farmer’s Delight or Kaleidoscope Cookery cutting board. Tagged raw peeled shrimp can be pounded with a Rolling Pin. Eligible raw fish from other mods make fish balls; cooked fish, pufferfish, tropical fish, poisonous fish, and venomous fish do not.
 
 {{icons:shrimp,peeled_shrimp,shrimp_paste}}
 
-- **Shrimp**: caught by fishing (~1/6 weight).
+- **Shrimp**: caught by fishing. In 0.4.3-beta, shell-on shrimp, crab, and greenfin filefish share one fish-pool draw with default weights of 20, 8, and 8 rather than percentages.
 - **Peeled shrimp**: slice shrimp on a cutting board or stonecutter.
 - **Shrimp paste**: pound peeled shrimp 3 times with a rolling pin.
 - All three restore **1** raw, or **3 / 3 / 4** cooked (cooked shrimp & peeled shrimp carry fun tooltip lines).
 
 {{recipe:peeled_shrimp,cooked_shrimp_paste}}
 
+## Crabs & crab meat {#crab}
+
+:::tip
+{{icons:crab,crab_meat,cooked_crab,cooked_crab_meat}}
+
+You have a chance to catch **Crabs** while fishing. Simmer one whole for convenience—Cooked Crab restores 5 hunger. For 1 extra hunger point, place a raw whole crab on a cutting board and slice once with a kitchen knife to extract Raw Crab Meat, then simmer it into Cooked Crab Meat. Both raw items can also be cooked in a furnace, smoker, or campfire.
+
+You can also use a stonecutter or a cutting board from Farmer's Delight or Kaleidoscope Cookery. For crabs from other mods, the tags in your modpack determine what you can do: cut a raw whole crab for meat, or simmer raw crab meat directly.
+
+**Want to adjust crab fishing chances?** Edit `loot.crab_fishing.weight` in singleplayer Config and save, or ask a server admin to edit the file and run `/orientshotpot reload config`. The new weight applies on the next draw. Set it to 0 to disable, and raising it later does not require re-entering the world. Some loot-inspection mods may not list these dynamic fishing entries.
+:::
+
 ## Greenfin filefish & peeled filefish {#filefish}
 
-:::dev
+:::tip
 Any water where fishing works normally gives you a chance to catch **Greenfin Filefish**; Expert fishermen may sell 1 for 3 emeralds, and Master fishermen may sell 2 for 5 emeralds. These are candidate vanilla trades and are not guaranteed on every fisherman.
 
 - Whole fish can be roasted or simmered in the hotpot. Slice once on a cutting board with a kitchen knife to head and peel it into **Peeled Filefish**; stonecutters and Farmer's Delight / Kaleidoscope Cookery cutting boards work too.
@@ -162,7 +184,7 @@ Chain order: **Raw Porkchop → Minced Pork → Raw Ham Sausage → Ham Sausage 
 
 ## Soybeans & tofu {#tofu}{{since:0.1.2-alpha}}
 
-**Development Preview**: if a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses. Right-click with an empty hand to see why and handle the contents using normal container rules; processing can resume once a matching recipe is restored.
+If a datapack reload changes a wooden vat recipe so loaded ingredients no longer match, processing pauses. Right-click with an empty hand to see why and handle the contents using normal container rules; processing can resume once a matching recipe is restored.
 
 - **Soybeans**: [grow directly on farmland or harvest wild soybean clusters](#crops_trees), with a fallback grass drop (2% default; restores 15% in Simple Mode).
 <!--guide-flag:mode.detailed_tofu_processing-->
@@ -232,15 +254,15 @@ Orientation decides the product: horizontal cold tofu = **dried tofu**, vertical
 {{icons:enoki_mushroom,cooked_enoki_mushroom,greens,cooked_greens,lotus_root,lotus_root_slice,cooked_lotus_root_slice,raw_squid,squid_roll,cooked_squid_roll}}
 
 - **Enoki mushroom**: craft from 2 brown mushrooms, or get 50% drops from breaking small **brown/red mushrooms**. Cooks in **2.5 seconds** (**3 hunger** cooked) — long bundles built to soak up broth.
-- **Greens**: [farm on farmland or gather wild greens](#crops_trees) (2% sparse grass fallback; 15% in Simple Mode). Cooks whole in **2.5 seconds** (**3 hunger**) for the freshest bite at a spicy table.
-- **Lotus root**: **50%** drop from breaking **lily pads** (shears drop lily pads instead). Slice whole roots on a [cutting board](#board) (**3 cuts, 1 slice each**) or stonecutter (**3 slices** at once). Slices cook in **5 seconds** (**3 hunger**) with crisp holes full of broth.
+- **Bok Choy (greens)**: [farm on farmland or gather wild greens](#crops_trees) (default grass drop rate 2%; 15% default in Simple Mode). Cooks whole in **2.5 seconds** (**3 hunger**) for the freshest bite at a spicy table.
+- **Lotus root**: **50%** drop from breaking **lily pads** (shears drop lily pads instead). Whole roots cannot go into the pot — slice on a [cutting board](#board) with a kitchen knife in 3 cuts (all slices drop at once on the final cut), or use a stonecutter to get **3 lotus root slices** at once. Slices simmer for **5 seconds**, and cooked lotus root slices restore 3 hunger.
 - **Raw squid**: dropped by squids and glow squids (1–2, +0–1 per Looting). Whole squid must be scored once into **3 squid rolls** before cooking (**5 seconds**, **4 hunger** cooked), curling up neatly in hot broth.
 - All cook identically in furnaces (10 s), smokers (5 s), and campfires (30 s).
 
 {{recipe:enoki_mushroom,lotus_root_slice,squid_roll,cooked_enoki_mushroom,cooked_greens,cooked_lotus_root_slice,cooked_squid_roll}}
 
 :::tip
-Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lotus slices and squid rolls take medium time; whole lotus root and whole squid prompt you to slice them first.
+With coal and Clear Broth by default, enoki mushrooms and bok choy finish in **2.5 s**, just like beef loin slices and tripe. Lotus root slices and squid rolls take 5 s, while dried tofu and wide potato noodles take 7.5 s. Slice whole lotus root and whole raw squid before putting them in the pot.
 :::
 
 ## Egg fried rice {#egg_fried_rice}{{since:0.2.2-alpha}}
@@ -273,7 +295,7 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 {{icons:zhe_er_gen,zhe_er_gen_slice,cooked_zhe_er_gen_slice,minced_zhe_er_gen}}
 
 1. **Source**: [grow on farmland or gather wild houttuynia in lush forests / riverbanks](#crops_trees), or break **grass** (2% sparse fallback; 15% in Simple Mode).
-2. Crunchy white root edible raw (1 hunger) with an unmistakable botanical punch.
+2. Crunchy white **Houttuynia Root (fish mint)** edible raw (1 hunger) with an unmistakable botanical punch.
 3. Slice once on a [cutting board](#board) or stonecutter into **3 houttuynia slices** (whole roots must be sliced before entering the pot).
 4. **Houttuynia slices** simmer **10 seconds (200 ticks)** into **cooked houttuynia slices** (3 hunger), or roast normally.
 5. Pound a whole root **3 times with a rolling pin** on the cutting board for **2 minced houttuynia**.
@@ -300,20 +322,28 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 {{icons:orange_log,orange_wood,stripped_orange_log,stripped_orange_wood,orange_leaves,orange_sapling}}
 
 - **Standalone orange trees**: naturally spawn in Forests, Flower Forests, Plains, Meadows, and Jungles — vanilla oak and dark oak leaves no longer drop oranges. Right-click **Orange Logs / Wood** with an axe to strip them (burn into charcoal or craft 4 oak planks). Trees grow into compact orchard canopies with **1 exposed trunk block** beneath a **`3×3×2` main crown** (optional **1 top leaf block**) reachable from the ground; **Orange Leaves** mature through green → flowering → unripe citrus → ripe fruit (bonemeal works), yielding **1–2 {{i:orange}}** on right-click. Azalea-style transparent leaf textures obey vanilla Fast / Fancy graphics, allow players and mobs to pass gently through leaves (~**1/5** cobweb drag), drop **Orange Saplings** when broken (recoverable intact via shears / Silk Touch), and wave gently under shaders alongside saplings.
-- **9 plantable farmland crops**: {{i:scallion}}, {{i:cilantro}}, {{i:soybean}}, {{i:garlic}}, {{i:tomato}}, {{i:chili_pepper}}, {{i:peanut}}, {{i:greens}}, and {{i:zhe_er_gen}} **require no separate seeds** — recolored into vanilla moss/olive-green palettes with clear `stage 2 → stage 3` mature silhouettes (umbels, exposed peanut pods, garlic bulbs, leafy bok choy heads), simply right-click farmland with the crop itself (bonemeal supported; drops 2–4 upon maturity; growth rate & bonemeal toggled in Config under "Crops & Fruit Trees").
-- **Wild plants & grass fallback**: **wild** clusters spawn naturally across plains/forest/savanna/jungle/riverbank biomes with vanilla small-flower tags for grass blending and shader waving, dropping 1–2 starter crops (shears / Silk Touch collect the decorative bush). With "Crops Replace Grass Drops" active (default on), breaking grass acts only as a sparse fallback (**2%** each); disabling it or switching to Simple Mode restores legacy grass drop rates (15%–25%). Enoki (mushrooms) and lotus root (lily pads) keep their original gathering methods.
+- **9 plantable farmland crops**: {{i:scallion}}, {{i:cilantro}}, {{i:soybean}}, {{i:garlic}}, {{i:tomato}}, {{i:chili_pepper}}, {{i:peanut}}, {{i:greens}}, and {{i:zhe_er_gen}} **require no separate seeds** — simply right-click farmland with the crop itself (bonemeal supported; drops 2–4 upon maturity; growth rate & bonemeal toggled in Config under "Crops & Orange Tree").
+- **Crop Growth Rate**: adjustable under "**Advanced → Crops & Orange Tree**" (default `1`, range `0–10`). When set to `10`, each random tick runs 10 growth attempts (no longer 1 short), still judged by the original probability without guaranteeing a growth stage or instant maturity every time.
+
+**Growth stages**: all nine crops have refreshed looks for seedlings, sprouting leaves, late growth stages, and wild plants. Tomatoes with yellow blossoms on farmland are not ripe yet—wait until the fruit turns red. Wild plants have their own distinct appearance rather than being the next growth stage of farmland crops.
+
+**Recognizing ripe crops**: look for white stalks on scallions, branched leaf clusters on cilantro, and golden-brown pods on soybeans. Garlic tips curve outward as outer leaves begin to yellow; tomatoes grow round red fruit and chili peppers hang slender red pods. Peanuts show low compound leaves and yellow flowers without pods poking above ground. Greens form a pale-stemmed rosette, and houttuynia blooms with small white flowers among heart-shaped leaves.
+
+{{img:crops_ripe.png|Left to right: top row Scallion, Cilantro, Soybean; middle row Garlic, Tomato, Chili Pepper; bottom row Peanut, Greens, Houttuynia.}}
+
+- **Wild plants & grass fallback**: **wild** clusters spawn naturally across plains/forest/savanna/jungle/riverbank biomes with vanilla small-flower tags for grass blending and shader waving, dropping 1–2 starter crops (shears / Silk Touch collect the decorative bush). With "Crops Replace Grass Drops" active (default on), breaking grass acts only as a sparse fallback (**2%** each); disabling it or switching to Simple Mode restores the old rates (15%–25%) for ingredients still using the default rate. After saving in Config, run `/reload` to rebuild loot tables. Enoki (mushrooms) and lotus root (lily pads) keep their original gathering methods.
 
 :::tip
-**Development Preview · Where to find wild crops**: look for Scallions in Plains and Meadows, and Bok Choy in Plains or Flower Forests; Soybeans in regular Forests and both Birch Forests, with Cilantro also in Flower Forests and regular Rivers. Garlic favors non-snowy Taigas, Meadows, and Cherry Groves; Tomatoes grow in Savannas and Peanuts also appear in Sparse Jungles; Chili Peppers grow in regular Jungles, Bamboo Jungles, and Wooded Badlands (no need to search bare Red Sand). Houttuynia grows in Swamps, Mangrove Swamps, lush forests, and regular Rivers. Newly generated wild crops are sparser; if you cannot find them right away, breaking grass still offers a fallback. Already-explored chunks are unaffected. <!--清单#248-->
+**Where to find wild crops**: look for Scallions in Plains and Meadows, and Bok Choy in Plains or Flower Forests; Soybeans in regular Forests and both Birch Forests, with Cilantro also in Flower Forests and regular Rivers. Garlic favors non-snowy Taigas, Meadows, and Cherry Groves; Tomatoes grow in Savannas and Peanuts also appear in Sparse Jungles; Chili Peppers grow in regular Jungles, Bamboo Jungles, and Wooded Badlands (no need to search bare Red Sand). Houttuynia grows in Swamps, Mangrove Swamps, lush forests, and regular Rivers. Newly generated wild crops are sparser; if you cannot find them right away, breaking grass still offers a fallback. Already-explored chunks are unaffected. <!--清单#248-->
 :::
 
 <!--guide-fallback:crops_grass_fallback-->
 
 ## Scallions & cilantro {#garnish}{{since:0.1.2-alpha}}
 
-- **Source**: scallions, cilantro, garlic, tomatoes, and soybeans now grow via [farmland farming & wild clusters](#crops_trees), keeping a 2% grass fallback (25% / 15% restored in Simple Mode).
+- **Source**: scallions, cilantro, garlic, tomatoes, and soybeans now grow via [farmland farming & wild clusters](#crops_trees), with a default 2% grass drop rate (in Simple Mode, 25% default for scallions and cilantro, 15% for the rest).
 - Both are edible raw (1 hunger), used as [Sauce Station](sauce.html) seasonings, and cilantro crafts cilantro meatballs.
-- Grass, lily pad, mushroom, cow, and chicken drop chances can all be configured in [Configurable values](faq.html#config) under "Loot Drop Chances" (including the standalone `tomato` key; run `/reload` after editing).
+- Grass, lily pad, mushroom, cow, and chicken drop chances can all be configured in [Configurable values](faq.html#config) under "Loot Drop Chances" (tomatoes can be configured separately; run `/reload` after saving in Config or `/orientshotpot reload` after editing the file manually).
 - **Cooked kelp**: boil vanilla kelp in the hotpot for **cooked kelp** (furnaces/smokers/campfires still make dried kelp), restoring 2 hunger.
 
 ## Hunger restoration reference
@@ -325,7 +355,8 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 | Beef loin slice | 1 | 3 |
 | Fatty beef roll / Mutton roll | 1 | 3 |
 | Potato slice | 1 | 2 |
-| Tofu (cold / hot) / Cubes (cold / hot) | 2 / 1 | 2 / 2 |
+| Tofu (Cold / Hot) | 2 (Cold) | 2 (Hot) |
+| Tofu Cube (Cold / Hot) | 1 (Cold) | 2 (Hot) |
 | Soymilk bucket | 2 (returns empty bucket) | — |
 | Beef / Pork / Mutton / Fish meatball | 1 | 3 |
 | Cilantro meatballs (4 variants) | 1 | 4 |
@@ -352,9 +383,13 @@ Enoki and greens tie with beef loin slices and tripe for **fastest cooking**; lo
 | Minced houttuynia | 1 | — |
 | Chicken feet / Cooked chicken feet | 1 | 3 |
 | Boneless / Cooked boneless chicken feet | 1 | 4 |
+| Greenfin Filefish (Whole) | 2 | 5 |
+| Peeled Filefish | 2 | 6 |
+| Crab (Whole) | 2 | 5 |
+| Crab Meat | 2 | 6 |
 
 :::tip
-Unsure how long something cooks? Remember four tiers: **beef loin slices, tripe, enoki, greens** finish fastest; **rolls, potato slices, tofu cubes, sausage slices, peeled shrimp, lotus slices, squid rolls, tofu skin, sweet potato skin, boneless chicken feet** cook quickly; **dried tofu, wide noodles, meatballs, crispy pork, chicken feet** are medium; and **whole beef loin and houttuynia slices** take longest. Exact seconds are in [Recipe Collection](recipes.html) under "Cooking" and "Pot-Only Boiling".
+With coal and Clear Broth at default settings, remember four tiers: **2.5 s** for beef loin slices and tripe; **5 s** for fatty beef rolls, crab, and crab meat; **7.5 s** for crispy pork and chicken feet; **10 s** for whole beef loin, all eight meatballs, and houttuynia root slices. See "Pot Simmering" in [Recipe Collection](recipes.html) for other ingredients.
 :::
 
 ## Common ingredient tags & wild plant toggles {#l1-ingredients}{{since:0.4.0-beta}}
@@ -375,7 +410,7 @@ With Farmer's Delight or Kaleidoscope Cookery installed, external knives work on
 All integrations above are optional with zero hard dependencies. Selected versions of Farmer's Delight and Kaleidoscope Cookery / Tavern have been playtested on both sides on 1.21.1 and 1.20.1; modpack tags and Diet are verified against optional tag contracts.
 :::
 
-:::dev
+:::tip
 **Butcher's Delight integration**: cleavers from Butcher's Delight Reborn can slice ingredients on the hotpot cutting board and hang on the two-hook rack, though they cannot be planted in the board's knife slot. Raw meat cuts come from the standalone food add-on rather than Reborn itself. With that food add-on installed, raw meat cuts can simmer in the pot into the add-on's original cooked meats, or be sliced on the cutting board into raw beef, porkchop, or mutton to use however you like. Neither mod is a required dependency.
 
 **Butchery integration**: this is a separate mod. Five beef cuts, five pork cuts, and five mutton cuts can be sliced on the hotpot cutting board into minced beef, {{i:minced_pork}}, and minced mutton. Its cleavers and skinning knives can slice ingredients and hang on the two-hook rack, though not in the cutting board's knife slot. Its meat cuts simmer in the pot using their existing cooked recipes, and edible cuts can also be displayed on prep racks like other ingredients.

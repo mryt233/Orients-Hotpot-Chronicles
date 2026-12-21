@@ -1,15 +1,9 @@
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.BiPredicate;
-
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.PotLayout;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupDef;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.Soups;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupVisual;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,84 +29,30 @@ public final class BoilingEffects {
     /** 满火时的气泡数（热度 0→1 时 3→8 个逐个长出来）。 */
     private static final int MAX_BUBBLES = 8;
 
-    private record Palette(int body, int hi) {
-    }
+    /** 未知汤底仍用中性气泡，保持旧存档的画面。 */
+    private static final int UNKNOWN_BODY = 0xFFB8AEC8, UNKNOWN_HI = 0xFFEAE4F2;
 
-    /** 清水锅的气泡配色（子模组画水锅时用）。 */
-    private static final Palette WATER = new Palette(0x5A8FD8, 0xC8E2FF);
-    /** 未知汤底（如卸载数据包/子模组后的残余汤面）使用的中性气泡配色。 */
-    private static final Palette UNKNOWN = new Palette(0xFFB8AEC8, 0xFFEAE4F2);
+    private BoilingEffects() { }
 
-    /**
-     * mryt233 改（2026-11-10，r147）：气泡配色不再是一个按汤底写的 switch，直接从汤底定义上读
-     * （{@link SoupDef#bubbleBody()} / {@link SoupDef#bubbleHi()}）。
-     * 配色做成常量，读一次不再每帧 new（代码检查 W5，mryt233 2026-11-01）。
-     * 以前这里写 {@code default -> PAL_SPICY}，加汤底漏写会悄悄用红汤的颜色；现在颜色是枚举构造参数的一部分，
-     * 漏写编译就过不去。
-     */
-    private static final Map<SoupVisual, Palette> PALETTES = buildPalettes();
-
-    private static Map<SoupVisual, Palette> buildPalettes() {
-        EnumMap<SoupVisual, Palette> map = new EnumMap<>(SoupVisual.class);
-        // mryt233 改（2026-11-11，4B-2）：内置汤底从登记表取；非内置汤底暂时没有汤面值（SoupVisual.NONE），不进配色表
-        for (SoupDef def : Soups.builtins()) {
-            map.put(def.visual(), new Palette(def.bubbleBody(), def.bubbleHi()));
-        }
-        return Collections.unmodifiableMap(map);
-    }
-
-    private static Palette palette(SoupVisual soup) {
-        if (soup == SoupVisual.OTHER) {
-            return UNKNOWN;
-        }
-        Palette palette = PALETTES.get(soup);
-        if (palette == null) {
-            throw new IllegalStateException("汤面 " + soup + " 没有气泡配色；加汤底时要在汤底定义（SoupBase 构造参数 / SoupDef）上补气泡配色。");
-        }
-        return palette;
-    }
-
-    private BoilingEffects() {
-    }
-
-    /** 按汤底定义直接渲染气泡（4F-3：支持非内置 SoupVisual.OTHER 汤底及未知汤底兜底）。 */
     static void render(SoupDef soup, float surfaceY, float innerMin, float innerSize, float heat,
                        double seconds, int salt, PoseStack matrices, MultiBufferSource consumers, int light) {
-        render(soup, surfaceY, innerMin, innerSize, heat, seconds, salt, matrices, consumers, light, null);
+        render(soup, surfaceY, innerMin, innerSize, heat, seconds, salt, matrices, consumers, light, null, false, 0);
     }
 
-    /** 按汤底定义与区域过滤渲染气泡。 */
+    // mryt233 改：颜色与区域直接传原始数值；每个汤区沿用自己的相位、候选位置及边界判定。
     static void render(SoupDef soup, float surfaceY, float innerMin, float innerSize, float heat,
                        double seconds, int salt, PoseStack matrices, MultiBufferSource consumers, int light,
-                       BiPredicate<Double, Double> keepAt) {
-        Palette pal = soup == null ? UNKNOWN : new Palette(soup.bubbleBody(), soup.bubbleHi());
-        renderWithPalette(pal, surfaceY, innerMin, innerSize, heat, seconds, salt,
-            matrices, consumers, light, keepAt);
+                       PotLayout layout, boolean rotated, int side) {
+        int body = soup == null ? UNKNOWN_BODY : soup.bubbleBody();
+        int hi = soup == null ? UNKNOWN_HI : soup.bubbleHi();
+        renderBubbles(body, hi, surfaceY, innerMin, innerSize, heat, seconds, salt,
+            matrices, consumers, light, layout, rotated, side);
     }
 
-    /**
-     * @param surfaceY 汤面高度（方块坐标）
-     * @param innerMin 锅腔起点，innerSize 锅腔边长（方块坐标）
-     * @param heat     0..1，随灶火平滑变化
-     * @param seconds  连续时间（秒）
-     * @param salt     每口锅不同的相位种子
-     */
-    static void render(SoupVisual soup, float surfaceY, float innerMin, float innerSize, float heat,
-                       double seconds, int salt, PoseStack matrices, MultiBufferSource consumers, int light) {
-        render(soup, surfaceY, innerMin, innerSize, heat, seconds, salt, matrices, consumers, light, null);
-    }
-
-    /**
-     * @param keepAt 鸳鸯锅：只在这一边冒泡（参数是方块坐标 x、z），落在别处的气泡这一轮不画；null = 整锅。新增。
-     */
-    static void render(SoupVisual soup, float surfaceY, float innerMin, float innerSize, float heat,
-                       double seconds, int salt, PoseStack matrices, MultiBufferSource consumers, int light,
-                       BiPredicate<Double, Double> keepAt) {
-        if (!soup.hasSoup()) {
-            return;
-        }
-        renderWithPalette(palette(soup), surfaceY, innerMin, innerSize, heat, seconds, salt,
-            matrices, consumers, light, keepAt);
+    static int bubbleSide(PotLayout layout, boolean rotated, float innerMin, float innerSize, double x, double z) {
+        double u = (x - innerMin) / innerSize;
+        double v = (z - innerMin) / innerSize;
+        return rotated ? layout.sideAt(v, 1 - u) : layout.sideAt(u, v);
     }
 
     /**
@@ -123,14 +63,13 @@ public final class BoilingEffects {
                                    double seconds, int salt, PoseStack matrices,
                                    MultiBufferSource consumers, int light) {
         // renderWater 的调用方多传「真实秒」：乘 1.2 保持 heat=1 时与旧速度一致
-        renderWithPalette(WATER, surfaceY, innerMin, innerSize, heat, seconds * 1.2, salt,
-            matrices, consumers, light, null);
+        renderBubbles(0x5A8FD8, 0xC8E2FF, surfaceY, innerMin, innerSize, heat, seconds * 1.2, salt,
+            matrices, consumers, light, null, false, 0);
     }
 
-    private static void renderWithPalette(Palette pal, float surfaceY, float innerMin, float innerSize, float heat,
-                                          double seconds, int salt, PoseStack matrices,
-                                          MultiBufferSource consumers, int light,
-                                          BiPredicate<Double, Double> keepAt) {
+    private static void renderBubbles(int body, int hi, float surfaceY, float innerMin, float innerSize, float heat,
+                                      double seconds, int salt, PoseStack matrices, MultiBufferSource consumers, int light,
+                                      PotLayout layout, boolean rotated, int side) {
         if (heat < 0.05F) {
             return;
         }
@@ -161,7 +100,7 @@ public final class BoilingEffects {
             double keep = sMax * 1.3 + 0.3 * PX;
             double x = Math.min(innerMin + innerSize - keep, Math.max(innerMin + keep, x0));
             double z = Math.min(innerMin + innerSize - keep, Math.max(innerMin + keep, z0));
-            if (keepAt != null && !keepAt.test(x, z)) {
+            if (layout != null && bubbleSide(layout, rotated, innerMin, innerSize, x, z) != side) {
                 continue;
             }
             double rise = PX * (0.3 + 0.4 * hash(i, cyc * 5 + 1)); // 刚好离开汤面
@@ -171,12 +110,12 @@ public final class BoilingEffects {
                 // 1. 从汤里慢慢长大，下半截还泡在汤里
                 double s = sMax * easeOutCubic(u / 0.45);
                 if (s > 0.15 * PX) {
-                    cube(vc, e, light, x, y - s * 0.35, z, s, pal, 240);
+                    cube(vc, e, light, x, y - s * 0.35, z, s, body, hi, 240);
                 }
             } else if (u < 0.6) {
                 // 2. 离开汤面
                 double f = easeInOutSine((u - 0.45) / 0.15);
-                cube(vc, e, light, x, y - sMax * 0.35 * (1 - f) + rise * f, z, sMax, pal, 240);
+                cube(vc, e, light, x, y - sMax * 0.35 * (1 - f) + rise * f, z, sMax, body, hi, 240);
             } else if (u < 0.68) {
                 // 3. 从中间破开：几乎瞬间，像真实的泡膜破裂
                 double p = easeOutCubic((u - 0.6) / 0.08);
@@ -184,7 +123,7 @@ public final class BoilingEffects {
                 double spread = q / 2 + sMax * 0.55 * p;
                 double yb = y + rise + pop * p;
                 for (int[] c : CORNERS) {
-                    cube(vc, e, light, x + c[0] * spread, yb, z + c[1] * spread, q, pal, 240);
+                    cube(vc, e, light, x + c[0] * spread, yb, z + c[1] * spread, q, body, hi, 240);
                 }
             } else {
                 // 4. 碎块受重力落回、变小、沉下去
@@ -193,7 +132,7 @@ public final class BoilingEffects {
                 double spread = sMax / 4 + sMax * 0.55 + sMax * 0.25 * p;
                 double yb = y + (rise + pop) * (1 - p * p) - q * 0.5 * p;
                 for (int[] c : CORNERS) {
-                    cube(vc, e, light, x + c[0] * spread, yb, z + c[1] * spread, q, pal, 240);
+                    cube(vc, e, light, x + c[0] * spread, yb, z + c[1] * spread, q, body, hi, 240);
                 }
                 if (p > 0.6) {
                     // 落点一圈淡淡的涟漪
@@ -204,7 +143,7 @@ public final class BoilingEffects {
                         double ang = j / 8.0 * Math.PI * 2;
                         double rx = x + Math.cos(ang) * r;
                         double rz = z + Math.sin(ang) * r;
-                        box(vc, e, light, rx - d, y, rz - d, rx + d, y + 0.1 * PX, rz + d, pal.hi(), pal.hi(), a);
+                        box(vc, e, light, rx - d, y, rz - d, rx + d, y + 0.1 * PX, rz + d, hi, hi, a);
                     }
                 }
             }
@@ -213,8 +152,8 @@ public final class BoilingEffects {
 
     /** 底面中心在 (x, yb, z) 的正方体，顶面亮色、侧面汤色。 */
     private static void cube(VertexConsumer vc, PoseStack.Pose e, int light,
-                             double x, double yb, double z, double s, Palette pal, int alpha) {
-        box(vc, e, light, x - s / 2, yb, z - s / 2, x + s / 2, yb + s, z + s / 2, pal.hi(), pal.body(), alpha);
+                             double x, double yb, double z, double s, int body, int hi, int alpha) {
+        box(vc, e, light, x - s / 2, yb, z - s / 2, x + s / 2, yb + s, z + s / 2, hi, body, alpha);
     }
 
     /** 顶面 + 四个侧面（底面贴着汤面，不画）。 */

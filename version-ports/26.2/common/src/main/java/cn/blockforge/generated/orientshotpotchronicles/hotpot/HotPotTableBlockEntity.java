@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -33,7 +34,8 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
         "Top", "Base", "LegacyRing", "TopLegacy", "BaseLegacy"
     };
 
-    private TableMaterialData materials = TableMaterialData.EMPTY;
+    // mryt233 改：游戏线程整份替换；区块构网线程只读已发布的不可变 record。
+    private volatile TableMaterialData materials = TableMaterialData.EMPTY;
 
     public HotPotTableBlockEntity(BlockPos pos, BlockState state) {
         super(HotPotContent.HOTPOT_TABLE_BE, pos, state);
@@ -77,14 +79,15 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
         if (newId.isEmpty()) {
             return false;
         }
-        String currentRaw = slot == TableMaterials.Slot.TOP ? materials.top() : materials.base();
-        boolean currentLegacy = slot == TableMaterials.Slot.TOP ? materials.topLegacy() : materials.baseLegacy();
+        TableMaterialData current = materials;
+        String currentRaw = slot == TableMaterials.Slot.TOP ? current.top() : current.base();
+        boolean currentLegacy = slot == TableMaterials.Slot.TOP ? current.topLegacy() : current.baseLegacy();
         String effectiveCurrent = currentRaw.isEmpty()
             ? (slot == TableMaterials.Slot.TOP ? TableMaterials.DEFAULT_TOP_ID : TableMaterials.DEFAULT_BASE_ID)
             : currentRaw;
         boolean hasLegacyRingOverlap = slot == TableMaterials.Slot.BASE
             && getBlockState().getBlock() instanceof TallHotPotTableBlock
-            && !materials.legacyRing().isEmpty();
+            && !current.legacyRing().isEmpty();
         if (effectiveCurrent.equals(newId) && !hasLegacyRingOverlap) {
             if (level != null && !level.isClientSide()) {
                 player.sendOverlayMessage(Component.translatableWithFallback(
@@ -107,8 +110,8 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
                 }
             }
             materials = slot == TableMaterials.Slot.TOP
-                ? materials.withTop(newId, false)
-                : materials.withBase(newId, false);
+                ? current.withTop(newId, false)
+                : current.withBase(newId, false);
             sync();
             level.playSound(null, worldPosition, targetBlock.defaultBlockState().getSoundType().getPlaceSound(),
                 SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -117,8 +120,9 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
     }
 
     public boolean tryPopMaterial(Player player, TableMaterials.Slot slot) {
-        String currentRaw = slot == TableMaterials.Slot.TOP ? materials.top() : materials.base();
-        boolean currentLegacy = slot == TableMaterials.Slot.TOP ? materials.topLegacy() : materials.baseLegacy();
+        TableMaterialData current = materials;
+        String currentRaw = slot == TableMaterials.Slot.TOP ? current.top() : current.base();
+        boolean currentLegacy = slot == TableMaterials.Slot.TOP ? current.topLegacy() : current.baseLegacy();
         if (currentRaw.isEmpty()) {
             return false;
         }
@@ -141,8 +145,8 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
                 }
             }
             materials = slot == TableMaterials.Slot.TOP
-                ? materials.withTop("", false)
-                : materials.withBase("", false);
+                ? current.withTop("", false)
+                : current.withBase("", false);
             sync();
             level.playSound(null, worldPosition, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.75F, 1.05F);
         }
@@ -150,14 +154,15 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
     }
 
     @Override
-    protected void saveAdditional(ValueOutput out) {
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput out) {
         super.saveAdditional(out);
+        TableMaterialData snapshot = materials;
         BeIo.write(out, writer -> {
-            writer.putString("Top", materials.top());
-            writer.putString("Base", materials.base());
-            writer.putString("LegacyRing", materials.legacyRing());
-            writer.putBoolean("TopLegacy", materials.topLegacy());
-            writer.putBoolean("BaseLegacy", materials.baseLegacy());
+            writer.putString("Top", snapshot.top());
+            writer.putString("Base", snapshot.base());
+            writer.putString("LegacyRing", snapshot.legacyRing());
+            writer.putBoolean("TopLegacy", snapshot.topLegacy());
+            writer.putBoolean("BaseLegacy", snapshot.baseLegacy());
         });
     }
 
@@ -181,8 +186,9 @@ public class HotPotTableBlockEntity extends SyncedBlockEntity implements Materia
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
-        if (materials.hasAny()) {
-            builder.set(HotPotContent.TABLE_MATERIALS, materials);
+        TableMaterialData snapshot = materials;
+        if (snapshot.hasAny()) {
+            builder.set(HotPotContent.TABLE_MATERIALS, snapshot);
         }
     }
 

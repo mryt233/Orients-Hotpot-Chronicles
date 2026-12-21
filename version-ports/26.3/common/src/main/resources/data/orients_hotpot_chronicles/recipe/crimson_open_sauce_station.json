@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "orients_hotpot_chronicles:open_sauce_station",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP",
+    "F F"
+  ],
+  "key": {
+    "B": "minecraft:bowl",
+    "P": "minecraft:crimson_planks",
+    "F": "minecraft:crimson_fence"
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:crimson_open_sauce_station",
+    "count": 1
+  }
+}

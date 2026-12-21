@@ -1,3 +1,5 @@
+// mryt233 改：0.4.3-beta 适配 26.3。
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改（2026-11-11）：第三批 3F 合并重复实现，适配 26.2 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -13,11 +15,15 @@ import net.minecraft.world.level.Level;
 
 /**
  * 灶膛界面：像熔炉一样只有一个燃料槽，可放入任何原版熔炉燃料。
- * 燃烧进度通过两个同步属性（余燃 / 总燃）送到客户端画火苗。
+ * 炉火状态独立于有界余燃比例，两个值都适合原版的有符号短整型同步。
  */
 public class StoveScreenHandler extends PlayerInventoryMenu {
-    public static final int FUEL_X = 112;
+    /** 燃料槽相对屏幕的位置（mryt233 改：三件套居中，给右侧炉火开关留出对称呼吸间距）。 */
+    public static final int FUEL_X = 90;
     public static final int FUEL_Y = 35;
+    public static final int BUTTON_EXTINGUISH = 0;
+    public static final int BUTTON_LIGHT = 1;
+    private static final int FIRE_STATE = 0, BURN_PROGRESS = 1;
 
     private final Container fuel;
     private final StoveBlockEntity stove;
@@ -42,7 +48,9 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
         addSlot(new FuelSlot(fuel, 0, FUEL_X, FUEL_Y, playerInventory.player.level(), be)); // mryt233 改：26.3 燃料上下文
         addPlayerInventory(playerInventory, 8, 84, 142);
 
-        properties = bindData(clientData, be == null ? null : index -> index == 0 ? be.displayBurnTicks() : be.displayBurnTotal());
+        // mryt233 改：空烧不借用刻数或进度作标记，最后一刻也由火态独立表示。
+        properties = bindData(clientData, be == null ? null : index ->
+            index == FIRE_STATE ? be.menuFireState() : be.menuBurnProgress());
     }
 
     private static Container clientFuel(Inventory playerInventory, BlockPos pos) {
@@ -52,31 +60,53 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
         return new SimpleContainer(StoveBlockEntity.FUEL_SLOTS);
     }
 
-    public int burnTicks() {
-        return properties[0].get();
+    // ------------------------------------------------------------------ UI 数据
+
+    private int fireState() {
+        return properties[FIRE_STATE].get();
     }
 
-    public int burnTotal() {
-        return properties[1].get();
+    /** 已投入一份燃料在烧；空烧不算余燃。 */
+    public boolean hasBurningFuel() {
+        return fireState() == MenuFire.FUEL;
+    }
+
+    /** 空烧仍显示亮炉面，但不开亮余燃条。 */
+    public boolean hasHearthFlame() {
+        return MenuFire.lit(fireState());
     }
 
     public float burnRatio() {
-        int total = Math.max(1, burnTotal());
-        return Math.max(0F, Math.min(1F, burnTicks() / (float) total));
+        return hasBurningFuel() ? MenuFire.decodeProgress(properties[BURN_PROGRESS].get()) : 0F;
     }
 
     public boolean hasFuelInSlot() {
         return fuel.getItem(0) != null && !fuel.getItem(0).isEmpty();
     }
 
+    public boolean manualOff() { return fireState() == MenuFire.MANUAL_OFF; }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if ((id != BUTTON_EXTINGUISH && id != BUTTON_LIGHT) || stove == null
+                || player.containerMenu != this || !stillValid(player)) return false;
+        stove.setManualOff(id == BUTTON_EXTINGUISH);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ 行为
+
     @Override
     public boolean stillValid(Player player) {
-        return stove == null || Container.stillValidBlockEntity(stove, player);
+        // 以前走 SimpleContainer.stillValid（恒为 true）：走远不关界面，灶台被挖掉后往里放的东西直接消失
+        // （mryt233 2026-11-01，代码检查 B2）。改成和原版熔炉一样的判断。
+        return stove == null || (!stove.isRemoved() && stove.getLevel() == player.level()
+            && player.level().hasChunkAt(stove.getBlockPos()) && Container.stillValidBlockEntity(stove, player));
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int slotId) {
-        return super.quickMoveStack(player, slotId);
+        return stillValid(player) ? super.quickMoveStack(player, slotId) : ItemStack.EMPTY;
     }
 
     @Override
@@ -107,7 +137,9 @@ public class StoveScreenHandler extends PlayerInventoryMenu {
     }
 
     @Override
-    protected int containerSlots() {
-        return 1;
-    }
+    protected int containerSlots() { return 1; }
+
+    // mryt233 改：已有同类栈时原版合并不再询问目标槽 mayPlace。
+    @Override
+    protected boolean acceptsQuickMove(ItemStack stack) { return slots.get(0).mayPlace(stack); }
 }

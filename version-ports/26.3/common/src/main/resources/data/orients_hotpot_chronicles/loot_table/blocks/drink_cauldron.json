@@ -10,11 +10,9 @@
           "name": "minecraft:cauldron"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "orients_hotpot_chronicles:blocks/drink_cauldron"

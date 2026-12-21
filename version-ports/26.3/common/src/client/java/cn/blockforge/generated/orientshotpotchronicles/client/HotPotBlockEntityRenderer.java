@@ -1,6 +1,13 @@
+// mryt233 改：同步签发业务改动，保留 26.3 原生接口。
 // mryt233 改：26.2 RenderFrame / RenderItems / Identifier API。
 // mryt233 改：26.3 姿态旋转接口。
 package cn.blockforge.generated.orientshotpotchronicles.client;
+
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.Soups;
+
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveBlock;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import static cn.blockforge.generated.orientshotpotchronicles.client.RenderSprites.sprite;
 
@@ -15,15 +22,16 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.PotLayout;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupDef;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupIds;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupVisual;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.Soups;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.StoveBlock;
-import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +41,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -41,7 +48,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 作者：mryt233
  */
 public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
-    extends FrameBlockEntityRenderer<T> {
+    extends FrameBlockEntityRenderer<T> implements PartBoundedRenderer<T> {
     private static final float AMPLITUDE = 0.022F;
     private static final float COLD_AMPLITUDE = 0.004F;
     private static final float COLD_FLOAT = 0.009F;
@@ -114,6 +121,20 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         return new SoupSurface(sprite(CLEAR_BOILING), UNKNOWN_BOIL_COLOR);
     }
 
+    @Override
+    public AABB getRenderBoundingBox(T be) {
+        // mryt233 改：仅高灶的汤料与蒸腾区域越出原格，锅壳仍是原版区块模型。
+        float lift = StoveBlock.liftOf(be.getBlockState());
+        return PartLighting.extended(be.getBlockPos(), 0, lift > 0 && be.hasPot() ? lift + STOVE_SURFACE + .18 : 1,
+            Direction.NORTH, 0);
+    }
+
+    private static int upperLight(HotPotBlockEntity be, double x, double y, double z, int fallback) {
+        var origin = be.getBlockPos();
+        var sample = BlockPos.containing(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
+        return PartLighting.at(be.getLevel(), origin, sample, fallback);
+    }
+
     public HotPotBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         this.itemRenderer = RenderItems.INSTANCE;
     }
@@ -138,8 +159,9 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
 
         PotLayout layout = be.layout();
         boolean rotated = HotPotInteraction.rotated(be.getBlockState());
+        int soupLight = lift > 0 ? upperLight(be, .5, soupY, .5, light) : light;
         if (layout.multiSoup()) {
-            renderSideSoups(be, layout, rotated, soupY, innerMin, innerSize, heat, tickDelta, matrices, vertexConsumers, light);
+            renderSideSoups(be, layout, rotated, soupY, innerMin, innerSize, heat, tickDelta, matrices, vertexConsumers, soupLight);
         } else if (be.hasSoup()) {
             SoupDef singleSoup = Soups.byIndex(be.base());
             SoupVisual visual = be.soupVisual();
@@ -149,20 +171,20 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
             if (visual == SoupVisual.OTHER || blockIsOther) {
                 SoupSurface still = stillSurface(singleSoup);
                 renderFullSurface(still.sprite(), still.argb(), 255, surfaceY, innerMin, innerSize,
-                    vertexConsumers.getBuffer(RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
+                    vertexConsumers.getBuffer(RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS)), matrices, soupLight);
             }
             if (heat > 0.01F) {
                 if (visual == SoupVisual.OTHER || blockIsOther) {
                     SoupSurface boiling = boilingSurface(singleSoup);
                     renderFullSurface(boiling.sprite(), boiling.argb(), Math.max(0, Math.min(255, Math.round(heat * 210F))),
                         surfaceY + 0.001F, innerMin, innerSize,
-                        vertexConsumers.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
+                        vertexConsumers.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, soupLight);
                 } else {
                     renderBoilingOverlay(visual, surfaceY + 0.001F, innerMin, innerSize,
-                        heat, matrices, vertexConsumers, light);
+                        heat, matrices, vertexConsumers, soupLight);
                 }
                 BoilingEffects.render(singleSoup, surfaceY + 0.002F, innerMin, innerSize, heat,
-                    be.bubbleSeconds(tickDelta), be.getBlockPos().hashCode() & 0x3FF, matrices, vertexConsumers, light);
+                    be.bubbleSeconds(tickDelta), be.getBlockPos().hashCode() & 0x3FF, matrices, vertexConsumers, soupLight);
             }
         }
 
@@ -213,9 +235,9 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
             matrices.rotate(Axis.XP.rotationDegrees(90.0F + tilt));
             matrices.rotate(Axis.ZP.rotationDegrees(tilt * 0.55F));
             matrices.scale(scale, scale, scale);
-            itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED,
-                light, OverlayTexture.NO_OVERLAY, matrices, vertexConsumers,
-                be.getLevel(), be.getBlockPos().hashCode() + slot);
+            int foodLight = lift > 0 ? upperLight(be, x, cellY - submerged + yOffset, z, light) : light;
+            FoodBallRenderer.renderFood(stack, ItemDisplayContext.FIXED,
+                foodLight, matrices, vertexConsumers, be.getLevel(), be.getBlockPos().hashCode() + slot);
             matrices.popPose();
         }
     }
@@ -238,13 +260,12 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
                 drawRegions(regions, rotated, y + 0.001F, innerMin, innerSize, boiling.sprite(), boiling.argb(),
                     Math.max(0, Math.min(255, Math.round(heat * 210F))),
                     consumers.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
-                final int s = side;
-                BoilingEffects.render(soup, y + 0.002F, innerMin, innerSize, heat,
-                    be.bubbleSeconds(tickDelta), (be.getBlockPos().hashCode() + side * 97) & 0x3FF, matrices, consumers, light,
-                    (bx, bz) -> {
-                        double[] m = PotLayout.toModel((bx - innerMin) / innerSize, (bz - innerMin) / innerSize, rotated);
-                        return layout.sideAt(m[0], m[1]) == s;
-                    });
+                // mryt233 改：只给可见且达到气泡阈值的汤区提交候选，不装箱坐标。
+                if (heat >= 0.05F && !regions.isEmpty()) {
+                    BoilingEffects.render(soup, y + 0.002F, innerMin, innerSize, heat,
+                        be.bubbleSeconds(tickDelta), (be.getBlockPos().hashCode() + side * 97) & 0x3FF, matrices, consumers, light,
+                        layout, rotated, side);
+                }
             }
         }
     }
@@ -293,11 +314,15 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         float du = sprite.getU1() - sprite.getU0();
         float dv = sprite.getV1() - sprite.getV0();
         for (float[] r : regions) {
-            float[][] corners = {{r[0], r[3]}, {r[2], r[3]}, {r[2], r[1]}, {r[0], r[1]}};
-            for (float[] c : corners) {
-                double[] w = PotLayout.toWorld(c[0], c[1], rotated);
-                addSoupVertex(vertices, entry, innerMin + innerSize * (float) w[0], y, innerMin + innerSize * (float) w[1],
-                    sprite.getU0() + du * c[0], sprite.getV0() + dv * c[1], color, alpha, light);
+            // mryt233 改：按原逆时针顺序提交四角，沿用 PotLayout.toWorld 的双精度旋转，不分配临时数组。
+            float u0 = r[0], v0 = r[1], u1 = r[2], v1 = r[3];
+            for (int corner = 0; corner < 4; corner++) {
+                float u = corner == 1 || corner == 2 ? u1 : u0;
+                float v = corner < 2 ? v1 : v0;
+                float x = rotated ? (float) (1.0 - v) : u;
+                float z = rotated ? u : v;
+                addSoupVertex(vertices, entry, innerMin + innerSize * x, y, innerMin + innerSize * z,
+                    sprite.getU0() + du * u, sprite.getV0() + dv * v, color, alpha, light);
             }
         }
     }

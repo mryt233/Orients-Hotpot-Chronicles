@@ -2,6 +2,8 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 // mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -29,8 +31,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.BlockPos;
@@ -94,6 +94,7 @@ public class StoveBlockEntity extends HotPotBlockEntity {
      */
     @Override
     protected void serverTick(Level world) {
+        if (cookingTick || isRemoved()) return;
         boolean changed = false;
         BlockState state = world.getBlockState(worldPosition);
         // r83 放下的高灶台还没有「上半截」，补上（每秒查一次）；矮灶台 placeTop 自己会直接返回，这里先判掉省一次调用
@@ -248,11 +249,19 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (!StoveBlock.isStove(state) || state.getValue(StoveBlock.POT).hasPot()) {
             return false;
         }
-        level.setBlock(worldPosition, state.setValue(StoveBlock.POT, StovePot.of(material))
+        if (!level.setBlock(worldPosition, state.setValue(StoveBlock.POT, StovePot.of(material))
             .setValue(StoveBlock.SOUP, SoupVisual.NONE)
-            .setValue(StoveBlock.POT_AXIS, handleAxis), Block.UPDATE_CLIENTS);
+            .setValue(StoveBlock.POT_AXIS, handleAxis), Block.UPDATE_CLIENTS)) return false;
         syncTallTop(state);
         markDirtyAndSync();
+        return true;
+    }
+
+    /** mryt233 改：点灶和原版放块转锅共用；只在装上且读入内容后广播一次。 */
+    boolean mountPot(HotPotMaterial material, Direction.Axis axis, ItemStack stack) {
+        if (!attachPot(material, axis)) return false;
+        loadPotContents(stack);
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.5F);
         return true;
     }
 
@@ -273,13 +282,17 @@ public class StoveBlockEntity extends HotPotBlockEntity {
         if (!player.getInventory().add(pot)) {
             player.drop(pot, false);
         }
-        level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND,
-            SoundSource.BLOCKS, 0.25F, 0.75F);
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.25F, 0.75F);
         markDirtyAndSync();
     }
 
+    // mryt233 改：同刻拆装相同材质也不能让旧菜单接管新锅。只在内存中标记。
+    private int potGeneration;
+    int potGeneration() { return potGeneration; }
+
     /** 锅从灶上拿走后：清空锅数据，灶台变回空灶。 */
     private void removePot() {
+        potGeneration++;
         clearPotContents();
         attachedPotDropped = false;
         BlockState state = level.getBlockState(worldPosition);

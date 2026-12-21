@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:beefribs"
+  },
+  "result": "minecraft:beef",
+  "hotpot:requires": {
+    "mods": [
+      "butchersdelightfoods"
+    ],
+    "items": [
+      "butchersdelightfoods:beefribs"
+    ]
+  },
+  "count": 10
+}

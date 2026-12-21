@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IP"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "orients_hotpot_chronicles:iron_nine_grid_hotpot"
+    }
+  },
+  "result": {
+    "item": "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot"
+  }
+}

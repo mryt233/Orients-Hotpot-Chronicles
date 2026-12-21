@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:milk_cup",
+    "orients_hotpot_chronicles:orange_drink",
+    "orients_hotpot_chronicles:orange_drink_cup",
+    "orients_hotpot_chronicles:orient_cola",
+    "orients_hotpot_chronicles:orient_cola_cup",
+    "orients_hotpot_chronicles:plant_protein_drink",
+    "orients_hotpot_chronicles:plant_protein_drink_cup",
+    "orients_hotpot_chronicles:soymilk_bucket",
+    "orients_hotpot_chronicles:water_cup"
+  ]
+}

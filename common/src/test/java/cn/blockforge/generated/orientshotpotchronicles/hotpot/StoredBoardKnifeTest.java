@@ -77,6 +77,71 @@ class StoredBoardKnifeTest {
         return new BlockHitResult(Vec3.atLowerCornerOf(POS).add(x/16, y/16, z/16), Direction.UP, POS, false);
     }
 
+    // mryt233 改：按旧版字段构造半切档，不依赖新版写入器生成旧标记。
+    private static CompoundTag oldCut() {
+        var tag = new CompoundTag();
+        var potato = new ItemStack(Items.POTATO);
+        potato.set(DataComponents.CUSTOM_NAME, Component.literal("留种土豆"));
+        tag.put("Item", potato.save(registries));
+        tag.put("StoredKnife", knife().save(registries));
+        tag.putInt("Cuts", 2);
+        tag.putInt("Pounds", 0);
+        tag.putString("ItemFacing", "west");
+        return tag;
+    }
+
+    @Test void legacyCutReturnsOriginalOnlyOnceWithoutTouchingKnife() {
+        var tag = oldCut();
+        var board = board(); board.loadAdditional(tag, registries);
+        assertTrue(board.needsCutRefund());
+        assertTrue(board.releasePart(false, food -> {
+            assertFalse(board.needsCutRefund());
+            assertFalse(board.releasePart(false, again -> fail(), lost -> fail()));
+            assertEquals(tag.get("Item"), food.save(registries));
+            return true;
+        }, lost -> fail()));
+        var restored = board(); restored.loadAdditional(board.saveWithoutMetadata(registries), registries);
+        assertFalse(restored.needsCutRefund()); assertTrue(restored.item().isEmpty());
+        assertEquals(0, restored.cuts());
+        assertEquals(tag.get("StoredKnife"), restored.storedKnife().save(registries));
+    }
+
+    @Test void deniedOrInterruptedLegacyRefundSurvivesSaveAndRetry() {
+        var tag = oldCut(); var board = board(); board.loadAdditional(tag, registries);
+        assertFalse(board.releasePart(false, food -> { food.shrink(1); return false; }, lost -> fail()));
+        assertThrows(IllegalStateException.class, () -> board.releasePart(false,
+            food -> { throw new IllegalStateException(); }, lost -> fail()));
+        assertEquals(tag, board.saveWithoutMetadata(registries));
+        var retry = board(); retry.loadAdditional(board.saveWithoutMetadata(registries), registries);
+        assertTrue(retry.needsCutRefund());
+        assertTrue(retry.releasePart(true, tool -> true, lost -> fail()));
+        assertTrue(retry.needsCutRefund());
+        assertTrue(retry.releasePart(false, food -> food.save(registries).equals(tag.get("Item")), lost -> fail()));
+    }
+
+    @Test void newProgressAndReplacementDoNotInheritLegacyCut() {
+        var board = board(); board.loadAdditional(oldCut(), registries);
+        var kept = new ArrayList<ItemStack>();
+        assertFalse(board.releasePart(false, food -> {
+            board.setItem(new ItemStack(Items.POTATO)); board.setCuts(1); return false;
+        }, kept::add));
+        assertEquals(1, kept.size()); assertEquals(oldCut().get("Item"), kept.getFirst().save(registries));
+        var current = board.saveWithoutMetadata(registries); assertEquals(1, current.getInt("BatchCuts"));
+        board.loadAdditional(current, registries);
+        assertFalse(board.needsCutRefund()); assertEquals(1, board.cutCount());
+        assertTrue(board.item().is(Items.POTATO));
+    }
+
+    @Test void uncutEmptyAndPoundedBoardsAreNotLegacyCuts() {
+        var board = board(); var tag = oldCut();
+        tag.putInt("Cuts", 0); board.loadAdditional(tag, registries); assertFalse(board.needsCutRefund());
+        tag.putInt("Pounds", 2); board.loadAdditional(tag, registries); assertFalse(board.needsCutRefund());
+        assertEquals(2, board.pounds());
+        tag.remove("Pounds"); tag.putInt("Cuts", 1); tag.put("Item", new ItemStack(Items.BEEF).save(registries));
+        board.loadAdditional(tag, registries); assertFalse(board.needsCutRefund());
+        tag.remove("Item"); board.loadAdditional(tag, registries); assertFalse(board.needsCutRefund());
+    }
+
     @Test void realUpdateAndSaveCarryOneCompleteKnifeAndIndependentProgress() {
         var old = board(); prepareFood(old); var held = knife(); var encoded = held.save(registries);
         assertTrue(old.insertKnife(held)); assertTrue(held.isEmpty()); assertFood(old);
@@ -192,7 +257,22 @@ class StoredBoardKnifeTest {
         List<ItemStack> drops;
         @Override public net.minecraft.world.item.crafting.RecipeManager getRecipeManager() { return recipes; }
         @Override public net.minecraft.core.RegistryAccess registryAccess() { return net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY); }
-        @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity e) { drops.add(((net.minecraft.world.entity.item.ItemEntity)e).getItem()); return true; }
+        // mryt233 改：拒收方可改写传入实体，待补不能从这个实体反推原成品。
+        net.minecraft.world.level.storage.DimensionDataStorage storage;
+        @Override public net.minecraft.world.level.storage.DimensionDataStorage getDataStorage() { return storage; }
+        @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity e) {
+            var drop = (net.minecraft.world.entity.item.ItemEntity)e;
+            assertFalse(drop.hasPickUpDelay(), "末刀成品应能立即拾取");
+            var item = drop.getItem();
+            if (storage != null) {
+                assertTrue(board.item().isEmpty());
+                item.setCount(0);
+                board.setItem(new ItemStack(Items.APPLE));
+                return false;
+            }
+            drops.add(item);
+            return true;
+        }
         @Override public void playSound(Player player, BlockPos pos, net.minecraft.sounds.SoundEvent sound,net.minecraft.sounds.SoundSource source,float volume,float pitch) { }
         @Override public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T options,double x,double y,double z,int count,double rx,double ry,double rz,double speed) { return 0; }
         TestLevel() { super(null,null,null,null,null,null,null,false,0,null,false,null); }
@@ -215,12 +295,15 @@ class StoredBoardKnifeTest {
         @Override public void displayClientMessage(Component message, boolean overlay) { }
     }
 
-    @Test void normalTaggedKnifeCutsOnePieceWhileTheStoredKnifeStaysPut() throws Exception {
+    // mryt233 改：整料与切片不能同时发放，存取进度和刀架互不影响。
+    @Test void taggedKnifePaysOnlyOnLastCutWhileTheStoredKnifeStaysPut(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
         var block = allocate(CuttingBoardBlock.class); var level = allocate(TestLevel.class); var player = allocate(TestPlayer.class);
         var rnd = Level.class.getDeclaredField("random"); rnd.setAccessible(true); rnd.set(level,net.minecraft.util.RandomSource.create(1));
         var board = level.board = board(); player.slots = new Inventory(player); player.world = level;
         var ingredients = net.minecraft.world.item.crafting.Ingredient.of(Items.POTATO);
-        var recipe = new net.minecraft.world.item.crafting.StonecutterRecipe("",ingredients,new ItemStack(Items.BAKED_POTATO,3));
+        var output = new ItemStack(Items.BAKED_POTATO, 3);
+        output.set(DataComponents.CUSTOM_NAME, Component.literal("切片"));
+        var recipe = new net.minecraft.world.item.crafting.StonecutterRecipe("",ingredients,output);
         level.recipes = new net.minecraft.world.item.crafting.RecipeManager(registries); level.drops = new ArrayList<>();
         level.recipes.replaceRecipes(List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(HotPot.id("test_potato"),recipe)));
         var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
@@ -230,11 +313,44 @@ class StoredBoardKnifeTest {
         try {
             board.insertKnife(knife()); var stored = board.storedKnife().save(registries);
             board.setItem(new ItemStack(Items.POTATO),Direction.WEST); var tool = new ItemStack(Items.STICK);
-            player.slots.setItem(0,tool); player.sneaking=false;
-            var result = block.useItemOn(tool,board.getBlockState(),level,POS,player,InteractionHand.MAIN_HAND,hit(8,4.5,8));
-            assertTrue(result.consumesAction()); assertEquals(1,board.cutCount()); assertTrue(board.item().is(Items.POTATO));
-            assertEquals(1,level.drops.size()); assertTrue(level.drops.getFirst().is(Items.BAKED_POTATO)); assertEquals(1,level.drops.getFirst().getCount());
+            player.slots.setItem(0,tool); player.sneaking=false; level.allowed=true;
+            Runnable cut = () -> assertTrue(block.useItemOn(tool,level.board.getBlockState(),level,POS,player,
+                InteractionHand.MAIN_HAND,hit(8,4.5,8)).consumesAction());
+            cut.run();
+            assertEquals(1,board.cutCount()); assertTrue(board.item().is(Items.POTATO));
+            assertTrue(level.drops.isEmpty());
+            player.slots.setItem(0, ItemStack.EMPTY);
+            assertTrue(block.useWithoutItem(board.getBlockState(),level,POS,player,hit(8,4.5,8)).consumesAction());
+            assertTrue(player.getMainHandItem().is(Items.POTATO)); assertEquals(1,player.getMainHandItem().getCount());
+            assertTrue(board.item().isEmpty()); assertEquals(0, board.cutCount());
+            board.setItem(player.getMainHandItem().split(1));
+            player.slots.setItem(0, tool);
+            cut.run(); cut.run();
+            assertEquals(2, board.cutCount()); assertTrue(level.drops.isEmpty());
+            var saved = board.saveWithoutMetadata(registries);
+            var reloaded = level.board = board();
+            reloaded.loadAdditional(saved, registries);
+            cut.run();
+            assertTrue(reloaded.item().isEmpty()); assertEquals(0, reloaded.cutCount());
+            assertTrue(level.drops.stream().allMatch(s -> s.is(Items.BAKED_POTATO)));
+            assertEquals(3,level.drops.stream().mapToInt(ItemStack::getCount).sum());
+            assertEquals(stored,reloaded.storedKnife().save(registries));
             assertEquals(stored,board.storedKnife().save(registries)); assertFalse(CuttingBoardBlockEntity.acceptsStoredKnife(tool));
+
+            // mryt233 改：末刀被拒且回调换料，只补一份完整成品栈，不退旧料也不覆盖新料。
+            level.storage = new net.minecraft.world.level.storage.DimensionDataStorage(dir.toFile(),
+                net.minecraft.util.datafix.DataFixers.getDataFixer(), registries);
+            reloaded.setItem(new ItemStack(Items.POTATO));
+            reloaded.setCuts(2);
+            cut.run();
+            assertTrue(reloaded.item().is(Items.APPLE));
+            var pending = level.storage.get(CuttingBoardBlock.PendingDrops.FACTORY, CuttingBoardBlock.PendingDrops.KEY);
+            assertNotNull(pending);
+            var delivered = new ArrayList<CompoundTag>();
+            pending.deliver(ChunkPos.asLong(POS), (pos, tag) -> delivered.add(tag));
+            pending.deliver(ChunkPos.asLong(POS), (pos, tag) -> fail("成品重复补发"));
+            assertEquals(List.of(output.save(registries)), delivered);
+            assertEquals(stored, reloaded.storedKnife().save(registries));
         } finally { registry.resetTags(); CuttingBoardBlock.clearCache(); }
     }
 

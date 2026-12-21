@@ -3,6 +3,8 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.UseOutcome;
 import net.minecraft.tags.BlockTags;
@@ -14,8 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -137,13 +137,19 @@ public class HotPotBlock extends Block implements EntityBlock {
     public void setPlacedBy(Level world, BlockPos pos, BlockState state,
                             LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(world, pos, state, placer, stack);
-        if (world.isClientSide || !StoveBlock.isStove(world.getBlockState(pos.below()))) {
-            return;
-        }
-        // mryt233 改（2026-11-07）：看 attachPot 的返回值——只有真装上了才读锅内容、拆掉这只独立的锅。
-        if (world.getBlockEntity(pos.below()) instanceof StoveBlockEntity stove
-            && stove.attachPot(material, state.getValue(AXIS))) {
-            stove.loadPotContents(stack);
+        BlockPos below = pos.below();
+        if (!StoveBlock.isStove(world.getBlockState(below))
+            || !(world.getBlockEntity(below) instanceof StoveBlockEntity stove)) return;
+        mountAboveStove(world, pos, stove, material, state.getValue(AXIS), stack);
+    }
+
+    // mryt233 改：客户端只预测是否略过原版放块声。服务端必须实际装上才能移除独立锅。
+    static void mountAboveStove(Level world, BlockPos pos, StoveBlockEntity stove, HotPotMaterial material,
+                                Direction.Axis axis, ItemStack stack) {
+        if (world.isClientSide) {
+            if (!stove.hasPot()) HotPotBlockItem.mounted(world, pos);
+        } else if (stove.mountPot(material, axis, stack)) {
+            HotPotBlockItem.mounted(world, pos);
             world.removeBlock(pos, false);
         }
     }

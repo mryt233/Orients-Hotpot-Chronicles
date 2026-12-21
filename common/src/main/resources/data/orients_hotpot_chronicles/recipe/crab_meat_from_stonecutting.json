@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/crab"
+  },
+  "result": {
+    "id": "orients_hotpot_chronicles:crab_meat",
+    "count": 1
+  }
+}

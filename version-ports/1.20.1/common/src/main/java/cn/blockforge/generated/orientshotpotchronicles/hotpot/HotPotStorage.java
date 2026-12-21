@@ -25,7 +25,7 @@ public final class HotPotStorage {
         "Base", "BaseB", "BaseC", "BaseD",
         "Soup", "SoupB", "SoupC", "SoupD",
         "Spicy", "SpicyB", "SpicyC", "SpicyD",
-        "Doneness", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"
+        "Doneness", "DonenessFraction", "CookDuration", "OvercookTotal", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"
     };
 
     private HotPotStorage() {
@@ -43,6 +43,9 @@ public final class HotPotStorage {
                 w.putInt(SPICY_KEYS[side], be.spicyLevels[side]);
             }
             w.putIntArray("Doneness", be.slots.doneness().clone());
+            // mryt233 改：可选快照，老存档缺项留给首个有世界的服务端刻补齐。
+            w.putIntArray("CookDuration", be.slots.cookDur().clone());
+            w.putIntArray("OvercookTotal", be.slots.overcookTotal().clone());
             long[] fraction = new long[slots];
             boolean partial = false;
             for (int i = 0; i < slots; i++) {
@@ -104,10 +107,15 @@ public final class HotPotStorage {
             be.slots.pendingXp(r.getFloat("PendingXp", 0F));
             loadIngredients(be, r);
         });
+        int[] durations = nbt.getIntArray("CookDuration");
+        int[] totals = nbt.getIntArray("OvercookTotal");
+        // 兼容处理：旧版本或异常网络包可能曾把堆叠数量写入锅槽；加载时按物理槽语义截断，
+        // 但保留每份物品自身的 NBT / Data Component，避免生熟状态被粗暴合并。
         for (int i = 0; i < slots; i++) {
             ItemStack stack = be.slots.ingredients().getItem(i);
             be.slots.tracked()[i] = stack.copy();
-            be.slots.cookDur()[i] = stack.isEmpty() ? 0 : HotPotCooking.cookTicks(be.getLevel(), stack);
+            be.slots.cookDur()[i] = !stack.isEmpty() && i < durations.length ? Math.max(0, durations[i]) : 0;
+            be.slots.overcookTotal()[i] = !stack.isEmpty() && i < totals.length ? Math.max(0, totals[i]) : 0;
         }
         be.markNeedsVisualRepair();
         be.repairVisualState();

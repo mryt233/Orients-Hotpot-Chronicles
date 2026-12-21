@@ -1,0 +1,23 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/crab"
+    }
+  ],
+  "tool": {
+    "tag": "farmersdelight:tools/knives"
+  },
+  "result": [
+    {
+      "item": "orients_hotpot_chronicles:crab_meat",
+      "count": 1
+    }
+  ],
+  "hotpot:requires": {
+    "mods": [
+      "farmersdelight"
+    ],
+    "items": []
+  }
+}

@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.2 移植同步。
 /** 作者：mryt233。灶台、锅与桌面餐具按准星部位提供 Jade 视图。 */
 package cn.blockforge.generated.orientshotpotchronicles.compat.jade;
@@ -404,8 +405,9 @@ public final class HotPotJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("text.orients_hotpot_chronicles.jade.stone_mill.ready",
                     mill.troughResult().getHoverName()).withStyle(ChatFormatting.GREEN));
             } else if (!mill.input().isEmpty()) {
-                StoneMillRecipe r = HotPotRecipes.stoneMill(accessor.getLevel(), mill.input());
-                int goal = r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
+                StoneMillRecipe r = cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.stoneMill(
+                    accessor.getLevel(), mill.input());
+                int goal = mill.turnGoal() > 0 ? mill.turnGoal() : r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
                 tooltip.add(Component.translatable("text.orients_hotpot_chronicles.jade.stone_mill.progress",
                     mill.input().getHoverName(), mill.input().getCount(), mill.turns(), goal)
                     .withStyle(ChatFormatting.GOLD));
@@ -497,9 +499,10 @@ public final class HotPotJadePlugin implements IWailaPlugin {
                 && rack.getBlockState() == block.getBlockState()
                 && block.getLevel().getBlockState(block.getPosition()) == block.getBlockState()
                 && block.getBlockState().getBlock() instanceof PrepRackBlock rackBlock) {
-                if (!rack.materials().top().isEmpty()) {
+                String material = rack.materials().top();
+                if (!material.isEmpty()) {
                     tooltip.add(Component.translatable("text.orients_hotpot_chronicles.tooltip.rack_material",
-                        materialLabel(rack.materials().top(), Component.empty())).withStyle(ChatFormatting.GRAY));
+                        materialLabel(material, Component.empty())).withStyle(ChatFormatting.GRAY));
                 }
                 int aimed = rackBlock.slotAt(block.getBlockState(), block.getPosition(),
                     block.getHitResult().getLocation(), block.getLevel());

@@ -189,9 +189,8 @@ def outline(im, color):
 
 
 # ---------------------------------------------------------------- 铁菜刀
-# mryt233 改（2026-11-09，用户定）：菜刀贴图写成固定像素，不再用几何现算、也不做任何翻转 / 旋转 / 镜像。
-# 朝向就是这张图本身：刀柄在左下、刀头在右上，锋刃（最亮那条边）朝右下。物品模型是原版 item/handheld，
-# 不带 display 变换；物品栏、手持、指南、网页教程、查看器全都直接用这张图。要改样子就直接改下面的像素。
+# mryt233 改（#289）：物品栏、砧板和指南用 B，第一与第三人称左右手用 A。
+# 两份原生像素独立维护，不从另一份计算方向。亮刃为 e，挂孔为 d。
 KNIFE_PALETTE = {
     "a": (59, 61, 64),     # 刀背描边（深）
     "b": (85, 87, 90),     # 刀身描边
@@ -225,9 +224,29 @@ KNIFE_PIXELS = [
 ]
 
 
-def knife_texture():
+KNIFE_HAND_PIXELS = [
+    "..........f.....",
+    ".........feb....",
+    "........feccb...",
+    ".......feccccb..",
+    "......fegccdca..",
+    ".....fecgccca...",
+    "....feccgcca....",
+    ".....bccgca.....",
+    "......bcga......",
+    "......hca.......",
+    ".....kih........",
+    "....kji.........",
+    "...kji..........",
+    "..kji...........",
+    "..ji............",
+    "................",
+]
+
+
+def knife_texture(pixels=KNIFE_PIXELS):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(KNIFE_PIXELS):
+    for y, row in enumerate(pixels):
         for x, ch in enumerate(row):
             if ch != ".":
                 im.putpixel((x, y), KNIFE_PALETTE[ch] + (255,))
@@ -478,11 +497,20 @@ def main(boneless_variant=DEFAULT_BONELESS_VARIANT):
             write(root / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
             if icons_dir.is_dir():
                 cf_im.resize((32, 32), Image.Resampling.NEAREST).save(icons_dir / f"{MODID}__{name}.png")
-        knife_texture().save(tex / "item/iron_kitchen_knife.png")
-        # mryt233 改（2026-11-08）：模型不再带 display.gui 的旋转 / 翻转，朝向全在贴图里定死；
-        # 物品栏、手持、指南、网页教程、查看器都用同一张图，不需要任何特殊处理。
-        write(root / "models/item/iron_kitchen_knife.json",
-              {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{MODID}:item/iron_kitchen_knife"}})
+        knife = knife_texture()
+        knife.save(tex / "item/iron_kitchen_knife.png")
+        (tex / "item/hand").mkdir(exist_ok=True)
+        knife_texture(KNIFE_HAND_PIXELS).save(tex / "item/hand/iron_kitchen_knife_in_hand.png")
+        if icons_dir.is_dir():
+            knife.resize((32, 32), Image.Resampling.NEAREST).save(icons_dir / f"{MODID}__iron_kitchen_knife.png")
+        hand = f"{MODID}:item/iron_kitchen_knife_in_hand"
+        write(root / "models/item/iron_kitchen_knife_in_hand.json",
+              {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{MODID}:item/hand/iron_kitchen_knife_in_hand"}})
+        write(root / "models/item/iron_kitchen_knife.json", {
+            "parent": "minecraft:item/handheld",
+            "textures": {"layer0": f"{MODID}:item/iron_kitchen_knife"},
+            "overrides": [{"predicate": {f"{MODID}:knife_in_hand": 1}, "model": hand}],
+        })
         board_top().save(tex / "block/cutting_board_top.png")
         board_side().save(tex / "block/cutting_board_side.png")
         write(root / "models/block/cutting_board.json", board_model())
@@ -586,7 +614,7 @@ def install_cut_tags():
         ("cuttable", ["minecraft:beef", "minecraft:mutton", "minecraft:porkchop", "minecraft:potato",
                       *(f"{MODID}:{item}" for item in ("beef_loin", "ham_sausage", "hot_tofu", "raw_squid", "chicken_feet", "filefish")),
                       f"#{MODID}:ingredients/butchery_cuts"],  # mryt233 改：可选的 Butchery 牛、猪、羊肉块。
-         ("chili_pepper", "lotus_root", "shrimp", "tofu", "zhe_er_gen")),
+         ("chili_pepper", "lotus_root", "shrimp", "tofu", "zhe_er_gen", "crab")),
         ("cut_piece_by_piece", ["minecraft:potato"], ("lotus_root",)),
     ):
         path = tags / f"{name}.json"

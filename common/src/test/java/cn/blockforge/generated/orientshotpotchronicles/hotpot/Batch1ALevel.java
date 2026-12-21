@@ -23,6 +23,7 @@ final class Batch1ALevel extends Opt4gTableObjectsTest.RecordingLevel {
     boolean acceptPlacement = true;
     BlockPos denied;
     int updates;
+    Runnable onPlayerQuery; // mryt233 改：模拟久煮进度查询期间同步修改锅槽。
     int dirtyMarks; // mryt233 改：分开记录存盘和视觉回执。
 
     Batch1ALevel(boolean client) { super(client); }
@@ -41,6 +42,7 @@ final class Batch1ALevel extends Opt4gTableObjectsTest.RecordingLevel {
     @Override public boolean mayInteract(Player player, BlockPos pos) { return !pos.equals(denied); }
     @Override public boolean isUnobstructed(BlockState state, BlockPos pos, CollisionContext context) { return true; }
     @Override public <T extends Entity> List<T> getEntitiesOfClass(Class<T> type, AABB area, Predicate<? super T> test) {
+        if (type == Player.class && onPlayerQuery != null) onPlayerQuery.run();
         return List.of();
     }
     @Override public RecipeManager getRecipeManager() { return recipes; }

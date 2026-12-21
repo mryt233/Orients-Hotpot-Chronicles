@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:wide_noodles"
+  },
+  "result": "orients_hotpot_chronicles:cooked_wide_noodles",
+  "experience": 0.35,
+  "cookingtime": 200
+}

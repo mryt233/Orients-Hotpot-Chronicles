@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:peeled_shrimp",
+    {
+      "id": "#c:foods/peeled_shrimp",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_peeled_shrimp",
+      "required": false
+    }
+  ]
+}

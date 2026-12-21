@@ -9,13 +9,18 @@
     "BowlItemMixin",
     "EntityRaycastMixin",
     "LivingEntityEatMixin",
+    "FishItemAccessor",
+    "FishChildrenAccessor",
     "LootPoolAccessor",
     "LootTableAccessor",
     "RackReloadMixin"
   ],
   "client": [
+    "KnifeHandModelMixin",
     "ClientPlayerInteractionManagerMixin",
     "ParticleEnginePartMixin",
+    "GuideFontAccessor",
+    "GuideUnihexAccessor",
     "CreativeInventoryScreenAccessor",
     "CreativeInventoryScreenMixin",
     "SplashManagerMixin"

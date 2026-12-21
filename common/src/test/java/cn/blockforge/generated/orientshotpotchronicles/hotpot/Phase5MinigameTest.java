@@ -90,6 +90,12 @@ class Phase5MinigameTest {
         assertEquals(2000, parsed.notes().get(1).timeMs());
         assertEquals(3, parsed.notes().get(1).lane());
 
+        var opening = new com.google.gson.JsonObject();
+        opening.add("track", parsed.toJson());
+        var original = HotPotTracks.sessionTrack(parsed.id(), opening);
+        assertEquals(parsed.notes(), original.notes());
+        var fallback = HotPotTracks.sessionTrack(HotPotTracks.DEFAULT_TRACK_ID, new com.google.gson.JsonObject());
+        assertNotNull(fallback);
         String netJson = HotPotTracks.toNetworkJson();
         HotPotTracks.acceptClientJson(netJson);
         assertEquals(builtins.size(), HotPotTracks.all(true).size());

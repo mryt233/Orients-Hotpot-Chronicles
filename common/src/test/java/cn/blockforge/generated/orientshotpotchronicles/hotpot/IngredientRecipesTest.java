@@ -26,6 +26,27 @@ class IngredientRecipesTest {
             "{\"ingredient\":{\"item\":\"minecraft:apple\"},\"result\":{\"id\":\"minecraft:baked_potato\"}" + fields + "}"))
             .getOrThrow();
     }
+    @Test void dedicatedRecipeWinsEvenWhenInputHasBrothAndOutputIsEdible() {
+        var old = HotPotContent.COOKED_IN_SOUP;
+        try {
+            HotPotContent.COOKED_IN_SOUP = net.minecraft.core.component.DataComponentType.<String>builder()
+                .persistent(com.mojang.serialization.Codec.STRING).build();
+            var world = new Batch1ALevel(false);
+            var recipe = pot(",\"cook_ticks\":45,\"experience\":0.55");
+            world.getRecipeManager().replaceRecipes(java.util.List.of(
+                new net.minecraft.world.item.crafting.RecipeHolder<>(HotPot.id("priority"), recipe)));
+            var input = new ItemStack(Items.APPLE, 2);
+            input.set(HotPotContent.COOKED_IN_SOUP, "clear");
+            assertTrue(HotPotCooking.acceptable(world, input));
+            assertEquals(45, HotPotCooking.cookTicks(world, input));
+            assertEquals(.55F, HotPotCooking.xpFor(world, input));
+            var result = HotPotCooking.finishWithSoup(world, input, null);
+            assertTrue(result.is(Items.BAKED_POTATO));
+            assertEquals(2, result.getCount());
+            assertFalse(HotPotCooking.acceptable(world, result));
+        } finally { HotPotContent.COOKED_IN_SOUP = old; }
+    }
+
     @Test void absentFieldsKeepVanillaFallbacks() {
         var recipe = pot("");
         assertTrue(recipe.cookTicks().isEmpty()); assertTrue(recipe.experience().isEmpty());

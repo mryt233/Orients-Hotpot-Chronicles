@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "orients_hotpot_chronicles.refmap.json",
+  "package": "cn.blockforge.generated.orientshotpotchronicles.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "BlockStateTableDecorMixin",
+    "BowlItemMixin",
+    "EntityRaycastMixin",
+    "LivingEntityEatMixin",
+    "LootPoolAccessor",
+    "RackReloadMixin",
+    "RecipeManagerGeneration",
+    "CupInventoryClickMixin",
+    "FishItemAccessor",
+    "FishChildrenAccessor"
+  ],
+  "client": [
+    "GuideFontAccessor",
+    "GuideBitmapAccessor",
+    "GuideTextureAccessor",
+    "KnifeHandModelMixin",
+    "ClientBlockEntitySyncMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "CreativeInventoryScreenAccessor",
+    "CreativeInventoryScreenMixin",
+    "HandledScreenMixin",
+    "ParticleEnginePartMixin",
+    "SplashManagerMixin",
+    "ItemPropertyInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

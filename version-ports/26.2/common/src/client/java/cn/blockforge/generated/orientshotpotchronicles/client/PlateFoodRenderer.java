@@ -1,11 +1,11 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 移植同步。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
+import cn.blockforge.orient.framework.client.RenderFrame;
+
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PlateFoodLayout;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PlateSize;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import cn.blockforge.orient.framework.client.RenderFrame;
-import cn.blockforge.generated.orientshotpotchronicles.client.RenderItems;
 import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +53,7 @@ public final class PlateFoodRenderer {
             matrices.mulPose(Axis.YP.rotationDegrees(pose.spinDeg()));
             matrices.mulPose(Axis.XP.rotationDegrees(90F));
             matrices.scale(scale, scale, scale);
-            itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
+            FoodBallRenderer.renderFood(stack, ItemDisplayContext.FIXED, light,
                 matrices, consumers, world, seed + i);
             matrices.popPose();
         }

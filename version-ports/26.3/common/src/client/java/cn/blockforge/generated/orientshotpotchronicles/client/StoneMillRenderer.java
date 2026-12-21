@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.2 移植同步。
 // 作者：mryt233
 // mryt233 改：26.3 姿态旋转接口。
@@ -13,20 +14,21 @@ import cn.blockforge.orient.framework.client.RenderFrame;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 import static cn.blockforge.generated.orientshotpotchronicles.client.StoneMillGeometry.*;
 
 /** 小石磨的转动上盘与槽内液流；固定下盘仍由方块模型绘制。 */
-public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEntity> {
+public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEntity> implements PartBoundedRenderer<StoneMillBlockEntity> {
     private static final Identifier TEX_STONE = Identifier.withDefaultNamespace("block/cobblestone");
     private static final Identifier TEX_WOOD = HotPot.id("block/stone_mill_wood");
     private static final Identifier TEX_LIQUID = HotPot.id("block/soymilk_still");
@@ -44,6 +46,25 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
     public StoneMillRenderer(BlockEntityRendererProvider.Context ctx) {}
 
     @Override
+    public AABB getRenderBoundingBox(StoneMillBlockEntity be) {
+        Direction face = facing(be);
+        // 上盘及木柄最高 24px；出浆态才包住可能伸入相邻木桶的 3.15px，不在裁剪入口读世界。
+        double reach = be.renderGrindSpill() ? 3.15 / 16 : 0;
+        return PartLighting.extended(be.getBlockPos(), 0, 24.0 / 16, face, reach);
+    }
+
+    private static Direction facing(StoneMillBlockEntity be) {
+        return be.getBlockState().hasProperty(StoneMillBlock.FACING)
+            ? be.getBlockState().getValue(StoneMillBlock.FACING) : Direction.SOUTH;
+    }
+
+    private static boolean intoVat(StoneMillBlockEntity be, Direction face) {
+        var ahead = be.getBlockPos().relative(face);
+        return be.getLevel() != null && be.getLevel().hasChunkAt(ahead)
+            && be.getLevel().getBlockState(ahead).getBlock() instanceof WoodenVatBlock;
+    }
+
+    @Override
     protected void extractFrame(StoneMillBlockEntity be, float tickDelta, PoseStack pose, RenderFrame consumers,
                        int light, int overlay) {
         // mryt233 改：只响应已同步的成功推磨；转动、渗流及出浆共用游戏刻时钟。
@@ -53,10 +74,8 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
         float age = motion.age(now);
         boolean pending = !be.troughResult().isEmpty();
         boolean finish = be.renderGrindSpill();
-        Direction facing = be.getBlockState().hasProperty(StoneMillBlock.FACING)
-            ? be.getBlockState().getValue(StoneMillBlock.FACING) : Direction.SOUTH;
-        boolean intoVat = be.getLevel() != null
-            && be.getLevel().getBlockState(be.getBlockPos().relative(facing)).getBlock() instanceof WoodenVatBlock;
+        Direction facing = facing(be);
+        boolean intoVat = intoVat(be, facing);
         boolean autoPouring = !pending && finish && intoVat && age < StoneMillMotion.SPILL_TICKS;
         boolean renderPending = pending || autoPouring;
         float wet = StoneMillMotion.wetIntensity(age, be.renderGrindWet(), finish, renderPending);
@@ -71,7 +90,17 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
             TextureAtlasSprite sprite = RenderSprites.sprite(milk ? TEX_LIQUID : TEX_WATER);
             VertexConsumer liquid = consumers.getBuffer(milk ? RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS)
                 : RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
-            drawLiquid(pose, liquid, sprite, light, tint, age, renderPending, wet, spill, autoPouring);
+            int mouth = light, tip = light;
+            if (spill > .02F) {
+                var origin = be.getBlockPos();
+                // 模型嘴口在 +Z，和 SauceStation 的北向原模型相反。
+                Direction rotation = facing.getOpposite();
+                var mouthPos = PartLighting.local(origin, rotation, 8, FLOOR + .8F, MOUTH_Z - .15F);
+                var tipPos = PartLighting.local(origin, rotation, 8, FLOOR - 1, MOUTH_Z + (autoPouring ? 3F : .36F));
+                mouth = PartLighting.at(be.getLevel(), origin, mouthPos, light);
+                tip = PartLighting.at(be.getLevel(), origin, tipPos, light);
+            }
+            drawLiquid(pose, liquid, sprite, light, mouth, tip, tint, age, renderPending, wet, spill, autoPouring);
         }
 
         rotateAroundCenter(pose, (float) ((motion.quarterAt(now) % 4.0) * 90.0));
@@ -90,8 +119,8 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
             pose.translate(0.5, (SEAM + 4.4) / 16.0, 0.5);
             pose.rotate(Axis.XP.rotationDegrees(90F));
             pose.scale(0.24F, 0.24F, 0.24F);
-            consumers.item(input, ItemDisplayContext.FIXED, light,
-                OverlayTexture.NO_OVERLAY, pose, be.getLevel(), 0);
+            FoodBallRenderer.renderFood(input, ItemDisplayContext.FIXED,
+                light, pose, consumers, be.getLevel(), 0);
             pose.popPose();
         }
         pose.popPose();
@@ -104,7 +133,8 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
     }
 
     private static void drawLiquid(PoseStack pose, VertexConsumer out, TextureAtlasSprite sprite, int light,
-                                   int tint, float age, boolean pending, float wet, float spill, boolean pourIntoVat) {
+                                   int mouthLight, int tipLight, int tint, float age, boolean pending,
+                                   float wet, float spill, boolean pourIntoVat) {
         float y = FLOOR + (pending ? .8F : .18F) + wet * .18F;
         RendererBoxes.topQuad(pose, out, sprite, light, A, y, A, D, B, tint);
         RendererBoxes.topQuad(pose, out, sprite, light, A, y, B, B, D, tint);
@@ -139,17 +169,18 @@ public class StoneMillRenderer extends FrameBlockEntityRenderer<StoneMillBlockEn
         if (spill > .02F) {
             // mryt233 改：若前方紧邻大木桶，越过 14 px 桶沿并直落桶内；否则只在嘴口短促悬停收口，不生成地面液体。
             float w = .18F + .61F * spill;
+            // mryt233 改：竖段精确接到横段下表面，前端面只共边，不再重叠；接合处不画竖段顶盖。
+            float joinY = pourIntoVat ? Math.max(14.18F, y - .35F) : y - .23F;
             if (pourIntoVat) {
-                float jetBottom = Math.max(14.18F, y - .35F);
-                RendererBoxes.box(pose, out, sprite, light, 8 - w, jetBottom, MOUTH_Z - .15F,
+                RendererBoxes.flowBox(pose, out, sprite, mouthLight, tipLight, 8 - w, joinY, MOUTH_Z - .15F,
                     8 + w, y + .02F, MOUTH_Z + 3.15F, tint);
-                RendererBoxes.box(pose, out, sprite, light, 8 - w * .82F, 14.2F - 2.65F * spill, MOUTH_Z + 2.65F,
-                    8 + w * .82F, Math.max(14.22F, y - .15F), MOUTH_Z + 3.15F, tint);
+                RendererBoxes.fallingBox(pose, out, sprite, tipLight, 8 - w * .82F, 14.2F - 2.65F * spill, MOUTH_Z + 2.65F,
+                    8 + w * .82F, joinY, MOUTH_Z + 3.15F, tint);
             } else {
-                RendererBoxes.box(pose, out, sprite, light, 8 - w, y - .23F, MOUTH_Z - .22F,
+                RendererBoxes.flowBox(pose, out, sprite, mouthLight, tipLight, 8 - w, joinY, MOUTH_Z - .22F,
                     8 + w, y + .02F, MOUTH_Z + .36F, tint);
-                RendererBoxes.box(pose, out, sprite, light, 8 - w * .82F, y - 1.1F - 3.6F * spill, MOUTH_Z + .04F,
-                    8 + w * .82F, y - .16F, MOUTH_Z + .36F, tint);
+                RendererBoxes.fallingBox(pose, out, sprite, tipLight, 8 - w * .82F, y - 1.1F - 3.6F * spill, MOUTH_Z + .04F,
+                    8 + w * .82F, joinY, MOUTH_Z + .36F, tint);
             }
         }
     }

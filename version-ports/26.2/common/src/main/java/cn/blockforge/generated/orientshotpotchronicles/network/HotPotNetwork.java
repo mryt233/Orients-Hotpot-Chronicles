@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // 作者：mryt233；mryt233 改：26.2 同步配方列表。
 package cn.blockforge.generated.orientshotpotchronicles.network;
 
@@ -28,6 +29,9 @@ public final class HotPotNetwork {
             (payload, context) -> payload.handle((ServerPlayer) context.player()), ProtocolPolicy.REQUIRED);
         network.registerC2S(OpenSauceRestockPayload.ID, OpenSauceRestockPayload.CODEC,
             (payload, context) -> payload.handle((ServerPlayer) context.player()), ProtocolPolicy.REQUIRED);
+        // mryt233 改：新增总览储物请求，不改既有补货通道。
+        network.registerC2S(OpenSauceStoragePayload.ID, OpenSauceStoragePayload.CODEC,
+            (payload, context) -> payload.handle((ServerPlayer) context.player()), ProtocolPolicy.OPTIONAL);
         network.registerS2C(SyncTracksPayload.ID, SyncTracksPayload.CODEC,
             (payload, context) -> HotPotTracks.acceptClientJson(payload.json()), ProtocolPolicy.OPTIONAL);
         network.registerC2S(MinigameActionPayload.ID, MinigameActionPayload.CODEC,
@@ -113,14 +117,11 @@ public final class HotPotNetwork {
     }
 
     public static void broadcastTracks(MinecraftServer server) {
-        if (server != null) {
-            String json = HotPotTracks.toNetworkJson();
-            SyncTracksPayload payload = new SyncTracksPayload(json);
-            var net = Framework.platform().network();
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                net.sendToPlayer(p, payload);
-            }
-        }
+        var players = server == null ? null : server.getPlayerList();
+        if (players == null) return;
+        var payload = new SyncTracksPayload(HotPotTracks.toNetworkJson());
+        var net = Framework.platform().network();
+        players.getPlayers().forEach(player -> net.sendToPlayer(player, payload));
     }
 
     public static void sendMinigameSync(ServerPlayer player, String json) {

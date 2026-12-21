@@ -1,9 +1,9 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-12-09）：按 0.4.2-beta 六版本十二包正式口径更新英文首页总览与版本覆盖范围。 -->
+<!-- mryt233 改：2026-12-20，0.4.3-beta。 -->
 # Minecraft [Orient's Hotpot Chronicles] Mod — Gameplay Guide
 
 :::tip
-**This guide covers 0.4.2-beta, demonstrated on Minecraft 1.21.1 Fabric** (also supporting 1.21.1 NeoForge, 1.20.1 Fabric / Forge, 1.16.5 Fabric / Forge, and Fabric / NeoForge on 26.1.x, 26.2, and 26.3; 1.16.5 omits copper hotpots, 1.17+ woods/materials, and the 40 legacy preset tables because vanilla 1.16.5 has no copper — see [Downloads, Installation & Feedback](install.html)). This release adds **Greenfin Filefish & Peeled Filefish ("Red Broth Pairing")**, **Cabinet & Open Sauce Stations with 18-slot lower storage**, **manual stove Put Out / Light flame toggles**, **biome-sparse wild crop distribution with a 0–4 density multiplier**, **faster JEI/REI recipe registration**, **unified 2D item / 3D in-world balls for meatballs and shrimp paste**, **8 refreshed item and seasoning textures (including Tomato, Crushed Peanuts, and Minced Houttuynia)**, and multiple multiplayer and rendering improvements, building on the frozen block, item, component, datapack contracts and zero-hard-dependency ecosystem compatibility introduced in `0.4.0-beta`.
+**This guide covers 0.4.3-beta, demonstrated on Minecraft 1.21.1 Fabric.** You can also use 1.21.1 NeoForge. This release lets you fish for crabs and extract crab meat. All nine crops have refreshed visuals, and multi-cut ingredients on the cutting board now drop all slices at once on the final cut.
 :::
 
 {{icons:brick_stove,iron_nine_grid_hotpot,bamboo_chopsticks,hotpot_table,multi_tier_prep_rack,oak_stool,quartz_eight_slot_platter,oak_sauce_station,stone_mill,wooden_vat,cutting_board,orange_sapling}}
@@ -36,6 +36,14 @@ The guide has two parts: **How to Play** and **Reference**:
 - **Ingredients & Farming**: tripe, fatty beef rolls, mutton rolls, beef loin slices, chicken feet & boneless chicken feet, shrimp paste, ham sausage, crispy pork, dried tofu / tofu skin / wide noodles / sweet potato skin, egg fried rice, and more; Full Mode uses the Stone Mill (auto-pouring into an adjacent empty vat) and Open Wooden Vat to press cold tofu, while Simple Mode restores quick crafting; plus standalone orange trees and 9 farmland crops with wild clusters.
 - **Sauces & Modes**: self-service sauce station with 15 stackable seasonings; lit pots grant ongoing Regeneration within 6 blocks; one-click **Full Mode / Simple Mode** presets and 19 hot-reloadable config groups, alongside deep support for shaders (LabPBR 1.3 maps, transparent waving orange leaves) and JEI / REI 16 / Jade.
 
+<!-- mryt233 改：设置纠错和保存提示同步游戏内指南。 -->
+### Using the settings screen
+
+- **Red-highlighted number fields are directly editable**: Inputs marked red for errors can be clicked directly to keep editing without closing the screen or losing other changes on the page.
+- **Point out invalid settings on save**: When clicking Save with invalid inputs on the settings screen, the bottom bar names the first setting that cannot be saved; once fixed, it shows the next one until all are valid and disappears automatically.
+- **Clearer write-failure notices**: When saving from the settings screen or a mode command fails, the prompt tells you to close any program using the config file and check that it is writable instead of showing raw errors or full local paths.
+- **Keeping Input in Multiplayer Settings**: When the host updates settings, the value you are typing for items shown per slot on prep racks is preserved. You can still edit incorrect input, and out-of-range values cannot be saved; confirming after clearing keeps the original value.
+
 :::tip
 Every **recipe card** and **catalog entry** in this guide is generated directly from the game's recipes and language files so nothing goes out of sync. Version badges beside headings show **when each feature was added**.
 :::
@@ -45,14 +53,14 @@ Every **recipe card** and **catalog entry** in this guide is generated directly 
 
 {{recipe:hotpot_guide}}
 
-Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press `Ctrl + F` / `/`) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows **Full Mode** or **Simple Mode**, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 69 core entries, tables, and recipes directly from this web book source.
+Shapelessly craft **Iron Kitchen Knife + Book** to make the Hotpot Guide (consumes the knife), then right-click to open the red guidebook. Pick a category on the left, choose an entry across the top (scroll or drag horizontally when tabs overflow), or click the top-right compass (or press `Ctrl + F` / `/`) for full-text search; turn pages with arrows, arrow keys, or the mouse wheel, and reopening remembers your last page. The bottom-left badge shows **Full Mode** or **Simple Mode**, dynamically switching or collapsing matching notes and recipes inside the book. The book collects all 7 categories, 71 core entries, tables, and recipes directly from this web book source.
 
 ## Supported versions and downloads
 
-**0.4.1-beta** simultaneously supports **6 Minecraft version lines (12 packages)**: **Minecraft 1.21.1 (Fabric, NeoForge)**, **1.20.1 (Fabric, Forge)**, **1.16.5 (Fabric, Forge, Java 8+)**, **26.1.x (Fabric, NeoForge)**, **26.2 (Fabric, NeoForge)**, and **26.3 (Fabric, NeoForge)**; **this guide demonstrates 1.21.1 Fabric**. See [Downloads, Installation & Feedback](install.html) for download links (CurseForge, MCMOD, GitHub), installation steps, and contact info (GitHub, QQ group).
+**0.4.3-beta** supports **Minecraft 1.21.1 (Fabric / NeoForge)**. For other Minecraft versions, pick the matching package for each mod version — see [Downloads, Installation & Feedback](install.html).
 
 :::warn
-This mod has entered **beta**, stabilizing registry IDs, data components, and datapack interface contracts. Upgrading from `0.2.2-alpha`–`0.4.0-beta` to **`0.4.1-beta`** automatically cleans up retired plain water in Open Wooden Vats while keeping existing soymilk, press lids, finished tofu, and unknown data intact, preserves stack counts/names/components on legacy preset tables, fills empty hanging-rack hooks first from extra legacy slots and drops any overflow safely beneath the rack, supports the new cutting board knife slot on existing saves, and silently prunes deprecated config keys; still **back up your world before upgrading**, and make sure both client and server run **`0.4.1-beta`** in multiplayer.
+Back up your world and config before upgrading. Any partially cut ingredient on a legacy cutting board drops once as a whole item when its chunk loads, so remember to pick it up promptly. In multiplayer, both the client and server must run the same mod version.
 :::
 
 **Questions or suggestions?** Join QQ group **248314791** or open an issue on [GitHub](https://github.com/mryt233/Orients-Hotpot-Chronicles/issues/new/choose).

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:raw_ham_sausage"
+  },
+  "result": "orients_hotpot_chronicles:ham_sausage",
+  "experience": 0.35,
+  "cookingtime": 50
+}

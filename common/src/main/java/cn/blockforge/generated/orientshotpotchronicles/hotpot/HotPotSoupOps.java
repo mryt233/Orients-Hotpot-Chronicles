@@ -14,16 +14,13 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.api.HotpotScreens;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.Vec3;
 import static cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlockEntity.key;
 import static cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlockEntity.consumeHand;
 
@@ -178,23 +175,12 @@ final class HotPotSoupOps {
         float xp = serving.xp();
         ItemStack result;
         if (!scooped.isEmpty()) {
-            HotPotCriterion.fire(player, "pot_cooked");
-            // mryt233 改（2026-11-05，r136a）：碗里盛到的熟虾也算「煮虾」成就。
-            // pot_cooked 之外再记一次；豆腐块是煮过头的，盛到碗里不再另记（免得重复触发）
-            for (ItemStack food : scooped) {
-                if (food.is(HotPotContent.COOKED_SHRIMP) || food.is(HotPotContent.COOKED_PEELED_SHRIMP)
-                    || food.is(HotPotContent.COOKED_SHRIMP_PASTE)) {
-                    HotPotCriterion.fire(player, "cook_shrimp");
-                }
-            }
             result = new ItemStack(Items.BOWL);
             result.set(DataComponents.CONTAINER,
                 ItemContainerContents.fromItems(scooped));
             PlateItem.syncPlateModel(result);
-            if (xp > 0) {
-                ExperienceOrb.award((ServerLevel) be.getLevel(),
-                    Vec3.atCenterOf(be.getBlockPos()).add(0, 0.6, 0), Math.max(1, Math.round(xp)));
-            }
+            // mryt233 改：已合计本碗实际盛出的各份经验，只入账一次，余数留在这口锅中。
+            if (xp > 0) HotPotCookingRun.grantExperience(be, xp, 1);
             be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.2F);
         } else if (Soups.byIndex(be.bowlSoup(bigCell)) != null) {
             // mryt233 改（2026-11-05）：盛出来的红汤碗带着这一边的辣度档位，喝的时候按它给效果（r136a）
@@ -220,6 +206,18 @@ final class HotPotSoupOps {
         }
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result));
         be.markDirtyAndSync();
+        // mryt233 改：奖励函数可换手或拆锅，交付并同步后再通知。
+        if (!scooped.isEmpty()) {
+            HotPotCriterion.fire(player, "pot_cooked");
+            // mryt233 改（2026-11-05，r136a）：碗里盛到的熟虾也算「煮虾」成就。
+            // pot_cooked 之外再记一次；豆腐块是煮过头的，盛到碗里不再另记（免得重复触发）
+            for (ItemStack food : scooped) {
+                if (food.is(HotPotContent.COOKED_SHRIMP) || food.is(HotPotContent.COOKED_PEELED_SHRIMP)
+                    || food.is(HotPotContent.COOKED_SHRIMP_PASTE)) {
+                    HotPotCriterion.fire(player, "cook_shrimp");
+                }
+            }
+        }
         return true;
     }
 

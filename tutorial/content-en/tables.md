@@ -41,6 +41,7 @@ Hotpot belongs around a table. The mod provides **low hotpot tables** ({{i:hotpo
 
 - **Plates, bowls, drinks, and sauce bowls** sit neatly on tabletops — see [Tableware & Drinks](tableware.html).
 - **Small decorations** (lanterns, flower pots, candles, cakes, and `table_decorations` blocks such as {{i:desktop_prep_rack}}) snap flush to the tabletop instead of floating.
+- With Kaleidoscope Cookery installed, placeable single-slot soup bowls and plated dishes also sit flush on both tall and low tabletops. Each dish occupies one slot and is still eaten using Kaleidoscope Cookery's usual controls; multi-slot platters are not adjusted yet.
 - Other full blocks float 5 pixels above low tables or embed 7 pixels into tall tables for decorative variety.
 
 ## Swapping tabletop and base materials {#swap_materials}{{since:0.3.1-alpha}}
@@ -73,7 +74,7 @@ The **9 stone and metal styles** introduced in 0.1.4-alpha (smooth stone, polish
 
 ## Three prep racks {#prep_racks}{{since:0.3.1-alpha}}
 
-**Development Preview**: placing or taking an item updates the selection outline, and displayed items on racks never block player movement; desktop racks still keep their outline and frame flush with the table.
+Placing or taking an item updates the selection outline, and displayed items on racks never block player movement; desktop racks still keep their outline and frame flush with the table.
 
 {{icons:multi_tier_prep_rack,desktop_prep_rack,hanging_prep_rack}}
 
@@ -121,7 +122,7 @@ Each bench is 1 block tall, so stacked benches double as climbable stairs.
 3. **Top bench remains sittable** with an empty hand; covered middle benches cannot be sat on.
 4. Stacking onto an occupied bench gently dismounts the seated player first.
 
-**Development Preview**: stacking upwards follows vanilla placement permissions at the top target slot. Adventure mode requires an item permitted on the top supporting block, and protected-area denials never consume a bench.
+Stacking upwards follows vanilla placement permissions at the top target slot. Adventure mode requires an item permitted on the top supporting block, and protected-area denials never consume a bench.
 5. Mining removes one bench at a time and drops anyone sitting on it safely.
 
 {{icons:oak_bench,bamboo_bench}}
@@ -151,8 +152,12 @@ Recommended pairings: **benches + tall tables + tall stoves**, and **stools + lo
 - Auto-overflow on full slots is enabled by default; turning it off places strictly into the targeted slot and keeps the item in hand if it cannot fit.
 - Ordinary cubes display side-by-side in pairs or up to 2×2; setting the local display budget to 1 still shows only one. Hooks, unknown models, and explicit single-item rules stay single.
 
-:::dev
+:::tip
 **Choosing a prep rack capacity policy**: most foods and blocks already have datapack-defined limits, so in "Data Pack Rules" mode, "Default Slot Capacity" only fills in for items without a limit. To apply one limit across all regular shelves, switch to "Server Override". The inactive setting is grayed out while keeping its saved value. After editing datapacks, run `/reload` or `/orientshotpot reload` to refresh; hanging hooks still follow hanging rules.
 
-**Reloading only mod config on a server**: use `/orientshotpot reload config` to sync config and loaded rhythm tracks without reloading all server datapacks. When changing recipes, tags, prep rack rules, or datapack rhythm tracks, use the full `/orientshotpot reload`.
+If a prep-rack datapack file has encoding errors or exceeds the size limit after editing, reloading keeps the last successfully loaded rules active. Fix the file and run `/reload` again.
+
+**Changing grass drops.** After saving grass drop chances or toggling Crops Replace Grass Drops in Config, run `/reload` to rebuild loot tables. When turning off Crops Replace Grass Drops, rates near the default return to the legacy values while other custom rates stay as set. If you edit the config file directly, run `/orientshotpot reload`.
+
+**Reloading only live settings on a server**: use `/orientshotpot reload config` to re-read and sync only config values (only syncing when config changes), without reloading rhythm tracks or rebuilding datapacks. When changing recipes, tags, prep rack rules, or datapack rhythm tracks, use the full `/orientshotpot reload`.
 :::

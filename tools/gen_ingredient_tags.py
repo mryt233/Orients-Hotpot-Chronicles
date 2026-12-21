@@ -31,6 +31,7 @@ RAW_SHRIMP = ("shrimp", "peeled_shrimp", "shrimp_paste")
 RAW_SQUID = ("raw_squid", "squid_roll")
 # mryt233 改：新鲜马面鲀不是公共标签中需要从捣制扣除的旧加工品。
 RAW_FILEFISH = ("filefish", "peeled_filefish")
+CRABS = ("crab", "crab_meat", "cooked_crab", "cooked_crab_meat")
 SEAFOOD = (*RAW_SHRIMP, *RAW_SQUID, *RAW_FILEFISH,
            *(f"cooked_{item}" for item in (*RAW_SHRIMP, "squid_roll", *RAW_FILEFISH)))
 RAW_FISH = (*RAW_SHRIMP, *RAW_SQUID, "fish_ball", "cilantro_fish_ball")
@@ -81,6 +82,13 @@ def tag_values() -> tuple[dict[str, set[str]], dict[str, list]]:
             if species != "chicken" or stage == "raw":
                 outward[f"{stage}_{species}"].update(ids)
     outward["foods/seafood"].update(SEAFOOD)
+    # mryt233 改：整蟹与净肉分开，避开含熟食的泛海鲜标签及非食材蟹钳。
+    outward["foods/seafood"].update(CRABS)
+    for raw in ("crab", "crab_meat"):
+        outward[f"foods/cooked_{raw}"].add(f"cooked_{raw}")
+    inward["ingredients/crab"].append({"id": "croptopia:crab", "required": False})
+    # Naturalist 的 crab_meat 是生肉，Ecologics 同名物品则是熟制结果。
+    inward["ingredients/crab_meat"].append({"id": "naturalist:crab_meat", "required": False})
     outward["foods/raw_fish"].update((*RAW_FISH, *RAW_FILEFISH))
     outward["foods/cooked_fish"].update(COOKED_FISH)
     outward["foods/squid"].update(RAW_SQUID + ("cooked_squid_roll",))
@@ -94,7 +102,12 @@ def tag_values() -> tuple[dict[str, set[str]], dict[str, list]]:
         *("minecraft:" + item for item in ("cod", "salmon", "cooked_cod", "cooked_salmon", "pufferfish", "tropical_fish")),
         *(f"{MODID}:{item}" for item in (*RAW_FISH, *COOKED_FISH)),
         *optional("c:foods/cooked_fish", "c:foods/poisonous_fish", "c:foods/venomous_fish"),
+        f"#{MODID}:ingredients/crab", f"#{MODID}:ingredients/crab_meat",
+        *optional("c:foods/cooked_crab", "c:foods/cooked_crab_meat"),
     ]
+    # mryt233 改：遵循物品登记和公共原料标签，不内置韭菜特例；保留整合包自定义排除入口。
+    inward["not_scallion"] = []
+    inward["keep_pot_ingredient"] = []
     return outward, inward
 
 

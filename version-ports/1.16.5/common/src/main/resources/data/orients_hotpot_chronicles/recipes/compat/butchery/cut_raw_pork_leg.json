@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_pork_leg"
+  },
+  "result": "orients_hotpot_chronicles:minced_pork",
+  "hotpot:requires": {
+    "mods": [
+      "butchery"
+    ],
+    "items": [
+      "butchery:raw_pork_leg"
+    ]
+  },
+  "count": 1
+}

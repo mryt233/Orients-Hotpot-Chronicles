@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
+    },
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
+    },
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/soybean"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "orients_hotpot_chronicles:plant_protein_drink"
+  }
+}

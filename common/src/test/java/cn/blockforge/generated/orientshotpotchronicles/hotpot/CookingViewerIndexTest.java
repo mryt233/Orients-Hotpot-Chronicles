@@ -49,6 +49,47 @@ class CookingViewerIndexTest {
         assertFalse(HotPotCooking.isCookedFood(level, new ItemStack(Items.BREAD)));
     }
 
+    @Test void cutCacheSeparatesWorldsGenerationsAndDynamicIngredients() {
+        var world = new Batch1ALevel(false);
+        var client = new Batch1ALevel(true);
+        var input = new ItemStack(Items.POTATO);
+        var one = entry("cut", new StonecutterRecipe("", Ingredient.of(Items.POTATO), new ItemStack(Items.APPLE)));
+        var two = entry("cut", new StonecutterRecipe("", Ingredient.of(Items.POTATO), new ItemStack(Items.BREAD)));
+        world.getRecipeManager().replaceRecipes(List.of(one));
+        client.getRecipeManager().replaceRecipes(List.of(two));
+        HotPotRecipes.cut(world, input).setCount(0);
+        assertTrue(HotPotRecipes.cut(client, input).is(Items.BREAD));
+        assertTrue(HotPotRecipes.cut(world, input).is(Items.APPLE));
+        world.getRecipeManager().replaceRecipes(List.of(two));
+        assertTrue(HotPotRecipes.cut(world, input).is(Items.BREAD));
+        var custom = new StonecutterRecipe("", Ingredient.of(Items.POTATO), new ItemStack(Items.CARROT)) {
+            @Override public boolean matches(SingleRecipeInput in, net.minecraft.world.level.Level level) {
+                return in.item().has(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+            }
+            @Override public ItemStack assemble(SingleRecipeInput in, net.minecraft.core.HolderLookup.Provider provider) {
+                return new ItemStack(Items.COOKIE);
+            }
+        };
+        world.getRecipeManager().replaceRecipes(List.of(entry("custom", custom), two));
+        input.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("x"));
+        assertTrue(HotPotRecipes.cut(world, input).is(Items.COOKIE));
+        input.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        assertTrue(HotPotRecipes.cut(world, input).is(Items.BREAD));
+    }
+
+    @Test void disallowedChiliOutputDoesNotHideLaterCut() {
+        var level = new Batch1ALevel(false);
+        var old = HotPotContent.MILLET_CHILI;
+        try {
+            HotPotContent.MILLET_CHILI = Items.GOLD_NUGGET;
+            var ingredient = Ingredient.of(Items.CARROT);
+            var blocked = entry("first", new StonecutterRecipe("", ingredient, new ItemStack(Items.GOLD_NUGGET)));
+            var allowed = entry("second", new StonecutterRecipe("", ingredient, new ItemStack(Items.APPLE)));
+            level.getRecipeManager().replaceRecipes(List.of(blocked, allowed));
+            assertTrue(HotPotRecipes.cut(level, new ItemStack(Items.CARROT)).is(Items.APPLE));
+        } finally { HotPotContent.MILLET_CHILI = old; }
+    }
+
     @Test void smeltingFallbackDoesNotPromoteNonFoods() {
         var level = new Batch1ALevel(false);
         var matched = new ArrayList<net.minecraft.world.item.Item>();

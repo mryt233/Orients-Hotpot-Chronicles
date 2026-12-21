@@ -42,7 +42,7 @@ public enum Seasoning {
      *   effect    主效果（null = 这种调料没有正面效果）
      *   duration  主效果的默认时长（tick）；配成 0 或不配就不加
      *   amplifier 主效果的默认等级（0 = I 级）
-     *   hunger    多回的饥饿值（只有味精用；0 = 不加）
+     *   hunger    默认多回的饥饿值（仅味精默认非零；内置蘸料均可覆盖，mryt233 改）
      *   removes   吃下时解除的状态效果（蜂蜜解毒解辣、醋解反胃解辣、折耳根碎解毒）
      *   raws      能补这种调料的原料
      */
@@ -92,7 +92,7 @@ public enum Seasoning {
     /** 主效果的默认时长 / 等级（配成 0 就不加）。 */
     private final int defaultTicks;
     private final int defaultAmplifier;
-    /** 多回的饥饿值（只有味精用）。 */
+    /** 额外恢复的饥饿点数；仅味精默认非零。 */
     private final int defaultHunger;
     /** 吃下时解除的状态效果。 */
     private final Holder<MobEffect>[] removes;

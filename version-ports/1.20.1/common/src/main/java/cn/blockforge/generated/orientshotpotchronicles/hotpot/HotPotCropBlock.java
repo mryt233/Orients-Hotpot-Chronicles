@@ -69,7 +69,9 @@ public class HotPotCropBlock extends CropBlock {
             }
             return;
         }
-        int rounds = Math.min(8, (int) Math.floor(rate));
+        // mryt233 改：整轮与配置共用上限，只有真正的小数部分参与下一次抽取。
+        rate = Math.min(rate, Config.MAX_CROPS_GROWTH_RATE);
+        int rounds = (int) rate;
         for (int i = 0; i < rounds; i++) {
             BlockState current = level.getBlockState(pos);
             if (!current.is(expected)) {

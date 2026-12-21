@@ -1,8 +1,12 @@
+// mryt233 改：0.4.3-beta 适配 26.1。
+// mryt233 改：26.1.2 正式接口描述符。
 package cn.blockforge.generated.orientshotpotchronicles.client.compat.jei;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import java.util.List;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
 
 import static cn.blockforge.generated.orientshotpotchronicles.compat.HotPotRecipeViewerData.*;
 
@@ -22,6 +26,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -75,15 +80,49 @@ public final class HotPotJeiPlugin implements IModPlugin {
             new WoodenVatCategory(guiHelper));
     }
 
+    private boolean initialRecipesDeferred;
+
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        // mryt233 改（2026-11-11）：枚举当前客户端配方与配置，实际界面重建由查看器生命周期负责。
         var level = Minecraft.getInstance().level;
-        registration.addRecipes(COOKING, HotPotRecipeViewerData.cookingRecipes(level));
-        registration.addRecipes(CUTTING, HotPotRecipeViewerData.cuttingRecipes(level));
-        registration.addRecipes(POUNDING, HotPotRecipeViewerData.poundingRecipes(level));
-        registration.addRecipes(STONE_MILL, HotPotRecipeViewerData.stoneMillRecipes(level));
-        registration.addRecipes(WOODEN_VAT, HotPotRecipeViewerData.woodenVatRecipes(level));
+        initialRecipesDeferred = !hasSynchronizedRecipes(level);
+        if (!initialRecipesDeferred) recipeEntries(level).forEach(entry -> entry.register(registration));
+    }
+
+    @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
+        if (!initialRecipesDeferred) return;
+        // mryt233 改：26.1 的部分启动顺序先到达查看器，真实配方由本模组配置通道随后送达。
+        // 只补空的首次登记，不在每次查询或重新打开页面时重复加入同一批。
+        cn.blockforge.generated.orientshotpotchronicles.client.HotPotClientContent.deferInitialViewerRegistration(() -> {
+            var level = Minecraft.getInstance().level;
+            if (!hasSynchronizedRecipes(level)) return false;
+            var manager = runtime.getRecipeManager();
+            recipeEntries(level).forEach(entry -> entry.register(manager));
+            initialRecipesDeferred = false;
+            return true;
+        });
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        initialRecipesDeferred = false;
+        cn.blockforge.generated.orientshotpotchronicles.client.HotPotClientContent.deferInitialViewerRegistration(null);
+    }
+
+    private static boolean hasSynchronizedRecipes(net.minecraft.world.level.Level level) {
+        return level != null && !cn.blockforge.generated.orientshotpotchronicles.hotpot.RecipeSync.recipes(level).isEmpty();
+    }
+
+    private record RecipeBatch<T>(IRecipeType<T> type, List<T> rows) {
+        void register(IRecipeRegistration registration) { registration.addRecipes(type, rows); }
+        void register(mezz.jei.api.recipe.IRecipeManager manager) { manager.addRecipes(type, rows); }
+    }
+
+    private static List<RecipeBatch<?>> recipeEntries(net.minecraft.world.level.Level level) {
+        return List.of(new RecipeBatch<>(COOKING, cookingRecipes(level)),
+            new RecipeBatch<>(CUTTING, cuttingRecipes(level)), new RecipeBatch<>(POUNDING, poundingRecipes(level)),
+            new RecipeBatch<>(STONE_MILL, stoneMillRecipes(level)), new RecipeBatch<>(WOODEN_VAT, woodenVatRecipes(level)));
     }
 
     @Override
@@ -124,39 +163,38 @@ public final class HotPotJeiPlugin implements IModPlugin {
         guiGraphics.text(font, line, x, y, color, false);
     }
 
+    // mryt233 改：旧版 JEI 绘制时必调 getBackground，新版直接读取宽高。两者共用同一块透明底板。
+    private abstract static class HotPotCategory<T> implements IRecipeCategory<T> {
+        private final IDrawable background;
+        private final IDrawable icon;
+
+        HotPotCategory(IGuiHelper guiHelper, ItemStack icon, int height) {
+            this.background = guiHelper.createBlankDrawable(150, height);
+            this.icon = guiHelper.createDrawableItemStack(icon);
+        }
+
+        @Override public final IDrawable getBackground() { return background; }
+        @Override public final int getWidth() { return background.getWidth(); }
+        @Override public final int getHeight() { return background.getHeight(); }
+        @Override public final IDrawable getIcon() { return icon; }
+    }
+
     // ------------------------------------------------------------------ 火锅涮煮
 
     /** 火锅涮煮分类：生食材 →（煮 N 秒）熟食；整块冷豆腐还会提示久煮碎成热豆腐块。 */
-    private static final class CookingCategory implements IRecipeCategory<HotPotRecipeViewerData.CookingEntry> {
-        private final IDrawable icon;
-
+    private static final class CookingCategory extends HotPotCategory<HotPotRecipeViewerData.CookingEntry> {
         private CookingCategory(IGuiHelper guiHelper) {
-            this.icon = guiHelper.createDrawableItemStack(new ItemStack(HotPotContent.COPPER_HOT_POT_ITEM));
+            super(guiHelper, new ItemStack(HotPotContent.COPPER_HOT_POT_ITEM), 54);
         }
 
         @Override
-        public RecipeType<HotPotRecipeViewerData.CookingEntry> getRecipeType() {
+        public IRecipeType<HotPotRecipeViewerData.CookingEntry> getRecipeType() {
             return COOKING;
         }
 
         @Override
         public Component getTitle() {
             return recipeText("cooking");
-        }
-
-        @Override
-        public int getWidth() {
-            return 150;
-        }
-
-        @Override
-        public int getHeight() {
-            return 54;
-        }
-
-        @Override
-        public IDrawable getIcon() {
-            return icon;
         }
 
         @Override
@@ -184,15 +222,13 @@ public final class HotPotJeiPlugin implements IModPlugin {
     // ------------------------------------------------------------------ 砧板切配
 
     /** 砧板切配分类：食材 + 菜刀 → 切好的产物，并注明一刀切完还是分刀切。 */
-    private static final class CuttingCategory implements IRecipeCategory<HotPotRecipeViewerData.CuttingEntry> {
-        private final IDrawable icon;
-
+    private static final class CuttingCategory extends HotPotCategory<HotPotRecipeViewerData.CuttingEntry> {
         private CuttingCategory(IGuiHelper guiHelper) {
-            this.icon = guiHelper.createDrawableItemStack(new ItemStack(HotPotContent.CUTTING_BOARD_ITEM));
+            super(guiHelper, new ItemStack(HotPotContent.CUTTING_BOARD_ITEM), 54);
         }
 
         @Override
-        public RecipeType<HotPotRecipeViewerData.CuttingEntry> getRecipeType() {
+        public IRecipeType<HotPotRecipeViewerData.CuttingEntry> getRecipeType() {
             return CUTTING;
         }
 
@@ -201,48 +237,49 @@ public final class HotPotJeiPlugin implements IModPlugin {
             return recipeText("cutting");
         }
 
-        @Override
-        public int getWidth() {
-            return 150;
-        }
-
-        @Override
-        public int getHeight() {
-            return 54;
-        }
-
-        @Override
-        public IDrawable getIcon() {
-            return icon;
+        // mryt233 改：六刀候选的完整提示约占 197 像素。预留右侧空间，避免窄屏时提示向左翻到成品上。
+        private static boolean compactTools() {
+            return Minecraft.getInstance().getWindow().getGuiScaledWidth() < 540
+                && BuiltInRegistries.ITEM.get(CuttingBoardBlock.KNIVES_TAG)
+                    .map(knives -> knives.size() > 1).orElse(false);
         }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, HotPotRecipeViewerData.CuttingEntry recipe, IFocusGroup focuses) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 8, 20).addItemStack(recipe.input());
-            builder.addSlot(RecipeIngredientRole.CATALYST, 66, 20).addItemStacks(HotPotRecipeViewerData.cuttingTools());
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 116, 20).addItemStack(recipe.output());
+            boolean compact = compactTools();
+            int y = compact ? 32 : 20;
+            builder.addSlot(RecipeIngredientRole.INPUT, 8, y).addItemStack(recipe.input());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, compact ? 34 : 66, y).addItemStack(recipe.output());
+            builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, compact ? 60 : 116, y).addItemStacks(HotPotRecipeViewerData.cuttingTools());
         }
 
         @Override
         public void draw(HotPotRecipeViewerData.CuttingEntry recipe, IRecipeSlotsView recipeSlotsView,
                          GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
             Component hint = cuttingHint(recipe);
-            drawLine(guiGraphics, hint, 8, 4, HINT, 134);
+            if (!compactTools()) {
+                drawLine(guiGraphics, hint, 8, 4, HINT, 134);
+                return;
+            }
+            // 说明也留在刀具左边，防止上行的长提示压住下一行文字。
+            var font = Minecraft.getInstance().font;
+            var lines = font.split(hint, 60);
+            for (int i = 0; i < Math.min(3, lines.size()); i++) {
+                guiGraphics.text(font, lines.get(i), 8, 2 + i * 10, HINT, false);
+            }
         }
     }
 
     // ------------------------------------------------------------------ 擀面杖拍打
 
     /** 擀面杖拍打分类：食材 → 第 1 下 → 第 2 下 → 成品，标注拍打次数。 */
-    private static final class PoundingCategory implements IRecipeCategory<HotPotRecipeViewerData.PoundingEntry> {
-        private final IDrawable icon;
-
+    private static final class PoundingCategory extends HotPotCategory<HotPotRecipeViewerData.PoundingEntry> {
         private PoundingCategory(IGuiHelper guiHelper) {
-            this.icon = guiHelper.createDrawableItemStack(new ItemStack(HotPotContent.ROLLING_PIN));
+            super(guiHelper, new ItemStack(HotPotContent.ROLLING_PIN), 64);
         }
 
         @Override
-        public RecipeType<HotPotRecipeViewerData.PoundingEntry> getRecipeType() {
+        public IRecipeType<HotPotRecipeViewerData.PoundingEntry> getRecipeType() {
             return POUNDING;
         }
 
@@ -252,28 +289,13 @@ public final class HotPotJeiPlugin implements IModPlugin {
         }
 
         @Override
-        public int getWidth() {
-            return 150;
-        }
-
-        @Override
-        public int getHeight() {
-            return 64;
-        }
-
-        @Override
-        public IDrawable getIcon() {
-            return icon;
-        }
-
-        @Override
         public void setRecipe(IRecipeLayoutBuilder builder, HotPotRecipeViewerData.PoundingEntry recipe, IFocusGroup focuses) {
             builder.addSlot(RecipeIngredientRole.INPUT, 8, 20).addItemStack(recipe.input());
             // 中间两个阶段只用来展示「砧板上现在是什么样」，不能当材料用
             builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 40, 20).addItemStack(recipe.stage1Display());
             builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 72, 20).addItemStack(recipe.stage2Display());
             builder.addSlot(RecipeIngredientRole.OUTPUT, 112, 20).addItemStack(recipe.output());
-            builder.addSlot(RecipeIngredientRole.CATALYST, 8, 44).addItemStack(recipe.tool());
+            builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 8, 44).addItemStack(recipe.tool());
         }
 
         @Override
@@ -284,18 +306,13 @@ public final class HotPotJeiPlugin implements IModPlugin {
         }
     }
 
-    private static final class StoneMillCategory implements IRecipeCategory<HotPotRecipeViewerData.StoneMillEntry> {
-        private final IDrawable icon;
-
+    private static final class StoneMillCategory extends HotPotCategory<HotPotRecipeViewerData.StoneMillEntry> {
         private StoneMillCategory(IGuiHelper guiHelper) {
-            this.icon = guiHelper.createDrawableItemStack(new ItemStack(HotPotContent.STONE_MILL_ITEM));
+            super(guiHelper, new ItemStack(HotPotContent.STONE_MILL_ITEM), 50);
         }
 
-        @Override public RecipeType<HotPotRecipeViewerData.StoneMillEntry> getRecipeType() { return STONE_MILL; }
+        @Override public IRecipeType<HotPotRecipeViewerData.StoneMillEntry> getRecipeType() { return STONE_MILL; }
         @Override public Component getTitle() { return recipeText("stone_mill"); }
-        @Override public int getWidth() { return 150; }
-        @Override public int getHeight() { return 50; }
-        @Override public IDrawable getIcon() { return icon; }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, HotPotRecipeViewerData.StoneMillEntry recipe, IFocusGroup focuses) {
@@ -304,7 +321,7 @@ public final class HotPotJeiPlugin implements IModPlugin {
                 builder.addSlot(RecipeIngredientRole.INPUT, 34, 20).addItemStack(recipe.fluidHint());
             }
             if (!recipe.containerHint().isEmpty()) {
-                builder.addSlot(RecipeIngredientRole.CATALYST, 68, 20).addItemStack(recipe.containerHint());
+                builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 68, 20).addItemStack(recipe.containerHint());
             }
             builder.addSlot(RecipeIngredientRole.OUTPUT, 118, 20).addItemStack(recipe.output());
         }
@@ -316,18 +333,13 @@ public final class HotPotJeiPlugin implements IModPlugin {
         }
     }
 
-    private static final class WoodenVatCategory implements IRecipeCategory<HotPotRecipeViewerData.WoodenVatEntry> {
-        private final IDrawable icon;
-
+    private static final class WoodenVatCategory extends HotPotCategory<HotPotRecipeViewerData.WoodenVatEntry> {
         private WoodenVatCategory(IGuiHelper guiHelper) {
-            this.icon = guiHelper.createDrawableItemStack(new ItemStack(HotPotContent.WOODEN_VAT_ITEM));
+            super(guiHelper, new ItemStack(HotPotContent.WOODEN_VAT_ITEM), 50);
         }
 
-        @Override public RecipeType<HotPotRecipeViewerData.WoodenVatEntry> getRecipeType() { return WOODEN_VAT; }
+        @Override public IRecipeType<HotPotRecipeViewerData.WoodenVatEntry> getRecipeType() { return WOODEN_VAT; }
         @Override public Component getTitle() { return recipeText("wooden_vat"); }
-        @Override public int getWidth() { return 150; }
-        @Override public int getHeight() { return 50; }
-        @Override public IDrawable getIcon() { return icon; }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, HotPotRecipeViewerData.WoodenVatEntry recipe, IFocusGroup focuses) {
@@ -336,7 +348,7 @@ public final class HotPotJeiPlugin implements IModPlugin {
                 builder.addSlot(RecipeIngredientRole.INPUT, 34, 20).addItemStack(recipe.input());
             }
             if (!recipe.lidHint().isEmpty()) {
-                builder.addSlot(RecipeIngredientRole.CATALYST, 68, 20).addItemStack(recipe.lidHint());
+                builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 68, 20).addItemStack(recipe.lidHint());
             }
             builder.addSlot(RecipeIngredientRole.OUTPUT, 118, 20).addItemStack(recipe.output());
         }

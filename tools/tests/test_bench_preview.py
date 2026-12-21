@@ -16,7 +16,7 @@ from model_bake import ModelResolver
 from pixkit.paths import MOD, MODID, SOURCE_RES
 from check_final_jar import check_final_jar
 from check_bench_preview import check_bench_preview
-from project_env import mod_version, runtime_version
+from project_env import mod_version, framework_bundle, framework_lock
 
 
 class BenchPreviewTests(unittest.TestCase):
@@ -100,11 +100,15 @@ class BenchPreviewTests(unittest.TestCase):
             with zipfile.ZipFile(out, "w") as jar:
                 for name, value in entries.items(): jar.writestr(name, value)
             return out.getvalue()
-        version = runtime_version(); nested = "META-INF/jars/runtime.jar"
-        runtime = {"fabric.mod.json": json.dumps({"id": "orient_framework", "version": version})}
-        outer = {"fabric.mod.json": json.dumps({"id": MODID, "version": mod_version(),
-                 "depends": {"orient_framework": ">=" + version + " <0.2.0"}, "jars": [{"file": nested}]}),
-                 nested: archive(runtime)}
+        lock = framework_lock()['artifacts']['fabric']; bundle=framework_bundle()
+        nested = 'META-INF/jars/'+lock['filename']
+        with zipfile.ZipFile(io.BytesIO(bundle['fabric'][1])) as frozen:
+            runtime = {name:frozen.read(name) for name in frozen.namelist()}
+        outer = {'fabric.mod.json':json.dumps({'id':MODID,'version':mod_version(),
+                 'depends':{'orient_framework':lock['dependency_range']},'jars':[{'file':nested}]}),
+                 'META-INF/MANIFEST.MF':b'Fabric-Mapping-Namespace: intermediary',
+                 'orients_hotpot_chronicles.fabric.mixins.json':b'{"mixins":["SyncedBlockEntityRenderDataMixin"]}',
+                 nested:bundle['fabric'][1]}
         with tempfile.TemporaryDirectory() as folder, patch("check_final_jar.resource_problems", return_value=[]):
             jar = Path(folder) / "a.jar"; jar.write_bytes(archive(outer))
             self.assertTrue(check_final_jar(jar)[0])
@@ -115,6 +119,10 @@ class BenchPreviewTests(unittest.TestCase):
                 if in_nested: dirty[nested] = archive(target)
                 jar.write_bytes(archive(dirty))
                 self.assertFalse(check_final_jar(jar)[0])
+                if in_nested:
+                    # 即使夹具模拟完成身份校验，开发预览也仍然被内容边界拒绝。
+                    with patch('check_final_jar.framework_bundle',return_value={**bundle,'fabric':(bundle['fabric'][0],dirty[nested])}):
+                        self.assertTrue(any('预览素材' in msg for msg in check_final_jar(jar)[1]))
 
 
 if __name__ == "__main__":

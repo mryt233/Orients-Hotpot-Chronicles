@@ -1,7 +1,6 @@
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -25,7 +24,9 @@ public class WildCropBlock extends BushBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+        // mryt233 改：保留 26.2 拆出的草地、灰化土、菌丝和泥地可存活基底。
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.MUD)
+            || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.FARMLAND);
     }
 
     @Override

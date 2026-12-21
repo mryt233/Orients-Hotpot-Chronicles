@@ -1,0 +1,12 @@
+{
+  "parent": "orients_hotpot_chronicles:block/template/open_sauce_station_empty",
+  "textures": {
+    "side": "minecraft:block/birch_planks",
+    "vertical": "minecraft:block/birch_planks",
+    "particle": "minecraft:block/birch_planks",
+    "stone": "minecraft:block/polished_deepslate",
+    "porcelain": "orients_hotpot_chronicles:block/sauce_porcelain_outer",
+    "porcelain_in": "orients_hotpot_chronicles:block/sauce_porcelain_inner",
+    "spoon": "orients_hotpot_chronicles:block/sauce_porcelain_spoon"
+  }
+}

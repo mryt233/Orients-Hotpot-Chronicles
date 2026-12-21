@@ -1,5 +1,8 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
+import net.minecraft.world.food.FoodProperties;
+// mryt233 改：批 2B 专属操作音效。
+
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
@@ -28,8 +31,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -57,11 +62,20 @@ public class CupItem extends Item implements TableItem {
     private final DrinkKind kind;
 
     public CupItem(@Nullable DrinkKind kind) {
-        super(new Item.Properties().stacksTo(kind == null ? 16 : 1));
+        super(cupProperties(kind));
         this.kind = kind;
     }
 
     /** 装的是哪种饮料；空杯是 null。 */
+    private static Item.Properties cupProperties(@Nullable DrinkKind kind) {
+        Item.Properties properties = new Item.Properties().stacksTo(kind == null ? 16 : 1);
+        return kind != null && kind.hasBottle() ? properties.food(DrinkItem.sipFood()) : properties;
+    }
+
+    @Override public FoodProperties getFoodProperties() {
+        return kind != null && kind.hasBottle() ? DrinkItem.sipFood() : null;
+    }
+
     @Nullable
     public DrinkKind kind() {
         return kind;
@@ -94,16 +108,18 @@ public class CupItem extends Item implements TableItem {
                                             SlotAccess cursorStackReference) {
         DrinkKind bucket = bucketKind(otherStack);
         if (kind != null || clickType != ClickAction.SECONDARY || !(otherStack.getItem() instanceof DrinkItem || bucket != null)
-            || !slot.mayPickup(player)) {
+            || !slot.mayPickup(player) || !slot.mayPlace(stack)) {
             return false;
         }
         ItemStack full;
         if (otherStack.getItem() instanceof DrinkItem drink) {
             full = new ItemStack(HotPotContent.cupFor(drink.kind()));
-            cursorStackReference.set(DrinkItem.pourOne(otherStack));
         } else {
             full = new ItemStack(HotPotContent.cupFor(bucket));   // 桶不变：原版的桶无限倒
         }
+        // mryt233 改：只读输出槽或不收满杯的目标不消耗光标饮料。
+        if (stack.getCount() == 1 && !slot.mayPlace(full)) return false;
+        if (otherStack.getItem() instanceof DrinkItem && !cursorStackReference.set(DrinkItem.pourOne(otherStack.copy()))) return false;
         if (stack.getCount() == 1) {
             slot.set(full);
         } else {
@@ -218,10 +234,8 @@ public class CupItem extends Item implements TableItem {
             return;
         }
         player.getCooldowns().addCooldown(cupStack.getItem(), Math.max(1, Config.cheersCooldownTicks()));
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.AMETHYST_BLOCK_CHIME,
-            SoundSource.PLAYERS, 1.0F, 1.5F);
-        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, SoundEvents.GLASS_PLACE,
-            SoundSource.PLAYERS, 0.6F, 1.7F);
+        world.playSound(null, effectPos.x, effectPos.y, effectPos.z, HotPotSounds.CUP_CHEERS,
+            SoundSource.PLAYERS, 0.8F, 1.0F);
         if (world instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, effectPos.x, effectPos.y, effectPos.z, 8, 0.25, 0.25, 0.25, 0.0);
             server.sendParticles(ParticleTypes.NOTE, effectPos.x, effectPos.y, effectPos.z, 4, 0.2, 0.2, 0.2, 0.0);
@@ -260,6 +274,11 @@ public class CupItem extends Item implements TableItem {
     }
 
     /** mryt233 改（1.20.1 适配）：1.20.1 是单参 {@code getUseDuration(ItemStack)}。 */
+    @Override
+    public SoundEvent getEatingSound() {
+        return getDrinkingSound(); // mryt233 改：标准 eat 的完成声仍是喝，不是咀嚼。
+    }
+
     @Override
     public int getUseDuration(ItemStack stack) {
         return kind == null ? 0 : 32;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:ham"
+  },
+  "result": "minecraft:porkchop",
+  "hotpot:requires": {
+    "mods": [
+      "butchersdelightfoods"
+    ],
+    "items": [
+      "butchersdelightfoods:ham"
+    ]
+  },
+  "count": 10
+}

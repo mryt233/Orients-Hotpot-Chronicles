@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "kaleidoscope_cookery"
+      ]
+    }
+  ],
+  "type": "kaleidoscope_cookery:chopping_board",
+  "ingredient": {
+    "tag": "orients_hotpot_chronicles:ingredients/crab"
+  },
+  "cut_count": 1,
+  "model_id": "kaleidoscope_cookery:orients_hotpot_chronicles/crab",
+  "result": {
+    "item": "orients_hotpot_chronicles:crab_meat"
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

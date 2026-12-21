@@ -20,6 +20,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from project_env import framework_bundle
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common/src"
@@ -82,6 +83,21 @@ def inspect_jar(jar: Path, must: str, must_not: str) -> list[str]:
     return problems
 
 
+def latest_input(side):
+    # mryt233 改：只看活跃输入；锁和精确内嵌前置由不同门禁分别核验。
+    fixed = ('build.gradle','settings.gradle','gradle.properties','gradle/framework-lock.json',
+             'gradle/framework.gradle','common/build.gradle',f'{side}/build.gradle')
+    paths = [ROOT/p for p in fixed]
+    for root in (ROOT/'common/src',ROOT/side/'src/main'):
+        if not root.is_dir():raise ValueError(f'缺少活跃源集：{root}')
+        paths.extend(p for p in root.rglob('*') if p.is_file() and 'cn/blockforge/orient/framework/' not in p.as_posix()
+                     and p.name!='orient_framework.fabric.mixins.json')
+    # 精确 SHA 先通过；同时把清单和实件作为时效输入，不能混用已迁移前的同号包。
+    runtime=framework_bundle()[side][0]
+    paths.extend((runtime,runtime.parent/'manifest.json'))
+    return max(p.stat().st_mtime_ns for p in paths)
+
+
 def check_jars() -> tuple[bool | None, list[str]]:
     """缺失/陈旧是未验证，检查成功也只证明静态结构，不证明可运行。"""
     notes, problems = [], []
@@ -97,12 +113,7 @@ def check_jars() -> tuple[bool | None, list[str]]:
             unverified = True
             continue
         jar = max(jars, key=lambda p: p.stat().st_mtime_ns)
-        inputs = [ROOT / p for p in ("build.gradle", "settings.gradle", "gradle.properties",
-                                     "common/build.gradle", f"{name}/build.gradle")]
-        for base in (ROOT / "common/src", ROOT / name / "src"):
-            inputs.extend(p for p in base.rglob("*") if p.is_file())
-        latest_input = max((p.stat().st_mtime_ns for p in inputs if p.is_file()), default=0)
-        if jar.stat().st_mtime_ns < latest_input:
+        if jar.stat().st_mtime_ns < latest_input(name):
             notes.append(f"{name}: {jar.name} 早于当前源码/资源，未验证")
             unverified = True
             continue
@@ -110,6 +121,17 @@ def check_jars() -> tuple[bool | None, list[str]]:
         problems.extend(f"{name}: {message}" for message in found)
         notes.append(f"{name}: {jar.name} 静态结构检查（不代替游戏运行测试）")
     return (False if problems else None if unverified else True), notes + problems
+
+
+def check_current_final(path, version):
+    from check_final_jar import check_final_jar
+    ok, result = check_final_jar(path, version)
+    if not ok:return ok, result
+    with zipfile.ZipFile(path) as jar:
+        side='fabric' if 'fabric.mod.json' in jar.namelist() else 'neoforge'
+    if path.stat().st_mtime_ns < latest_input(side):
+        return False, [f'{path.name} 早于实际源码、消费锁或冻结前置']
+    return True, result
 
 
 def run_script(script: str, *args: str) -> tuple[bool, list[str]]:
@@ -137,7 +159,6 @@ def main() -> int:
     source_only = args.source_only
     from check_unused import check_unused
     from check_generated import check_manifest
-    from check_final_jar import check_final_jar
     from check_bench_preview import check_bench_preview
     failed, unverified = [], []
     checks = [
@@ -154,7 +175,7 @@ def main() -> int:
     ]
     if jars:
         for jar in jars:
-            checks.append(("最终单 JAR：" + jar.name, lambda jar=jar: check_final_jar(jar, args.expected_version)))
+            checks.append(("最终单 JAR：" + jar.name, lambda jar=jar: check_current_final(jar, args.expected_version)))
     elif not source_only:
         checks.append(("中间产物（最终包请指定 --jar）", check_jars))
     for name, fn in checks:

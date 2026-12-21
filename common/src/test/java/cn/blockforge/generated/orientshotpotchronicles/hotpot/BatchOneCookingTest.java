@@ -95,6 +95,28 @@ class BatchOneCookingTest {
         assertEquals(42, next.slots.doneness()[0]); assertEquals(0, next.slots.fraction()[0]);
     }
 
+    @Test void timingSnapshotSurvivesReloadAndOldSavesRecover() {
+        var pot = new TestPot();
+        var regs = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+        pot.slots.ingredients().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT));
+        pot.slots.cookDur()[0] = 417;
+        pot.slots.overcookTotal()[0] = 800;
+        var tag = new net.minecraft.nbt.CompoundTag();
+        HotPotStorage.write(pot, tag, regs);
+        pot.slots.cookDur()[0] = 100;
+        var next = new TestPot();
+        HotPotStorage.read(next, tag, regs);
+        next.slots.recomputeCookTimes();
+        assertEquals(417, next.slots.cookDur()[0]);
+        assertEquals(800, next.slots.overcookTotal()[0]);
+        tag.remove("CookDuration");
+        tag.remove("OvercookTotal");
+        HotPotStorage.read(next, tag, regs);
+        assertEquals(0, next.slots.cookDur()[0]);
+        next.slots.recomputeCookTimes();
+        assertTrue(next.slots.cookDur()[0] > 0);
+    }
+
     @Test void rejectedRemovalDoesNotDeliver() {
         int[] delivered = {0};
         assertFalse(HotPotPack.removeAndDeliver(() -> false, () -> delivered[0]++));

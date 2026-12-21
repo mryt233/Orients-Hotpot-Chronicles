@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -58,6 +59,8 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         }
     }
     private static final Bounds CUSTOM = new Bounds(.5,.5,.5,1.15,1.15,1.15,null,false);
+    private static final Bounds BALL = new Bounds(.5,.5,.5,FoodBallRenderer.DIAMETER,FoodBallRenderer.DIAMETER,
+        FoodBallRenderer.DIAMETER,null,false);
     private static final Bounds ICON = new Bounds(.5,.5,.5,1,1,.09,null,false);
 
     public PrepRackRenderer(BlockEntityRendererProvider.Context ctx) { }
@@ -95,20 +98,21 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         } catch (RuntimeException | StackOverflowError failure) {
             item = new MeasuredItem(); // mryt233 改：损坏模型退回有界代理，不提交半成品状态。
         }
-        int layerKind = inspectLayers(item);
+        boolean ball = FoodBallRenderer.isBall(stack);
+        int layerKind = ball ? 2 : inspectLayers(item);
         boolean special = layerKind==1;
         boolean trusted = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(HotPot.MOD_ID);
-        Bounds size = layerKind<0 ? null : special ? (trusted ? CUSTOM : null) : measured(item);
+        Bounds size = ball ? BALL : layerKind<0 ? null : special ? (trusted ? CUSTOM : null) : measured(item);
         boolean proxy = size==null;
         if (proxy) size=ICON;
         double target = patch.scale() == null ? PrepRackDisplay.BASE_SCALE : patch.scale();
         TextureAtlasSprite sprite = null;
-        if (proxy) {
+        if (proxy || ball) {
             var material = item.pickParticleMaterial(RandomSource.create(42));
             sprite = material == null ? RenderSprites.sprite(MissingTextureAtlasSprite.getLocation()) : material.sprite();
         }
         if (kind == PrepRackBlock.Kind.HANGING) {
-            renderHanging(stack, item, size, sprite, layout, cell, target, pose, frame, light);
+            renderHanging(stack, item, size, sprite, ball, layout, cell, target, pose, frame, light);
             return;
         }
         if (RackRules.clientReady() && PrepRackDisplay.autoCube(kind,
@@ -119,7 +123,7 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                 pose.pushPose();
                 try {
                     pose.translate(cell.x() + grid.x(i), cell.floor() + PrepRackDisplay.GAP + grid.scale()/2, cell.z() + grid.z(i));
-                    recordItem(item, null, size.x, size.y, size.z, grid.scale(), pose, frame, light);
+                    recordItem(item, null, false, size.x, size.y, size.z, grid.scale(), pose, frame, light);
                 } finally { pose.popPose(); }
             }
             return;
@@ -149,12 +153,12 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
                 pose.translate(cell.x() + (layout == Layout.UPRIGHT ? off : 0),
                     y0 + rise + (layout == Layout.FLAT_PILE ? i * fit.step() : 0), cell.z() + (layout == Layout.ROW_DEPTH ? off : 0));
                 if (tilt != 0) pose.mulPose(rotation);
-                recordItem(item, sprite, size.x, size.y, size.z, fit.scale(), pose, frame, light);
+                recordItem(item, sprite, ball, size.x, size.y, size.z, fit.scale(), pose, frame, light);
             } finally { pose.popPose(); }
         }
     }
 
-    private static void renderHanging(ItemStack stack, MeasuredItem item, Bounds size, TextureAtlasSprite sprite,
+    private static void renderHanging(ItemStack stack, MeasuredItem item, Bounds size, TextureAtlasSprite sprite, boolean ball,
                                       Layout layout, PrepRackGeometry.Cell cell, double target, PoseStack pose,
                                       RenderFrame frame, int light) {
         Hanger hanger;
@@ -171,15 +175,17 @@ public final class PrepRackRenderer extends FrameBlockEntityRenderer<PrepRackBlo
         try {
             pose.translate(cell.x(), cell.top(), cell.z());
             if (hanger.angle() != 0) pose.mulPose(Axis.ZP.rotation((float) hanger.angle()));
-            recordItem(item, sprite, hanger.anchor().x(), hanger.anchor().y(), size.z, scale, pose, frame, light);
+            recordItem(item, sprite, ball, hanger.anchor().x(), hanger.anchor().y(), size.z, scale, pose, frame, light);
         } finally { pose.popPose(); }
     }
 
-    private static void recordItem(MeasuredItem item, TextureAtlasSprite sprite, double x, double y, double z,
+    private static void recordItem(MeasuredItem item, TextureAtlasSprite sprite, boolean ball, double x, double y, double z,
                                    double scale, PoseStack pose, RenderFrame frame, int light) {
         pose.scale((float) scale, (float) scale, (float) scale);
         pose.translate(.5 - x, .5 - y, .5 - z);
-        if (sprite != null) {
+        if (sprite != null && ball) {
+            FoodBallRenderer.renderBall(sprite, pose, frame, light);
+        } else if (sprite != null) {
             pose.translate(-.5, -.5, -.5);
             RendererBoxes.box(pose, frame.getBuffer(RenderTypes.entityCutout(sprite.atlasLocation())),
                 sprite, light, 0, 0, 7.3F, 16, 16, 8.7F, 0xFFFFFFFF);

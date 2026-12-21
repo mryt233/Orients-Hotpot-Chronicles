@@ -79,6 +79,7 @@ public final class ConfigValues {
     }
 
     public void setBoolValue(Field f, boolean v) {
+        if (!enabled(f)) return;
         JsonObject parentNode = node(edited.get(), f.path(), f.path().length - 1);
         parentNode.addProperty(f.path()[f.path().length - 1], v);
     }
@@ -107,6 +108,7 @@ public final class ConfigValues {
     }
 
     public void setChoiceValue(Field f, String v) {
+        if (!enabled(f)) return;
         JsonObject parentNode = node(edited.get(), f.path(), f.path().length - 1);
         parentNode.addProperty(f.path()[f.path().length - 1], v);
     }

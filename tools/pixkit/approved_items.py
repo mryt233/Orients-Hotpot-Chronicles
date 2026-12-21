@@ -4,9 +4,9 @@ import hashlib
 # mryt233 改：旧入口不得改写已定稿 PNG，新增定稿由独立的像素源导出。
 # r141 重绘、其后选定的卷和豆干，以及旧画法已不再匹配交付像素的同批物品。
 APPROVED = {
-    "raw_crispy_pork": "60966d78b1f0e4ec71e363f2d67676a6f65b5b304c0a1886500617872ec39ed1",
-    "crispy_pork": "a506658bd4619625e8fcedec828a48eb1448329dee479ab3764fccad94b1da43",
-    "boiled_crispy_pork": "fdabf20a79fd78bc6e65e65f6395844b749d2a71dd8b6f449c29088c00fbdc16",
+    "raw_crispy_pork": "c62cc58f34602043901c480914f4677b1333a5935d50b3e24ce333eb7d96c999",
+    "crispy_pork": "b7baf8eb54e0c9b42737b72a95783c70c7ed6aa00467d6ee16e8e9ff827ade48",
+    "boiled_crispy_pork": "76b7ca9b230785c07efd254172e30fa25bd3786b48e2d28d086092f3a9fc8940",
     "wide_noodles": "aabc6801ca5550a86576e1a681802bbecfe2a0c423f98083c4750b20473ee1ff",
     "cooked_wide_noodles": "32dae5e7f2cf143a3a42bd5f68b1065deb00aa8fcc8fd223c2081f1c0d1bc11b",
     "sesame_paste": "12e7cc61308e8617d516d645ed8e9038d7215e535c5e67ca3772eb1ad3cfc1d6",
@@ -25,8 +25,8 @@ APPROVED = {
     "tofu_skin": "9422b32a13bb3b0d5a48a76036a170feccb475c17d93f6b208637247a2a066ab",
     "cooked_tofu_skin": "73b771991fa268d0d5781a7ec0e343acfc1671c0f136ba1c77259e0da2cac612",
     "chili_pepper": "dde6d3ce82778ee046caea2fa11c5238f96dccef071559274ff09b689779249f",
-    "orange": "7cfead4492324d92e2bdb51cdadbbe769328aab08eaa4a8964181a72dd156fda",
-    "soybean": "ddb984ca1bc9fc669e7f00e206c6289a75c764993ca282c64259708ed35dcc53",
+    "orange": "51627a2e1c400fcb477b978e507a85d078e022a1b98aa626e5a81ff47a1f5570",
+    "soybean": "9a91634ed81f9fd85f32ccf808ab0396a103d4f435f79ff6f3e9fbcae30dfe74",
     "lotus_root_slice": "fde4e667039d294e2a9f2ffe053e0af0c3e9170c4694334e339acde2031bd1de",
     "cooked_lotus_root_slice": "cd1e7d1fff144499d1ebe5d14c49217f05d431b9f8944bda51fab044dd0e549c",
 }

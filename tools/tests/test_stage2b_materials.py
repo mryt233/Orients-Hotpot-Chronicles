@@ -73,7 +73,7 @@ class Stage2BMaterialsTest(unittest.TestCase):
             if model.get("parent") in ("minecraft:item/generated", "item/generated") and layer.startswith("orients_hotpot_chronicles:item/"):
                 actual.add(layer.split(":", 1)[1])
         final = {key for key, preset in CFG["textures"].items() if preset == "flat_item_matte"}
-        self.assertEqual(len(final), 95)  # mryt233 改：旧 91 组和耗儿鱼四组
+        self.assertEqual(len(final), 99)  # mryt233 改：95 组定稿及螃蟹四组
         self.assertEqual(final | protected, actual)
         self.assertFalse(final & protected)
         self.assertEqual(len(APPROVED), 25)
@@ -82,7 +82,7 @@ class Stage2BMaterialsTest(unittest.TestCase):
 
     def test_final_flat_pairs_are_nonempty_exact_and_the_generator_never_writes_base(self):
         final = sorted(key for key, preset in CFG["textures"].items() if preset == "flat_item_matte")
-        self.assertEqual(len(final), 95)  # mryt233 改：旧 91 组和耗儿鱼四组
+        self.assertEqual(len(final), 99)  # mryt233 改：95 组定稿及螃蟹四组
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp)
             for name in final:

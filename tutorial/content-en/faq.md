@@ -1,5 +1,5 @@
 <!-- 作者：mryt233；英文翻译，原文：mryt233。 -->
-<!-- mryt233 改（2026-12-03）：按 0.4.1-beta 更新英文六线版本覆盖、旧档迁移、1.16.5 说明与兼容口径。 -->
+<!-- mryt233 改：2026-12-20，0.4.3-beta。 -->
 # Frequently Asked Questions
 
 ## Pots and stoves
@@ -11,15 +11,15 @@ Check three things: ① fuel in the firebox (right-click brick body to inspect);
 That's intended. Fuel is only spent while **raw ingredients are cooking** — heating broth alone is "idle simmer" with zero fuel drain (see [Stoves & Hotpots](hotpot.html#fuel)).
 
 **Q: I can't put an item into the pot.**
-Only **raw cookable ingredients** fit inside — cooked food, chili peppers / millet chili, and items tagged `orients_hotpot_chronicles:not_pot_ingredient` are rejected. Also check whether your targeted large cell already holds 9 small portions.
+First check whether your targeted large cell already holds 9 portions. Chili peppers, millet chili, and items on the blocked pot-ingredient list cannot be added. In 0.4.3-beta, edible items from other mods can be re-simmered; dedicated recipes, broth ingredients, and certain cooked foods follow separate rules.
 
 **Q: How do I switch broths?**
-**Right-click the pot with an empty bucket** to scoop broth back out (remove all food first). Mushroom broth is scooped with a **bowl** when empty of food.
+**Right-click the pot with an empty bucket** to clear that side's broth: bucketable broths return in the bucket, while Mushroom Broth pours out and keeps the empty bucket; any ingredients on that side drop out automatically before clearing the broth and resetting heat to Mild. To ladle food or drink soup, **right-click with an empty bowl**: it collects cooked food first (up to 3 portions), or serves a soup bowl if none is cooked, **without clearing the pot or dropping ingredients** (Spicy Red Broth bowls keep their heat level).
 
 **Q: Why is food cooking slowly or not at all?**
 - Confirm the pot isn't a "cold pot" sitting off a lit stove or campfire.
 - Check heat (wood ×0.65, coal ×1.0, lava bucket ×1.6) and broth (Rich Stock is slowest; Spicy Red Broth is fastest). Wood + Rich Stock cooks noticeably slowly.
-- Items have different base times: whole beef takes 5 s, fatty beef rolls 2.5 s, beef loin slices ~1 s+ (check Cooking and Pot-Only Boiling in [Recipe Collection](recipes.html)).
+- Even in the same pot, thin slices and meatballs don't finish together. With coal and Clear Broth by default, beef loin slices take 2.5 s, fatty beef rolls take 5 s, and whole beef loin and meatballs take 10 s. Check "Pot Simmering" in [Recipe Collection](recipes.html) — don't mix up smoker times with simmering times.
 
 **Q: Why did eating give me Nausea?**
 With penalties active (Full Mode default), eating from an unheated **cold pot** has a 30% chance of 15 s Nausea. Clear it with **Plant Protein Drink**, a bowl of **Clear Broth**, or **vinegar** dip — or switch to **Simple Mode** / toggle off "Cold-Pot Nausea & Spice Penalties" under `Custom Toggles`.
@@ -55,7 +55,7 @@ Cows and mooshrooms drop **tripe** (+25% **beef loin**); adult chickens have a 5
 **Q: Why did vanilla oak leaves stop dropping oranges, and how do I get soybeans/scallions/cilantro?**
 `0.3.1-alpha` introduced **Standalone Orange Trees** and **9 farmable crops**:
 - **Oranges**: find dwarf orange trees in Forests, Flower Forests, Plains, Meadows, and Jungles (or plant an Orange Sapling) and right-click ripe fruiting leaves directly.
-- **9 Crops** (scallion, cilantro, soybean, garlic, tomato, chili pepper, peanut, greens, houttuynia): harvest **wild plants** in matching biomes or right-click **farmland directly with the crop** (bonemeal works); with "Crops Replace Grass Drops" active (Full Mode default), breaking grass keeps only a **2%** fallback. Disable that toggle or switch to **Simple Mode** to restore legacy 15%–25% grass drops.
+- **9 Crops** (scallion, cilantro, soybean, garlic, tomato, chili pepper, peanut, greens, houttuynia): harvest **wild plants** in matching biomes or right-click **farmland directly with the crop** (bonemeal works); the default grass drop rate is **2%**. To restore the legacy rates, disable "Crops Replace Grass Drops" or switch to **Simple Mode**, save, and run `/reload`. Garnishes set to noticeably different drop rates still use their custom values.
 
 **Q: How do I use the Stone Mill and auto-pour soymilk into the Open Wooden Vat?**
 1. Insert 2 soybeans into the Stone Mill hopper, pour in water (3 wet grinds per bucket by default), and push 4 empty-hand turns to mill soymilk (dry-grinding peanuts, chilies, or garlic takes no water).
@@ -71,13 +71,15 @@ Only sliceable or poundable raw ingredients go on the board: slicing handles bee
 - Orange leaves follow vanilla **Fast / Fancy** graphics between solid foliage and transparent cutouts, and automatically inject Iris foliage-waving properties for orange leaves, saplings, all 9 crops, and wild plants.
 
 **Q: Are JEI, REI 16, Jade, and Axiom supported?**
-Fully supported: JEI and **REI 16** (Fabric & NeoForge) show all 5 categories (hotpot simmering, board cutting, rolling-pin pounding, stone mill, wooden vat) plus Sauce Station exclusion zones; **Jade** (including the 1.20.1 Jade 11.x fix) inspects pot broth/progress/spice, per-part table/rack materials, prep rack slot item counts and capacities, and vat liquid levels; Creative filter subtabs dodge Axiom and external mod buttons cleanly.
+JEI and **REI 16** (Fabric & NeoForge) show all 5 categories (hotpot simmering, board cutting, rolling-pin pounding, stone mill, wooden vat) plus Sauce Station exclusion zones. **Jade** (including the 1.20.1 Jade 11.x fix) inspects pot broth/progress/spice, per-part table/rack materials, prep rack slot item counts and capacities, and vat liquid levels. Creative filter subtabs dodge Axiom and external mod buttons cleanly.
+
+**Older JEI on 1.20.1**: With JEI 15.8.0.11, opening fish ball pounding recipes may crash. Please check for the matching 1.20.1 fix release instead of installing a 1.21.1 package.
 
 ## Saves & versions
 
-**Q: Can old saves upgrade cleanly to 0.4.1-beta?**
-- `0.2.2-alpha`–`0.4.0-beta` worlds and configs **upgrade smoothly to `0.4.1-beta`**: retired plain water (`water`) left in older Open Wooden Vats cleans up automatically while keeping existing soymilk, press lids, finished tofu, and unknown extra data intact; all 40 legacy preset tables migrate to universal hotpot tables preserving stack counts, custom names, and components; floor and desktop prep racks stay intact; **Hanging Prep Racks** fill empty hooks first from extra legacy slots and drop overflow safely beneath the rack; the new cutting board knife slot is save-compatible; and deprecated `soaked_*` config keys prune silently with zero warnings;
-- Still back up before upgrading (especially from ultra-early `0.1.0-alpha.1` worlds), and make sure both client and server run **`0.4.1-beta`** in multiplayer.
+**What should I watch out for before upgrading an old save?**
+Back up your world and config before upgrading. Any partially cut ingredient on a legacy cutting board drops once as a whole item when its chunk loads, so remember to pick it up promptly. In multiplayer, both the client and server must run the same mod version.
+
 
 **Q: What integration & datapack hooks exist?**
 - Blocks in `orients_hotpot_chronicles:heat_sources` heat pots; `#external_cookware` triggers on-demand ignition when an empty stove has fuel; `#not_pot_ingredient` blocks pot insertion;
@@ -86,7 +88,9 @@ Fully supported: JEI and **REI 16** (Fabric & NeoForge) show all 5 categories (h
 - Datapacks can add or override **broths** (`recipe/soup/`), **seasonings** (`recipe/seasoning/`), **pot boiling** (`pot_boiling`), **pounding** (`pounding`), **Stone Mill / Wooden Vat** (`stone_mill` / `wooden_vat`), **rhythm tracks** (`hotpot_tracks/*.json`), and **prep rack stacking & display rules** (`prep_rack_rules/*.json`; add-on mods can also call `HotPotHooks.registerRackRule` during startup).
 
 **Q: How do 1.16.5, 1.20.1, 26.1.x, 26.2, and 26.3 compare with 1.21.1?**
-`0.4.1-beta` ships across **6 Minecraft version lines (12 packages)**: **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 1.16.5 (Fabric / Forge, Java 8+), 26.1.x (Fabric / NeoForge, NeoForge 26.1.2 only), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)**. Core gameplay stays synchronized, with `1.16.5` omitting copper hotpots and the 40 legacy preset tables because vanilla `1.16.5` has no copper (retaining iron hotpots, the 2 universal swappable tables, and the tailored guide). See [Downloads, Installation & Feedback](install.html#ports) for version-line details and playtest scope.
+**0.4.3-beta** supports **Minecraft 1.21.1 (Fabric / NeoForge)**. For other Minecraft versions, pick the matching package for each mod version — see [Downloads, Installation & Feedback](install.html).
+
+`0.4.2-beta` ships across **6 Minecraft version lines (12 packages)**: **1.21.1 (Fabric / NeoForge), 1.20.1 (Fabric / Forge), 1.16.5 (Fabric / Forge, Java 8+), 26.1.x (Fabric / NeoForge, NeoForge 26.1.2 only), 26.2 (Fabric / NeoForge), and 26.3 (Fabric / NeoForge)**. Core gameplay stays synchronized, with `1.16.5` omitting copper hotpots and the 40 legacy preset tables because vanilla `1.16.5` has no copper (retaining iron hotpots, the 2 universal swappable tables, and the tailored guide). See [Downloads, Installation & Feedback](install.html#ports) for version-line details and playtest scope.
 
 **Q: Where do I report bugs?**
 Open an Issue on GitHub <https://github.com/mryt233/Orients-Hotpot-Chronicles> (or join **QQ group 248314791**; see [install details](install.html#feedback)). Include Minecraft version, loader, mod version, reproduction steps, screenshots, and `latest.log`.
@@ -97,24 +101,26 @@ Open an Issue on GitHub <https://github.com/mryt233/Orients-Hotpot-Chronicles> (
 **Q: Can I simplify steps or customize numbers?**
 Yes — select the mod in **Mods** (needs Mod Menu on Fabric; built-in on NeoForge / Forge) and click **Config**:
 - **Mode Switching (`0.3.1-alpha`)**{{since:0.3.1-alpha}}: use the top **Full Mode / Simple Mode** preset toggle or expand **▸ Custom Toggles** for 6 granular switches (`Detailed Tofu Processing`, `Cold-Pot & Spice Penalties`, `Crops Replace Grass Drops`, `Real-Time Minigames`, `Table & Rack Swapping`, `Collapse Secondary Guide Notes`); switching modes **never deletes items or corrupts saves** and live-updates the guidebook's bottom badge and foldable content. Admins can also run `/orientshotpot mode [full|simple]`.
-- **Editing JSON directly**: edit `config/orients_hotpot_chronicles.json` and run **`/orientshotpot reload`** (removed legacy keys clean up automatically).
-- **Development Preview**: when changing only this mod's live balance values such as hunger or timers, run `/orientshotpot reload config` to sync config and loaded rhythm tracks without reloading all server datapacks. When editing recipes, tags, prep rack rules, datapack tracks, or loot pools, still run the full `/orientshotpot reload`.
-- **Development Preview · Wild Crop Density**: adjust under "**Advanced → Crops & Fruit Trees**". Default is `1×` (lower makes patches sparser, `0` disables natural spawning, up to `4×`). On multiplayer servers, admins can edit `worldgen.wild_crop_density_multiplier` in the config file and run `/orientshotpot reload config`; multiplayer config screens display the host's multiplier. Existing chunks, orange trees, farmland crops, and grass drops are unchanged.
-- **Multiplayer**: edit the server file only; changes sync automatically on join, mode switches, and reloads.
-- Bad keys fall back safely with warnings while preserving broken files intact.
-- Datapack recipes, tracks, and prep rack rules (`prep_rack_rules/*.json`) apply after running vanilla `/reload`; `loot.*` drop edits also require vanilla `/reload` to rebuild loot pools.
-- Reloading preserves cooking timers on food already in the pot; `cooking.items.<item>` governs this mod's ingredients only.
+- **Three reload commands**:
+  - **`/orientshotpot reload config`**: Re-reads only `config/orients_hotpot_chronicles.json` (syncing only when changed), without reloading rhythm tracks or rebuilding datapacks. This is the fastest command for live settings like fishing weights and cooking multipliers.
+  - **Full `/orientshotpot reload`**: re-reads config and reloads server datapacks, recipes, tags, prep rack rules, and rhythm tracks.
+  - **`/reload`** (vanilla): rebuilds datapacks, loot tables, recipes, rhythm tracks, and prep rack rules; run `/reload` after saving grass drop rates in Config so loot tables update. Removed legacy keys clean up automatically on load.
+- **Wild Crop Density**: adjust under "**Advanced → Crops & Orange Tree**". Default is `1×` (lower makes patches sparser, `0` disables natural spawning, up to `4×`). On multiplayer servers, admins can edit `worldgen.wild_crop_density_multiplier` in the config file and run `/orientshotpot reload config`; multiplayer config screens display the host's multiplier. Existing chunks, orange trees, farmland crops, and grass drops are unchanged.
+- **Crop Growth Rate**: adjustable under "**Advanced → Crops & Orange Tree**" (default `1`, range `0–10`). When set to `10`, each random tick runs 10 growth attempts (no longer 1 short), still judged by the original probability without guaranteeing a growth stage or instant maturity every time.
+- **Singleplayer, multiplayer & corrupted config recovery**: singleplayer and the title screen read and write the current game instance's config file directly (`config/orients_hotpot_chronicles.json`). When connected to a remote multiplayer server, gameplay rules follow the host's server config — gameplay values on the settings screen are read-only and mode preset buttons are disabled, while your client only saves local graphics and display preferences (such as particle intensity and prep rack display counts) separately. To change gameplay on a multiplayer server, the admin should edit and reload the server file. An invalid entry falls back individually with a warning; if the whole file is corrupted, startup uses defaults while an in-game reload keeps the last valid settings, and the original file is preserved. In 0.4.3-beta, you can continue saving on the same screen after an automatic backup of a corrupted config.
+- Base simmer time changes apply starting with the next serving; food already in the pot continues using its original base time, while heat and broth multipliers always affect progress. Ongoing Stone Mill, Wooden Vat, and minigame sessions will not end abruptly from duration edits either.
 
 ### Using the settings screen {#screen}
 
 {{since:0.2.2-alpha}}Below the top **Mode Presets & Custom Toggles drawer**, settings split into **Common** (opens first) and **Advanced**:
 
 - **Common**: **Smoke Particle Intensity** slider (with 0% / 50% / 100% shortcuts), **Coal Stove Power**, **Fallback Cook Time**, and **Spicy / Clear / Rich Stock Speed Multipliers**.
-- **Advanced**: organizes remaining entries into **19 collapsible groups** (Modes & Mechanics, Crops & Fruit Trees, Ingredient Processing, Prep Racks, Table & Rack Materials, Real-Time Minigames, Cooking Times, Item Cooking Times, Broth Speed Multipliers, Fuel Grades, Soup Bowls, Seasonings, Drinks, Food Nutrition, Pot Warmth, Cold-Pot Nausea, Cheers, Spicy Broth, Loot Drop Chances), collapsed by default — click a group header to expand.
-- **Controls**: `- value unit +` steps by 1 (**Shift-click** steps by 10), or click boxes directly to type numbers (invalid values highlight red and block saving).
+- **Advanced**: organizes remaining entries into **19 collapsible groups** (Modes & Mechanics, Crops & Orange Tree, Ingredient Processing, Prep Racks, Table & Rack Materials, Real-Time Minigames, Cooking Times, Item Cooking Times, Broth Speed Multipliers, Fuel Grades, Soup Bowls, Seasonings, Drinks, Food Nutrition, Pot Warmth, Cold-Pot Nausea, Cheers, Spicy Broth, Loot Drop Chances), collapsed by default — click a group header to expand.
+- **Controls**: `- value unit +` steps by 1 (**Shift-click** steps by 10), or click boxes directly to type numbers (invalid values highlight red and block saving). In **0.4.3-beta**, red-highlighted number fields can be clicked directly on the red text to keep editing without reopening the screen or losing other changes on the page; when clicking Save with errors, the bottom of the screen names the first setting that cannot be saved, moves on to the next one once fixed, and clears the notice when all are valid.
+- **Keeping Input in Multiplayer Settings**: When the host updates settings, the value you are typing for items shown per slot on prep racks is preserved. You can still edit incorrect input, and out-of-range values cannot be saved; confirming after clearing keeps the original value.
 - **Units**: time in ticks (20 ticks = 1 s, plus seconds where space fits), multipliers as `×`, hunger/XP in points, effect levels, and radii in blocks.
-- **Reset**: modified rows show per-row **↺** reset; bottom Reset requires a 4-second second click to reset everything cleanly.
-- **Save failure notices**: failed disk writes pause on-screen with clear reasons and preserve/back up corrupt files as `.broken-<timestamp>`.
+- **Reset**: modified rows show per-row **↺** reset; bottom Reset requires you to click Reset again within 4 seconds to reset everything cleanly.
+- **Save failure notices**: when writing to the config file fails, the screen stays open to explain why without overwriting the valid config. **0.4.3-beta** distinguishes three cases: if the file is in use or cannot be written, it tells you to close any program using it and check that it is writable before trying again (without exposing raw exceptions or full local paths); if the file was modified externally while the screen was open, a separate conflict notice is shown; and if the original file is corrupted, it backs up as `orients_hotpot_chronicles.json.broken-<timestamp>` before saving and displays only the backup filename.
 
 <!-- mryt233 改（2026-11-13，r148 第四批 4F-1～4F-3） -->
 ## Adding broths and seasonings via data packs / add-on mods {{since:0.3.0-alpha}} {#custom_soup_sauce}<!--清单#154-->
@@ -130,6 +136,8 @@ Starting in **0.3.0-alpha**, broths and seasonings can also be added or overridd
 
 ```
 /orientshotpot reload
+/orientshotpot reload config
+/reload
 /orientshotpot mode full
 /orientshotpot mode simple
 /orientshotpot minigame solo rush real

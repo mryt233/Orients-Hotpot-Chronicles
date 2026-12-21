@@ -180,6 +180,32 @@ class Opt4fDatapackTest {
         assertNull(sauceReg.baseView().raw(Items.BROWN_MUSHROOM), "基线视图不污染");
     }
 
+    // mryt233 改：非味精蘸料也有 hunger；与模板相同时仍让数据包优先。
+    @Test
+    void builtinSeasoningHungerCanOverrideAndRestoreDatapackValue(@TempDir Path dir) throws Exception {
+        Seasoning.values();
+        Config.init(dir, true);
+        try {
+            Config.saveDefaultsIfNeeded();
+            Path file = dir.resolve("orients_hotpot_chronicles.json");
+            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            assertTrue(root.getAsJsonObject("_字段说明").has("seasoning.<蘸料>.hunger"));
+            String id = Seasoning.CHILI_OIL.def().id();
+            assertTrue(Seasonings.isBuiltin(id));
+            JsonObject oil = root.getAsJsonObject("seasoning").getAsJsonObject(id);
+            assertEquals(0, oil.get("hunger").getAsInt());
+            for (int value : new int[]{3, 0}) {
+                oil.addProperty("hunger", value);
+                Files.writeString(file, root.toString());
+                Config.reload();
+                assertEquals(value == 0 ? 5 : value, Config.overriddenSeasoningHunger(id, 5));
+            }
+        } finally {
+            Config.init(Files.createDirectory(dir.resolve("clean")), false);
+            Config.reload();
+        }
+    }
+
     @Test
     void configOverridesDatapackWhichOverridesDefaultWithoutCrossNamespaceLeak(@TempDir Path dir) throws Exception {
         SoupBase.values();

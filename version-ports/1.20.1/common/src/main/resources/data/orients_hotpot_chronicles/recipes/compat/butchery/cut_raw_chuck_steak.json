@@ -1,0 +1,38 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchery"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchery:raw_chuck_steak",
+        "butchery:raw_beef_mince"
+      ]
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_chuck_steak"
+  },
+  "result": "butchery:raw_beef_mince",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "butchery"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchery:raw_chuck_steak"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchery:raw_beef_mince"
+    }
+  ],
+  "count": 1
+}

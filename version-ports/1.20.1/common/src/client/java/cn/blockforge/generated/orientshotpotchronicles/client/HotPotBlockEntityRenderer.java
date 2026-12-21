@@ -19,12 +19,14 @@ import cn.blockforge.generated.orientshotpotchronicles.hotpot.Soups;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupIds;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SoupVisual;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -38,8 +40,7 @@ import com.mojang.math.Axis;
 
 /** 将后台 9x9 槽按九个大格映射到锅面，并按格子相位做水面浮动。 */
 public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
-    implements BlockEntityRenderer<T> {
-    private static final float OMEGA = HotPotBlockEntity.BOB_OMEGA;
+    implements PartBoundedRenderer<T> {
     private static final float AMPLITUDE = 0.022F;
     // 冷锅（用户报：没开锅时食材在汤面上闪、一沉一浮）：以前冷锅食材压在汤面下 0.007，
     // 和汤面几乎同高在打架；轮换食材还照沸腾的快节奏。现在冷锅时浮在汤面上方一点，很慢地上下漂（约 6 秒一个来回），
@@ -125,6 +126,20 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         return new SoupSurface(sprite(CLEAR_BOILING), UNKNOWN_BOIL_COLOR);
     }
 
+    @Override
+    public AABB getRenderBoundingBox(T be) {
+        // mryt233 改：仅高灶的汤料与蒸腾区域越出原格，锅壳仍是原版区块模型。
+        float lift = StoveBlock.liftOf(be.getBlockState());
+        return PartLighting.extended(be.getBlockPos(), 0, lift > 0 && be.hasPot() ? lift + STOVE_SURFACE + .18 : 1,
+            Direction.NORTH, 0);
+    }
+
+    private static int upperLight(HotPotBlockEntity be, double x, double y, double z, int fallback) {
+        var origin = be.getBlockPos();
+        var sample = BlockPos.containing(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
+        return PartLighting.at(be.getLevel(), origin, sample, fallback);
+    }
+
     public HotPotBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         this.itemRenderer = context.getItemRenderer();
     }
@@ -149,8 +164,9 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         float heat = be.clientHeat(tickDelta);
         PotLayout layout = be.layout();
         boolean rotated = HotPotInteraction.rotated(be.getBlockState());
+        int soupLight = lift > 0 ? upperLight(be, .5, soupY, .5, light) : light;
         if (layout.multiSoup()) {
-            renderSideSoups(be, layout, rotated, soupY, innerMin, innerSize, heat, tickDelta, matrices, vertexConsumers, light);
+            renderSideSoups(be, layout, rotated, soupY, innerMin, innerSize, heat, tickDelta, matrices, vertexConsumers, soupLight);
         } else if (be.hasSoup()) {
             SoupDef singleSoup = Soups.byIndex(be.base());
             SoupVisual visual = be.soupVisual();
@@ -160,21 +176,21 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
             if (visual == SoupVisual.OTHER || blockIsOther) {
                 SoupSurface still = stillSurface(singleSoup);
                 renderFullSurface(still.sprite(), still.argb(), 255, surfaceY, innerMin, innerSize,
-                    vertexConsumers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
+                    vertexConsumers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)), matrices, soupLight);
             }
             if (heat > 0.01F) {
                 if (visual == SoupVisual.OTHER || blockIsOther) {
                     SoupSurface boiling = boilingSurface(singleSoup);
                     renderFullSurface(boiling.sprite(), boiling.argb(), Math.max(0, Math.min(255, Math.round(heat * 210F))),
                         surfaceY + 0.001F, innerMin, innerSize,
-                        vertexConsumers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
+                        vertexConsumers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, soupLight);
                 } else {
                     renderBoilingOverlay(visual, surfaceY + 0.001F, innerMin, innerSize,
-                        heat, matrices, vertexConsumers, light);
+                        heat, matrices, vertexConsumers, soupLight);
                 }
                 // 立体气泡与滚包（大滚效果）
                 BoilingEffects.render(singleSoup, surfaceY + 0.002F, innerMin, innerSize, heat,
-                    be.bubbleSeconds(tickDelta), be.getBlockPos().hashCode() & 0x3FF, matrices, vertexConsumers, light);
+                    be.bubbleSeconds(tickDelta), be.getBlockPos().hashCode() & 0x3FF, matrices, vertexConsumers, soupLight);
             }
         }
 
@@ -229,9 +245,9 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
             matrices.mulPose(Axis.XP.rotationDegrees(90.0F + tilt));
             matrices.mulPose(Axis.ZP.rotationDegrees(tilt * 0.55F));
             matrices.scale(scale, scale, scale);
-            itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED,
-                light, OverlayTexture.NO_OVERLAY, matrices, vertexConsumers,
-                be.getLevel(), be.getBlockPos().hashCode() + slot);
+            int foodLight = lift > 0 ? upperLight(be, x, cellY - submerged + yOffset, z, light) : light;
+            FoodBallRenderer.renderFood(itemRenderer, stack, ItemDisplayContext.FIXED,
+                foodLight, matrices, vertexConsumers, be.getLevel(), be.getBlockPos().hashCode() + slot);
             matrices.popPose();
         }
     }
@@ -259,13 +275,12 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
                 drawRegions(regions, rotated, y + 0.001F, innerMin, innerSize, boiling.sprite(), boiling.argb(),
                     Math.max(0, Math.min(255, Math.round(heat * 210F))),
                     consumers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)), matrices, light);
-                final int s = side;
-                BoilingEffects.render(soup, y + 0.002F, innerMin, innerSize, heat,
-                    be.bubbleSeconds(tickDelta), (be.getBlockPos().hashCode() + side * 97) & 0x3FF, matrices, consumers, light,
-                    (bx, bz) -> {
-                        double[] m = PotLayout.toModel((bx - innerMin) / innerSize, (bz - innerMin) / innerSize, rotated);
-                        return layout.sideAt(m[0], m[1]) == s;
-                    });
+                // mryt233 改：只给可见且达到气泡阈值的汤区提交候选，不装箱坐标。
+                if (heat >= 0.05F && !regions.isEmpty()) {
+                    BoilingEffects.render(soup, y + 0.002F, innerMin, innerSize, heat,
+                        be.bubbleSeconds(tickDelta), (be.getBlockPos().hashCode() + side * 97) & 0x3FF, matrices, consumers, light,
+                        layout, rotated, side);
+                }
             }
         }
     }
@@ -319,12 +334,15 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         float du = sprite.getU1() - sprite.getU0();
         float dv = sprite.getV1() - sprite.getV0();
         for (float[] r : regions) {
-            // 逆时针（从上往下看）：(u0,v1) (u1,v1) (u1,v0) (u0,v0)，同九宫格汤面的顶点顺序
-            float[][] corners = {{r[0], r[3]}, {r[2], r[3]}, {r[2], r[1]}, {r[0], r[1]}};
-            for (float[] c : corners) {
-                double[] w = PotLayout.toWorld(c[0], c[1], rotated);
-                addSoupVertex(vertices, entry, innerMin + innerSize * (float) w[0], y, innerMin + innerSize * (float) w[1],
-                    sprite.getU0() + du * c[0], sprite.getV0() + dv * c[1], color, alpha, light);
+            // mryt233 改：按原逆时针顺序提交四角，沿用 PotLayout.toWorld 的双精度旋转，不分配临时数组。
+            float u0 = r[0], v0 = r[1], u1 = r[2], v1 = r[3];
+            for (int corner = 0; corner < 4; corner++) {
+                float u = corner == 1 || corner == 2 ? u1 : u0;
+                float v = corner < 2 ? v1 : v0;
+                float x = rotated ? (float) (1.0 - v) : u;
+                float z = rotated ? u : v;
+                addSoupVertex(vertices, entry, innerMin + innerSize * x, y, innerMin + innerSize * z,
+                    sprite.getU0() + du * u, sprite.getV0() + dv * v, color, alpha, light);
             }
         }
     }

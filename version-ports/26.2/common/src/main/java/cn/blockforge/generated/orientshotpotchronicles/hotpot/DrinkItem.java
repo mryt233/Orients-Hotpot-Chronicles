@@ -1,16 +1,20 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+
+import net.minecraft.world.InteractionResult;
+
+import net.minecraft.world.InteractionHand;
+
+import net.minecraft.network.chat.Component;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.Use;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;

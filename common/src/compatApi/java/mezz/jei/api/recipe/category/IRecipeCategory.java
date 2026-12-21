@@ -20,6 +20,9 @@ public interface IRecipeCategory<T> {
 
     Component getTitle();
 
+    // mryt233 改：保留旧版 JEI 的必需签名，编译时即可发现配方页漏实现。
+    IDrawable getBackground();
+
     default int getWidth() {
         return 0;
     }

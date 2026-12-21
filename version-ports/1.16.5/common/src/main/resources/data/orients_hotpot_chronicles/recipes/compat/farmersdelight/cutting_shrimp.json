@@ -1,0 +1,23 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/shrimp"
+    }
+  ],
+  "tool": {
+    "tag": "farmersdelight:tools/knives"
+  },
+  "result": [
+    {
+      "item": "orients_hotpot_chronicles:peeled_shrimp",
+      "count": 1
+    }
+  ],
+  "hotpot:requires": {
+    "mods": [
+      "farmersdelight"
+    ],
+    "items": []
+  }
+}

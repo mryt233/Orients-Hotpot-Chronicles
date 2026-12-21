@@ -47,6 +47,7 @@ public final class SharedClientSetup {
     public static void registerItems() {
         SauceRender.register();
         HeldFoodItemRenderer.register();
+        KnifeHandModel.register(); // mryt233 改：仅四个手持视角使用独立原图。
         // mryt233 改（4H）：桌面竹筷（迷你筷架 + 筷子）改走 TableBlockRenderers 回调登记。
         TableBlockRenderers.registerBlock(HotPotContent.CHOPSTICK_REST_BLOCK, PlateHolderRenderer::renderChopstickRest);
         // 4F-3（mryt233）：通用汤碗（minecraft:builtin/entity）先画无汤面的木碗模型，再按 soup 组件画汤面

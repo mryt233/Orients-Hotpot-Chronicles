@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.1。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 

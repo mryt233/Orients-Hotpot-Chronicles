@@ -332,12 +332,15 @@ public final class HotPotBlockEntityRenderer<T extends HotPotBlockEntity>
         float du = sprite.getU1() - sprite.getU0();
         float dv = sprite.getV1() - sprite.getV0();
         for (float[] r : regions) {
-            // 逆时针（从上往下看）：(u0,v1) (u1,v1) (u1,v0) (u0,v0)，同九宫格汤面的顶点顺序
-            float[][] corners = {{r[0], r[3]}, {r[2], r[3]}, {r[2], r[1]}, {r[0], r[1]}};
-            for (float[] c : corners) {
-                double[] w = PotLayout.toWorld(c[0], c[1], rotated);
-                addSoupVertex(vertices, entry, innerMin + innerSize * (float) w[0], y, innerMin + innerSize * (float) w[1],
-                    sprite.getU0() + du * c[0], sprite.getV0() + dv * c[1], color, alpha, light);
+            // mryt233 改：按原逆时针顺序提交四角，沿用 PotLayout.toWorld 的双精度旋转，不分配临时数组。
+            float u0 = r[0], v0 = r[1], u1 = r[2], v1 = r[3];
+            for (int corner = 0; corner < 4; corner++) {
+                float u = corner == 1 || corner == 2 ? u1 : u0;
+                float v = corner < 2 ? v1 : v0;
+                float x = rotated ? (float) (1.0 - v) : u;
+                float z = rotated ? u : v;
+                addSoupVertex(vertices, entry, innerMin + innerSize * x, y, innerMin + innerSize * z,
+                    sprite.getU0() + du * u, sprite.getV0() + dv * v, color, alpha, light);
             }
         }
     }

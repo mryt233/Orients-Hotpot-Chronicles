@@ -21,6 +21,18 @@ import net.minecraft.world.item.Items;
  * 作者：mryt233
  */
 public enum Seasoning {
+    /*
+     * mryt233 改（2026-11-10）：构造参数一览：
+     *   id        调料 ID（语言键与配置键都按它）
+     *   color     碗里这种调料的颜色（ARGB）
+     *   effect    主效果（null = 这种调料没有正面效果）
+     *   duration  主效果的默认时长（tick）；配成 0 或不配就不加
+     *   amplifier 主效果的默认等级（0 = I 级）
+     *   hunger    默认多回的饥饿值（仅味精默认非零；内置蘸料均可覆盖，mryt233 改）
+     *   removes   吃下时解除的状态效果（蜂蜜解毒解辣、醋解反胃解辣、折耳根碎解毒）
+     *   raws      能补这种调料的原料
+     */
+
     MSG("msg", 0xFFECECF0, null, 0, 0, 2, new Holder[0], () -> Items.WHEAT),
     CHILI_OIL("chili_oil", 0xFFC42816, MobEffects.FIRE_RESISTANCE, 200, 0, 0, new Holder[0],
         () -> Items.BLAZE_POWDER),
@@ -59,6 +71,7 @@ public enum Seasoning {
     private final Holder<MobEffect> effect;
     private final int defaultTicks;
     private final int defaultAmplifier;
+    /** 额外恢复的饥饿点数；仅味精默认非零。 */
     private final int defaultHunger;
     private final Holder<MobEffect>[] removes;
 

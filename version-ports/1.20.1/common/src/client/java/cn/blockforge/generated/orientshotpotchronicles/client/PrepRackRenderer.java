@@ -43,6 +43,8 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
     private static final Direction[] FACES = Direction.values();
     private static final Bounds CUSTOM = new Bounds(.5, .5, .5, 1.15, 1.15, 1.15, null, false);
     private static final Bounds ICON = new Bounds(.5, .5, .5, 1, 1, .09, null, false);
+    private static final double BALL_SIZE = FoodBallRenderer.DIAMETER;
+    private static final Bounds BALL = new Bounds(.5, .5, .5, BALL_SIZE, BALL_SIZE, BALL_SIZE, null, false);
     private final Map<BakedModel, Bounds> bounds = new IdentityHashMap<>();
     private final RandomSource random = RandomSource.create(42);
     private long atlasGeneration = -1;
@@ -78,15 +80,16 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
         var patch = RackRules.profile(be.getLevel(), stack, kind);
         Layout layout = RackRules.clientReady() ? RackRules.layout(kind, stack, patch) : Layout.SINGLE;
         // 与槽号无关，保证同物品在不同层使用相同的模型变体和比例。
-        BakedModel model = renderer.getModel(stack, be.getLevel(), null, 0);
-        boolean custom = model.isCustomRenderer();
+        boolean ball = FoodBallRenderer.isBall(stack);
+        BakedModel model = renderer.getModel(stack, ball ? null : be.getLevel(), null, 0);
+        boolean custom = !ball && model.isCustomRenderer();
         boolean trusted = !custom || BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(HotPot.MOD_ID);
-        Bounds size = custom ? (trusted ? CUSTOM : null) : measured(model);
+        Bounds size = ball ? BALL : custom ? (trusted ? CUSTOM : null) : measured(model);
         boolean proxy = size == null;
         if (proxy) size = ICON;
         double target = patch.scale() == null ? PrepRackDisplay.BASE_SCALE : patch.scale();
         if (kind == PrepRackBlock.Kind.HANGING) {
-            renderHanging(renderer, stack, model, size, proxy, layout, cell, target, pose, buffers, light);
+            renderHanging(renderer, stack, model, size, ball, proxy, layout, cell, target, pose, buffers, light);
             return;
         }
         if (RackRules.clientReady() && PrepRackDisplay.autoCube(kind,
@@ -97,12 +100,12 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
                 pose.pushPose();
                 try {
                     pose.translate(cell.x() + grid.x(i), cell.floor() + PrepRackDisplay.GAP + grid.scale() / 2, cell.z() + grid.z(i));
-                    draw(renderer, stack, model, false, size.x, size.y, size.z, grid.scale(), pose, buffers, light);
+                    draw(renderer, stack, model, false, false, size.x, size.y, size.z, grid.scale(), pose, buffers, light);
                 } finally { pose.popPose(); }
             }
             return;
         }
-        if ((layout == Layout.ROW_DEPTH && (size.d > .24 || model.isGui3d())) || proxy || custom) layout = Layout.SINGLE;
+        if ((layout == Layout.ROW_DEPTH && (ball || size.d > .24 || model.isGui3d())) || proxy || custom) layout = Layout.SINGLE;
         int layoutLimit = switch (layout) {
             case ROW_DEPTH -> 10;
             case FLAT_PILE -> 4;
@@ -127,14 +130,14 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
                 pose.translate(cell.x() + (layout == Layout.UPRIGHT ? off : 0),
                     y0 + rise + (layout == Layout.FLAT_PILE ? i * fit.step() : 0), cell.z() + (layout == Layout.ROW_DEPTH ? off : 0));
                 if (tilt != 0) pose.mulPose(rotate);
-                draw(renderer, stack, model, proxy, size.x, size.y, size.z, fit.scale(), pose, buffers, light);
+                draw(renderer, stack, model, ball, proxy, size.x, size.y, size.z, fit.scale(), pose, buffers, light);
             } finally { pose.popPose(); }
         }
     }
 
-    private static void renderHanging(ItemRenderer renderer, ItemStack stack, BakedModel model, Bounds size, boolean proxy,
-                                     Layout layout, PrepRackGeometry.Cell cell, double target, PoseStack pose,
-                                     MultiBufferSource buffers, int light) {
+    private static void renderHanging(ItemRenderer renderer, ItemStack stack, BakedModel model, Bounds size,
+                                     boolean ball, boolean proxy, Layout layout, PrepRackGeometry.Cell cell,
+                                     double target, PoseStack pose, MultiBufferSource buffers, int light) {
         Hanger hanger;
         if (size.rim == null) {
             hanger = new Hanger(new Point(size.x, size.y + size.h / 2), 0, size.w / 2, size.h);
@@ -149,15 +152,17 @@ public final class PrepRackRenderer implements BlockEntityRenderer<PrepRackBlock
         try {
             pose.translate(cell.x(), cell.top(), cell.z());
             if (hanger.angle() != 0) pose.mulPose(Axis.ZP.rotation((float) hanger.angle()));
-            draw(renderer, stack, model, proxy, hanger.anchor().x(), hanger.anchor().y(), size.z, scale, pose, buffers, light);
+            draw(renderer, stack, model, ball, proxy, hanger.anchor().x(), hanger.anchor().y(), size.z, scale, pose, buffers, light);
         } finally { pose.popPose(); }
     }
 
-    private static void draw(ItemRenderer renderer, ItemStack stack, BakedModel model, boolean proxy,
+    private static void draw(ItemRenderer renderer, ItemStack stack, BakedModel model, boolean ball, boolean proxy,
                              double x, double y, double z, double scale, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.scale((float) scale, (float) scale, (float) scale);
         pose.translate(.5 - x, .5 - y, .5 - z);
-        if (!proxy) {
+        if (ball) {
+            FoodBallRenderer.renderBall(model.getParticleIcon(), pose, buffers, light);
+        } else if (!proxy) {
             renderer.render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
         } else {
             var sprite = model.getParticleIcon();

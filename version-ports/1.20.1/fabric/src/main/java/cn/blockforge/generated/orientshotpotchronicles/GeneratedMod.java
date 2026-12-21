@@ -2,7 +2,6 @@
 package cn.blockforge.generated.orientshotpotchronicles;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPot;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotTracks;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.PrepRackBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
 import cn.blockforge.generated.orientshotpotchronicles.compat.modules.KaleidoscopeTavernCompat;
@@ -17,11 +16,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.CuttingBoardBlock;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBreaking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 /** Fabric 只负责加载阶段与原生资源重载事件。 */
@@ -39,12 +34,18 @@ public final class GeneratedMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // mryt233 改：Fabric 的 main 入口没有可靠的前置调用顺序，安装统一走幂等入口。
         FabricPlatform.install();
         if (Boolean.getBoolean("hotpot.expreg")) {
             HotpotContentModule.development("FabricRegProbe", "run", new Class<?>[0]);
         }
         // mryt233 改：位于 1.20.1 内容入口，前置登记接口不变。
         Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, WildCropConfigFilter.ID, WildCropConfigFilter.TYPE);
+        // mryt233 改：音效由加载器自己的注册入口落地。
+        cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotSounds.register(
+            (id, sound) -> Registry.register(BuiltInRegistries.SOUND_EVENT, id, sound));
+        net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
+            cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.invalidateCookingIndex());
         HotpotContentModule.HOST.registerAll();
         HotpotContentModule.HOST.runtime(callback ->
             ServerLifecycleEvents.SERVER_STARTED.register(server -> callback.run()));
@@ -60,19 +61,6 @@ public final class GeneratedMod implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(Event.DEFAULT_PHASE, boardPhase);
         PlayerBlockBreakEvents.BEFORE.register(boardPhase, (level, player, pos, state, entity) ->
             !(state.getBlock() instanceof CuttingBoardBlock) || !HotPotBreaking.redirect(level, player, pos, state, entity));
-        // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-            @Override
-            public ResourceLocation getFabricId() {
-                return id("content_reload");
-            }
-
-            @Override
-            public void onResourceManagerReload(ResourceManager manager) {
-                HotPotTracks.reload(manager);
-                HotpotContentModule.HOST.reload();
-            }
-        });
         // /hpt 注册入口使用 Fabric 命令事件，只在开发源码存在。
         HotpotContentModule.development("FabricDevTests", "register", new Class<?>[0]);
     }

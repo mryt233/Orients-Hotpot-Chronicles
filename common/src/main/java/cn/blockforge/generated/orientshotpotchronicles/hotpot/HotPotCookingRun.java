@@ -24,19 +24,29 @@ final class HotPotCookingRun {
 
     /** 每服务端 tick 调用：修状态、跟槽位变化、按热源和汤底推进熟度。 */
     static void tick(HotPotBlockEntity be, Level world) {
+        if (be.cookingTick || be.isRemoved()) return;
+        be.cookingTick = true;
+        try {
+            advance(be, world);
+        } finally {
+            be.cookingTick = false;
+        }
+    }
+
+    private static void advance(HotPotBlockEntity be, Level world) {
         if (be.needsVisualRepair) {
             be.needsVisualRepair = false;
             be.repairVisualState();
             be.recomputeCookTimes();   // 读档时查不到配方，这里补算（代码检查 B3）
         }
-        // mryt233 改（2026-11-10）：重载后先刷新耗时，熟度不回退；区块更新也通知客户端刷新。
+        // mryt233 改（2026-11-10）：只补旧档缺失的时间，既有任务保留自己的快照。
         if (be.slots.cookRevision() != HotPotCooking.cookRevision()) {
             be.recomputeCookTimes();
             be.syncPending = true;
         }
         be.trackSlotChanges();
         cook(be, world);
-        if (be.syncPending) {
+        if (be.syncPending && !be.isRemoved()) {
             be.markDirtyAndSync();     // 这一刻的改动只同步一次（代码检查 W3）
         }
     }
@@ -70,6 +80,9 @@ final class HotPotCookingRun {
         if (openFire && warmthDuration > 0 && world.getGameTime() % Math.max(1, Config.warmthIntervalTicks()) == 0L) {
             StoveBlockEntity.giveWarmth(world, be.getBlockPos(), warmthDuration);   // 围锅回血，同灶台（用户要）
         }
+        // mryt233 改：沸腾与围锅回血照常；没有待处理槽时不再构造汤底和速度数组。
+        boolean canCookRaw = openFire || stoveHeat && stove.burnTicks() > 0;
+        if (!be.slots.hasCandidates(canCookRaw)) return;
         float power = stoveHeat ? stove.power() : HotPotBlockEntity.OPEN_FIRE_POWER;
         PotLayout layout = be.layout();   // 这一刻的格局只取一次（代码检查 W2）
         // mryt233 改（2026-11-07）：每边的汤底与速度只取一次。
@@ -83,9 +96,10 @@ final class HotPotCookingRun {
                 speedMul[side] = soups[side].speedMul();
             }
         }
-        // 空烧保持沸腾和原有久煮行为，但不能用默认最低火力推进生料。
-        boolean canCookRaw = openFire || stove != null && stove.burnTicks() > 0;
+        int generation = be instanceof StoveBlockEntity mounted ? mounted.potGeneration() : 0;
         boolean dirty = false;
+        // mryt233 改：只复用本刻连续同种熟食的否定结果，不跨其他处理或回调，换代下刻即查。
+        Item inert = null;
         // mryt233 改：仍按原槽号顺序推进，同刻熟成的槽不会再被久煮一次。
         for (int word = 0; word < 2; word++) {
             long bits = be.slots.cookCandidates(layout, wetSides, word, canCookRaw);
@@ -93,10 +107,33 @@ final class HotPotCookingRun {
                 int bit = Long.numberOfTrailingZeros(bits);
                 int slot = (word << 6) + bit;
                 bits &= bits - 1;
+                ItemStack stack = be.slots.ingredients().getItem(slot);
                 if (be.slots.cooked()[slot]) {
-                    dirty |= overcook(be, world, slot, layout, soups);
+                    if (stack.isEmpty()) {
+                        be.slots.overcook()[slot] = 0;
+                        inert = null;
+                    } else if (stack.getItem() != inert) {
+                        if (HotPotCooking.canOvercook(world, stack.getItem())) {
+                            inert = null;
+                            int sideIndex = layout.sideOfSlot(slot);
+                            if (sideIndex == PotLayout.NONE || soups[sideIndex] == null) continue;
+                            dirty = true;
+                            if (overcook(be, world, slot, stack)) {
+                                // mryt233 改：奖励函数可能拆锅、清汤或关火。环境改变时不可沿用旧快照推进后槽。
+                                if (be.isRemoved() || !be.hasPot() || be.layout() != layout || be.stoveBelow() != stove
+                                        || (be instanceof StoveBlockEntity mounted && mounted.potGeneration() != generation)
+                                        || (openFire ? !be.heatSourceBelow() : !stove.burning()
+                                            || (stove.burnTicks() > 0) != canCookRaw || stove.power() != power)) return;
+                                for (int side = 0; side < layout.sides(); side++) {
+                                    if (Soups.byIndex(be.baseOfSide(side)) != soups[side]) return;
+                                }
+                            }
+                        } else {
+                            inert = stack.getItem();
+                        }
+                    }
                 } else if (canCookRaw) {
-                    ItemStack stack = be.slots.ingredients().getItem(slot);
+                    inert = null;
                     int side = layout.sideOfSlot(slot);
                     if (stack.isEmpty() || side == PotLayout.NONE || soups[side] == null) continue;
                     be.slots.advanceCook(slot, power, speedMul[side]);
@@ -117,23 +154,27 @@ final class HotPotCookingRun {
         }
     }
 
+    // mryt233 改：仅覆盖自己的风味组件，清汤和零辣度都清掉旧辣度。
+    static void applyBroth(ItemStack result, SoupDef soup, int spicy) {
+        result.set(HotPotContent.COOKED_IN_SOUP, SoupIds.cookedKey(soup.id()));
+        if (soup.spicy() && spicy > 0) result.set(HotPotContent.SPICY_LEVEL, spicy);
+        else result.remove(HotPotContent.SPICY_LEVEL);
+    }
+
     /** 煮熟瞬间原地换成熟食，成品等待玩家从同一槽位取走。 */
     private static void complete(HotPotBlockEntity be, Level world, int slot, SoupDef soup, ItemStack raw) {
-        be.slots.xpValue()[slot] = HotPotCooking.xpFor(world, raw);
         ItemStack result = HotPotCooking.finishWithSoup(world, raw, soup);
+        be.slots.xpValue()[slot] = HotPotCooking.xpFor(world, raw, result);
         // mryt233 改（2026-11-05，r136a）：熟了的菜记下自己是在哪种汤底里煮出来的，
         // 红汤煮的还记下那一格所在那一边的辣度档位；吃的时候按这两样给风味加成（LivingEntityEatMixin）。
-        result.set(HotPotContent.COOKED_IN_SOUP, SoupIds.cookedKey(soup.id()));
-        FilefishPairing.mark(raw, result, soup); // mryt233 改：只在真实锅槽煮熟时标记。
-        // mryt233 改（2026-11-10，r147）：红汤判断改成读 isSpicy() 属性
-        if (soup.spicy()) {
-            int spicy = be.spicyOfSlot(slot);
-            if (spicy > 0) {
-                result.set(HotPotContent.SPICY_LEVEL, spicy);
-            }
-        }
+        applyBroth(result, soup, soup.spicy() ? be.spicyOfSlot(slot) : 0);
+        FilefishPairing.mark(raw, result, soup);
         // 库存与变化快照各持一份独立拷贝，任何一方被清空都不会连带抹掉另一方。
-        be.slots.replaceCooked(slot, result.copy());
+        if (be.slots.overcookTotal()[slot] == 0 && HotPotCooking.canOvercook(world, result.getItem())) {
+            be.slots.overcookTotal()[slot] = HotPotCooking.overcookTicks(world, result.getItem());
+        }
+        // finishWithSoup 各分支均返回独立栈，replaceCooked 另存快照。
+        be.slots.replaceCooked(slot, result);
         be.slots.doneness()[slot] = HotPotCooking.FULL_DONE;
         be.slots.overcook()[slot] = 0;   // mryt233 改（2026-11-04）：煮熟那一刻重新开始算「煮过头」
         be.syncPending = true;   // 一刻结束统一同步（代码检查 W3）
@@ -142,35 +183,22 @@ final class HotPotCookingRun {
     /**
      * mryt233 改（2026-11-04）：熟食在锅里继续煮过头就换掉（豆腐 → 豆腐块）。
      * 只有登记过 {@link HotPotCooking#overcook} 的熟食会累加；到配置的总刻数就原地换成过头产物，份数不变。
-     * 计时存在 {@code be.slots.overcook()[]}，会进存档，重启不丢。返回 true = 这一格变了（要标脏）。
+     * 计时存在 {@code be.slots.overcook()[]}，会进存档，重启不丢。返回 true 表示已进入附近玩家通知路径，需要核对锅体状态。
      */
-    private static boolean overcook(HotPotBlockEntity be, Level world, int slot, PotLayout layout,
-                                    SoupDef[] soups) {
-        ItemStack current = be.slots.ingredients().getItem(slot);
-        if (current.isEmpty()) {
-            be.slots.overcook()[slot] = 0;
-            return false;
-        }
-        // mryt233 改（2026-11-11）：久煮也保留配方物品栈的组件。
-        ItemStack overcooked = HotPotCooking.overcookResult(world, current.getItem());
-        if (overcooked.isEmpty()) {
-            return false;   // 这样熟食不会煮过头，一直留在锅里
-        }
-        // 鸳鸯锅：这边没汤就不继续煮（和没熟的时候一致）；汤底与速度沿用 cook 里预算好的那一份
-        int side = layout.sideOfSlot(slot);
-        SoupDef soup = side == PotLayout.NONE || side >= PotLayout.MAX_SIDES ? null : soups[side];
-        if (soup == null) {
-            return false;
-        }
+    private static boolean overcook(HotPotBlockEntity be, Level world, int slot, ItemStack current) {
+        // mryt233 改：调用前已跳过无汤侧，不为未推进的格子标脏。
         be.slots.overcook()[slot]++;
         // 「overcook_ticks」是从下锅算起的总刻数，减去煮熟本身用的那段才是煮熟后还要煮多久
-        int total = HotPotCooking.overcookTicks(world, current.getItem());
-        int afterCook = Math.max(1, total - Math.max(1, be.slots.cookDur()[slot]));
-        if (be.slots.overcook()[slot] < afterCook) {
-            return true;
+        int total = be.slots.overcookTotal()[slot];
+        if (total <= 0) {
+            total = HotPotCooking.overcookTicks(world, current.getItem());
+            be.slots.overcookTotal()[slot] = total;
         }
-        int portions = Math.max(1, current.getCount());
-        ItemStack result = overcooked.copyWithCount(portions);
+        int afterCook = Math.max(1, total - Math.max(1, be.slots.cookDur()[slot]));
+        if (be.slots.overcook()[slot] < afterCook) return false;
+        ItemStack result = HotPotCooking.overcookResult(world, current.getItem());
+        if (result.isEmpty()) return false;
+        result.setCount(Math.max(1, current.getCount()));
         // mryt233 改（2026-11-05，r136a）：碎掉的豆腐块也是在原来那锅汤里煮出来的，汤底 / 辣度组件跟着带过去
         String cookedIn = current.get(HotPotContent.COOKED_IN_SOUP);
         if (cookedIn != null) {
@@ -181,11 +209,13 @@ final class HotPotCookingRun {
             }
         }
         // mryt233 改（2026-11-05，r136a）：热豆腐在锅里煮过头碎成豆腐块，给锅边 8 格内的玩家记一条「豆腐久煮」成就
-        fireNearbyCriterion(world, be, result);
         be.slots.replaceCooked(slot, result);
         be.slots.overcook()[slot] = 0;
         be.slots.doneness()[slot] = HotPotCooking.FULL_DONE;
         be.syncPending = true;
+        // mryt233 改：进度奖励可同步改槽。先提交完整成品状态，回调返回后不再覆写该槽。
+        if (!result.is(HotPotContent.HOT_TOFU_CUBE)) return false;
+        fireNearbyCriterion(world, be);
         return true;
     }
 
@@ -206,8 +236,8 @@ final class HotPotCookingRun {
     }
 
     /** 锅边 8 格内的玩家都记一次「这样东西是从锅里煮出来的」类成就（r136a，豆腐煮过头用）。 */
-    private static void fireNearbyCriterion(Level world, HotPotBlockEntity be, ItemStack stack) {
-        if (world.isClientSide || !stack.is(HotPotContent.HOT_TOFU_CUBE)) {
+    private static void fireNearbyCriterion(Level world, HotPotBlockEntity be) {
+        if (world.isClientSide) {
             return;
         }
         AABB box = AABB.encapsulatingFullBlocks(
@@ -219,18 +249,26 @@ final class HotPotCookingRun {
 
     /** 取出成品时结算经验，经验球在锅的位置生成。 */
     static void grantTakeXp(HotPotBlockEntity be, Player player, int slot, int count) {
+        ItemStack taken = settleTake(be, slot, count);
+        if (!taken.isEmpty()) be.notifyTaken(player, taken);
+    }
+
+    // mryt233 改：筷子直接进食时先结算，再在吃完、判定冷热和返还容器后通知。
+    static ItemStack settleTake(HotPotBlockEntity be, int slot, int count) {
         Level world = be.getLevel();
         if (world == null || world.isClientSide || count <= 0
             || slot < 0 || slot >= HotPotBlockEntity.SLOTS || !be.slots.cooked()[slot]) {
-            return;
+            return ItemStack.EMPTY;
         }
-        grant(be, be.slots.xpValue()[slot], count);
-        HotPotCriterion.fire(player, "pot_cooked");
-        // mryt233 改（2026-11-05，r136a）：煮虾 / 豆腐久煮成就。取出这一下可能已经从槽里拿走了，
-        // 用 tracked 里那份快照（煮熟 / 上次变化时记下的成品）判断取走的是什么。
-        fireTakeCriteria(player, be.slots.tracked()[slot]);
-        be.slots.tracked()[slot] = be.slots.ingredients().getItem(slot).copy();
+        // mryt233 改：奖励可能立即换料，专用进度只看本次取出的那份。
+        ItemStack taken = be.slots.tracked()[slot].copy();
+        float xp = be.slots.xpValue()[slot];
+        ItemStack remaining = be.slots.ingredients().getItem(slot);
+        if (remaining.isEmpty()) be.resetSlot(slot, ItemStack.EMPTY);
+        else be.slots.tracked()[slot] = remaining.copy();
+        grant(be, xp, count);
         be.setChanged();
+        return taken;
     }
 
     /** 直接按份给经验（已经知道自己取走了几份时用）。 */

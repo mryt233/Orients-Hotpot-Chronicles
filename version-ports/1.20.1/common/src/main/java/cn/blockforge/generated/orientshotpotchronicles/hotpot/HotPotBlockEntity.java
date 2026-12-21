@@ -38,7 +38,8 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     /** 屏幕属性包使用 short，熟食位图每组只占 15 位，避免高位被截断。 */
     public static final int COOKED_WORD_BITS = 15;
     public static final int COOKED_WORDS = (SLOTS + COOKED_WORD_BITS - 1) / COOKED_WORD_BITS;
-    /** 0汤底 1燃料类型 2余燃 3总燃 4..84熟度 85..90熟食位图 91..93鸳鸯 / 田字锅其余几边的汤底。 */
+    /** 0汤底 1燃料类型 2火态 3余燃比例 4..84熟度 85..90熟食位图 91..93其余汤底。 */
+    static final int PROP_FUEL = 1, PROP_FIRE_STATE = 2, PROP_BURN_PROGRESS = 3;
     public static final int PROP_EXTRA_BASES = 4 + SLOTS + COOKED_WORDS;
     public static final int PROP_COUNT = PROP_EXTRA_BASES + PotLayout.MAX_SIDES - 1;
 
@@ -76,6 +77,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     private boolean breakHandled = false;
     /** 这一刻里有改动要同步给客户端：一刻结束时只发一次，不再每熟一样菜就发一次整锅（代码检查 W3）。 */
     boolean syncPending = false;
+    boolean cookingTick; // mryt233 改：进度回调不能在同一个锅上再次启动烹饪刻。
 
     /** 独立火锅的方块实体构造器。 */
     public HotPotBlockEntity(BlockPos blockPos, BlockState state) {
@@ -115,7 +117,13 @@ public class HotPotBlockEntity extends SyncedBlockEntity
         prevBubbleSeconds = bubbleSeconds;
         System.arraycopy(cycleAngle, 0, prevCycleAngle, 0, cycleAngle.length);
 
-        clientHeat = HotPotEffects.tick(this, level, blockPos, state, clientHeat);
+        // mryt233 改：手动停火不留沸腾尾声；正常降温仍沿用原表现。
+        StoveBlockEntity stove = stoveBelow();
+        if (stove != null && stove.manualOff()) {
+            prevClientHeat = clientHeat = 0F;
+        } else {
+            clientHeat = HotPotEffects.tick(this, level, blockPos, state, clientHeat);
+        }
         // 相位按「原始瞬时速度」积分：每 tick 增量 = (0.7 + 0.5*heat)/20；
         // 渲染端周期已去掉热度分母（见 BoilingEffects），两者相乘正好还原原来的速度，且连续不跳变
         bubbleSeconds += (1.0 / 20.0) * (0.7 + 0.5 * clientHeat);
@@ -437,6 +445,12 @@ public class HotPotBlockEntity extends SyncedBlockEntity
         HotPotFoodOps.grantTakeXp(this, player, slot, count);
     }
 
+    // mryt233 改：通知只使用本次取出的食物，不再访问可能被奖励改动的槽位。
+    void notifyTaken(Player player, ItemStack taken) {
+        HotPotCriterion.fire(player, "pot_cooked");
+        HotPotCookingRun.fireTakeCriteria(player, taken);
+    }
+
     public int countCookedForMinigame() {
         return HotPotFoodOps.countCooked(this);
     }
@@ -454,6 +468,11 @@ public class HotPotBlockEntity extends SyncedBlockEntity
     /** 读档时 level 还没设好，查不到配方，烹饪时间只能用兜底值：第一次服务端 tick 时按配方重算（代码检查 B3）。 */
     void recomputeCookTimes() {
         slots.recomputeCookTimes();
+    }
+
+    // mryt233 改：单纯的计时进度写盘，不伪装成库存变更重新扫描 81 格。
+    void markCookingProgress() {
+        super.setChanged();
     }
 
     @Override
@@ -592,15 +611,13 @@ public class HotPotBlockEntity extends SyncedBlockEntity
             return bits;
         }
         StoveBlockEntity stove = stoveBelow();
-        if (stove == null && heatSourceBelow()) {
-            // 篝火上的锅也在煮：以前界面只看灶台燃料，显示「没有火」、火苗灭着（mryt233 2026-11-01，代码检查 B6）。
-            // 明火不耗燃料，火苗和火力条按满的显示（同灶台空烧）。
-            return index == 1 ? FUEL_OPEN_FIRE : 1;
-        }
+        // mryt233 改：火态和有界比例各占一个短整型，不移位后续熟度及汤底字段。
+        boolean openFire = stove == null && heatSourceBelow();
         return switch (index) {
-            case 1 -> stove == null ? -1 : stove.fuelType();
-            case 2 -> stove == null ? 0 : stove.displayBurnTicks();
-            default -> stove == null ? 0 : stove.displayBurnTotal();
+            case PROP_FUEL -> openFire ? FUEL_OPEN_FIRE : stove == null ? -1 : stove.fuelType();
+            case PROP_FIRE_STATE -> openFire ? MenuFire.OPEN_FIRE : stove == null ? MenuFire.OFF : stove.menuFireState();
+            case PROP_BURN_PROGRESS -> stove == null ? 0 : stove.menuBurnProgress();
+            default -> 0;
         };
     }
 
@@ -808,7 +825,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity
 
     @Override
     public boolean stillValid(Player player) {
-        return !isRemoved() && PlayerCompat.canInteractWithBlock(player, worldPosition, 5.0);
+        return slots.stillValid(player); // mryt233 改：校验实际世界与当前方块实体。
     }
 
     // 漏斗 / 其他模组走 Container 接口时的限制（用户 2026-11-01：漏斗接上，只收能煮的、只抽熟了的）。

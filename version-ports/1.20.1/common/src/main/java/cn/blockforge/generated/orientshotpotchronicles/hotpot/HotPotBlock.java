@@ -1,4 +1,5 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3F 合并重复实现，保留各入口原有行为。
@@ -150,13 +151,19 @@ public class HotPotBlock extends Block implements EntityBlock, ItemInteractionBl
         if (!world.isClientSide && world.getBlockEntity(pos) instanceof HotPotBlockEntity be) {
             be.loadPotContents(stack);
         }
-        if (world.isClientSide || !StoveBlock.isStove(world.getBlockState(pos.below()))) {
-            return;
-        }
-        if (world.getBlockEntity(pos.below()) instanceof StoveBlockEntity stove
-            && !world.getBlockState(pos.below()).getValue(StoveBlock.POT).hasPot()) {
-            stove.attachPot(material, state.getValue(AXIS));
-            stove.loadPotContents(stack);
+        BlockPos below = pos.below();
+        if (!StoveBlock.isStove(world.getBlockState(below))
+            || !(world.getBlockEntity(below) instanceof StoveBlockEntity stove)) return;
+        mountAboveStove(world, pos, stove, material, state.getValue(AXIS), stack);
+    }
+
+    // mryt233 改：客户端只预测是否略过原版放块声。服务端必须实际装上才能移除独立锅。
+    static void mountAboveStove(Level world, BlockPos pos, StoveBlockEntity stove, HotPotMaterial material,
+                                Direction.Axis axis, ItemStack stack) {
+        if (world.isClientSide) {
+            if (!stove.hasPot()) HotPotBlockItem.mounted(world, pos);
+        } else if (stove.mountPot(material, axis, stack)) {
+            HotPotBlockItem.mounted(world, pos);
             world.removeBlock(pos, false);
         }
     }

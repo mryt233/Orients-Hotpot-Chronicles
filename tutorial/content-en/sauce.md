@@ -19,12 +19,12 @@ Crafts 1 station per recipe. Swap planks with iron ingots for iron, or use match
 
 {{recipe:oak_sauce_station,iron_sauce_station}}
 
-### Two styles {{dev}}
+### Two styles {{since:0.4.2-beta}}
 
-<!-- mryt233 改：柜式外观与开放式新方块均为批 2B 开发预览。 -->
+<!-- mryt233 改：柜式外观与开放式新方块已随 0.4.2-beta 正式发布。 -->
 - **Cabinet Sauce Station**: previously placed sauce stations convert in place into double-door cabinets with recessed porcelain bowls — **no need to recraft or empty ingredients**, and the original recipes stay unchanged.
 - **Open Sauce Station**: a standalone block with an open lower frame whose shelves display stored items. Wood variants use matching planks and fences, while the iron variant uses iron ingots and iron bars. Dark slate tops only the bowl steps, keeping the three tiers flush with the outer legs and uniting the rear first tier with the side panels across all 11 wood variants plus iron.
-- **Same usage**: both occupy two blocks; right-click the top counter or guard board for the overview, and hold a bowl aiming directly at a stocked porcelain bowl to scoop sauce. Targeting a bowl outlines only that bowl; open stations do not treat shelf gaps or rear fence openings as solid faces. Breaking either block emits one burst of regular break particles, and ladling or dipping no longer plays sound effects.
+- **Same usage**: both occupy two blocks; right-click the top counter or guard board for the overview, and hold a bowl aiming directly at a stocked porcelain bowl to scoop sauce. Targeting a bowl outlines only that bowl; open stations do not treat shelf gaps or rear fence openings as solid faces. Breaking either block emits one burst of regular break particles. You'll hear a bottling sound when scooping sauce.
 
 {{icons:oak_open_sauce_station,iron_open_sauce_station}}
 {{recipe:oak_open_sauce_station,iron_open_sauce_station}}
@@ -44,7 +44,7 @@ Crafts 1 station per recipe. Swap planks with iron ingots for iron, or use match
 :::
 
 
-### Lower storage {#storage}{{dev}}
+### Lower storage {#storage}{{since:0.4.2-beta}}
 
 Right-click the cabinet doors or open shelves, or click "**Lower Storage**" in the top overview screen. Underneath are two independent rows (**18 slots**) that store any item and support Shift-click quick-move. Sneak while holding a block to build against the station normally.
 
@@ -138,6 +138,8 @@ Each dip spends 1 charge out of 9 before returning an **empty bowl**.
 ## Compatible scallions & cilantro restocking {#l1-refill}{{since:0.4.0-beta}}
 
 If a datapack or compatible mod adds equivalent scallions/onions or cilantro to the common tags, they can be loaded into restocking slots just like native Scallions and Cilantro. Exact ingredient matches still take priority — for example, wheat still refills MSG.
+
+If another mod adds items such as chives to the common onion tag, you can use them to restock chopped scallion. The `not_scallion` tag is empty by default so modpacks can exclude specific mod items as needed. Simply renaming an item “chives” or “scallion” does not change how it is used.
 
 
 **0.4.1-beta**

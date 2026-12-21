@@ -15,7 +15,7 @@
   ],
   "type": "farmersdelight:cutting",
   "ingredients": [
-    "orients_hotpot_chronicles:shrimp"
+    "#orients_hotpot_chronicles:ingredients/shrimp"
   ],
   "tool": "#farmersdelight:tools/knives",
   "result": [

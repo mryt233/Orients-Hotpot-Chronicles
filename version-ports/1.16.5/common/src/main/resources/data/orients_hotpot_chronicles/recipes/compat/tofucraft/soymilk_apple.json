@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orients_hotpot_chronicles:soymilk_bucket"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:apple"
+    }
+  ],
+  "result": {
+    "item": "tofucraft:soymilk_apple"
+  },
+  "hotpot:requires": {
+    "mods": [
+      "tofucraft"
+    ],
+    "items": [
+      "tofucraft:soymilk_apple"
+    ]
+  }
+}

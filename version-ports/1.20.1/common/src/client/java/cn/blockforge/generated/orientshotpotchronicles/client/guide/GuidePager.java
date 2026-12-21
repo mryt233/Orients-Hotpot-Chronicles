@@ -49,7 +49,9 @@ public final class GuidePager {
         lastCat = cat;
         lastEntry = entry;
         columns = GuideLayout.layout(cats.get(cat).entries().get(entry), font);
-        targetEntryScroll = clampEntryScroll(entry * ENTRY_STEP + ENTRY_W / 2F - (stripRight() - stripLeft()) / 2F);
+        // mryt233 改：8 枚完整书签居中；切换分类时不沿用另一栏的滚动距离。
+        targetEntryScroll = snapEntryScroll((entry - 4) * ENTRY_STEP);
+        entryScroll = clampEntryScroll(entryScroll);
     }
 
     public int spreads() {
@@ -118,16 +120,23 @@ public final class GuidePager {
         return entryStripWidth() > searchTabX() - (bx + 6) - 6;
     }
 
+    // 裁切和命中共用 [20,226)，只含 8 枚书签；两侧各 6 像素留白不接收点击。
+    public int rightArrowX() { return searchTabX() - 10; }
+
     public int stripLeft() {
-        return bx + (entryOverflow() ? 14 : 6);
+        return bx + (entryOverflow() ? 20 : 6);
     }
 
     public int stripRight() {
-        return searchTabX() - (entryOverflow() ? 10 : 6);
+        return searchTabX() - (entryOverflow() ? 16 : 6);
     }
 
     public int maxEntryScroll() {
-        return Math.max(0, entryStripWidth() - (stripRight() - stripLeft()));
+        return entryOverflow() ? Math.max(0, (cats.get(cat).entries().size() - 8) * ENTRY_STEP) : 0;
+    }
+
+    public float snapEntryScroll(float scroll) {
+        return clampEntryScroll(Math.round(scroll / ENTRY_STEP) * ENTRY_STEP);
     }
 
     public float clampEntryScroll(float scroll) {
@@ -139,7 +148,7 @@ public final class GuidePager {
     }
 
     public int entryTabX(int i) {
-        return stripLeft() + i * ENTRY_STEP - Math.round(entryScroll);
+        return stripLeft() + i * ENTRY_STEP - Math.round(entryScroll / ENTRY_STEP) * ENTRY_STEP;
     }
 
 }

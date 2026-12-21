@@ -295,6 +295,7 @@ public final class HotPotContent {
     public static Item COOKED_FILEFISH;
     public static Item PEELED_FILEFISH;
     public static Item COOKED_PEELED_FILEFISH;
+    public static Item CRAB, COOKED_CRAB, CRAB_MEAT, COOKED_CRAB_MEAT;
     /** 火腿肠（2026-10-29 用户：不用单独淀粉，原版小麦 + 猪肉加工）：猪排切成猪肉末，再和小麦合成；原有猪肉捣丸子不变。 */
     public static Item MINCED_PORK;
     public static Item RAW_HAM_SAUSAGE;
@@ -696,6 +697,10 @@ public final class HotPotContent {
                 for (Item fish : new Item[]{FILEFISH, COOKED_FILEFISH, PEELED_FILEFISH, COOKED_PEELED_FILEFISH}) {
                     entries.accept(fish);
                 }
+                entries.accept(CRAB);
+                entries.accept(COOKED_CRAB);
+                entries.accept(CRAB_MEAT);
+                entries.accept(COOKED_CRAB_MEAT);
                 entries.accept(MINCED_PORK);
                 entries.accept(RAW_HAM_SAUSAGE);
                 entries.accept(HAM_SAUSAGE);
@@ -1039,7 +1044,7 @@ public final class HotPotContent {
         for (HotPotMaterial material : POT_ORDER) {
             POT_ITEMS.put(material, registration.items().register(
                 HotPot.id(material.idPath()),
-                new BlockItem(POT_BLOCKS.get(material), new Item.Properties())));
+                new HotPotBlockItem(POT_BLOCKS.get(material), new Item.Properties()))); // mryt233 改：落灶不叠放块声。
         }
         COPPER_HOT_POT = POT_BLOCKS.get(HotPotMaterial.COPPER);
         IRON_HOT_POT = POT_BLOCKS.get(HotPotMaterial.IRON);
@@ -1120,6 +1125,10 @@ public final class HotPotContent {
         COOKED_FILEFISH = foodItem(registration, "cooked_filefish", 5, 0.6F);
         PEELED_FILEFISH = foodItem(registration, "peeled_filefish", 2, 0.2F);
         COOKED_PEELED_FILEFISH = foodItem(registration, "cooked_peeled_filefish", 6, 0.6F);
+        CRAB = foodItem(registration, "crab", 2, 0.2F);
+        COOKED_CRAB = foodItem(registration, "cooked_crab", 5, 0.6F);
+        CRAB_MEAT = foodItem(registration, "crab_meat", 2, 0.2F);
+        COOKED_CRAB_MEAT = foodItem(registration, "cooked_crab_meat", 6, 0.6F);
         MINCED_PORK = registration.items().register( HotPot.id("minced_pork"),
             new Item(new Item.Properties()));
         RAW_HAM_SAUSAGE = foodItem(registration, "raw_ham_sausage", 1, 0.3F);

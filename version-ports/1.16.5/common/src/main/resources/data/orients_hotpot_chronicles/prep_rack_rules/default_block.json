@@ -1,0 +1,9 @@
+{
+  "category": "block",
+  "max_stack": 2,
+  "overrides": {
+    "hanging": {
+      "max_stack": 1
+    }
+  }
+}

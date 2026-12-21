@@ -1,6 +1,9 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 移植同步。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+
+import net.minecraft.core.HolderLookup;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.adapter.BeIo;
 import net.minecraft.core.BlockPos;
@@ -44,9 +47,17 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
     private int progress;
     private int totalTicks;
     private int color = WoodenVatRecipe.DEFAULT_COLOR;
+    // mryt233 改：只同步推进标志；活体记住投入时的配方约定，不改变旧档结构。
+    private static final String ADVANCING = "BatchAdvancing";
+    private boolean advancing;
+    private WoodenVatRecipe startedRecipe;
 
     public WoodenVatBlockEntity(BlockPos pos, BlockState state) {
-        super(HotPotContent.WOODEN_VAT_BE, pos, state);
+        this(HotPotContent.WOODEN_VAT_BE, pos, state);
+    }
+
+    WoodenVatBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public String fluid() {
@@ -98,7 +109,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         if (totalTicks <= 0) {
             return 0F;
         }
-        float delta = hasLid && output.isEmpty() && progress < totalTicks
+        float delta = advancing && progress < totalTicks
             ? Math.max(0F, Math.min(1F, tickDelta))
             : 0F;
         return Math.max(0F, Math.min(1F, (progress + delta) / (float) totalTicks));
@@ -122,8 +133,15 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         return Math.min(raw, lidBottomY(hasOutput, press) - LID_CLEARANCE);
     }
 
+    // mryt233 改：客户端自己逐刻推进，稳定加工只隔两秒纠偏。
+    static final int PROGRESS_SYNC_TICKS = 40;
+
     private void sync() {
         setChanged();
+        broadcastState();
+    }
+
+    private void broadcastState() {
         if (level != null && !level.isClientSide()) {
             BlockState current = getBlockState();
             if (current.hasProperty(WoodenVatBlock.HAS_LID) && current.getValue(WoodenVatBlock.HAS_LID) != hasLid) {
@@ -134,29 +152,57 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         }
     }
 
+    private void persistProgress() {
+        if (level instanceof ServerLevel server) {
+            var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            // 保存清脏后的下一次推进必须重新标脏，不能等到下一个广播窗口。
+            if (chunk != null && chunk.isUnsaved()) return;
+        }
+        setChanged();
+    }
+
     public static void clientTick(Level world, BlockPos pos, BlockState state, WoodenVatBlockEntity vat) {
-        if (!world.isClientSide() || !vat.hasLid || !vat.output.isEmpty()
-            || vat.fluid.isEmpty() || vat.fluidUses <= 0 || vat.input.isEmpty() || vat.totalTicks <= 0) {
-            return;
-        }
-        if (vat.progress < vat.totalTicks) {
-            vat.progress++;
-        }
+        if (world.isClientSide()) vat.advanceClientProgress();
+    }
+
+    void advanceClientProgress() {
+        if (advancing && progress < totalTicks) progress++;
+    }
+
+    private boolean hasBatch() {
+        return output.isEmpty() && !fluid.isEmpty() && fluidUses > 0 && !input.isEmpty();
+    }
+
+    private boolean acceptsBatchRecipe(WoodenVatRecipe recipe) {
+        // 必须等于已投入份数：加量缺原料，减量也不能静默吞掉多的原料。
+        return recipe != null && recipe.matchesState(fluid, input) && recipe.ingredientCount() == input.getCount()
+            && (startedRecipe == null || startedRecipe == recipe
+                || (startedRecipe.needsLid() == recipe.needsLid()
+                    && ItemStack.matches(startedRecipe.result(), recipe.result())));
+    }
+
+    private boolean pausedForRecipe(WoodenVatRecipe recipe) {
+        return hasBatch() && (!acceptsBatchRecipe(recipe) || hasLid && !recipe.needsLid());
+    }
+
+    boolean advanceBatch(WoodenVatRecipe recipe) {
+        advancing = hasBatch() && !pausedForRecipe(recipe) && hasLid == recipe.needsLid();
+        if (!advancing) return false;
+        startedRecipe = recipe;
+        if (totalTicks <= 0) totalTicks = recipe.effectiveTicks(); // mryt233 改：仅补没有快照的旧档
+        if (progress < totalTicks) progress++;
+        return true;
     }
 
     public static void serverTick(Level world, BlockPos pos, BlockState state, WoodenVatBlockEntity vat) {
-        if (world.isClientSide() || !vat.output.isEmpty() || vat.fluid.isEmpty() || vat.fluidUses <= 0 || vat.input.isEmpty()) {
+        if (world.isClientSide()) return;
+        WoodenVatRecipe recipe = vat.hasBatch() ? HotPotRecipes.woodenVat(world, vat.fluid, vat.input) : null;
+        boolean wasAdvancing = vat.advancing;
+        int previousTotal = vat.totalTicks;
+        if (!vat.advanceBatch(recipe)) {
+            if (wasAdvancing) vat.broadcastState();
             return;
         }
-        WoodenVatRecipe recipe = HotPotRecipes.woodenVat(world, vat.fluid, vat.input);
-        if (recipe == null) {
-            return;
-        }
-        if (recipe.needsLid() && !vat.hasLid) {
-            return;
-        }
-        vat.totalTicks = recipe.effectiveTicks();
-        vat.progress++;
         if (vat.progress % 12 == 0 && world instanceof ServerLevel server) {
             server.sendParticles(recipe.needsLid() ? ParticleTypes.CLOUD : ParticleTypes.BUBBLE_POP,
                 pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5,
@@ -170,10 +216,15 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
             vat.totalTicks = 0;
             vat.fluid = "";
             vat.fluidUses = 0;
+            vat.advancing = false;
+            vat.startedRecipe = null;
             world.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.45F, 1.35F);
             vat.sync();
-        } else if (vat.progress % 8 == 0) {
-            vat.sync();
+        } else {
+            vat.persistProgress();
+            if (!wasAdvancing || previousTotal != vat.totalTicks || vat.progress % PROGRESS_SYNC_TICKS == 0) {
+                vat.broadcastState();
+            }
         }
     }
 
@@ -263,6 +314,10 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
             return false;
         }
         WoodenVatRecipe recipe = HotPotRecipes.woodenVat(level, fluid, input);
+        if (pausedForRecipe(recipe)) {
+            showRecipePaused(player);
+            return true;
+        }
         if (recipe == null || !recipe.needsLid()) {
             if (!level.isClientSide()) {
                 player.sendOverlayMessage(Component.translatableWithFallback(
@@ -277,7 +332,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
             }
             hasLid = true;
             progress = 0;
-            totalTicks = recipe.effectiveTicks();
+            if (totalTicks <= 0) totalTicks = recipe.effectiveTicks();
             level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.75F, 0.95F);
             sync();
         }
@@ -310,6 +365,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
                 remainder.setCount(remainder.getCount() * recipe.ingredientCount());
             }
             input = stack.copyWithCount(recipe.ingredientCount());
+            startedRecipe = recipe;
             consumeAndReturn(player, hand, stack, recipe.ingredientCount(), remainder);
             progress = 0;
             totalTicks = recipe.effectiveTicks();
@@ -324,10 +380,14 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         if (tryCollectOutput(player)) {
             return true;
         }
+        boolean paused = level != null && hasBatch()
+            && pausedForRecipe(HotPotRecipes.woodenVat(level, fluid, input));
+        if (paused) showRecipePaused(player);
         if (hasLid) {
             if (level != null && !level.isClientSide()) {
                 hasLid = false;
                 progress = 0;
+                advancing = false;
                 giveOrDrop(player, new ItemStack(HotPotContent.WOODEN_PRESS_LID));
                 level.playSound(null, worldPosition, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.65F, 1.1F);
                 sync();
@@ -340,12 +400,22 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
                 input = ItemStack.EMPTY;
                 progress = 0;
                 totalTicks = 0;
+                advancing = false;
+                startedRecipe = null;
                 level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 0.95F);
                 sync();
             }
             return true;
         }
-        return false;
+        return paused;
+    }
+
+    private void showRecipePaused(Player player) {
+        if (level != null && !level.isClientSide()) {
+            player.sendOverlayMessage(Component.translatableWithFallback(
+                HotPotBlockEntity.key("msg.vat_recipe_paused"),
+                "加工已暂停：现有投料不符合当前配方。投料已保留。"));
+        }
     }
 
     public void dropContents() {
@@ -401,8 +471,13 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         writeVat(out);
     }
 
-    @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
-        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries); writeVat(out); return out.buildResult();
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        // 扩展存档字段不属于陈列同步协议，不发送给旁观客户端。
+        var out = StorageSupport.output(registries);
+        writeVat(out);
+        out.putBoolean(ADVANCING, advancing);
+        return out.buildResult();
     }
 
     private void writeVat(ValueOutput out) {
@@ -423,6 +498,9 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         super.loadAdditional(in);
         extraFields = in.read(ALL_FIELDS).map(CompoundTag::copy).orElseGet(CompoundTag::new);
         OWNED_FIELDS.forEach(extraFields::remove);
+        extraFields.remove(ADVANCING);
+        advancing = in.getBooleanOr(ADVANCING, false);
+        startedRecipe = null;
         BeIo.read(in, reader -> {
             fluid = reader.getString("Fluid", "");
             fluidUses = reader.getInt("FluidUses", 0);

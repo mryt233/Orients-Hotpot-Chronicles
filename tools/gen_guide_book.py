@@ -544,8 +544,9 @@ def _tr(lang, zh_cn, zh_tw, en):
 def recipe_sections(lang="zh_cn"):
     """「查阅」分类的合成表大全：读游戏配方，按网页书本同样的分组和顺序生成。"""
     groups, cooking, cutting = {}, [], []
-    pounding, milling, vatting, boiling = [], [], [], []
-    for k, r, dev in btb.load_recipes_all():
+    pounding, milling, vatting = [], [], []
+    recipes = btb.load_recipes_all()
+    for k, r, dev in recipes:
         t = r["type"].split(":")[1]
         if t == "conditional_crafting":
             r = r.get("recipe", r)
@@ -566,13 +567,6 @@ def recipe_sections(lang="zh_cn"):
             vatting.append((bt.result_id(r), bt.result_count(r), round(r.get("ticks", 80) / 20, 2)))
             continue
         if t == "pot_boiling":
-            raw = bt.ing_ref(r["ingredient"])[0]
-            ticks = r.get("cook_ticks", 200)
-            over = r.get("overcook_result") or {}
-            oid = over.get("id") or over.get("item")
-            boiling.append((raw, bt.result_id(r), round(ticks / 20, 2),
-                            oid and bt.full_id(oid),
-                            round(r.get("overcook_ticks", 0) / 20, 2) if oid else 0))
             continue
         if t in ("smelting", "smoking", "campfire_cooking"):
             raw, label = bt.ing_ref(r["ingredient"])
@@ -662,20 +656,27 @@ def recipe_sections(lang="zh_cn"):
         })
         rows.append({"k": "recipes", "ids": [full("cold_tofu")]})
         out.append((L("开口大木桶"), full("wooden_vat"), rows))
+    # mryt233 改：与书本共用实际锅内配方、默认时间和标签代表物。
+    boiling = list(btb.pot_rows(recipes))
     if boiling:
-        rows = [{"k": "sub", "t": btb.count_title(L("锅中专煮"), len(boiling)), "l": 3}]
-        for raw, out_id, secs, over_id, over_secs in sorted(boiling):
-            if over_id:
+        title = L("锅内涮煮")
+        rows = [{"k": "sub", "t": btb.count_title(title, len(boiling)), "l": 3},
+                {"k": "p", "t": L(btb.POT_NOTE)}]
+        for raw, recipe, _, ticks, over_ticks in boiling:
+            result = item_name(bt.result_id(recipe))
+            over = recipe.get("overcook_result") or {}
+            oid = over.get("id") or over.get("item")
+            if oid and ticks and over_ticks:
+                secs, over_secs = ticks / 20, over_ticks / 20
                 if lang == "en":
-                    line = "%s (%g s; breaks into %s at %g s)" % (item_name(out_id), secs, item_name(over_id), over_secs)
+                    line = "%s (%g s; breaks into %s at %g s)" % (result, secs, item_name(oid), over_secs)
                 else:
                     txt = _tr(lang, "%s（%g 秒；煮满 %g 秒碎成%s）", "%s（%g 秒；煮滿 %g 秒碎成%s）", "")
-                    line = txt % (item_name(out_id), secs, over_secs, item_name(over_id))
+                    line = txt % (result, secs, over_secs, item_name(oid))
             else:
-                line = _tr(lang, "%s（仅锅中涮煮 · %g 秒）", "%s（僅鍋中涮煮 · %g 秒）",
-                           "%s (hotpot only · %g s)") % (item_name(out_id), secs)
+                line = result + " · " + btb.pot_time_note(ticks)
             rows.append({"k": "tr", "icon": full(raw), "t": line})
-        out.append((L("锅中专煮"), full("iron_nine_grid_hotpot"), rows))
+        out.append((title, full("iron_nine_grid_hotpot"), rows))
     # 烹饪：生 → 熟，按原料一行，写清熔炉 / 烟熏炉 / 营火各要几秒
     if cooking:
         by_raw = {}
@@ -760,6 +761,10 @@ def build_lang(lang):
         entries = build_entries(lang, title, icon, sources, len(cats))
         cats.append({"id": cid,
                      "icon": full(icon), "title": L(title), "entries": entries})
+    # mryt233 改：简中使用与书本共源的精排稿；保留各语言自己的动态查阅、图鉴和配方。
+    if lang == 'zh_cn':
+        from guide_reading import apply
+        apply(cats, btb.build_lang(lang, reading_only=True), item_name)
     return {"categories": cats}
 
 
@@ -878,6 +883,11 @@ def list_width(b):
 
 def block_height(b):
     k = b["k"]
+    if k == "reading":
+        return sum(len(wrap_width(row, 112)) for row in b["t"].splitlines()) * 12 + (12 if b.get("minor") else 3)
+    if k == "cells":
+        return max(sum(len(wrap_width(v, w - 1)) for v in c.splitlines())
+                   for c, w in zip(b["t"].split("\t"), b["widths"])) * 10 + 5
     if k == "sub":
         return len(wrap_width(b["t"], 112)) * 9 + 6 + 3
     if k == "p":
@@ -931,18 +941,22 @@ def split_block(b):
 
 def estimate_pages(book):
     """按 GuideBookScreen 的排版（两页一个跨页、每页 144 高、装不下就翻页）估算页数。"""
-    cols = 0
+    cols = spreads = 0
     for cat in book["categories"]:
         for e in cat["entries"]:
-            c, used = 1, 18
+            c, used = 1, 24
             for b in e["blocks"]:
+                if b["k"] == "break":
+                    c, used = c + 1, 0
+                    continue
                 for bh in split_block(b):
                     if used + bh > 144 and used > 0:
                         c += 1
                         used = 0
                     used += bh
             cols += c
-    return cols, (cols + 1) // 2
+            spreads += (c + 1) // 2
+    return cols, spreads
 
 
 # ---------------------------------------------------------------- 主流程

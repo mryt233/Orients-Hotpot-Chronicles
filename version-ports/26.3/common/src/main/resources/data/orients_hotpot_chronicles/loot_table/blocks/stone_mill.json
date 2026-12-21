@@ -9,11 +9,9 @@
           "name": "orients_hotpot_chronicles:stone_mill"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

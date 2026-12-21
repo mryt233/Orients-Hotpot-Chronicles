@@ -1,0 +1,26 @@
+{
+  "author": "mryt233",
+  "mc_version": "1.21.1",
+  "runtime_version": "0.2.4",
+  "api_version": "0.1.0-pre",
+  "protocol_version": 1,
+  "manifest_url": "https://github.com/mryt233/Orients-framework/releases/download/v0.2.4/manifest.json",
+  "artifacts": {
+    "fabric": {
+      "filename": "orient_framework-fabric-0.2.4.jar",
+      "mapping": "intermediary",
+      "size_bytes": 192402,
+      "sha256": "94414d5b09a05e9831bd03ea88de6a64488ea57b37ef3bd3224cec42bd2a6855",
+      "dependency_range": ">=0.2.4 <0.3.0",
+      "url": "https://github.com/mryt233/Orients-framework/releases/download/v0.2.4/orient_framework-fabric-0.2.4.jar"
+    },
+    "neoforge": {
+      "filename": "orient_framework-neoforge-0.2.4.jar",
+      "mapping": "official",
+      "size_bytes": 197724,
+      "sha256": "e5eaa9916fe1dbb13f62919865667167fdcc8bb9497d246d5b08eab0e0f00926",
+      "dependency_range": "[0.2.4,0.3.0)",
+      "url": "https://github.com/mryt233/Orients-framework/releases/download/v0.2.4/orient_framework-neoforge-0.2.4.jar"
+    }
+  }
+}

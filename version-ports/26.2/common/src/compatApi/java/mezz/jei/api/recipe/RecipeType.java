@@ -1,6 +1,8 @@
+// mryt233 改：26.2 正式接口描述符。
 package mezz.jei.api.recipe;
 
 import net.minecraft.resources.Identifier;
+import mezz.jei.api.recipe.types.IRecipeType;
 
 /**
  * 配方的种类标识：一个 RecipeType 对应 JEI 里的一个配方类别。
@@ -9,7 +11,7 @@ import net.minecraft.resources.Identifier;
  * 让插件源码可以零联网编译；成品 jar 会排除整个 {@code mezz/jei} 目录，运行时用的是玩家真正安装的那份。
  * 作者：mryt233 */
 
-public class RecipeType<T> {
+public class RecipeType<T> implements IRecipeType<T> {
     private final Identifier uid;
     private final Class<? extends T> recipeClass;
 

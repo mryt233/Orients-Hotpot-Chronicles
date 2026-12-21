@@ -41,7 +41,7 @@ Each **slot** holds up to 3 portions of any food, so capacity = slots × 3.
 
 - Hold a plate and **right-click a tabletop or the ground** to place it.
 - **Multiple plates share one block** without overlapping: up to 5 small dishes, 2 long plates, or 1 square plate per block (mixed as space permits).
-- **Development Preview**: when replacing the support beneath plates, their selection outline and hitbox update immediately to match the table height. If a legacy save is missing one tableware type, other items in the same block continue working normally while unrecognized entries remain preserved in the save.
+- When replacing the support beneath plates, their selection outline and hitbox update immediately to match the table height. If a legacy save is missing one tableware type, other items in the same block continue working normally while unrecognized entries remain preserved in the save.
 - Plates hug the tabletop automatically (5 px lower on low tables, 7 px higher on tall tables), and items placed on every plate size — including five-slot long plates, eight-slot platters, and small dishes — render cleanly layered without z-fighting or sinking under shaders.
 
 ### Adding and removing food {#use}
@@ -70,7 +70,7 @@ Actions apply to **only the plate under your crosshair**:
 **Vanilla bowls** ({{i:minecraft:bowl}}) can sit on tables too:
 
 - **Place on a table** like a plate: holds **3 portions** cleanly layered without flicker.
-- **Right-click a pot with a bowl**: collects **cooked food** first (up to 3 portions), or ladles **soup** if none is cooked (without draining pot broth).
+- **Right-click a pot with a bowl**: collects **cooked food** first (up to 3 portions), or ladles **soup** if none is cooked (without draining pot broth; red broth keeps its current spice level).
 - Right-click a pot with a food-filled bowl to tip everything inside.
 
 ### Six soup bowls
@@ -89,7 +89,7 @@ Ladled soup becomes a dedicated **soup bowl** item restoring **4 hunger** plus i
 Finished soup bowls return empty vanilla bowls and can also sit on tables.
 
 :::tip
-Always **use an empty bucket** to change broth in the pot — ladling bowls is solely for drinking.
+Always use an **empty bucket** to change broth in the pot (Mushroom Broth pours out and keeps the empty bucket; ingredients drop and spice resets to Mild). An **empty bowl** only collects cooked food (up to 3 portions) or serves a soup bowl (red broth keeps spice) without clearing the pot.
 :::
 
 ## Drinks {#drink}
@@ -100,11 +100,11 @@ Always **use an empty bucket** to change broth in the pot — ladling bowls is s
 | --- | --- |
 | {{i:orange_drink}} | Restores 2 hunger; Speed 15 s; **cools spice** (clears Hunger) |
 | {{i:plant_protein_drink}} | Restores 2 hunger; **cools spice** and clears Nausea |
-| {{i:orient_cola}} | Restores 2 hunger; Speed and Haste 15 s; fizzes with bubbles |
+| {{i:orient_cola}} | Restores 2 hunger; Speed and Haste 15 s; **cools spice** (clears Hunger from Spicy Red Broth); fizzes with bubbles |
 
 - One bottle gives **4 sips** even when full, leaving an **empty bottle** placeable on tables.
 - Place drinks on tables and right-click to sip; tooltips show remaining sips.
-- **Development Preview**: nutritious bottled/cupped drinks and Soymilk Buckets resolve eating via vanilla food mechanics, and each sip of a bottled drink also triggers matching drinking advancements. Water, milk, and soymilk keep their existing effects.
+- Nutritious bottled/cupped drinks and Soymilk Buckets resolve eating via vanilla food mechanics, and each sip of a bottled drink also triggers matching drinking advancements. Water, milk, and soymilk keep their existing effects.
 - Craft Orange Drink from oranges, Plant Protein Drink from soybeans, and Orient Cola from cocoa beans and honey.
 - Starting in `0.3.1-alpha`, pick ripe oranges directly off [standalone orange trees](ingredients.html#crops_trees) in forests and plains (vanilla oak and dark oak leaves no longer drop oranges).
 
@@ -115,7 +115,7 @@ Always **use an empty bucket** to change broth in the pot — ladling bowls is s
 {{recipe:glass_cup}}
 
 - Right-click an empty cup with a drink bottle to pour ({{i:orange_drink_cup}}{{i:plant_protein_drink_cup}}{{i:orient_cola_cup}}); **1 cup = 1 sip** and returns the empty cup.
-- Finished bottles leave **empty bottles** ({{i:empty_orange_drink_bottle}}{{i:empty_plant_protein_drink_bottle}}) for decoration or refilling from cauldrons.
+- Finished bottles leave **empty bottles** ({{i:empty_orange_drink_bottle}}{{i:empty_plant_protein_drink_bottle}}{{i:empty_orient_cola_bottle}}) for decoration or refilling from cauldrons.
 - **Cup of Water / Cup of Milk** ({{i:water_cup}}{{i:milk_cup}}): right-click an empty cup with a water or milk bucket (**bucket stays full**), or scoop water sources directly; neither restores hunger, and milk clears effects.
 
 ### Toasting {#cheers}{{since:0.2.2-alpha}}
@@ -130,7 +130,7 @@ Hold any **filled glass cup** (orange drink, plant protein drink, Orient Cola, w
 
 When you toast, a small ring of splashes rises from the cup rims alongside cheerful music notes. Both players receive **Luck I for 30 s + Regeneration I for 5 s**, and the cup records **+1 bonus hunger on its next sip** (tooltip reads "Toasted · Restores +1 bonus Hunger when drunk").
 
-**{{dev}}** In the development preview, toasting plays once using one of two finalized glass-clink recordings; toast buffs, cooldown, and particles are unchanged.<!-- mryt233 改：批 2B，清单 #237。 -->
+Toasting plays once using one of two finalized glass-clink recordings; toast buffs, cooldown, and particles are unchanged.<!-- mryt233 改：清单 #237。 -->
 
 Drinking resets the cup cleanly; toasting unlocks the "**Cheers!**" advancement. (Cooldown, buff durations/levels, and bonus hunger/saturation are tunable under "Cheers" in [Configurable values](faq.html#config).)
 
@@ -202,7 +202,7 @@ While worn:
 - **Eat**: hold right-click with cooked food on chopsticks (**works even when full**, adding saturation and sauce buffs).
 - **Return to plate/bowl**: **sneak + right-click center** while holding food.
 - **Dip**: right-click a placed sauce bowl while holding food; see [Dipping Sauces](sauce.html).
-**{{dev}}** Picking up cooked food from pots/bowls/plates, placing food onto plates, and dipping with chopsticks no longer play sound cues; placing chopsticks on tables, resting them on rims, and picking them back up still play vanilla bamboo sounds.
+- Using chopsticks to pick food up from a plate, put it back on the plate, or dip it in sauce on the table—or using a bowl to scoop sauce from the sauce station—plays a sound whenever it succeeds.
 - **Rest on bowl or plate rims**{{since:0.3.0-alpha}}: **Shift + right-click the rim** to perch chopsticks inward from that side (carrying held food along); clicking the center empty-handed rests on your facing side, snapped to 22.5° steps (**empty-hand right-click** picks back up; breaking drops both).
 - **Rest flat on tabletops**{{since:0.2.2-alpha}}: aim at an **empty spot on any low/tall hotpot table** and **Shift + right-click** to place chopsticks intact with a porcelain mini chopstick rest — two parallel 8.5 px bamboo sticks resting tips across the saddle and ends facing you across all 4 cardinal directions (occupying 9.5×4.5 px near the clicked spot; empty-hand right-click or mining retrieves chopsticks + held food cleanly without dropping a separate rest).
 

@@ -1,0 +1,186 @@
+{
+  "author": "mryt233",
+  "source": "#261 A/B/C/W",
+  "textures": {
+    "scallion_stage0": {
+      "original": "scallion_A.png",
+      "sha256": "8b4f22cce344d1e1de02374dc60f935afa93956cded6bd96a6a65096716a0d65",
+      "rgba_sha256": "34185bf0ca4ab503595ecf2dd0db95313be409fa3674cf88cbedd20f91ec5371"
+    },
+    "scallion_stage1": {
+      "original": "scallion_B.png",
+      "sha256": "8bcb963dc2132613244d4d80536e58b4fd191074284e793601d98fa4e45a19ee",
+      "rgba_sha256": "323019f5ad630ffd3081f1675e3244f47306fc23a852cfa1687d6e10b3b43ca6"
+    },
+    "scallion_stage2": {
+      "original": "scallion_C.png",
+      "sha256": "6af61444454725a1000e78bd323de23b4b291596a61582a3351fcf4468a78405",
+      "rgba_sha256": "28c8000f6e3fcaf63c8fc773b3f297ffeadb5e17abdc972459f6f1e426741df8"
+    },
+    "wild_scallion": {
+      "original": "scallion_W.png",
+      "sha256": "d624fbcf44a0872a00d3e9a6fccefcf92be715ecd307dd2a2c469e3a7e9c7e5c",
+      "rgba_sha256": "0cdf267bde2ddaccc2e285341ed937a5cc305b0448635f66d4065e85099d0063"
+    },
+    "cilantro_stage0": {
+      "original": "cilantro_A.png",
+      "sha256": "ae0553b4fa9c298affba5fbd952ded93c81a038ad733690200ecb9e12da59091",
+      "rgba_sha256": "c0849306d2aa04f2390f9fb2d8f301c02aee7d41f8dc286eebb9752ddf2185b6"
+    },
+    "cilantro_stage1": {
+      "original": "cilantro_B.png",
+      "sha256": "b468f6563deae627562121c00f203266e53ad1a71500a1ccfb5ee912cd6387fb",
+      "rgba_sha256": "d92a602cc8c11da3d0cf4facc55cf4db0a17c17b43ac6d83b638d221d0b41668"
+    },
+    "cilantro_stage2": {
+      "original": "cilantro_C.png",
+      "sha256": "430b192ba14feeab19ee14df78681e717a940903cfdce55aa3bdeea331f0cb7c",
+      "rgba_sha256": "1fdba0b597a60ffebbfc520282b14dee34b7c071d9b54decea14886d6ae41262"
+    },
+    "wild_cilantro": {
+      "original": "cilantro_W.png",
+      "sha256": "24b0a9c6fd521ca8eed5e9dbb36183b905e5902752482e5815d0cb8895ab33df",
+      "rgba_sha256": "97c26120d07dba3b9704dae6d81b51795394e348f4b24bbf354f06c83dc95c01"
+    },
+    "soybean_stage0": {
+      "original": "soybean_A.png",
+      "sha256": "55e884d4b214f42a23945bf2e6d70e2663fd9b64566d4e8e9cb0473a64ea71cb",
+      "rgba_sha256": "6af6faa4e4c03ffa4ae612f80cd094a1f2d5d385b06c07669b4357440a0f34a7"
+    },
+    "soybean_stage1": {
+      "original": "soybean_B.png",
+      "sha256": "921026bf6fc3acba1971775f851c560b16817cc0ed0ef91d31a22d465de044d6",
+      "rgba_sha256": "13e7d9e32fd82948808a7b942c3cabf75bea7013f0219bbcf6cd1605af78290f"
+    },
+    "soybean_stage2": {
+      "original": "soybean_C.png",
+      "sha256": "84dc0376cf30d989658405ed2e6875febb3da099c59ec69b9274b90993febb6a",
+      "rgba_sha256": "e30c9366390dd3073fd11f30ba0aa0e1867c1ee79a604ae7a85b95cd1c4a3ae7"
+    },
+    "wild_soybean": {
+      "original": "soybean_W.png",
+      "sha256": "46d921e768b9e40b3fffae4a916a9a726b0feaa96cd8104d8561736a88bdf5e7",
+      "rgba_sha256": "3aa9325b18e787f5be3248c09e5d0a247df2709eff91d59a29cf1b7f0ee929a4"
+    },
+    "garlic_stage0": {
+      "original": "garlic_A.png",
+      "sha256": "79131b9108f3b8f5a7c85e9b29c44a24c8aa40ec35e1230679f0d0996c780bf6",
+      "rgba_sha256": "7e07690ecfdaf6044b5e5c991f98d3e70467dec8002a6ced809cc21e3d68d5ad"
+    },
+    "garlic_stage1": {
+      "original": "garlic_B.png",
+      "sha256": "3259606de59a8a9bb8a684af3f39fde7d9909b7a62313926f86dbc8a2ffce654",
+      "rgba_sha256": "e4f82c3cdbb5a9bad963a38f117a22e5843d16d514dfec386dc872252dac83f6"
+    },
+    "garlic_stage2": {
+      "original": "garlic_C.png",
+      "sha256": "6986d8835cda35d1aae2c9daa7b84cca152da4f987747ee786fd76358e8fb58c",
+      "rgba_sha256": "97aa4e52e66e595535a3915c8005899225058eec3a716b1ac759beb4e2911c2c"
+    },
+    "wild_garlic": {
+      "original": "garlic_W.png",
+      "sha256": "dbccff9e22221005a71f7ab0df5bb5fce7236472a57cb35051b17a0fcc7ae5ce",
+      "rgba_sha256": "883e246709b9e4e67776e10a8ab1eda3d7f523ef072cd8dbe96e3b074e8f1989"
+    },
+    "tomato_stage0": {
+      "original": "tomato_A.png",
+      "sha256": "0b60f39d5a7bebad7a628fc6667cb086ed6906ef28c44b111fd8ce07fffde58f",
+      "rgba_sha256": "84cf3aeb8106779c6ae34ac2445f2bb3c6dffbe810c49a7377d2b2fc24d92152"
+    },
+    "tomato_stage1": {
+      "original": "tomato_B.png",
+      "sha256": "a0dca3d8196859110d4db430cceeb7cabad5ff8d8049d7c4b88324d0bd91f2fa",
+      "rgba_sha256": "9dd7cb671e72eb4f3da6474f5ee47549432de1c00ae02eb5cc543a8c2369ccb7"
+    },
+    "tomato_stage2": {
+      "original": "tomato_C.png",
+      "sha256": "91b1f7c9d4bc5cc87bfd07c096a283bb037709e4cd3d3aa25095e829d06abc7a",
+      "rgba_sha256": "0cc5db76e567f6c419ab4438f3f1fd64182dca4d063ec5695830b153c3253767"
+    },
+    "wild_tomato": {
+      "original": "tomato_W.png",
+      "sha256": "04452b8cd3db0e37dce331ecd3aabdd6a555c6250cb6142e3779ed4afffdcacd",
+      "rgba_sha256": "4b48092cf709255d8357fc70e15b123901766ebc4ec3597e8ae98648fd719788"
+    },
+    "chili_pepper_stage0": {
+      "original": "chili_pepper_A.png",
+      "sha256": "3429e01c6ad173878ad20fe6aca27666cca43f442fb7790363c018dedf55b9f1",
+      "rgba_sha256": "ad70031546062dda0f4cc4c7732be9ddf134c8029c714e44813d18b32ff42e0c"
+    },
+    "chili_pepper_stage1": {
+      "original": "chili_pepper_B.png",
+      "sha256": "0f6f37009fab03031041d47b336a371140593e9339af4664f23d84e5e15d736a",
+      "rgba_sha256": "58ece4e8d5878136b489c6fffac04d478a45a1450bfb19272ba2a491ae586acb"
+    },
+    "chili_pepper_stage2": {
+      "original": "chili_pepper_C.png",
+      "sha256": "eda822f963de50aef0ed8f98203d77ecdb0a7a9bfeb45e2a09dfc74c139a329b",
+      "rgba_sha256": "5526dd42758e54e9df51519ec3c0459b2f833809ad374195e1cb48b40cbd7c05"
+    },
+    "wild_chili_pepper": {
+      "original": "chili_pepper_W.png",
+      "sha256": "3e3c6ff7d6c1b86112e6e8895ac7440623b13878232f2a546b2b4a1401d6c9d6",
+      "rgba_sha256": "7ca18eaf5bc960bbf599aa72e2fa976ace03505c38e9af1ace9703a5c8eb62bb"
+    },
+    "peanut_stage0": {
+      "original": "peanut_A.png",
+      "sha256": "4cceda3f683165b0d46c07fec845331ffc9829544d8ebdba496a5644c6d27d4d",
+      "rgba_sha256": "64bac6bbeefd3575327592218956ddcd4c3a663a88b31524ffa13b180c3db19c"
+    },
+    "peanut_stage1": {
+      "original": "peanut_B.png",
+      "sha256": "53aa0549db09e59a998948e741767756bee945299838ad577f1d1f6b050e4cc3",
+      "rgba_sha256": "d742ee6c92b15776dc4ee0f7279283f06ea4c65c9ebb6bf1802efdfc801e607d"
+    },
+    "peanut_stage2": {
+      "original": "peanut_C.png",
+      "sha256": "737eb5072f6c9cbe9cc9f64880e66890459f8eaaef872abb402928ed450a846f",
+      "rgba_sha256": "8e8728dd5db173302481712e77f174d560e55aab265dea7985ecb288d10b1db1"
+    },
+    "wild_peanut": {
+      "original": "peanut_W.png",
+      "sha256": "ee337a24acd28f13ce1c7fb034b647dbd7ffed4bc3193d40ac8178f90dc68ebe",
+      "rgba_sha256": "7d5df2a2075656d5b9703a815ac42ef415abccf1831ade7e6d741ebc95d4b90a"
+    },
+    "greens_stage0": {
+      "original": "greens_A.png",
+      "sha256": "7aa4dc9eb3ca724475e045603dd7d3756d5090b2f3d186a3cf2207e123fbdb96",
+      "rgba_sha256": "a29d893606385793c4b4e41dbc415dc19d299b63c735b19c3cd10d5ce6a097bf"
+    },
+    "greens_stage1": {
+      "original": "greens_B.png",
+      "sha256": "9e8331780e2896fda841a380c81a3bb0d6ae5bbc87070f22e1490500efdcd72a",
+      "rgba_sha256": "0e90064ca025d5fe8a5e4a0612021aa33ccd9b33bba5a20662977ee88b0dca98"
+    },
+    "greens_stage2": {
+      "original": "greens_C.png",
+      "sha256": "02582036e881ff059eff13fe6b73d13bd2da5b01d9fa3135bfc53aa63710d035",
+      "rgba_sha256": "f5011f8a645a2556d4626b7739914cbdafaa7a2937c704aee1d721c6e7548968"
+    },
+    "wild_greens": {
+      "original": "greens_W.png",
+      "sha256": "90eeffc22c97c745d33a5b95a9f29edad65e9400e0858e5addc05dcc48ccca94",
+      "rgba_sha256": "32cf7c2142c37b029f287141bba8fcd9ea2f7ae242448419194a0c50a7892de4"
+    },
+    "zhe_er_gen_stage0": {
+      "original": "zhe_er_gen_A.png",
+      "sha256": "7b72b5c48ca03468773460915ece0baefd95985effa0303ed36272a78791657e",
+      "rgba_sha256": "fc662f1c247123b4d98634f5248058a6abc2272cdb5a7992f3a793536bf1731a"
+    },
+    "zhe_er_gen_stage1": {
+      "original": "zhe_er_gen_B.png",
+      "sha256": "1b24abf934ddf6beaff27f88154cbeafd332f9304ee8954c3bd6494360454bed",
+      "rgba_sha256": "87d9bc7254effee726dd2f994b639c70638bfddcfa01f4eb56f8a84b2ef2a1f5"
+    },
+    "zhe_er_gen_stage2": {
+      "original": "zhe_er_gen_C.png",
+      "sha256": "d41ea00b34200131a942c03f403f6a9ce7a087ce7bf8d1396f4927c9ba36ae21",
+      "rgba_sha256": "de29e509ac52fc7927ea30a02d02df019fb66576da78c3bb850dced620826734"
+    },
+    "wild_zhe_er_gen": {
+      "original": "zhe_er_gen_W.png",
+      "sha256": "35d522472884ec710f0c89b6f446591c5e4440be7136edd230022d9bfcc99df9",
+      "rgba_sha256": "c7419ddef7047c7c121987b84ec805537eb398e5acec90c6e0f99d6c4dcde27c"
+    }
+  }
+}

@@ -33,6 +33,9 @@ GROUPS = {
     "tofu": IngredientGroup("cold_tofu", ("foods/tofu", "tofu"), ("任意豆腐", "Any Tofu", "任意豆腐")),
     "lotus_root": IngredientGroup("lotus_root", ("crops/lotus_root",), ("任意莲藕", "Any Lotus Root", "任意蓮藕")),
     "shrimp": IngredientGroup("shrimp", ("foods/raw_shrimp", "foods/shrimp", "shrimp"), ("任意生虾", "Any Raw Shrimp", "任意生蝦")),
+    # mryt233 改：繁中配方图和游戏标签使用同一组定稿名称。
+    "crab": IngredientGroup("crab", ("foods/raw_crab", "raw_crab", "crabs"), ("生整蟹", "Raw Whole Crab", "生整蟹")),
+    "crab_meat": IngredientGroup("crab_meat", ("foods/raw_crab_meat", "raw_crab_meat"), ("生蟹肉", "Raw Crab Meat", "生蟹肉")),
     "zhe_er_gen": IngredientGroup("zhe_er_gen", ("crops/zhe_er_gen",),
                                   ("任意整根折耳根", "Any Whole Fish Mint", "任意整根折耳根")),
     "tools/knives": IngredientGroup("iron_kitchen_knife", ("tools/knife", "tools/knives"),

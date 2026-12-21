@@ -1,3 +1,4 @@
+// mryt233 改：0.4.3-beta 适配 26.1。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -60,7 +61,7 @@ public final class RecipeSync {
     }
 
     public static Collection<RecipeHolder<?>> recipes(Level level) {
-        return level instanceof ServerLevel server ? server.recipeAccess().getRecipes() : clientRecipes;
+        return level != null && !level.isClientSide() && level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager manager ? manager.getRecipes() : clientRecipes;
     }
 
     /** 用于缓存失效判断的配方代次凭证：服务端取 recipes 集合引用，客户端取递增代次号。 */
@@ -69,7 +70,7 @@ public final class RecipeSync {
     }
 
     static Object generation(Level level) {
-        return level instanceof ServerLevel server ? server.recipeAccess().getRecipes() : Integer.valueOf(clientGeneration);
+        return level != null && !level.isClientSide() && level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager manager ? manager.getRecipes() : Integer.valueOf(clientGeneration);
     }
 
     @SuppressWarnings("unchecked")

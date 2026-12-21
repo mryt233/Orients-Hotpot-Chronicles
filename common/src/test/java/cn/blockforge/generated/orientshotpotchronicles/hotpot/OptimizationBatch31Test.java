@@ -45,6 +45,39 @@ class OptimizationBatch31Test {
         assertNull(HotPotRecipes.overcooking(world, query));
     }
 
+    // mryt233 改：空转早退覆盖两个候选位段，熟槽不能跟着停火的生料一起跳过。
+    @Test void emptyFastPathTracksBothWordsAndIdleCooking() {
+        for (int slot : List.of(0, 63, 64, 80)) {
+            var slots = pot().slots;
+            assertFalse(slots.hasCandidates(true));
+            slots.ingredients().setItem(slot, new ItemStack(Items.CARROT));
+            assertTrue(slots.hasCandidates(true));
+            assertFalse(slots.hasCandidates(false));
+            slots.replaceCooked(slot, new ItemStack(Items.POTATO));
+            assertTrue(slots.hasCandidates(false));
+            slots.ingredients().setItem(slot, ItemStack.EMPTY);
+            slots.resetSlot(slot, ItemStack.EMPTY);
+            assertFalse(slots.hasCandidates(true));
+        }
+    }
+
+    @Test void overcookEligibilityTracksReloadWithoutSharingTheOutput() {
+        var world = new Batch1ALevel(false);
+        var manager = world.getRecipeManager();
+        ItemStack named = new ItemStack(Items.APPLE);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("保留组件"));
+        var active = recipe("test:active", named);
+        manager.replaceRecipes(List.of(active));
+        assertTrue(HotPotCooking.canOvercook(world, Items.COOKED_BEEF));
+        var copy = HotPotCooking.overcookResult(world, Items.COOKED_BEEF);
+        copy.setCount(4);
+        copy.remove(DataComponents.CUSTOM_NAME);
+        assertTrue(ItemStack.matches(named, active.value().overcookResult()));
+        manager.replaceRecipes(List.of(recipe("test:none", ItemStack.EMPTY)));
+        assertFalse(HotPotCooking.canOvercook(world, Items.COOKED_BEEF));
+        assertFalse(HotPotCooking.canOvercook(world, null));
+    }
+
     @Test void indexedSlotsAgreeWithLinearOracleAcrossLayoutsAndWetMasks() {
         var pot = pot();
         for (int i = 0; i < 81; i++) {

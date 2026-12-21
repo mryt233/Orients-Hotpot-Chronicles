@@ -1,0 +1,65 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "butchery:raw_chuck_steak",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_ham",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_lamb_loin",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_lamb_rib",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_lamb_shoulder",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_lamb_sirloin",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_leg_of_lamb",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_pork_belly",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_pork_leg",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_pork_loin",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_pork_shoulder",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_ribeye_steak",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_rump_steak",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_sirloin_steak",
+      "required": false
+    },
+    {
+      "id": "butchery:raw_tbone_steak",
+      "required": false
+    }
+  ]
+}

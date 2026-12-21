@@ -236,6 +236,10 @@ def last_summary(text: str, trigger: str) -> dict:
 
 
 def main() -> int:
+    # mryt233 改：历史脚本会改固定沙盒，这一支不再以当前候选执行。
+    if (ROOT/'gradle/framework-lock.json').is_file():
+        print('此入口依赖迁移前的拆分候选与固定沙盒，已标为历史夹具；未启动游戏或改动 mods。')
+        return 2
     LOGS.mkdir(parents=True, exist_ok=True)
     server_log = LOGS / "prod-neo-client-server.log"
     if "--from-logs" in sys.argv:

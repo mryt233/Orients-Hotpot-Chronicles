@@ -32,3 +32,11 @@ type="required"
 versionRange="[1.21.1,1.22)"
 ordering="NONE"
 side="BOTH"
+
+# mryt233 改：独立前置先装自己的平台和总线，火锅不再代装。
+[[dependencies.orients_hotpot_chronicles]]
+modId="orient_framework"
+type="required"
+versionRange="[0.2.4,0.3.0)"
+ordering="AFTER"
+side="BOTH"

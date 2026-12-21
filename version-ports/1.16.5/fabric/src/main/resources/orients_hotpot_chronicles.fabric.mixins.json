@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "orients_hotpot_chronicles.refmap.json",
+  "package": "cn.blockforge.generated.orientshotpotchronicles.fabric.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "SyncedBlockEntityRenderDataMixin",
+    "FabricLootTableAccessor"
+  ],
+  "client": [
+    "FabricLegacyModelBakeryMixin",
+    "TerrainParticleMaterialMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

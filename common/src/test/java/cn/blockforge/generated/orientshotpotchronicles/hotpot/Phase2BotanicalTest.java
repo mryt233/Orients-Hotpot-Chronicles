@@ -86,6 +86,33 @@ class Phase2BotanicalTest {
         }
     }
 
+    // mryt233 改：直接统计原版生长尝试，不用可能已成熟的龄期推断次数。
+    private static class GrowthLevel extends net.minecraft.server.level.ServerLevel {
+        BlockState state;
+        GrowthLevel() { super(null,null,null,null,null,null,null,false,0,null,false,null); }
+        @Override public BlockState getBlockState(BlockPos pos) { return state; }
+    }
+
+    @Test void growthRateTenRunsAllTenAttemptsAndStopsOnReplacement() throws Exception {
+        Field field = Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var level = (GrowthLevel) ((Unsafe) field.get(null)).allocateInstance(GrowthLevel.class);
+        var crop = net.minecraft.world.level.block.Blocks.WHEAT;
+        level.state = crop.defaultBlockState();
+        for (int rate : new int[]{0, 1, 4, 9, 10, 11}) {
+            int[] calls = {0};
+            HotPotCropBlock.stepScaledGrowth(rate, level, BlockPos.ZERO, crop, RandomSource.create(15),
+                (state, random) -> calls[0]++);
+            assertEquals(Math.min(rate, 10), calls[0]);
+        }
+        int[] calls = {0};
+        HotPotCropBlock.stepScaledGrowth(10, level, BlockPos.ZERO, crop, RandomSource.create(15), (state, random) -> {
+            calls[0]++;
+            level.state = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        });
+        assertEquals(1, calls[0]);
+    }
+
     @Test
     void botanicalBlockStatesAndPropertiesAreValid() {
         assertEquals(3, OrangeLeavesBlock.MAX_STAGE);

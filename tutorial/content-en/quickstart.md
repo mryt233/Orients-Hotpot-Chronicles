@@ -41,7 +41,7 @@ With broth inside, hold **raw ingredients** and right-click the pot. A pot has 3
 Keep it simple at first — vanilla raw beef, porkchop, mutton, and fish all work; mod items like {{i:tripe}} (from cows), {{i:fatty_beef_roll}} (sliced with a knife), and {{i:chicken_feet}} (from adult chickens) feel extra authentic. See [Ingredients & Cutting](ingredients.html) for processing and crops.
 
 :::warn
-**Only put food in the pot.** It accepts raw cookable foods only; already-cooked food cannot go back in.
+**Only put food in the pot.** Prefer raw ingredients. Version 0.4.3-beta also lets eligible foods from other mods go back in to change broth flavors.
 :::
 
 ## Step 5: Craft bamboo chopsticks

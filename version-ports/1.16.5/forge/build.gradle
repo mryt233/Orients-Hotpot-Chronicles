@@ -1,0 +1,71 @@
+// 作者：mryt233
+plugins { id 'dev.architectury.loom' }
+
+final def layers = ['pure', 'loader', 'game', 'client'].collect { project(":framework:${it}") }
+final def shared = project(':common')
+evaluationDependsOn(shared.path)
+layers.each { evaluationDependsOn(it.path) }
+
+// mryt233 改：只编译连接正式 JEI 7 接口。玩家不需要安装查看器，产物不内嵌它。
+repositories {
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
+    modCompileOnly('mezz.jei:jei-1.16.5:7.8.1.1018:api') { transitive = false }
+    // 单测和开发只使用未重映射的命名空间，玩家包另行执行 remapJar。
+    implementation files(shared.sourceSets.main.output)
+    layers.each { implementation files(it.sourceSets.main.output) }
+}
+sourceSets.main.resources.srcDir shared.file('src/main/resources')
+sourceSets.main.java.srcDirs += [shared.file('src/client/java'), shared.file('src/mixin/java'), shared.file('src/compatApi/java')]
+sourceSets.main.java.exclude '**/devtest/**', 'mezz/jei/**'
+
+loom {
+    mixin { defaultRefmapName = 'orients_hotpot_chronicles.refmap.json' }
+    forge { mixinConfigs 'orient_framework.mixins.json', 'orient_framework.client.mixins.json', 'orients_hotpot_chronicles.mixins.json', 'orients_hotpot_chronicles.forge.mixins.json' }
+    runs {
+        client { runDir 'run-client' }
+        server { runDir 'run-server' }
+    }
+}
+processResources {
+    final def strings = [version: project.version, framework_version: rootProject.framework_version,
+                         forge_version: rootProject.forge_version]
+    filteringCharset = 'UTF-8'
+    inputs.properties(strings)
+    filesMatching('META-INF/mods.toml') { expand strings }
+}
+
+final def mixinConfigs = ['orient_framework.mixins.json', 'orient_framework.client.mixins.json',
+    'orients_hotpot_chronicles.mixins.json', 'orients_hotpot_chronicles.forge.mixins.json']
+final def sharedMixinSources = layers.collect { layer ->
+    layer.fileTree('src/main/java') { include '**/compat/mixin/**/*.java' }
+}
+tasks.named('compileJava', JavaCompile) { source sharedMixinSources }
+
+tasks.named('jar', Jar) {
+    archiveBaseName = 'orients_hotpot_chronicles-1.16.5-forge'
+    from(shared.sourceSets.main.output.classesDirs)
+    layers.each { layer ->
+        from(layer.sourceSets.main.output) {
+            exclude 'cn/blockforge/orient/framework/compat/mixin/**', '*.refmap.json'
+            filesMatching('orient_framework*.mixins.json') {
+                filter { line -> line.replaceAll(/orient_framework(?:\.client)?\.refmap\.json/, 'orients_hotpot_chronicles.refmap.json') }
+            }
+        }
+    }
+    from(rootProject.file('LICENSE'), rootProject.file('ASSETS_LICENSE'))
+    manifest.attributes 'MixinConfigs': mixinConfigs.join(',')
+    exclude 'mezz/jei/**', 'me/shedaniel/**', 'snownee/jade/**', 'com/terraformersmc/**'
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+tasks.named('remapJar') {
+    archiveBaseName = 'orients_hotpot_chronicles-1.16.5-forge'
+}

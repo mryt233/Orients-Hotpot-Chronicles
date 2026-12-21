@@ -1,5 +1,6 @@
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
+import cn.blockforge.orient.framework.client.UiMath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -130,19 +131,13 @@ public final class GuiKit {
 
     // ------------------------------------------------------------------ 颜色
 
-    private static int clamp255(double v) {
-        return Math.max(0, Math.min(255, (int) v));
-    }
-
+    // mryt233 改：等价计算交给前置；mix 仍需固定不透明、截断小数。
     public static int shade(int color, double f) {
-        return (color & 0xFF000000)
-            | clamp255(((color >> 16) & 0xFF) * f) << 16
-            | clamp255(((color >> 8) & 0xFF) * f) << 8
-            | clamp255((color & 0xFF) * f);
+        return UiMath.shade(color, f);
     }
 
     public static int alpha(int color, double f) {
-        return clamp255(((color >>> 24) & 0xFF) * f) << 24 | (color & 0xFFFFFF);
+        return UiMath.alpha(color, f);
     }
 
     public static int mix(int a, int b, double t) {
@@ -156,7 +151,7 @@ public final class GuiKit {
 
     public static double frac(double x) {
         // 取小数部分必须是 x - floor(x)；用 ceil 会得到 0 或负数，气泡相位永远画不出来（2026-10-30）
-        return x - Math.floor(x);
+        return UiMath.frac(x);
     }
 
     public static double easeOutCubic(double x) {
@@ -164,7 +159,7 @@ public final class GuiKit {
     }
 
     public static double easeOutQuad(double x) {
-        return 1 - (1 - x) * (1 - x);
+        return UiMath.easeOutQuad(x);
     }
 
     public static double easeInOutSine(double x) {
@@ -179,9 +174,6 @@ public final class GuiKit {
 
     /** 整数哈希 → [0,1)。纯函数，动画不需要逐帧状态；与网页预览逐位一致。 */
     public static double hash(int a, int b) {
-        int h = a * 374761393 + b * 668265263;
-        h = (h ^ (h >>> 13)) * 1274126177;
-        h ^= h >>> 16;
-        return (h & 0xFFFFFFFFL) / 4294967296.0;
+        return UiMath.hash(a, b);
     }
 }

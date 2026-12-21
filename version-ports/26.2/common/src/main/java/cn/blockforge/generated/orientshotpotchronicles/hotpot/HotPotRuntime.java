@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 移植同步。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
@@ -8,7 +9,11 @@ import cn.blockforge.generated.orientshotpotchronicles.network.HotPotNetwork;
 import cn.blockforge.orient.framework.loader.Framework;
 import cn.blockforge.orient.framework.loader.RuntimeHooks;
 import cn.blockforge.orient.framework.pure.ConfigStore;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -30,40 +35,7 @@ public final class HotPotRuntime {
         SoupBase.values();
         // mryt233 改（2026-11-13，第四批 4I）：强制初始化 HotPotCooking，避免仅引用编译期常量导致 cooking.items.* 晚于 Config.init() 才登记。
         HotPotCooking.cookRevision();
-        Config.rememberCooking(HotPotCooking.DEFAULT_FALLBACK_TICKS,
-            HotPotCooking.DEFAULT_FALLBACK_XP, HotPotCooking.DEFAULT_XP_PER_ITEM);
-        // mryt233 改（第四批 4I / 4J / 4K）：在 Config.init 之前登记围锅回血、冷锅反胃、干杯、辣度递增与战利品默认键
-        Config.rememberWarmth(Config.DEFAULT_WARMTH_INTERVAL_TICKS, Config.DEFAULT_WARMTH_RANGE,
-            Config.DEFAULT_WARMTH_DURATION, Config.DEFAULT_WARMTH_AMPLIFIER);
-        Config.rememberColdPot(Config.DEFAULT_COLD_POT_NAUSEA_CHANCE, Config.DEFAULT_COLD_POT_NAUSEA_DURATION);
-        Config.rememberCheers(Config.DEFAULT_CHEERS_COOLDOWN_TICKS,
-            Config.DEFAULT_CHEERS_LUCK_DURATION, Config.DEFAULT_CHEERS_LUCK_AMPLIFIER,
-            Config.DEFAULT_CHEERS_REGEN_DURATION, Config.DEFAULT_CHEERS_REGEN_AMPLIFIER,
-            Config.DEFAULT_CHEERS_BONUS_HUNGER, Config.DEFAULT_CHEERS_BONUS_SATURATION);
-        Config.rememberSpicy(Config.DEFAULT_SPICY_LEVEL_DURATION_STEP, Config.DEFAULT_SPICY_LEVEL_AMPLIFIER_FROM,
-            Config.DEFAULT_SPICY_SECOND_BONUS_L1, Config.DEFAULT_SPICY_SECOND_BONUS_L2,
-            Config.DEFAULT_SPICY_SECOND_BONUS_L3, Config.DEFAULT_SPICY_FIRE_FROM_LEVEL,
-            Config.DEFAULT_SPICY_FIRE_TOP_MULTIPLIER, Config.DEFAULT_SPICY_HUNGER_TOP_BONUS,
-            Config.DEFAULT_SPICY_MOUTH_FIRE_FROM_LEVEL, Config.DEFAULT_SPICY_MOUTH_FIRE_TICKS);
-        Config.rememberLoot(Config.DEFAULT_LOOT_SHRIMP_FISHING_WEIGHT, Config.DEFAULT_LOOT_LILY_PAD_LOTUS_ROOT_CHANCE,
-            Config.DEFAULT_LOOT_MUSHROOM_ENOKI_CHANCE, Config.DEFAULT_LOOT_COW_BEEF_LOIN_CHANCE,
-            Config.DEFAULT_LOOT_COW_BEEF_LOIN_LOOTING_BONUS);
-        Config.rememberChickenLoot(Config.DEFAULT_LOOT_CHICKEN_FEET_CHANCE,
-            Config.DEFAULT_LOOT_CHICKEN_FEET_LOOTING_BONUS);
-        Config.rememberModeDefaults();
-        Config.rememberCropsDefaults();
-        Config.rememberProcessingDefaults();
-        Config.rememberTableMaterialsDefaults();
-        Config.rememberMinigameDefaults();
-        Config.rememberGarnishLoot("scallion", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("cilantro", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("soybean", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("garlic", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("tomato", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("chili_pepper", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("peanut", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("greens", GarnishLoot.DEFAULT_CHANCE);
-        Config.rememberGarnishLoot("zhe_er_gen", GarnishLoot.DEFAULT_CHANCE);
+        // mryt233 改：公共默认只由 Config 初始化；上方触发烹饪物品时长登记。
         var platform = Framework.platform();
         // mryt233 改（2026-11-13）：客户端联机不触发 onServerStarting，须在安装期注入模组加载判定，否则 JEI/REI 避让区域判断失效。
         HotPotCompat.install(platform::isModLoaded);
@@ -81,7 +53,8 @@ public final class HotPotRuntime {
             Config.setServer(server);
             HotPotRecipes.setServer(server); // mryt233 改（2026-11-11）
             HotPotHooks.freezeRegistries();
-            RackRules.start(server); // mryt233 改：标签就绪后应用规则。
+            HotPotTracks.start(server.getResourceManager());
+            RackRules.start(server); // mryt233 改：首轮标签绑定后读取。
         });
         events.onPlayerJoin(player -> {
             TableMigration.migrateInventory(player);
@@ -95,17 +68,19 @@ public final class HotPotRuntime {
             HotPotScald.leave(player.getUUID());
             ClothApronProtection.removePlayer(player.getUUID());
             HotPotMinigames.onPlayerLeave(player);
-            CuttingBoardBlock.clearCache();
+            ChopsticksAim.leave(player.getUUID());
         });
         events.onServerTick(HotPotMinigames::tick);
         events.onServerStopping(server -> {
             HotPotScald.clear();
+            ChopsticksAim.clear();
             ClothApronProtection.clearCache();
             HotPotMinigames.clearAll();
             CuttingBoardBlock.clearCache();
         });
         events.onServerStopped(server -> {
             RackRules.stop(server);
+            HotPotTracks.stop();
             activeServer = null;
             Config.setServer(null);
             HotPotRecipes.setServer(null);
@@ -113,19 +88,7 @@ public final class HotPotRuntime {
         });
         events.onCommands((dispatcher, context, selection) -> dispatcher.register(
             Commands.literal("orientshotpot")
-                .then(Commands.literal("reload")
-                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                    .executes(command -> {
-                        var result = Config.reload();
-                        HotPotNetwork.broadcast(command.getSource().getServer());
-                        HotPotNetwork.broadcastTracks(command.getSource().getServer());
-                        command.getSource().sendSuccess(() -> Component.translatable(
-                            HotPotBlockEntity.key("msg.config_reloaded"), result.warnings().size()), true);
-                        for (var warning : result.warnings()) {
-                            command.getSource().sendSuccess(() -> Config.describe(warning), false);
-                        }
-                        return 1;
-                    }))
+                .then(reloadCommand(command -> reload(command.getSource()), command -> reloadConfig(command.getSource())))
                 .then(Commands.literal("mode")
                     .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .executes(command -> showMode(command.getSource()))
@@ -171,6 +134,8 @@ public final class HotPotRuntime {
             events.flammable(HotPotContent.BENCHES.get(i), 5, 20);
             events.flammable(HotPotContent.TALL_BENCHES.get(i), 5, 20);
             events.flammable(HotPotContent.SAUCE_STATIONS.get(i), 5, 20);
+            // mryt233 改：开放式同材质沿用既有蘸料台的燃烧规则。
+            events.flammable(HotPotContent.OPEN_SAUCE_STATIONS.get(i), 5, 20);
         }
         events.flammable(HotPotContent.CUTTING_BOARD, 5, 20);
         events.flammable(HotPotContent.ORANGE_LOG, 5, 5);
@@ -184,6 +149,60 @@ public final class HotPotRuntime {
         // 砧板由加载器在保护监听之后分件处理，避免同一格处理两次。
         events.beforeBlockBreak((world, player, pos, state, entity) -> !(state.getBlock() instanceof CuttingBoardBlock)
             && HotPotBreaking.redirect(world, player, pos, state, entity));
+    }
+
+    // mryt233 改：两个入口共用权限；轻量重载只刷新配置，曲谱仅在资源重载并发生变化时重发。
+    static LiteralArgumentBuilder<CommandSourceStack> reloadCommand(Command<CommandSourceStack> full,
+                                                                   Command<CommandSourceStack> configOnly) {
+        return Commands.literal("reload").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).executes(full)
+            .then(Commands.literal("config").executes(configOnly));
+    }
+
+    private static int reloadConfig(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        long before = Config.revision();
+        var result = Config.reload();
+        if (result.saveStatus() == ConfigStore.SaveStatus.FAILED) {
+            source.sendFailure(Component.translatable("text." + HotPot.MOD_ID + ".config.msg.save_failed", result.reason()));
+            return 0;
+        }
+        if (before != Config.revision()) HotPotNetwork.broadcast(server);
+        source.sendSuccess(() -> Component.translatable(HotPotBlockEntity.key("msg.config_reloaded"),
+            result.warnings().size()), true);
+        for (var warning : result.warnings()) source.sendSuccess(() -> Config.describe(warning), false);
+        return 1;
+    }
+
+    // mryt233 改：跟原版 /reload 使用同一套资源、标签与规则提交链；只报告实际已落地的版本。
+    private static int reload(CommandSourceStack source) {
+        if (reloadConfig(source) == 0) return 0;
+        MinecraftServer server = source.getServer();
+        var repo = server.getPackRepository();
+        var selected = new LinkedHashSet<>(repo.getSelectedIds());
+        repo.reload();
+        var packs = reloadPackIds(selected, repo.getAvailableIds(), server.getWorldData().getDataConfiguration().dataPacks().getDisabled());
+        long before = RackRules.serverRevision();
+        server.reloadResources(packs).whenCompleteAsync((none, error) -> {
+            if (error != null) {
+                HotPot.LOGGER.warn("[hotpot] datapack reload failed", error);
+                source.sendFailure(Component.translatable("commands.reload.failure"));
+            } else {
+                long updated = RackRules.serverRevision();
+                if (updated > before) {
+                    source.sendSuccess(() -> Component.translatable(HotPotBlockEntity.key("msg.rack_rules_reloaded"), updated), false);
+                } else {
+                    source.sendFailure(Component.translatable(HotPotBlockEntity.key("msg.rack_rules_kept"), updated));
+                }
+            }
+        }, server);
+        return 1;
+    }
+
+    static Collection<String> reloadPackIds(Collection<String> selected, Collection<String> available,
+                                             Collection<String> disabled) {
+        var ids = new LinkedHashSet<>(selected);
+        for (String id : available) if (!disabled.contains(id)) ids.add(id);
+        return ids;
     }
 
     private static int showMode(CommandSourceStack source) {
@@ -203,7 +222,7 @@ public final class HotPotRuntime {
     private static int applyMode(CommandSourceStack source, String preset) {
         Config.Loaded loaded = Config.switchMode(preset);
         if (loaded.saveStatus() == ConfigStore.SaveStatus.FAILED) {
-            source.sendFailure(Component.translatable("text." + HotPot.MOD_ID + ".config.msg.save_failed", loaded.reason()));
+            source.sendFailure(Component.translatable("text." + HotPot.MOD_ID + ".config.msg.save_failed", loaded.saveReason()));
             return 0;
         }
         HotPotNetwork.broadcast(source.getServer());
@@ -220,11 +239,16 @@ public final class HotPotRuntime {
         return value ? "ON" : "OFF";
     }
 
+    public static void afterReload(MinecraftServer server) {
+        if (server == activeServer) cn.blockforge.generated.orientshotpotchronicles.HotpotContentModule.HOST.reload();
+    }
+
     public static void onDataReloaded() {
+        MinecraftServer server = activeServer;
+        if (server == null) return;
         HotPotCooking.reviseCookTimes();
-        if (activeServer != null) {
-            HotPotNetwork.broadcastTracks(activeServer);
-        }
+        CuttingBoardBlock.clearCache();
+        if (HotPotTracks.reloadChanged(server.getResourceManager())) HotPotNetwork.broadcastTracks(server);
     }
 
     private static int showMinigameStatus(CommandSourceStack source) {

@@ -2,6 +2,7 @@
 package cn.blockforge.generated.orientshotpotchronicles.forge;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.ShrimpFishing;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishFishing;
 import cn.blockforge.generated.orientshotpotchronicles.mixin.LootPoolAccessor;
 import cn.blockforge.generated.orientshotpotchronicles.mixin.LootTableAccessor;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -30,12 +31,12 @@ public final class ForgeLootListeners {
             return;
         }
         var pools = ((LootTableAccessor) event.getTable()).hotpot$getPools();
-        if (pools.isEmpty()) {
-            return;
-        }
-        var pool = (LootPoolAccessor) pools.get(0);
+        // mryt233 改：仅改一个既有池，原生数组与其他条目不变。
+        var plan = cn.blockforge.generated.orientshotpotchronicles.platform.FishPoolAccess.inspect(pools);
+        if (plan.target() < 0) return;
+        var pool = (LootPoolAccessor) pools.get(plan.target());
         var entries = new ArrayList<>(Arrays.asList(pool.hotpot$getEntries()));
-        entries.add(ShrimpFishing.entry().build());
+        plan.append(builder -> entries.add(builder.build()));
         pool.hotpot$setEntries(entries.toArray(LootPoolEntryContainer[]::new));
     }
 }

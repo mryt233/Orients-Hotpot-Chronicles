@@ -40,6 +40,8 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
     private final Container pot;
     private final Level world;
     private final HotPotBlockEntity serverBe;
+    private final HotPotMaterial openedMaterial;
+    private final int openedGeneration;
     private final BlockPos potPos;
     private final DataSlot[] properties;
     private final int[] clientData = new int[HotPotBlockEntity.PROP_COUNT];
@@ -59,10 +61,13 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
         super(HotPotContent.HOT_POT_SCREEN, syncId);
         this.pot = pot;
         this.serverBe = be;
+        this.openedMaterial = be == null ? null : be.potMaterial();
+        this.openedGeneration = be instanceof StoveBlockEntity stove ? stove.potGeneration() : 0;
         this.potPos = pos == null ? BlockPos.ZERO : pos.immutable();
         this.world = playerInventory.player.level();
         // 客户端在服务端属性包到达前也应显示“无汤”，而不是误显示为第一种汤底。
         clientData[0] = -1;
+        clientData[HotPotBlockEntity.PROP_FUEL] = -1;
         for (int i = HotPotBlockEntity.PROP_EXTRA_BASES; i < HotPotBlockEntity.PROP_COUNT; i++) {
             clientData[i] = -1;
         }
@@ -136,15 +141,23 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
     }
 
     public int fuelId() {
-        return properties[1].get();
+        return properties[HotPotBlockEntity.PROP_FUEL].get();
     }
 
-    public int burnTicks() {
-        return properties[2].get();
+    private int fireState() {
+        return properties[HotPotBlockEntity.PROP_FIRE_STATE].get();
     }
 
-    public int burnTotal() {
-        return properties[3].get();
+    public boolean hasHearthFlame() {
+        return MenuFire.lit(fireState());
+    }
+
+    public float burnRatio() {
+        return switch (fireState()) {
+            case MenuFire.IDLE, MenuFire.OPEN_FIRE -> 1F;
+            case MenuFire.FUEL -> MenuFire.decodeProgress(properties[HotPotBlockEntity.PROP_BURN_PROGRESS].get());
+            default -> 0F;
+        };
     }
 
     public int doneness(int slot) {
@@ -190,19 +203,22 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
             return -1F;
         }
         SoupDef soup = Soups.byIndex(soupOfSlot(slot));
+        if (soup == null) return Float.POSITIVE_INFINITY;
         float power;
-        if (fuelId() == HotPotBlockEntity.FUEL_OPEN_FIRE) {
+        if (fireState() == MenuFire.OPEN_FIRE) {
             power = HotPotBlockEntity.OPEN_FIRE_POWER;   // 篝火上的锅（代码检查 B6）
         } else {
             HotPotFuel fuel = HotPotFuel.byId(fuelId());
-            if (fuel == null || burnTicks() <= 0) {
+            if (fuel == null || fireState() != MenuFire.FUEL) {
                 return Float.POSITIVE_INFINITY;
             }
             power = fuel.power();
         }
-        float mul = soup == null ? 1F : soup.speedMul();
-        int perTick = HotPotCooking.progressPerTick(HotPotCooking.cookTicks(world, stack), power, mul);
-        return (HotPotCooking.FULL_DONE - d) / (float) perTick / 20F;
+        int duration = pot instanceof HotPotBlockEntity be ? be.slots.cookDur()[slot] : 0;
+        if (duration <= 0) duration = HotPotCooking.cookTicks(world, stack);
+        double perTick = (double) HotPotCooking.FULL_DONE * Math.max(.1F, power) * Math.max(.1F, soup.speedMul())
+            / Math.max(1, duration);
+        return (float) ((HotPotCooking.FULL_DONE - d) / perTick / 20.0);
     }
 
     /** 锅的材质：界面据此给锅沿、九宫格隔条上铜色或铁色；取不到时按铜锅。 */
@@ -215,7 +231,12 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return pot.stillValid(player);
+        return samePot() && pot.stillValid(player);
+    }
+
+    private boolean samePot() {
+        return serverBe == null || (!serverBe.isRemoved() && serverBe.hasPot() && serverBe.potMaterial() == openedMaterial
+            && (!(serverBe instanceof StoveBlockEntity stove) || stove.potGeneration() == openedGeneration));
     }
 
     /**
@@ -244,6 +265,7 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
     /** 光标拿着筷子、左键点锅里的熟食：直接夹起来一口吃掉（只认熟食，其它情况照原版处理）。 */
     @Override
     public void clicked(int slotId, int button, ClickType actionType, Player player) {
+        if (serverBe != null && !stillValid(player)) return;
         if (actionType == ClickType.PICKUP && button == 0 && slotId >= 0 && slotId < slots.size()
             && slots.get(slotId) instanceof PotSlot potSlot && potSlot.hasItem()
             && isCooked(potSlot.getContainerSlot()) && getCarried().is(HotPotContent.CHOPSTICKS)) {
@@ -287,7 +309,8 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
         }
         int index = slot.getContainerSlot();
         ItemStack eaten = slot.remove(1);
-        serverBe.grantTakeXp(player, index, 1);
+        // mryt233 改：奖励换手、换锅不能影响这一口的蘸料和冷热判定。
+        ItemStack taken = HotPotCookingRun.settleTake(serverBe, index, 1);
         if (!slot.hasItem()) {
             serverBe.onSlotEmptied(index);
         }
@@ -312,13 +335,14 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
                     player.getX(), player.getEyeY() - 0.15, player.getZ(), 8, 0.12, 0.06, 0.12, 0.05);
             }
         }
+        if (!taken.isEmpty()) serverBe.notifyTaken(player, taken);
         broadcastChanges();
     }
 
     /** shift 键：背包 → 锅里空格；锅里 → 背包，并按实际移动数量结算经验。 */
     @Override
     public ItemStack quickMoveStack(Player player, int slotId) {
-        return super.quickMoveStack(player, slotId);
+        return serverBe != null && !stillValid(player) ? ItemStack.EMPTY : super.quickMoveStack(player, slotId);
     }
 
     @Override
@@ -338,7 +362,7 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
             // 每个物理槽是一个独立的“单份格”，绝不能把新堆叠并入已有格。
             // 这条 empty-only 约束同时覆盖普通点击、拖拽和 quickMove，
             // 从根上阻断 AbstractContainerMenu.insertItem 的自动合并路径。
-            return !hasItem() && !isCooked(getContainerSlot()) && slotInUse(getContainerSlot())
+            return samePot() && !hasItem() && !isCooked(getContainerSlot()) && slotInUse(getContainerSlot())
                 && HotPotCooking.acceptable(world, stack);
         }
 
@@ -372,6 +396,18 @@ public class HotPotScreenHandler extends PlayerInventoryMenu {
             ItemStack remainder = stack.copy();
             remainder.shrink(moved);
             return remainder;
+        }
+
+        @Override
+        public void setByPlayer(ItemStack stack) {
+            // mryt233 改：原版取尽和空快捷栏交换都在 onTake 前写空。
+            // 前者已移除物品，后者还需移除；两者都让 onTake 结算后再清熟度与经验。
+            int index = getContainerSlot();
+            if (serverBe != null && stack.isEmpty() && serverBe.slots.cooked()[index]) {
+                if (hasItem()) serverBe.removeItemNoUpdate(index);
+                return;
+            }
+            super.setByPlayer(stack);
         }
 
         @Override

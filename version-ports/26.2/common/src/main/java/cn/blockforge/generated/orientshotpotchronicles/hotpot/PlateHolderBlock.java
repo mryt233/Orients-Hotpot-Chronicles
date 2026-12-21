@@ -1,5 +1,7 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
@@ -41,6 +43,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -127,6 +130,22 @@ public class PlateHolderBlock extends Block implements EntityBlock, PartOutline 
             return withSurface(state, world, pos);
         }
         return state;
+    }
+
+    // mryt233 改：隐形盘格不挡光。原版这三条默认路径会回到动态选中框，不能在光照线程读取盘格实体。
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return 0;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
     }
 
     private static VoxelShape shapeOf(BlockState state, BlockGetter world, BlockPos pos) {
@@ -249,7 +268,7 @@ public class PlateHolderBlock extends Block implements EntityBlock, PartOutline 
             Block.popResource(world, pos, plate.chopsticks);   // 架着的筷子创造模式也掉，免得没了
         }
         be.remove(plate);
-        if (be.plates().isEmpty()) {
+        if (be.canRemoveWhenEmpty()) {
             world.removeBlock(pos, false);
         }
     }
@@ -390,9 +409,13 @@ public class PlateHolderBlock extends Block implements EntityBlock, PartOutline 
         if (!world.isClientSide()) {
             be.remove(plate);
             player.setItemInHand(InteractionHand.MAIN_HAND, plate.toItem());
-            world.playSound(null, pos, plate.plate.defaultBlockState().getSoundType().getHitSound(),
-                SoundSource.BLOCKS, 0.8F, 1.2F);
-            if (be.plates().isEmpty()) {
+            if (plate.plate == HotPotContent.CHOPSTICK_REST_BLOCK) {
+                world.playSound(null, pos, SoundEvents.BAMBOO_HIT, SoundSource.BLOCKS, 0.6F, 1.4F);
+            } else {
+                world.playSound(null, pos, plate.plate.defaultBlockState().getSoundType().getHitSound(),
+                    SoundSource.BLOCKS, 0.8F, 1.2F);
+            }
+            if (be.canRemoveWhenEmpty()) {
                 world.removeBlock(pos, false);
             }
         }

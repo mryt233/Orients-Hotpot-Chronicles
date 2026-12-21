@@ -212,6 +212,10 @@ def run_scenario(loader: str, name: str, jars: list[str], expect: str, note: str
 
 
 def main() -> int:
+    # mryt233 改：历史脚本会改固定沙盒，这一支不再以当前候选执行。
+    if (ROOT/'gradle/framework-lock.json').is_file():
+        print('此入口依赖迁移前的拆分候选与固定沙盒，已标为历史夹具；未启动游戏或改动 mods。')
+        return 2
     args = sys.argv[1:]
     dry = "--dry-run" in args
     which = next((a for a in args if not a.startswith("--")), "all")

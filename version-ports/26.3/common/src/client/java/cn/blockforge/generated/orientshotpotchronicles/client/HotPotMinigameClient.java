@@ -1,3 +1,4 @@
+// mryt233 改：0.4.3-beta 适配 26.3。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -61,6 +62,14 @@ public final class HotPotMinigameClient {
     private static volatile ResultState lastResult;
     private static long sessionAnchorMs;
     private static int activeSoundSessionId = -1;
+    private static int forfeitedId = -1;
+    private static boolean sentDone;
+    private static HotPotTracks.HotPotTrack playingTrack;
+    private static int sessionPerfect, sessionGood, sessionMiss;
+
+    static HotPotTracks.HotPotTrack playingTrack(SessionState session) {
+        return session.sessionId() == activeSoundSessionId ? playingTrack : null;
+    }
     private static int lastBeatIndex = -1;
     private static final Set<Integer> localJudgedNotes = new HashSet<>();
     private static boolean nKeyWasDown = false;
@@ -124,14 +133,22 @@ public final class HotPotMinigameClient {
         activeSession = null;
         lastResult = null;
         activeSoundSessionId = -1;
+        playingTrack = null;
         lastBeatIndex = -1;
         localJudgedNotes.clear();
+        forfeitedId = -1;
+        sentDone = nKeyWasDown = false;
+        sessionAnchorMs = toastUntilMs = localPopupUntilMs = rushPressBounceMs = 0L;
+        toastText = localPopup = "";
+        java.util.Arrays.fill(laneFlashMs, 0L);
         HotPotTracks.clearClient();
     }
 
     public static void clearLocalForfeit() {
+        if (activeSession != null) forfeitedId = activeSession.sessionId();
         activeSession = null;
         activeSoundSessionId = -1;
+        playingTrack = null;
         lastBeatIndex = -1;
         localJudgedNotes.clear();
     }
@@ -165,6 +182,10 @@ public final class HotPotMinigameClient {
                 }
                 case "session" -> {
                     int sid = num(obj, "sessionId", 0);
+                    Minecraft mc = Minecraft.getInstance();
+                    // mryt233 改：退出请求在途时忽略旧局，不覆盖死亡界面。
+                    if (sid == forfeitedId || mc.level == null || mc.player == null || !mc.player.isAlive()
+                            || mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) return;
                     int elapsedTicks = num(obj, "elapsedTicks", 0);
                     BlockPos pos = new BlockPos(num(obj, "potX", 0), num(obj, "potY", 0), num(obj, "potZ", 0));
                     String fb = str(obj, "feedbackType", "");
@@ -185,6 +206,12 @@ public final class HotPotMinigameClient {
                     activeSession = s;
                     if (activeSoundSessionId != sid) {
                         activeSoundSessionId = sid;
+                        sentDone = false;
+                    playingTrack = s.mode() == HotPotMinigameLogic.Mode.RHYTHM
+                            ? HotPotTracks.sessionTrack(s.trackId(), obj) : null;
+                    sessionPerfect = num(obj, "perfectMs", Config.minigameRhythmPerfectMs());
+                    sessionGood = num(obj, "goodMs", Config.minigameRhythmGoodMs());
+                    sessionMiss = num(obj, "missMs", Config.minigameRhythmMissMs());
                         lastBeatIndex = -1;
                         localJudgedNotes.clear();
                         sessionAnchorMs = Util.getMillis() - elapsedTicks * 50L;
@@ -194,7 +221,6 @@ public final class HotPotMinigameClient {
                         localPopupColor = 0xFFFF8844;
                         localPopupUntilMs = Util.getMillis() + 900L;
                     }
-                    Minecraft mc = Minecraft.getInstance();
                     if (!(mc.gui.screen() instanceof MinigamePlayScreen)) {
                         mc.gui.setScreen(new MinigamePlayScreen());
                     }
@@ -203,6 +229,7 @@ public final class HotPotMinigameClient {
                     pendingInvite = null;
                     activeSession = null;
                     activeSoundSessionId = -1;
+                    playingTrack = null;
                     lastBeatIndex = -1;
                     localJudgedNotes.clear();
                     lastResult = new ResultState(
@@ -222,6 +249,7 @@ public final class HotPotMinigameClient {
                     pendingInvite = null;
                     activeSession = null;
                     activeSoundSessionId = -1;
+                    playingTrack = null;
                     lastBeatIndex = -1;
                     localJudgedNotes.clear();
                     String reason = str(obj, "reason", "");
@@ -267,7 +295,7 @@ public final class HotPotMinigameClient {
         // 4 轨音游节拍音效与自动 Miss 检查
         SessionState s = activeSession;
         if (s != null && s.mode() == HotPotMinigameLogic.Mode.RHYTHM && s.trackId() != null) {
-            HotPotTracks.HotPotTrack track = HotPotTracks.get(s.trackId(), true);
+            HotPotTracks.HotPotTrack track = playingTrack(s);
             if (track != null) {
                 long elapsed = currentElapsedMs();
                 if (elapsed >= track.leadInMs()) {
@@ -281,7 +309,7 @@ public final class HotPotMinigameClient {
                         }
                     }
                 }
-                int missWindow = Config.minigameRhythmMissMs();
+                int missWindow = sessionMiss;
                 List<HotPotTracks.TrackNote> notes = track.notes();
                 for (int i = 0; i < notes.size(); i++) {
                     if (localJudgedNotes.contains(i)) {
@@ -296,7 +324,8 @@ public final class HotPotMinigameClient {
                             Action.RHYTHM_MISS, s.potPos(), s.sessionId(), String.valueOf(i)));
                     }
                 }
-                if (localJudgedNotes.size() >= notes.size() && elapsed > track.durationMs()) {
+                if (!sentDone && localJudgedNotes.size() >= notes.size() && elapsed > track.durationMs()) {
+                    sentDone = true;
                     ClientNetwork.send(MinigameActionPayload.of(
                         Action.RHYTHM_HIT, s.potPos(), s.sessionId(), "done"));
                 }
@@ -322,14 +351,14 @@ public final class HotPotMinigameClient {
         }
         laneFlashMs[lane] = Util.getMillis();
         Minecraft mc = Minecraft.getInstance();
-        HotPotTracks.HotPotTrack track = HotPotTracks.get(s.trackId(), true);
+        HotPotTracks.HotPotTrack track = playingTrack(s);
         if (track == null) {
             return;
         }
         long elapsed = currentElapsedMs();
-        int perfectMs = Config.minigameRhythmPerfectMs();
-        int goodMs = Config.minigameRhythmGoodMs();
-        int missMs = Config.minigameRhythmMissMs();
+        int perfectMs = sessionPerfect;
+        int goodMs = sessionGood;
+        int missMs = sessionMiss;
 
         int bestIdx = -1;
         int bestDist = Integer.MAX_VALUE;
@@ -479,7 +508,7 @@ public final class HotPotMinigameClient {
             }
         }
         BlockPos around = mc.player.getVehicle() instanceof SeatEntity seat
-            ? seat.anchorPos() : mc.player.blockPosition();
+            ? seat.blockPosition() : mc.player.blockPosition();
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos candidate : BlockPos.betweenClosed(around.offset(-5, -2, -5), around.offset(5, 2, 5))) {

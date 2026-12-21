@@ -43,6 +43,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
     private int troughColor = StoneMillRecipe.DEFAULT_COLOR;
     private int waterUses;
     private int turns;
+    private int turnGoal; // mryt233 改：第一推时确定本次目标。
     private int quarterTurns;
 
     private transient StoneMillMotion clientMotion;
@@ -82,6 +83,8 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
     public int waterUses() {
         return waterUses;
     }
+
+    public int turnGoal() { return turnGoal; }
 
     public int turns() {
         return turns;
@@ -153,6 +156,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             expectedContainerId = "";
             turns = 0;
             clearGrindEffect();
+            turnGoal = 0;
             level.playSound(null, worldPosition, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.7F, 1.1F);
             sync();
         }
@@ -179,6 +183,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             if (input.isEmpty()) {
                 input = stack.copyWithCount(move);
                 turns = 0;
+                turnGoal = 0;
             } else {
                 input.grow(move);
             }
@@ -199,6 +204,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             giveOrDrop(player, input.copy());
             input = ItemStack.EMPTY;
             turns = 0;
+            turnGoal = 0;
             level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.45F, 0.9F);
             sync();
         }
@@ -237,6 +243,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             return true;
         }
         if (!level.isClientSide()) {
+            if (turnGoal <= 0) turnGoal = recipe.effectiveTurns();
             turns++;
             quarterTurns++;
             renderGrindWet = recipe.requiresWater();
@@ -256,7 +263,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
                     spawnFluidParticles(ParticleTypes.SPLASH, 5);
                 }
             }
-            int goal = recipe.effectiveTurns();
+            int goal = turnGoal;
             if (turns >= goal) {
                 input.shrink(recipe.ingredientCount());
                 if (input.isEmpty()) {
@@ -266,6 +273,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
                     waterUses = Math.max(0, waterUses - 1);
                 }
                 turns = 0;
+                turnGoal = 0;
                 if (recipe.container().isPresent()) {
                     troughResult = recipe.result().copy();
                     troughColor = recipe.color();
@@ -313,6 +321,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
         troughResult = ItemStack.EMPTY;
         expectedContainerId = "";
         turns = 0;
+        turnGoal = 0;
         if (!fromGrind) {
             clearGrindEffect();
             sync();
@@ -395,6 +404,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             writer.putInt("TroughColor", troughColor);
             writer.putInt("WaterUses", waterUses);
             writer.putInt("Turns", turns);
+            writer.putInt("TurnGoal", turnGoal);
             writer.putInt("QuarterTurns", quarterTurns);
         });
     }
@@ -413,6 +423,7 @@ public class StoneMillBlockEntity extends SyncedBlockEntity {
             troughColor = reader.getInt("TroughColor", StoneMillRecipe.DEFAULT_COLOR);
             waterUses = Math.max(0, Math.min(MAX_WATER_USES, reader.getInt("WaterUses", 0)));
             turns = Math.max(0, reader.getInt("Turns", 0));
+            turnGoal = turns > 0 ? Math.max(0, reader.getInt("TurnGoal", 0)) : 0;
             quarterTurns = Math.max(0, reader.getInt("QuarterTurns", 0));
         });
     }

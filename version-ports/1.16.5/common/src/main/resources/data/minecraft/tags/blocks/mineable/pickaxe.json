@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:brick_stove",
+    "orients_hotpot_chronicles:iron_nine_grid_hotpot",
+    "orients_hotpot_chronicles:tall_brick_stove",
+    "orients_hotpot_chronicles:tall_brick_stove_top",
+    "orients_hotpot_chronicles:iron_sauce_station",
+    "orients_hotpot_chronicles:sauce_station_top",
+    "orients_hotpot_chronicles:iron_taiji_yuanyang_hotpot",
+    "orients_hotpot_chronicles:iron_round_yuanyang_hotpot",
+    "orients_hotpot_chronicles:iron_split_yuanyang_hotpot",
+    "orients_hotpot_chronicles:iron_four_grid_hotpot",
+    "orients_hotpot_chronicles:iron_square_yuanyang_hotpot",
+    "orients_hotpot_chronicles:drink_cauldron",
+    "orients_hotpot_chronicles:iron_open_sauce_station"
+  ]
+}

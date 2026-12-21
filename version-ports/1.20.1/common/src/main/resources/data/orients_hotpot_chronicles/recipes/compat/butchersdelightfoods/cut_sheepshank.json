@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchersdelightfoods"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchersdelightfoods:sheepshank"
+      ]
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:sheepshank"
+  },
+  "result": "minecraft:mutton",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "butchersdelightfoods"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchersdelightfoods:sheepshank"
+    }
+  ],
+  "count": 5
+}

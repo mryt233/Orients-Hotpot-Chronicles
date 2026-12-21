@@ -1,3 +1,4 @@
+// mryt233 改：26.1 原生接口。
 // 作者：mryt233
 // mryt233 改（2026-11-13）：26.1 原版 API；同步主工程蘸料列表、动态汤底与配置辣火规则。
 package cn.blockforge.generated.orientshotpotchronicles.mixin;
@@ -41,6 +42,7 @@ abstract class FoodConsumeMixin {
         if (world.isClientSide() || !stack.has(DataComponents.FOOD)) {
             return;
         }
+        cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishPairing.apply(stack, user);
         List<String> dipped = stack.get(HotPotContent.DIPPED);
         if (dipped != null && !dipped.isEmpty()) {
             Seasoning.applyAll(dipped, user);

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.blockforge.orient.framework.compat.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "orient_framework.refmap.json",
+  "mixins": [
+    "CriteriaTriggersAccessor",
+    "ServerResourcesAccessor",
+    "ShapelessRecipeGroupAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

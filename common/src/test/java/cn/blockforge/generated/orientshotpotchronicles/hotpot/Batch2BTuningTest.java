@@ -188,7 +188,7 @@ class Batch2BTuningTest {
         assertEquals(0F, menu.burnRatio());
     }
 
-    @Test void registrationIsExactlyTheTwoFinalSoundEvents() {
+    @Test void registrationKeepsBothRecordingsBeforeVanillaAliases() {
         var output = new LinkedHashMap<ResourceLocation, SoundEvent>();
         RegistrationApi.SoundRegistrar sink = (id, event) -> {
             assertNull(output.put(id, event));
@@ -200,7 +200,10 @@ class Batch2BTuningTest {
                 return sink;
             });
         HotPotSounds.register(registration);
+        // mryt233 改：仅登记两组专属音轨。
+        assertEquals(2, output.size());
         assertEquals(List.of(HotPot.id("board_pound"), HotPot.id("cup_cheers")), List.copyOf(output.keySet()));
+        output.forEach((id, sound) -> assertEquals(id, sound.getLocation()));
         assertSame(HotPotSounds.BOARD_POUND, output.get(HotPot.id("board_pound")));
         assertSame(HotPotSounds.CUP_CHEERS, output.get(HotPot.id("cup_cheers")));
     }

@@ -47,6 +47,36 @@ class IngredientTagsTest {
         } finally { HotPotContent.MILLET_CHILI = old; }
     }
 
+    // mryt233 改：显示名和专属蔬菜标签不改用途，实际原料标签及精确登记才参与判定。
+    @Test void commonIngredientMembershipWinsRegardlessOfName() {
+        var food = new ItemStack(Items.CARROT);
+        food.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+            net.minecraft.network.chat.Component.literal("韭菜"));
+        var chive = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "crops/chive"));
+        BuiltInRegistries.ITEM.bindTags(Map.of(chive, List.of(Items.CARROT.builtInRegistryHolder())));
+        assertNull(Seasonings.ofRaw(food));
+        BuiltInRegistries.ITEM.resetTags();
+        BuiltInRegistries.ITEM.bindTags(Map.of(
+            chive, List.of(Items.CARROT.builtInRegistryHolder()),
+            IngredientTags.SCALLION, List.of(Items.CARROT.builtInRegistryHolder())));
+        assertSame(Seasoning.CHOPPED_SCALLION.def(), Seasonings.ofRaw(food));
+        assertTrue(HotPotCooking.acceptable(null, food));
+    }
+
+    @Test void explicitDatapackExclusionOnlyAffectsScallion() {
+        var vegetable = new ItemStack(Items.CARROT);
+        BuiltInRegistries.ITEM.bindTags(Map.of(
+            IngredientTags.SCALLION, List.of(Items.CARROT.builtInRegistryHolder(), Items.ALLIUM.builtInRegistryHolder()),
+            IngredientTags.NOT_SCALLION, List.of(Items.CARROT.builtInRegistryHolder())));
+        assertTrue(vegetable.is(IngredientTags.SCALLION));
+        assertNull(Seasonings.ofRaw(vegetable));
+        assertTrue(HotPotCooking.acceptable(null, vegetable));
+        assertSame(Seasoning.CHOPPED_SCALLION.def(), Seasonings.ofRaw(new ItemStack(Items.ALLIUM)));
+        BuiltInRegistries.ITEM.resetTags();
+        BuiltInRegistries.ITEM.bindTags(Map.of(IngredientTags.SCALLION, List.of(Items.CARROT.builtInRegistryHolder())));
+        assertSame(Seasoning.CHOPPED_SCALLION.def(), Seasonings.ofRaw(vegetable));
+    }
+
     @Test void seasoningExactRulesWinAndTagMatchesNeverGoStale() {
         BuiltInRegistries.ITEM.bindTags(Map.of(
             IngredientTags.SCALLION, List.of(Items.ALLIUM.builtInRegistryHolder(), Items.WHEAT.builtInRegistryHolder()),

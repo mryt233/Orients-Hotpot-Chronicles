@@ -111,6 +111,11 @@ public final class HotPotMinigames {
         final HotPotMinigameLogic.Mode mode;
         final boolean virtualPlate;
         final HotPotTracks.HotPotTrack track;
+        // mryt233 改：已开局的判定窗口、速度限制与连击计分不受配置变化影响。
+        final int maxCps = Config.minigameRushMaxCps(), hitsPerBite = Config.minigameRushHitsPerBite();
+        final int perfect = Config.minigameRhythmPerfectMs(), good = Config.minigameRhythmGoodMs();
+        final int miss = Config.minigameRhythmMissMs();
+        final float comboMultiplier = Config.minigameRhythmComboMultiplier();
         final long startTick;
         final long endTick;
         final Map<UUID, Participant> players = new LinkedHashMap<>();
@@ -180,7 +185,7 @@ public final class HotPotMinigames {
             return;
         }
         serverTicks++;
-        if (!gamesEnabled(server)) return;
+        if (!gamesEnabled(server) && ROOMS.sessions.isEmpty()) return;
 
         // 1. 邀约超时与全员应战检查
         for (Invite inv : new ArrayList<>(ROOMS.invites.values())) {
@@ -229,7 +234,8 @@ public final class HotPotMinigames {
             return;
         }
         if (!validPlayer(player)) return;
-        if (action != Action.START_SOLO && action != Action.SEND_INVITE && !gamesEnabled(player.getServer())) return;
+        if ((action == Action.ACCEPT_INVITE || action == Action.DECLINE_INVITE || action == Action.START_INVITE_NOW)
+            && !gamesEnabled(player.getServer())) return;
         ServerLevel level = player.serverLevel();
         switch (action) {
             case START_SOLO -> startSoloOrInvite(player, level, rawPos, intArg, strArg, false);
@@ -444,7 +450,7 @@ public final class HotPotMinigames {
         if (p == null || !validateMember(s, player)) {
             return;
         }
-        int maxCps = Config.minigameRushMaxCps();
+        int maxCps = s.maxCps;
         if (!HotPotMinigameLogic.acceptRushPress(p.recentPressTicks, serverTicks, maxCps)) {
             p.rateLimitedHits++;
             p.combo = 0;
@@ -462,7 +468,7 @@ public final class HotPotMinigames {
         }
         p.score += HotPotMinigameLogic.rushPressPoints(p.combo);
 
-        int hitsPerBite = Config.minigameRushHitsPerBite();
+        int hitsPerBite = s.hitsPerBite;
         String feedback = "press";
         if (p.rushHits % hitsPerBite == 0) {
             p.bites++;
@@ -541,7 +547,7 @@ public final class HotPotMinigames {
         int effectiveElapsed = Math.abs(clientElapsed - serverElapsed) <= 350 ? clientElapsed : serverElapsed;
         int absDelta = Math.abs(effectiveElapsed - notes.get(noteIdx).timeMs());
         HotPotMinigameLogic.RhythmJudge judge = HotPotMinigameLogic.judgeTiming(absDelta,
-            Config.minigameRhythmPerfectMs(), Config.minigameRhythmGoodMs(), Config.minigameRhythmMissMs());
+            s.perfect, s.good, s.miss);
 
         if (judge == HotPotMinigameLogic.RhythmJudge.MISS) {
             p.misses++;
@@ -556,7 +562,7 @@ public final class HotPotMinigames {
             if (p.combo > p.maxCombo) {
                 p.maxCombo = p.combo;
             }
-            int pts = HotPotMinigameLogic.rhythmPoints(judge, p.combo, Config.minigameRhythmComboMultiplier());
+            int pts = HotPotMinigameLogic.rhythmPoints(judge, p.combo, s.comboMultiplier);
             p.score += pts;
 
             int totalHit = p.perfects + p.goods;
@@ -597,7 +603,7 @@ public final class HotPotMinigames {
     }
 
     private static void finishSession(Session s, MinecraftServer server) {
-        if (s.finished || !gamesEnabled(server) || !pruneSession(s, server)) return;
+        if (s.finished || !pruneSession(s, server)) return;
         s.finished = true;
         ROOMS.sessions.remove(s.id);
 
@@ -673,6 +679,10 @@ public final class HotPotMinigames {
         DippingSauceItem.dipFromHands(player, copy);
         HotPotHooks.onEating(level, player, copy);
         player.eat(level, copy, food);
+        // mryt233 改：与筷子直接食用一致；虚拟盘不走此分支。
+        if (!player.hasInfiniteMaterials()) {
+            food.usingConvertsTo().ifPresent(rest -> player.getInventory().placeItemBackInInventory(rest.copy()));
+        }
         HotPotCriterion.fire(player, "minigame_eat");
         if (player.getVehicle() instanceof SeatEntity) {
             HotPotCriterion.fire(player, "eat_seated");
@@ -739,7 +749,7 @@ public final class HotPotMinigames {
             obj.addProperty("virtualPlate", inv.virtualPlate);
             obj.addProperty("trackId", inv.trackId.toString());
             obj.addProperty("remainingTicks", remaining);
-            obj.addProperty("totalTicks", Config.minigameInviteTimeoutTicks());
+            obj.addProperty("totalTicks", inv.expiresTick - inv.createdTick);
             obj.add("acceptedNames", acceptedNames);
             obj.add("targetNames", targetNames);
             HotPotNetwork.sendMinigameSync(sp, GSON.toJson(obj));
@@ -763,6 +773,13 @@ public final class HotPotMinigames {
         obj.addProperty("mode", s.mode.id());
         obj.addProperty("virtualPlate", s.virtualPlate);
         obj.addProperty("trackId", s.track != null ? s.track.id().toString() : "");
+        if (s.track != null) {
+            // mryt233 改：只在开局首包发送本局曲谱，旧客户端仍可按原 trackId 处理。
+            if ("start".equals(feedbackType)) obj.add("track", s.track.toJson());
+            obj.addProperty("perfectMs", s.perfect);
+            obj.addProperty("goodMs", s.good);
+            obj.addProperty("missMs", s.miss);
+        }
         obj.addProperty("elapsedTicks", Math.max(0L, serverTicks - s.startTick));
         obj.addProperty("remainingTicks", Math.max(0L, s.endTick - serverTicks));
         obj.addProperty("totalTicks", Math.max(1L, s.endTick - s.startTick));

@@ -177,7 +177,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
         advancing = hasBatch() && !pausedForRecipe(recipe) && hasLid == recipe.needsLid();
         if (!advancing) return false;
         startedRecipe = recipe;
-        totalTicks = recipe.effectiveTicks();
+        if (totalTicks <= 0) totalTicks = recipe.effectiveTicks(); // mryt233 改：仅补没有快照的旧档
         if (progress < totalTicks) progress++;
         return true;
     }
@@ -320,7 +320,7 @@ public class WoodenVatBlockEntity extends SyncedBlockEntity {
             }
             hasLid = true;
             progress = 0;
-            totalTicks = recipe.effectiveTicks();
+            if (totalTicks <= 0) totalTicks = recipe.effectiveTicks();
             level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.75F, 0.95F);
             sync();
         }

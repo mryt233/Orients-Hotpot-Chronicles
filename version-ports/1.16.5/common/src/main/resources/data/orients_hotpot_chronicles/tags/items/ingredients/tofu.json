@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:cold_tofu",
+    {
+      "id": "#c:foods/tofu",
+      "required": false
+    },
+    {
+      "id": "#c:tofu",
+      "required": false
+    },
+    {
+      "id": "#forge:tofu",
+      "required": false
+    }
+  ]
+}

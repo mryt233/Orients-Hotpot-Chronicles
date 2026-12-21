@@ -1,0 +1,30 @@
+# 作者：mryt233
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="orient_framework"
+version="0.2.2"
+displayName="Orient Framework"
+authors="mryt233"
+description='''Shared runtime for Orient content mods.'''
+
+[[mixins]]
+config="orient_framework.mixins.json"
+
+[[dependencies.orient_framework]]
+modId="neoforge"
+type="required"
+# mryt233 改：内嵌前置与本体使用同一候选下限。
+versionRange="[26.3.0.76,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.orient_framework]]
+modId="minecraft"
+type="required"
+# mryt233 改：内嵌前置也只支持正式 Minecraft 26.3。
+versionRange="[26.3]"
+ordering="NONE"
+side="BOTH"

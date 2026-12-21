@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:llama_leg"
+  },
+  "result": "minecraft:mutton",
+  "hotpot:requires": {
+    "mods": [
+      "butchersdelightfoods"
+    ],
+    "items": [
+      "butchersdelightfoods:llama_leg"
+    ]
+  },
+  "count": 5
+}

@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchersdelightfoods"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchersdelightfoods:ham"
+      ]
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:ham"
+  },
+  "result": "minecraft:porkchop",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "butchersdelightfoods"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "butchersdelightfoods:ham"
+    }
+  ],
+  "count": 10
+}

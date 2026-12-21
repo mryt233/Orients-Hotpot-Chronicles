@@ -3,11 +3,8 @@
   "placement": [
     {
       "type": "orients_hotpot_chronicles:wild_crop_config",
-      "crop": "scallion"
-    },
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 18
+      "crop": "scallion",
+      "base_chance": 60
     },
     {
       "type": "minecraft:in_square"

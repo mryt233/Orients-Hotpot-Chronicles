@@ -381,7 +381,7 @@ public final class HotPotJadePlugin implements IWailaPlugin {
             } else if (!mill.input().isEmpty()) {
                 StoneMillRecipe r = cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.stoneMill(
                     accessor.getLevel(), mill.input());
-                int goal = r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
+                int goal = mill.turnGoal() > 0 ? mill.turnGoal() : r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
                 tooltip.add(Component.translatable("text.orients_hotpot_chronicles.jade.stone_mill.progress",
                     mill.input().getHoverName(), mill.input().getCount(), mill.turns(), goal)
                     .withStyle(ChatFormatting.GOLD));
@@ -474,9 +474,10 @@ public final class HotPotJadePlugin implements IWailaPlugin {
                 && rack.getBlockState() == block.getBlockState()
                 && block.getLevel().getBlockState(block.getPosition()) == block.getBlockState()
                 && block.getBlockState().getBlock() instanceof PrepRackBlock rackBlock) {
-                if (!rack.materials().top().isEmpty()) {
+                String material = rack.materials().top();
+                if (!material.isEmpty()) {
                     tooltip.add(Component.translatable("text.orients_hotpot_chronicles.tooltip.rack_material",
-                        materialLabel(rack.materials().top(), Component.empty())).withStyle(ChatFormatting.GRAY));
+                        materialLabel(material, Component.empty())).withStyle(ChatFormatting.GRAY));
                 }
                 int aimed = rackBlock.slotAt(block.getBlockState(), block.getPosition(),
                     block.getHitResult().getLocation(), block.getLevel());

@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.1。
 // mryt233 改：阶段二补齐 26.1 功能同步。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.client.config;
@@ -23,6 +24,7 @@ public final class ConfigPainter {
     private static final int BTN = 16, RESET_W = 14, CTRL_GAP = 2;
     private static final int BOTTOM_H = 20, SCROLL_W = 5;
     private static final int TEXT = 0xFFE8C88A, MUTED = 0xFFA88C5C, HOVER = 0xFF6A4418, STRIPE = 0x18FFFFFF, PANEL_BG = 0xFF2A190C, BAD = 0xFFFF6A6A, CONFIRM = 0xFFFF9A5A;
+    private static final int INACTIVE_TEXT = 0xFF989898, INACTIVE_EDGE = 0xFF555555, INACTIVE_BG = 0xFF292929;
     public interface Host {
         Font font();
         int tab();
@@ -39,6 +41,7 @@ public final class ConfigPainter {
         boolean confirmReset();
         boolean modeDrawerOpen();
         String activeModePreset();
+        boolean remoteReadOnly();
         boolean modeIsCustom();
         List<int[]> clickRects();
         List<Runnable> clickActions();
@@ -169,6 +172,11 @@ public final class ConfigPainter {
     private void drawModeButton(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w,
                                 Component label, boolean active, boolean highlightBorder,
                                 String tipKey, Runnable action) {
+        if (host.remoteReadOnly() && !tipKey.equals(k("tooltip.mode.custom"))) {
+            valueBox(g, x, y, w, MODE_H, INACTIVE_BG, active ? GuiKit.BRASS_HI : INACTIVE_EDGE);
+            fittedText(g, host.font(), label, x + w / 2, y + 5, w - 8, INACTIVE_TEXT);
+            return;
+        }
         boolean hover = hit(mouseX, mouseY, x, y, w, MODE_H);
         int bg = active ? HOVER : (hover ? 0xFF4A2E12 : PANEL_BG);
         int border = active || highlightBorder ? GuiKit.BRASS_HI : GuiKit.BRASS;
@@ -259,6 +267,7 @@ public final class ConfigPainter {
     private void drawRow(GuiGraphicsExtractor g, Row row, int y, int h, int mouseX, int mouseY) {
         Field f = row.field();
         boolean hover = hit(mouseX, mouseY, host.listX(), y, host.listW(), h);
+        boolean enabled = host.values().enabled(f);
         g.fill(host.listX(), y, host.listX() + host.listW(), y + h - 1, hover ? 0x30FFFFFF : STRIPE);
         int labelX = host.listX() + 6;
         if (!f.icon().isEmpty()) {
@@ -267,23 +276,41 @@ public final class ConfigPainter {
         }
         int textY = y + (h - row.lines().size() * 10) / 2;
         for (FormattedCharSequence line : row.lines()) {
-            g.text(host.font(), line, labelX, textY, TEXT, false);
+            g.text(host.font(), line, labelX, textY, enabled ? TEXT : INACTIVE_TEXT, false);
             textY += 10;
         }
         if (hover) {
             host.setHoverField(f);
         }
-        drawFieldControls(g, f, y, h, mouseX, mouseY);
+        drawFieldControls(g, f, y, h, mouseX, mouseY, enabled);
     }
 
     /** 一行的控件：数值为 [-  数值  +  ↺]，布尔/枚举为 [ 开关/选项  ↺]，纵向居中。 */
-    private void drawFieldControls(GuiGraphicsExtractor g, Field f, int y, int h, int mouseX, int mouseY) {
+    private void drawFieldControls(GuiGraphicsExtractor g, Field f, int y, int h, int mouseX, int mouseY, boolean enabled) {
         int vw = host.valueWidth();
         int resetX = host.listX() + host.listW() - 6 - RESET_W;
         int plusX = resetX - CTRL_GAP - BTN;
         int valueX = plusX - CTRL_GAP - vw;
         int minusX = valueX - CTRL_GAP - BTN;
         int by = y + (h - BTN) / 2;
+        if (!enabled && !f.isNumeric()) {
+            int width = plusX + BTN - minusX;
+            Component text = f.kind() == Kind.BOOLEAN ? toggleComponent(host.values().boolValue(f))
+                : choiceComponent(host.values().choiceValue(f));
+            valueBox(g, minusX, by, width, BTN, INACTIVE_BG, INACTIVE_EDGE);
+            fittedText(g, host.font(), text, minusX + width / 2, by + 4, width - 8, INACTIVE_TEXT);
+            return;
+        }
+        if (!enabled) {
+            drawInactiveButton(g, minusX, by, BTN, "-");
+            drawInactiveButton(g, plusX, by, BTN, "+");
+            int valueY = y + (h - 16) / 2;
+            valueBox(g, valueX, valueY, vw, 16, INACTIVE_BG, INACTIVE_EDGE);
+            g.centeredText(host.font(), valueText(f, host.values().value(f), vw), valueX + vw / 2,
+                valueY + 4, INACTIVE_TEXT);
+            if (!host.values().isDefault(f)) drawInactiveButton(g, resetX, by, RESET_W, "↺");
+            return; // 不登记点击位置；整行仍保留字段悬停说明。
+        }
         if (f.isNumeric()) {
             drawButton(g, minusX, by, "-", hit(mouseX, mouseY, minusX, by, BTN, BTN));
             clickableInList(minusX, by, BTN, BTN, () -> host.nudge(f, -1));
@@ -322,6 +349,11 @@ public final class ConfigPainter {
         }
     }
 
+    private void drawInactiveButton(GuiGraphicsExtractor g, int x, int y, int w, String label) {
+        copperButton(g, x, y, w, BTN, INACTIVE_BG, INACTIVE_EDGE);
+        g.centeredText(host.font(), label, x + w / 2, y + 4, INACTIVE_TEXT);
+    }
+
     private void drawButton(GuiGraphicsExtractor g, int x, int y, String label, boolean hover) {
         copperButton(g, x, y, BTN, BTN, hover ? HOVER : PANEL_BG, GuiKit.BRASS);
         g.centeredText(host.font(), Component.literal(label), x + BTN / 2, y + 4, hover ? GuiKit.TITLE : TEXT);
@@ -330,15 +362,24 @@ public final class ConfigPainter {
     private void drawValueBox(GuiGraphicsExtractor g, Field f, int x, int y, int w, int mouseX, int mouseY) {
         boolean hover = hit(mouseX, mouseY, x, y, w, 16);
         valueBox(g, x, y, w, 16, hover ? 0xFF3A2410 : 0xFF1A0E05, hover ? GuiKit.BRASS_HI : GuiKit.BRASS_DARK);
-        if (host.editor().editBox != null && host.editor().editField == f) {
-            return;   // 正在键入：EditBox 自己画
-        }
-        String typedBad = host.editor().bad.get(f.key());
-        if (typedBad != null) {
-            g.centeredText(host.font(), host.font().plainSubstrByWidth(typedBad, w - 4), x + w / 2, y + 4, BAD);
+        // mryt233 改：同步后布局会重建 Field。按键重新定位原输入框，不重置输入和光标。
+        var editor = host.editor();
+        if (editor.editBox != null && f.key().equals(editor.editField.key())) {
+            editor.editField = f;
+            editor.editX = x;
+            editor.editY = y;
+            editor.editW = w;
+            editor.editBox.setPosition(x + 3, y + 2);
+            editor.editBox.setWidth(w - 6);
             return;
         }
-        g.centeredText(host.font(), valueText(f, host.values().value(f), w), x + w / 2, y + 4, GuiKit.RIVET);
+        // mryt233 改：错误文本只影响显示，仍沿用可编辑行的点击和裁剪规则。
+        var invalid = host.editor().bad.get(f.key());
+        if (invalid != null) {
+            g.centeredText(host.font(), host.font().plainSubstrByWidth(invalid.text(), w - 4), x + w / 2, y + 4, BAD);
+        } else {
+            g.centeredText(host.font(), valueText(f, host.values().value(f), w), x + w / 2, y + 4, GuiKit.RIVET);
+        }
         if (hover) {
             host.setHoverTip(tip(k("edit.hint")));
         }
@@ -368,9 +409,9 @@ public final class ConfigPainter {
 
     private void drawScrollbar(GuiGraphicsExtractor g, int x, int top, int view, int total) {
         g.fill(x, top, x + SCROLL_W, top + view, 0x40FFFFFF);
-        int thumbH = Math.max(12, view * view / Math.max(1, total));
-        int max = Math.max(1, total - view);
-        int thumbY = top + (view - thumbH) * host.scroll() / max;
+        var metrics = new cn.blockforge.generated.orientshotpotchronicles.client.config.ScrollMetrics(total, view, host.scroll(), view, 12);
+        int thumbH = (int) Math.round(metrics.thumbHeight());
+        int thumbY = top + (int) Math.round(metrics.thumbOffset());
         g.fill(x, thumbY, x + SCROLL_W, thumbY + thumbH, GuiKit.BRASS);
     }
 

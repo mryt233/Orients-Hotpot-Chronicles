@@ -1,3 +1,5 @@
+// mryt233 改：0.4.3-beta 适配 26.2。
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -52,7 +54,9 @@ public class HotPotConfigScreen extends Screen {
     private JsonObject edited, atOpen;
     private boolean saving;
     private final ConfigSchema schema = new ConfigSchema(HotPotConfigScreen::stackOf);
-    private final ConfigValues values = new ConfigValues(() -> edited, Config::defaultsCopy);
+    private final ConfigValues values = new ConfigValues(() -> edited, Config::defaultsCopy,
+        key -> !remoteConnection() || Config.localPreference(key));
+    private long remoteReadOnlyRevision = -1;
     private int entryParticle = 100;
     private int tab;
     private boolean modeDrawerOpen;
@@ -69,6 +73,15 @@ public class HotPotConfigScreen extends Screen {
     private List<FormattedCharSequence> hoverTip;
 
     private Component saveNotice;
+    private String invalidKey;
+
+    // mryt233 改：主菜单也在当前页提示。纠正一项后转到下一项，全部纠正后撤掉提示。
+    private void showInvalidInput() {
+        var first = editor.bad.entrySet().stream().findFirst().orElse(null);
+        invalidKey = first == null ? null : first.getKey();
+        saveNotice = first == null ? null : Component.translatable(k("msg.invalid"))
+            .append(" · ").append(first.getValue().label());
+    }
     private boolean confirmReset;
     private long confirmUntil;
     private int resetRectIndex = -1;
@@ -91,6 +104,7 @@ public class HotPotConfigScreen extends Screen {
         public Set<String> expanded() { return expanded; }
         public boolean confirmReset() { return confirmReset; }
         public boolean modeDrawerOpen() { return modeDrawerOpen; }
+        public boolean remoteReadOnly() { return remoteConnection(); }
         public String activeModePreset() { return HotPotConfigScreen.this.activeModePreset(); }
         public boolean modeIsCustom() { return HotPotConfigScreen.this.modeIsCustom(); }
         public List<int[]> clickRects() { return clickRects; }
@@ -178,9 +192,29 @@ public class HotPotConfigScreen extends Screen {
     private int contentHeight() { return ConfigListModel.contentHeight(layout()); }
     private int maxScroll() { return ConfigListModel.maxScroll(contentHeight(), listTop, listBottom); }
 
+    private boolean remoteConnection() {
+        return minecraft != null && minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null;
+    }
+
+    // mryt233 改：只在新同步到达或重置副本时更新远程只读值。
+    private void refreshRemoteReadOnly() {
+        long revision = Config.revision();
+        if (remoteConnection() && remoteReadOnlyRevision != revision) {
+            // mryt233 改：只替换服端只读值；本机偏好的输入、光标和选区仍由原编辑框持有。
+            if (editor.editField != null && !Config.localPreference(editor.editField.key())) editor.clearEdit();
+            edited = Config.remoteView(edited);
+            schema.invalidate();
+            clearLayout();
+            remoteReadOnlyRevision = revision;
+        }
+    }
+
+    // ------------------------------------------------------------ 画
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractBackground(g, mouseX, mouseY, delta);
+        refreshRemoteReadOnly();
         clickRects.clear();
         clickActions.clear();
         resetRectIndex = -1;
@@ -200,12 +234,13 @@ public class HotPotConfigScreen extends Screen {
         if (tab == 0) {
             painter.drawParticleBlock(g, mouseX, mouseY);
         }
+        if (invalidKey != null && !editor.bad.containsKey(invalidKey)) showInvalidInput();
         Component notice = saveNotice;
-        if (notice == null && minecraft != null && minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null) {
+        if (notice == null && remoteConnection()) {
             notice = Component.translatable(k("msg.remote_local_only"));
         }
         List<FormattedCharSequence> noticeLines = notice == null ? List.of() : font.split(notice, panelW - 24);
-        listBottom = py + panelH - BOTTOM_H - 16 - noticeLines.size() * 10;
+        listBottom = Math.max(listTop + 1, py + panelH - BOTTOM_H - 16 - noticeLines.size() * 10);
         painter.drawList(g, mouseX, mouseY);
         for (int i = 0; i < noticeLines.size(); i++) {
             g.text(font, noticeLines.get(i), px + 12, listBottom + 3 + i * 10, BAD, true);
@@ -232,6 +267,8 @@ public class HotPotConfigScreen extends Screen {
     private void nudge(Field f, int dir) {
         values.nudge(f, dir, Minecraft.getInstance().hasShiftDown());
         editor.bad.remove(f.key());
+        // 被策略禁用的数值保留上一次合法值，不让该行残留的无效输入阻止保存。
+        if ("rack.capacity_policy".equals(f.key())) editor.bad.keySet().removeIf(key -> !values.enabled(key));
     }
 
     private String activeModePreset() {
@@ -253,6 +290,7 @@ public class HotPotConfigScreen extends Screen {
     }
 
     private void applyModePreset(String preset) {
+        if (remoteConnection()) return;
         editor.commitEdit();
         editor.bad.keySet().removeIf(key -> key.startsWith("mode."));
         Config.applyModePreset(edited, preset);
@@ -289,7 +327,10 @@ public class HotPotConfigScreen extends Screen {
     }
 
     private void resetAll() {
+        editor.clearEdit();
         edited = Config.defaultsCopy();
+        remoteReadOnlyRevision = -1;
+        refreshRemoteReadOnly();
         editor.bad.clear();
         values.clearDefaults();
         clearLayout();
@@ -304,18 +345,30 @@ public class HotPotConfigScreen extends Screen {
     private void save() {
         editor.commitEdit();
         if (!editor.bad.isEmpty()) {
-            message(Component.translatable(k("msg.invalid")));
+            showInvalidInput();
+            message(saveNotice);
             return;
         }
+        if (invalidKey != null) showInvalidInput();
         if (saving) return;
         var changes = Config.editedChanges(atOpen, edited);
+        // mryt233 改：远程同步值或恢复全部默认都不写回本地的对应服主设置。
+        if (remoteConnection()) {
+            var local = Config.localChanges(changes);
+            if (local.isEmpty()) {
+                message(Component.translatable(k("msg.remote_local_only")));
+                return;
+            }
+            finishSave(Config.saveChanges(atOpen, local));
+            return;
+        }
         var client = minecraft;
         var server = client == null ? null : client.getSingleplayerServer();
         if (server != null) {
             boolean authorityChanged = Config.hasAuthorityChanges(changes);
             saving = true;
             server.execute(() -> {
-                var result = Config.saveAndReload(changes);
+                var result = Config.saveChanges(atOpen, changes);
                 if (authorityChanged && result.saveStatus() != ConfigStore.SaveStatus.FAILED) {
                     cn.blockforge.generated.orientshotpotchronicles.network.HotPotNetwork.broadcast(server);
                 }
@@ -324,31 +377,41 @@ public class HotPotConfigScreen extends Screen {
                     if (client.gui.screen() == this) finishSave(result);
                 });
             });
-        } else finishSave(Config.saveAndReload(changes));
+        } else finishSave(Config.saveChanges(atOpen, changes));
     }
 
     private void finishSave(Config.Loaded loaded) {
         if (loaded.saveStatus() == ConfigStore.SaveStatus.FAILED) {
-            saveNotice = Component.translatable(k("msg.save_failed"), loaded.reason());
+            applyParticle(entryParticle);
+            if (slider != null) slider.syncFromIntensity(entryParticle);
+            saveNotice = Component.translatable(k("msg.save_failed"), loaded.saveReason());
             return;
         }
         entryParticle = Config.particleIntensity();
         if (loaded.saveStatus() == ConfigStore.SaveStatus.MEMORY_ONLY) {
-            saveNotice = Component.translatable(k("msg.memory_only"), loaded.reason());
+            saveNotice = Component.translatable(k("msg.memory_only"), loaded.saveReason());
             if (loaded.backup() != null) {
                 saveNotice = saveNotice.copy().append(" ").append(Component.translatable(k("msg.broken_backup"), loaded.backup().getFileName().toString()));
             }
             return;
         }
         if (loaded.backup() != null) {
+            // mryt233 改：备份成功后留在本页，再次保存应和刚写入的基线比较。
+            atOpen = loaded.data().deepCopy();
             saveNotice = Component.translatable(k("msg.broken_backup"), loaded.backup().getFileName().toString());
             return;
         }
         saveNotice = null;
-        message(Component.translatable("text." + HotPot.MOD_ID + ".msg.config_reloaded", loaded.warnings().size()));
+        message(remoteConnection() ? Component.translatable(k("msg.local_saved"))
+            : Component.translatable("text." + HotPot.MOD_ID + ".msg.config_reloaded", loaded.warnings().size()));
         if (minecraft != null) {
             minecraft.setScreenAndShow(parent);
         }
+    }
+
+    @Override public void removed() {
+        if (!saving) Config.setParticleIntensity(entryParticle);
+        super.removed();
     }
 
     private void cancel() {
@@ -415,18 +478,20 @@ public class HotPotConfigScreen extends Screen {
             return false;
         }
         draggingBar = true;
-        dragGrab = mouseY - listTop;
-        dragBar(mouseY);
+        int view = listBottom - listTop;
+        var metrics = new cn.blockforge.generated.orientshotpotchronicles.client.config.ScrollMetrics(contentHeight(), view, scroll, view, 12);
+        dragGrab = mouseY - listTop - metrics.thumbOffset();
+        if (dragGrab < 0 || dragGrab >= metrics.thumbHeight()) {
+            dragGrab = metrics.thumbHeight() / 2;
+            dragBar(mouseY);
+        }
         return true;
     }
 
     private void dragBar(double mouseY) {
         int view = Math.max(1, listBottom - listTop);
-        int total = contentHeight();
-        int thumbH = Math.max(12, view * view / Math.max(1, total));
-        double span = Math.max(1, view - thumbH);
-        double ratio = Math.max(0, Math.min(1, (mouseY - dragGrab - listTop) / span));
-        scroll = (int) Math.round(ratio * Math.max(0, total - view));
+        var metrics = new cn.blockforge.generated.orientshotpotchronicles.client.config.ScrollMetrics(contentHeight(), view, scroll, view, 12);
+        scroll = (int) Math.round(metrics.scrollForThumbOffset(mouseY - dragGrab - listTop));
     }
 
     @Override

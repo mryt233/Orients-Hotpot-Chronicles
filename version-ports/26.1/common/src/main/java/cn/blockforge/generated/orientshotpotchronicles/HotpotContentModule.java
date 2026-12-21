@@ -1,8 +1,12 @@
+// mryt233 改：0.4.3-beta 适配 26.1。
 package cn.blockforge.generated.orientshotpotchronicles;
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotCooking;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRuntime;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishFishing;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishTrades;
+import cn.blockforge.generated.orientshotpotchronicles.hotpot.WildCropConfigFilter;
 import cn.blockforge.orient.framework.loader.ClientHooks;
 import cn.blockforge.orient.framework.loader.Framework;
 import cn.blockforge.orient.framework.loader.RuntimeHooks;
@@ -67,7 +71,7 @@ public final class HotpotContentModule implements ContentModule {
         });
     }
 
-    /** mryt233 改（2026-11-10）：数据包重载使已下锅的食材时长失效并同步音游谱面。 */
+    /** mryt233 改（2026-11-10）：服务端成功提交后失效配方索引，按需同步曲谱；保留在途任务。 */
     @Override
     public void onReload() {
         HotPotRuntime.onDataReloaded();

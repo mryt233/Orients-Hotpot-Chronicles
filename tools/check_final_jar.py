@@ -9,7 +9,7 @@ from pathlib import Path
 from model_bake import ModelResolver, qualify
 from pixkit.materials import ids
 from pixkit.paths import MOD, MODID, RES
-from project_env import mod_version, runtime_version
+from project_env import framework_bundle, framework_lock, jarjar_metadata, mod_version
 
 
 def read_jar(value):
@@ -126,34 +126,48 @@ def check_final_jar(path: Path, expected_version: str | None = None):
     problems, notes = [], []
     # mryt233 改：归档包独立于当前开发号，预期值必须来自验收方而非包内元数据。
     content_version = mod_version() if expected_version is None else expected_version
-    expected = runtime_version()
     try:
+        lock = framework_lock()
+        expected = lock['runtime_version']
+        bundle = framework_bundle()
         entries = read_jar(path)
         fabric = "fabric.mod.json" in entries
         if fabric == ("META-INF/neoforge.mods.toml" in entries):
             raise ValueError("必须且只能含一个加载器元数据")
+        side = 'fabric' if fabric else 'neoforge'
+        spec = lock['artifacts'][side]
         if fabric:
             meta = json.loads(entries["fabric.mod.json"])
             nested = [m["file"] for m in meta.get("jars", [])]
             if meta.get("id") != MODID or meta.get("version") != content_version:
                 problems.append(f"本体 ID / 版本与预期不一致（预期 {MODID} {content_version}）")
-            if not str(meta.get("depends", {}).get("orient_framework", "")).startswith(">=" + expected + " "):
-                problems.append("本体前置版本下限与 ApiVersion.RUNTIME 不一致")
+            if meta.get("depends", {}).get("orient_framework") != spec['dependency_range']:
+                problems.append("本体前置范围与消费锁不一致")
+            if b'Fabric-Mapping-Namespace: intermediary' not in entries.get('META-INF/MANIFEST.MF',b''):
+                problems.append('Fabric 不是生产映射')
+            if 'orient_framework.fabric.mixins.json' in meta.get('mixins',[]):
+                problems.append('外包尝试激活停用的前置渲染混入')
+            listed = json.loads(entries.get('orients_hotpot_chronicles.fabric.mixins.json',b'{}'))
+            if 'SyncedBlockEntityRenderDataMixin' not in listed.get('mixins',[]):
+                problems.append('火锅外包材质渲染混入遗失')
         else:
             meta = tomllib.loads(entries["META-INF/neoforge.mods.toml"].decode())
             if not any(m.get("modId") == MODID and m.get("version") == content_version for m in meta.get("mods", [])):
                 problems.append(f"本体 ID / 版本与预期不一致（预期 {MODID} {content_version}）")
             jarjar = json.loads(entries["META-INF/jarjar/metadata.json"])["jars"]
             nested = [m["path"] for m in jarjar]
-            for item in jarjar:
-                if item["identifier"] != {"group": "cn.blockforge.orient", "artifact": "orient_framework"} or item["version"]["artifactVersion"] != expected:
-                    problems.append("JarJar 前置坐标 / 版本不一致")
-            deps = meta.get("dependencies", {}).get(MODID, [])
-            if not any(d.get("modId") == "orient_framework" and d.get("versionRange", "").startswith("[" + expected + ",") for d in deps):
-                problems.append("本体前置版本下限与 ApiVersion.RUNTIME 不一致")
+            if {'jars': jarjar} != jarjar_metadata(lock):
+                problems.append("JarJar 前置坐标、路径、范围或版本不符")
+            deps = [d for d in meta.get('dependencies',{}).get(MODID,[]) if d.get('modId')=='orient_framework']
+            if len(deps)!=1 or any(deps[0].get(k)!=v for k,v in {'versionRange':spec['dependency_range'],'ordering':'AFTER','type':'required','side':'BOTH'}.items()):
+                problems.append("本体前置声明与消费锁不符")
         actual_nested = [name for name in entries if name.endswith(".jar")]
         if len(nested) != 1 or set(nested) != set(actual_nested):
             raise ValueError("必须只内嵌一份前置，且元数据与实际嵌套路径一致")
+        if nested != ['META-INF/jars/'+spec['filename']] or entries[nested[0]] != bundle[side][1]:
+            raise ValueError('内嵌前置路径或原字节与本地冻版不一致')
+        if any(n.startswith(('cn/blockforge/orient/framework/','assets/orient_framework/')) or n=='orient_framework.fabric.mixins.json' for n in entries):
+            problems.append('外包平铺了停用框架的类、资源或配置')
         runtime = read_jar(io.BytesIO(entries[nested[0]]))
         if fabric:
             runtime_meta = json.loads(runtime["fabric.mod.json"])
@@ -162,10 +176,10 @@ def check_final_jar(path: Path, expected_version: str | None = None):
             runtime_meta = tomllib.loads(runtime["META-INF/neoforge.mods.toml"].decode())
             good = any(m.get("modId") == "orient_framework" and m.get("version") == expected for m in runtime_meta.get("mods", []))
         if not good:
-            problems.append("内嵌前置 ID / 版本与 ApiVersion.RUNTIME 不一致")
+            problems.append("内嵌前置 ID / 版本与消费锁不一致")
         for label, files in (("本体", entries), ("前置", runtime)):
             for name in files:
-                if "/devtest/" in name or name.startswith(("mezz/jei/", "me/shedaniel/", "snownee/jade/", "com/terraformersmc/")):
+                if "/devtest/" in name or re.search(r'/(?:Opt3c|Opt4)[^/]*\.class$',name) or name.startswith(("mezz/jei/", "me/shedaniel/", "snownee/jade/", "com/terraformersmc/")):
                     problems.append(label + "混入开发测试或签名桩：" + name)
                 # mryt233 改（2026-11-10）：独立预览 JSON 也属于禁止入包的预览素材。
                 if "preview_models/" in name.lower() or name.lower().endswith((".java", ".md", ".psd", ".bbmodel")) or name.lower().endswith(".png") and ("preview" in name.lower() or "/textures/" not in name and not name.endswith("/icon.png")):

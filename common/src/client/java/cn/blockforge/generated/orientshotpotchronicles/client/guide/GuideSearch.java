@@ -26,6 +26,11 @@ public final class GuideSearch {
     public record SearchHit(int cat, int entry, String snippet) {
     }
 
+    // mryt233 改：摘要和定位统一使用折行前的原句，表格的列分隔符不送去绘字。
+    static String plain(String value) {
+        return value.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ');
+    }
+
     private static void appendText(StringBuilder text, JsonElement value) {
         if (value == null || value.isJsonNull()) {
             return;
@@ -35,7 +40,7 @@ public final class GuideSearch {
                 appendText(text, part);
             }
         } else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
-            text.append(value.getAsString()).append(' ');
+            text.append(plain(value.getAsString())).append(' ');
         }
     }
 
@@ -63,7 +68,9 @@ public final class GuideSearch {
                 if (json.has("blocks")) {
                     for (JsonElement block : json.getAsJsonArray("blocks")) {
                         JsonObject b = block.getAsJsonObject();
-                        for (String key : List.of("t", "b", "l")) {
+                        // mryt233 改：搜索结果不指向当前模式折叠的文字。
+                        if (!GuideLayout.blockVisible(b)) continue;
+                        for (String key : List.of("t", "b", "l", "result", "time")) {
                             appendText(body, b.get(key));
                         }
                         appendItemNames(body, b.get("icon"));
@@ -115,12 +122,18 @@ public final class GuideSearch {
 
     private static String elementText(Elem el) {
         StringBuilder text = new StringBuilder();
-        for (FormattedCharSequence line : el.lines) {
-            line.accept((index, style, codePoint) -> {
-                text.appendCodePoint(codePoint);
-                return true;
-            });
+        if (!el.sourceText.isEmpty()) {
+            text.append(plain(el.sourceText));
+        } else {
+            for (FormattedCharSequence line : el.lines) {
+                line.accept((index, style, codePoint) -> {
+                    text.appendCodePoint(codePoint);
+                    return true;
+                });
+            }
         }
+        if (!el.result.isEmpty()) text.append(' ').append(el.result);
+        if (!el.time.isEmpty()) text.append(' ').append(el.time);
         if (!el.icon.isEmpty()) {
             text.append(' ').append(el.icon.getHoverName().getString());
         }

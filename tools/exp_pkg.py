@@ -300,6 +300,9 @@ def main() -> int:
         for jar in sorted(OUT.glob("*.jar")):
             print(jar.relative_to(ROOT))
         return 0
+    if (ROOT/'gradle/framework-lock.json').is_file():
+        print('这是迁移前的选版历史夹具。当前工程已解绑旧框架；只允许 list 查看旧产物，不再从停用源码重打。')
+        return 2
     framework = build_framework()
     shells = build_shells(framework)
     print(f"框架 jar：{len(framework)} 个；空壳 jar：{len(shells)} 个；输出：{OUT.relative_to(ROOT)}")

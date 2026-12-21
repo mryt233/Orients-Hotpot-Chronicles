@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:lotus_root",
+    {
+      "id": "#c:crops/lotus_root",
+      "required": false
+    }
+  ]
+}

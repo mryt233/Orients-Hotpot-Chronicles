@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:peeled_shrimp"
+  },
+  "result": "orients_hotpot_chronicles:cooked_peeled_shrimp",
+  "experience": 0.35,
+  "cookingtime": 100
+}

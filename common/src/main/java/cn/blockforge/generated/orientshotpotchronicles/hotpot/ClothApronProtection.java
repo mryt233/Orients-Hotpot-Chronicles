@@ -87,7 +87,7 @@ public final class ClothApronProtection {
      * ③ 挡下来的同时磨损 1 点围裙耐久（每 {@link #WEAR_INTERVAL} 刻最多一次）。</p>
      */
     public static boolean blocksBurn(Player player, DamageSource source) {
-        if (player == null || source == null || !ClothApronItem.wornBy(player)) {
+        if (player == null || player.level().isClientSide || source == null || !ClothApronItem.wornBy(player)) {
             return false;
         }
         // mryt233 改（2026-11-07）：岩浆伤害不豁免——布围裙挡的是溅过来的热油，挡不住整片岩浆

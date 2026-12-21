@@ -40,10 +40,11 @@ public class GeneratedMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // mryt233 改：Fabric 的 main 入口没有可靠的前置调用顺序，安装统一走幂等入口。
         FabricPlatform.install();
-        if (Boolean.getBoolean("hotpot.expreg")) {
-            HotpotContentModule.development("FabricRegProbe", "run", new Class<?>[0]);
-        }
+        net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
+            cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.tagsChanged());
+        if (Boolean.getBoolean("hotpot.expreg")) HotpotContentModule.development("FabricRegProbe", "run", new Class<?>[0]);
         HotpotContentModule.HOST.registerAll();
         HotpotContentModule.HOST.runtime(callback ->
             ServerLifecycleEvents.SERVER_STARTED.register(server -> callback.run()));
@@ -58,19 +59,7 @@ public class GeneratedMod implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(Event.DEFAULT_PHASE, boardPhase);
         PlayerBlockBreakEvents.BEFORE.register(boardPhase, (level, player, pos, state, entity) ->
             !(state.getBlock() instanceof CuttingBoardBlock) || !HotPotBreaking.redirect(level, player, pos, state, entity));
-        // 资源重载监听器的原生类型属于 Fabric，公共生命周期只接收一次 reload 通知。
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-            @Override
-            public Identifier getFabricId() {
-                return id("content_reload");
-            }
-
-            @Override
-            public void onResourceManagerReload(ResourceManager manager) {
-                HotPotTracks.reload(manager);
-                HotpotContentModule.HOST.reload();
-            }
-        });
+        // mryt233 改：只在资源成功提交后由 RackReloadMixin 通知。
         // /hpt 注册入口使用 Fabric 命令事件，只在开发源码存在。
         HotpotContentModule.development("FabricDevTests", "register", new Class<?>[0]);
     }

@@ -14,7 +14,7 @@ import zipfile
 from functools import lru_cache
 
 from pixkit.paths import MOD, MODID, SOURCE_RES
-from project_env import jdk21
+from project_env import jdk21, framework_lock
 
 ARCHIVE = MOD / "build/libs/lastest/per/1.21.1"
 # 终包散列而非文件名证明身份；源码登记与该版本发布提交配对。
@@ -147,6 +147,12 @@ def fabric_names():
     return {**data, **{k.replace("/", "."): v.replace("/", ".") for k, v in data.items()}}
 
 
+# mryt233 改：本批精确对照同映射的 0.4.2-beta 双端历史包；旧三组门禁独立保留。
+MIGRATION_COMMIT = '5e29602b962072028caa08a5eac39a35b52551de'
+MIGRATION_SHA = {
+    'fabric': '9a07bdc47eeea85f93d2882e2fbbf3d433b72e69180d3db677a7d5796df7abe4',
+    'neoforge': '61b296bcb72700db6a7cfc583dbd84cab23962bd6435d8a8041a012f623cc7f7',
+}
 FABRIC_SYMBOL = re.compile(r'net(?:[./])minecraft[./]class_\d+(?:\$class_\d+)*|\b(?:method|field)_\d+\b')
 
 
@@ -190,15 +196,56 @@ def check(jar_path, ref=None):
             "pass": result["pass"] and not any((missing_api, missing_registry, changed_codecs))}
 
 
+def migration(candidate):
+    with zipfile.ZipFile(candidate) as z:
+        names = set(z.namelist())
+        fabric = 'fabric.mod.json' in names
+        if fabric == ('META-INF/neoforge.mods.toml' in names):raise ValueError('M1 候选加载器不明确')
+        side = 'fabric' if fabric else 'neoforge'
+        fresh = {p:z.read(p) for p in names if not p.endswith('/') and p.startswith(('assets/','data/','resourcepacks/'))}
+    old = ARCHIVE/'0.4.2-beta'/f'{MODID}-1.21.1-{side}-0.4.2-beta.jar'
+    digest=hashlib.sha256(old.read_bytes()).hexdigest()
+    revision=subprocess.check_output(['git','--no-optional-locks','rev-parse','refs/tags/v0.4.2-beta^{commit}'],cwd=MOD,text=True).strip()
+    if digest!=MIGRATION_SHA[side] or revision!=MIGRATION_COMMIT:raise ValueError('M1 Beta 原件与源码提交不匹配')
+    scoped = [PACKAGE+'.'+name for name in API]+[PACKAGE.rsplit('.',1)[0]+'.compat.HotPotCompat']
+    with zipfile.ZipFile(old) as z:
+        names = set(z.namelist())
+        original = {p:z.read(p) for p in names if not p.endswith('/') and p.startswith(('assets/','data/','resourcepacks/'))}
+        wanted=[c for c in scoped if c.replace('.','/')+'.class' in names]
+    if len(wanted)<len(scoped)-1:raise ValueError('M1 基准公开签名样本缺失')
+    exact_diff = sorted(p for p in original.keys()|fresh.keys() if original.get(p)!=fresh.get(p))
+    declarations=api_signatures(str(old),wanted)
+    migrated=api_signatures(str(candidate),wanted)
+    if declarations.keys()!=set(wanted):raise ValueError('M1 未读齐 Beta API 签名')
+    changed={c:sorted(declarations[c]^migrated.get(c,set())) for c in declarations if declarations[c]!=migrated.get(c,set())}
+    old_regs,old_codecs=source_contracts(MIGRATION_COMMIT)
+    regs,codecs=source_contracts()
+    types=['WildCropConfigFilter','FilefishFishing']
+    type_drift=[name for name in types if git_show(MIGRATION_COMMIT,JAVA+'/'+name+'.java')!=(MOD/JAVA/(name+'.java')).read_text('utf-8')]
+    differences={'resource_paths':exact_diff,'public_api':changed,'registries':sorted(regs^old_regs),
+                 'component_codecs':sorted(codecs^old_codecs),'native_id_codec_sources':type_drift}
+    return {'version':'0.4.2-beta','loader':side,'baseline_commit':revision,'baseline_sha256':digest,
+            'locked_runtime':framework_lock()['runtime_version'],'public_api_classes':len(declarations),
+            'public_api_declarations':sum(len(v)-1 for v in declarations.values()),'resource_count':len(original),
+            'differences':differences,'pass':not any(differences.values())}
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("baseline", type=Path, nargs="?", help="仅核对指定的已登记发行包，默认检查全部三份")
     cli.add_argument("--ref", help="与指定包配对的发布提交或标签")
+    cli.add_argument('--candidate',action='append',type=Path,default=[],help='附加 M1 候选，精确对照同映射的 0.4.2-beta')
+    cli.add_argument('--migration-only',action='store_true',help='只验本次双端 0.4.2-beta 精确契约；旧版默认门禁不变')
     args = cli.parse_args()
     if args.ref and not args.baseline:
         cli.error("--ref 只用于显式指定的一份发行包")
-    targets = [args.baseline] if args.baseline else [ARCHIVE / v / f"{MODID}-1.21.1-{s}-{v}.jar" for v, s in RELEASES]
+    if args.migration_only and (args.baseline or args.ref or len(args.candidate)!=2):
+        cli.error('--migration-only 明确要求双端 M1 候选，不能与旧版基线参数混用')
+    targets = [] if args.migration_only else ([args.baseline] if args.baseline else [ARCHIVE / v / f"{MODID}-1.21.1-{s}-{v}.jar" for v, s in RELEASES])
     reports = [check(p, args.ref) for p in targets]
-    ok = all(r["pass"] for r in reports)
-    print(json.dumps({"baselines": reports, "pass": ok}, ensure_ascii=False, indent=2))
+    candidates = [migration(path) for path in args.candidate]
+    if candidates and {row['loader'] for row in candidates}!={'fabric','neoforge'} or len(candidates)>2:
+        cli.error('--candidate 必须恰好指定双端各一份')
+    ok = all(r["pass"] for r in reports+candidates)
+    print(json.dumps({"baselines": reports, "migration":candidates,"pass": ok}, ensure_ascii=False, indent=2))
     sys.exit(0 if ok else 1)

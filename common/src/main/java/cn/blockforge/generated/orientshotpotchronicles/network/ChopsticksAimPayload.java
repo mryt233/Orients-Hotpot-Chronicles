@@ -23,9 +23,8 @@ public record ChopsticksAimPayload(BlockPos pos, int slot) implements CustomPack
     }
 
     public void handle(ServerPlayer player) {
-        if (slot < 0 || slot >= 81 || player.distanceToSqr(pos.getCenter()) > 64
-            || !player.serverLevel().hasChunkAt(pos)
-            || !(player.level().getBlockEntity(pos) instanceof HotPotBlockEntity)) {
+        if (slot < 0 || slot >= HotPotBlockEntity.SLOTS || !KitchenAccess.allowed(player, pos)
+            || !(player.level().getBlockEntity(pos) instanceof HotPotBlockEntity pot) || pot.isRemoved() || !pot.hasPot()) {
             return;
         }
         ChopsticksAim.remember(player, pos, slot);

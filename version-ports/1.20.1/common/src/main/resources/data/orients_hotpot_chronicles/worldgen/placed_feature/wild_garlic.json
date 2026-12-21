@@ -3,11 +3,8 @@
   "placement": [
     {
       "type": "orients_hotpot_chronicles:wild_crop_config",
-      "crop": "garlic"
-    },
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 18
+      "crop": "garlic",
+      "base_chance": 48
     },
     {
       "type": "minecraft:in_square"

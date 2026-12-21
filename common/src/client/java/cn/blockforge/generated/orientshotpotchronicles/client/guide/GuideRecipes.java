@@ -69,24 +69,55 @@ public final class GuideRecipes {
         return ids;
     }
 
+    // mryt233 改：入门页按客户端收到的有序配方大小留位，不给一行配方再占两行空格。
+    public static int compactHeight(ResourceLocation id, int fallback) {
+        Minecraft mc = Minecraft.getInstance();
+        if (id == null || mc.level == null) return fallback;
+        var holder = mc.level.getRecipeManager().byKey(id).orElse(null);
+        if (holder == null || !(holder.value() instanceof ShapedRecipe shaped)) return fallback;
+        return Math.min(fallback, 16 + 18 * shaped.getHeight());
+    }
+
     /** 配方块：工作台画九宫格，切石机 / 熔炉一类画「原料 → 产物」两格（配方大全里有切石和烹饪）；
      *  下面一行写产物名；几个配方 2 秒换一个，标「1/5」，原料有几种可选的每秒轮换。 */
-    public void draw(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft minecraft, int x, int y, List<ResourceLocation> ids, HoverSink sink) {
+    public void draw(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft minecraft, int x, int y, List<ResourceLocation> ids, ResourceLocation recipeId, int height, HoverSink sink) {
         if (minecraft == null || minecraft.level == null || ids.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
         int idx = (int) ((now / 2000) % ids.size());
         Item item = BuiltInRegistries.ITEM.getOptional(ids.get(idx)).orElse(Items.BARRIER);
-        RecipeHolder<? extends Recipe<?>> holder = findRecipe(minecraft, item);
+        // mryt233 改：同一产物可有多种做法，指定条目用同步给当前客户端的真实配方。
+        RecipeHolder<? extends Recipe<?>> holder = recipeId == null || ids.size() != 1 ? null
+            : minecraft.level.getRecipeManager().byKey(recipeId).orElse(null);
+        if (holder != null && (holder.value() instanceof ConditionalCraftingRecipe condition && !condition.isConditionMet()
+            || !holder.value().getResultItem(minecraft.level.registryAccess()).is(item))) {
+            holder = null;
+        }
+        if (holder == null) holder = findRecipe(minecraft, item);
         Recipe<?> rawRecipe = holder == null ? null : holder.value();
         Recipe<?> recipe = rawRecipe instanceof ConditionalCraftingRecipe cond ? cond.inner() : rawRecipe;
         boolean grid = recipe == null || recipe instanceof CraftingRecipe;
         int gx = x + 10, gy = y + 1;
         ItemStack out = recipe != null ? recipe.getResultItem(minecraft.level.registryAccess()) : new ItemStack(item);
+        boolean compact = height < 66 && recipe instanceof ShapedRecipe shaped && height == 16 + 18 * shaped.getHeight();
+        if (height < 66 && !compact) {
+            // 数据包热重载改变了形状时，不将旧高度的格子画到下一个步骤上。
+            g.renderItem(out, x, y);
+            sink.track(x, y, 16, 16, out);
+            g.drawString(font, font.split(out.getHoverName(), COL_W - 20).getFirst(), x + 20, y + 4, NUMBER, false);
+            return;
+        }
         if (grid) {
-            for (int r = 0; r < 3; r++) {
-                for (int c = 0; c < 3; c++) {
+            int rows = compact ? ((ShapedRecipe) recipe).getHeight() : 3;
+            int cols = compact ? ((ShapedRecipe) recipe).getWidth() : 3;
+            if (compact) {
+                gx = x;
+                gy = y + 13;
+                g.drawString(font, font.split(out.getHoverName(), COL_W).getFirst(), x, y, 0xFF2E5E1E, false);
+            }
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
                     g.blit(TEX, gx + c * 18, gy + r * 18, 340, 0, 18, 18, TEX_W, TEX_H);
                 }
             }
@@ -103,8 +134,9 @@ public final class GuideRecipes {
                     }
                 }
             }
-            g.blit(TEX, gx + 58, gy + 23, 340, 18, 12, 8, TEX_W, TEX_H);
-            int ox = gx + 74, oy = gy + 18;
+            int mid = gy + rows * 9;
+            g.blit(TEX, gx + cols * 18 + 4, mid - 4, 340, 18, 12, 8, TEX_W, TEX_H);
+            int ox = gx + cols * 18 + 20, oy = mid - 9;
             g.blit(TEX, ox, oy, 340, 0, 18, 18, TEX_W, TEX_H);
             g.renderItem(out, ox + 1, oy + 1);
             g.renderItemDecorations(font, out, ox + 1, oy + 1);
@@ -149,6 +181,7 @@ public final class GuideRecipes {
             String label = how.getString();
             g.drawString(font, label, x + (COL_W - font.width(label)) / 2, gy + 28, MUTED, false);
         }
+        if (compact) return;
         Component name = out.getHoverName();
         String count = ids.size() > 1 ? "  " + (idx + 1) + "/" + ids.size() : "";
         FormattedCharSequence line = font.split(name, COL_W - font.width(count)).get(0);

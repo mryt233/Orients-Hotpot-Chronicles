@@ -358,10 +358,12 @@ public class PlateHolderBlock extends Block implements EntityBlock, PartOutline 
                     } else {
                         Chopsticks.hold(stack, taken);
                         be.changed();
+                        world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.5F);
                     }
                 } else if (plate.add(held)) {
                     Chopsticks.hold(stack, ItemStack.EMPTY);
                     be.changed();
+                    world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.35F, 1.2F);
                 } else {
                     player.displayClientMessage(Component.translatable(HotPotBlockEntity.key("msg.plate_full")), true);
                 }

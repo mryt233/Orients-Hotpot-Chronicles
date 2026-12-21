@@ -8,6 +8,10 @@ pluginManagement {
     }
 }
 
+// mryt233 改：示例固定在旧拆分构建环境，不读当前工作树的陈旧框架类。
+if (new File(settingsDir, '../../gradle/framework-lock.json').isFile()) {
+    throw new GradleException('历史子模组示例：仅供迁移前快照复现。当前主工程使用独立锁定前置，禁止使用遗留输出编译。')
+}
 rootProject.name = 'hotpot-submod-sample'
 include 'fabric'
 include 'neoforge'

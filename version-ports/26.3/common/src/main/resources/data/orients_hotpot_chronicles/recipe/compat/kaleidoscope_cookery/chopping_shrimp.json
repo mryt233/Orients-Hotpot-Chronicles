@@ -14,7 +14,7 @@
     }
   ],
   "type": "kaleidoscope_cookery:chopping_board",
-  "ingredient": "orients_hotpot_chronicles:shrimp",
+  "ingredient": "#orients_hotpot_chronicles:ingredients/shrimp",
   "cut_count": 1,
   "model_id": "kaleidoscope_cookery:orients_hotpot_chronicles/shrimp",
   "result": {

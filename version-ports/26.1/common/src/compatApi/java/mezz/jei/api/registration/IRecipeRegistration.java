@@ -1,6 +1,7 @@
+// mryt233 改：26.1.2 正式接口描述符。
 package mezz.jei.api.registration;
 
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 
 import java.util.List;
 
@@ -12,5 +13,5 @@ import java.util.List;
  * 作者：mryt233 */
 
 public interface IRecipeRegistration {
-    <T> void addRecipes(RecipeType<T> recipeType, List<T> recipes);
+    <T> void addRecipes(IRecipeType<T> recipeType, List<T> recipes);
 }

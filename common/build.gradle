@@ -11,11 +11,9 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    // mryt233 加（P1 第一批）：框架契约与纯逻辑；用 files 避免 loom 重映射子工程产物。
-    implementation files(project(':framework:pure').sourceSets.main.output,
-                         project(':framework:loader').sourceSets.main.output,
-                         project(':framework:game').sourceSets.main.output,
-                         project(':framework:client').sourceSets.main.output)
+    // mryt233 改：公共层用 NeoForge 制品的 Mojang 命名，只编译和测试，不把前置平铺进本体。
+    compileOnly files(rootProject.frameworkJar('neoforge'))
+    testImplementation files(rootProject.frameworkJar('neoforge'))
 
     // mryt233 加（2026-11-04，r134b）：配置旧键迁移的单元测试（只测纯 Gson 逻辑，写法同 framework:pure）。
     testImplementation platform('org.junit:junit-bom:5.10.1')
@@ -25,8 +23,4 @@ dependencies {
 
 test {
     useJUnitPlatform()
-}
-
-tasks.named('compileJava') {
-    dependsOn ':framework:pure:classes', ':framework:loader:classes', ':framework:game:classes', ':framework:client:classes'
 }

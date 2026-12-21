@@ -1,4 +1,4 @@
-"""生成 1.21.1 双端条件切配、砧板演进模型和双向炉灶标签。作者：mryt233"""
+"""生成 1.21.1 双端条件切配、砧板演进模型、桌面菜品和双向炉灶标签。作者：mryt233"""
 from pixkit.io import write_json
 from pixkit.paths import MODID, RES
 
@@ -6,12 +6,36 @@ DATA = RES / "data"
 FD = "farmersdelight"
 COOKERY = "kaleidoscope_cookery"
 
+# mryt233 改：两端单格菜品的并集。跨格菜品各部分支撑可能不同，不做单格平移。
+TABLE_DISHES = (
+    "apple_platter", "bamboo_tube_rice", "baozi_plate", "berry_platter", "blaze_lamb_chop",
+    "braised_fish", "brown_mushroom_pot_soup", "buddha_jumps_over_the_wall", "candied_potato",
+    "chorus_fried_egg", "chorus_fruit_platter", "cold_style_sashimi", "crimson_fungus_pot_soup",
+    "crystal_lamb_chop", "dark_cuisine", "desert_style_sashimi", "dongpo_pork", "dough_drop_soup",
+    "end_style_sashimi", "fondant_pie", "fondant_spider_eye", "four_joy_meatball_soup",
+    "fried_caterpillar", "fried_spring_roll", "frost_lamb_chop", "golden_salad",
+    "nether_style_sashimi", "numbing_spicy_chicken", "pan_seared_knight_steak", "qingtuan_plate",
+    "red_mushroom_pot_soup", "shengjian_mantou_plate", "slime_ball_meal", "spicy_blood_stew",
+    "spicy_chicken", "spicy_rabbit_head", "stargazy_pie", "sticky_candy_plate",
+    "sticky_rice_cake_plate", "stuffed_tiger_skin_pepper", "suspicious_stir_fry",
+    "sweet_and_sour_ender_pearls", "tomato_platter", "tundra_style_sashimi",
+    "warped_fungus_pot_soup", "watermelon_platter", "yakitori", "zongzi_plate",
+)
+
+
+def table_dishes():
+    root = DATA / MODID / "tags/block"
+    write_json(root / "cookery_dishes.json", {"replace": False, "values": [
+        {"id": f"{COOKERY}:{dish}", "required": False} for dish in TABLE_DISHES
+    ]})
+
 CUTS = (
     ("cold_tofu", "cold_tofu_cube", 3, 1),
     ("hot_tofu", "hot_tofu_cube", 3, 1),
     ("lotus_root", "lotus_root_slice", 3, 3),
     ("chili_pepper", "millet_chili", 2, 1),
     ("shrimp", "peeled_shrimp", 1, 1),
+    ("crab", "crab_meat", 1, 1),
     ("filefish", "peeled_filefish", 1, 1),  # mryt233 改：去头剥皮只接受生整鱼。
     ("zhe_er_gen", "zhe_er_gen_slice", 3, 1),
     ("beef_loin", "beef_loin_slice", 3, 1),
@@ -30,6 +54,7 @@ def conditions(mod):
 
 
 def tags():
+    table_dishes()
     write_json(DATA / MODID / "tags/block/heat_sources.json", {"replace": False, "values": [
         "minecraft:campfire", "minecraft:soul_campfire",
         {"id": f"#{FD}:heat_sources", "required": False},
@@ -80,7 +105,7 @@ def recipes():
     models = RES / "assets" / COOKERY / "models/chopping_board" / MODID
     for raw, output, count, cuts in CUTS:
         # mryt233 改：两个外部砧板和原生切虾共用精确的生虾聚合标签。
-        source = {"tag": f"{MODID}:ingredients/shrimp"} if raw == "shrimp" else {"item": f"{MODID}:{raw}"}
+        source = {"tag": f"{MODID}:ingredients/{raw}"} if raw in ("shrimp", "crab") else {"item": f"{MODID}:{raw}"}
         result = {"id": f"{MODID}:{output}", "count": count}
         write_json(root / FD / f"cutting_{raw}.json", {
             **conditions(FD), "type": f"{FD}:cutting", "ingredients": [source],

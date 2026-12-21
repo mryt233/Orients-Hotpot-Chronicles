@@ -1,3 +1,4 @@
+// mryt233 改：同步签发业务改动，保留 26.3 原生接口。
 // mryt233 改：26.3 姿态旋转接口。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -100,7 +101,7 @@ public final class HeldFoodItemRenderer {
             items.renderStatic(base, ItemDisplayContext.NONE, light, overlay, matrices, consumers, null, 0);
             matrices.popPose();
             matrices.translate(HAND_TIP_X - 0.5F, HAND_TIP_Y - 0.5F, 0.03F);
-            items.renderStatic(food, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(food, ItemDisplayContext.NONE, light, matrices, consumers, null, 0);
             matrices.popPose();
             return;
         }
@@ -111,8 +112,8 @@ public final class HeldFoodItemRenderer {
             matrices.pushPose();
             matrices.translate(TIP_X, TIP_Y, 0.5F + 0.04F);
             matrices.scale(HELD_SCALE, HELD_SCALE, HELD_SCALE);
-            RenderItems.INSTANCE.renderStatic(food, ItemDisplayContext.NONE,
-                light, OverlayTexture.NO_OVERLAY, matrices, consumers, null, 0);
+            FoodBallRenderer.renderFood(food, ItemDisplayContext.NONE,
+                light, matrices, consumers, null, 0);
             matrices.popPose();
         });
     }

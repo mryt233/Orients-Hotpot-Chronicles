@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_lamb_loin"
+  },
+  "result": "butchery:raw_lamb_mince",
+  "hotpot:requires": {
+    "mods": [
+      "butchery"
+    ],
+    "items": [
+      "butchery:raw_lamb_loin",
+      "butchery:raw_lamb_mince"
+    ]
+  },
+  "count": 1
+}

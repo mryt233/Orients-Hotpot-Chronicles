@@ -1,6 +1,8 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.2 移植同步。
 // mryt233 改：26.2 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 import cn.blockforge.orient.framework.loader.CreativeTabOutput;
 import cn.blockforge.orient.framework.loader.Framework;
@@ -221,6 +223,13 @@ public final class HotPotContent {
     public static Item COOKED_PEELED_SHRIMP;
     public static Item SHRIMP_PASTE;
     public static Item COOKED_SHRIMP_PASTE;
+    // mryt233 改：四种马面鲀纯物品，共用标准食物结算。
+    public static Item FILEFISH;
+    public static Item COOKED_FILEFISH;
+    public static Item PEELED_FILEFISH;
+    public static Item COOKED_PEELED_FILEFISH;
+    public static Item CRAB, COOKED_CRAB, CRAB_MEAT, COOKED_CRAB_MEAT;
+    /** 火腿肠（2026-10-29 用户：不用单独淀粉，原版小麦 + 猪肉加工）：猪排切成猪肉末，再和小麦合成；原有猪肉捣丸子不变。 */
     public static Item MINCED_PORK;
     public static Item RAW_HAM_SAUSAGE;
     public static Item HAM_SAUSAGE;
@@ -447,6 +456,7 @@ public final class HotPotContent {
     public static DataComponentType<List<String>> DIPPED;
     /** 这道菜是在哪种汤底里煮出来的（如 "orients_hotpot_chronicles:spicy" 或 "spicy"）；吃下时给汤底风味加成。 */
     public static DataComponentType<String> COOKED_IN_SOUP;
+    public static DataComponentType<Boolean> RED_BROTH_FILEFISH;
     /** 通用汤碗所盛汤底的完整 ID（mryt233，4F-3）。 */
     public static DataComponentType<String> SOUP;
     /** 红汤辣度档位（0=微辣，1=中辣，2=特辣，3=变态辣）：记在红汤煮出的菜或盛出的红汤碗上。 */
@@ -458,11 +468,18 @@ public final class HotPotContent {
     /** 蘸料台：11 种原版木头各一个 + 铁的（用户定）；ID = <木头>_sauce_station / iron_sauce_station。 */
     public static final List<SauceStationBlock> SAUCE_STATIONS = new ArrayList<>();
     public static final List<BlockItem> SAUCE_STATION_ITEMS = new ArrayList<>();
+    // mryt233 改：老柜式列表语义不变；开放式按同一材质顺序登记。
+    public static final List<SauceStationBlock> OPEN_SAUCE_STATIONS = new ArrayList<>();
+    public static final List<BlockItem> OPEN_SAUCE_STATION_ITEMS = new ArrayList<>();
+
+
+
     /** 蘸料台的「上半截」：看不见，占住头顶那一格（没有物品；2026-10-23）。 */
     public static SauceStationTopBlock SAUCE_STATION_TOP;
 
     public static BlockEntityType<SauceStationBlockEntity> SAUCE_STATION_BE;
     public static MenuType<SauceStationScreenHandler> SAUCE_STATION_SCREEN;
+    public static MenuType<SauceStorageMenu> SAUCE_STORAGE_SCREEN; // mryt233 改
 
     /** 装着东西的锅物品：汤底、食材、熟度原样打包（格式同锅方块实体存档）。 */
     public static DataComponentType<CustomData> POT_CONTENTS;
@@ -523,6 +540,7 @@ public final class HotPotContent {
         for (Item shrimp : new Item[]{SHRIMP, COOKED_SHRIMP, PEELED_SHRIMP, COOKED_PEELED_SHRIMP, SHRIMP_PASTE, COOKED_SHRIMP_PASTE}) {
             entries.accept(shrimp);
         }
+        for (Item fish : new Item[]{FILEFISH, COOKED_FILEFISH, PEELED_FILEFISH, COOKED_PEELED_FILEFISH, CRAB, COOKED_CRAB, CRAB_MEAT, COOKED_CRAB_MEAT}) entries.accept(fish);
         entries.accept(MINCED_PORK);
         entries.accept(RAW_HAM_SAUSAGE);
         entries.accept(HAM_SAUSAGE);
@@ -592,6 +610,7 @@ public final class HotPotContent {
         TALL_BENCH_ITEMS.forEach(entries::accept);
         PLATE_ITEMS.forEach(entries::accept);
         SAUCE_STATION_ITEMS.forEach(entries::accept);
+        OPEN_SAUCE_STATION_ITEMS.forEach(entries::accept);
         entries.accept(ORANGE_LOG_ITEM);
         entries.accept(ORANGE_WOOD_ITEM);
         entries.accept(STRIPPED_ORANGE_LOG_ITEM);
@@ -844,7 +863,7 @@ public final class HotPotContent {
         for (HotPotMaterial material : POT_ORDER) {
             HotPotBlock block = POT_BLOCKS.get(material);
             POT_ITEMS.put(material, registration.items().registerFactory(
-                HotPot.id(material.idPath()), properties -> new BlockItem(block, properties.useBlockDescriptionPrefix())));
+                HotPot.id(material.idPath()), properties -> new HotPotBlockItem(block, properties.useBlockDescriptionPrefix())));
         }
         COPPER_HOT_POT = POT_BLOCKS.get(HotPotMaterial.COPPER);
         IRON_HOT_POT = POT_BLOCKS.get(HotPotMaterial.IRON);
@@ -925,6 +944,14 @@ public final class HotPotContent {
         COOKED_PEELED_SHRIMP = foodItem(registration, "cooked_peeled_shrimp", 3, 0.6F);
         SHRIMP_PASTE = foodItem(registration, "shrimp_paste", 1, 0.2F);
         COOKED_SHRIMP_PASTE = foodItem(registration, "cooked_shrimp_paste", 4, 0.6F);
+        FILEFISH = foodItem(registration, "filefish", 2, 0.2F);
+        COOKED_FILEFISH = foodItem(registration, "cooked_filefish", 5, 0.6F);
+        PEELED_FILEFISH = foodItem(registration, "peeled_filefish", 2, 0.2F);
+        COOKED_PEELED_FILEFISH = foodItem(registration, "cooked_peeled_filefish", 6, 0.6F);
+        CRAB = foodItem(registration, "crab", 2, 0.2F);
+        COOKED_CRAB = foodItem(registration, "cooked_crab", 5, 0.6F);
+        CRAB_MEAT = foodItem(registration, "crab_meat", 2, 0.2F);
+        COOKED_CRAB_MEAT = foodItem(registration, "cooked_crab_meat", 6, 0.6F);
         MINCED_PORK = registration.items().registerFactory(HotPot.id("minced_pork"), Item::new);
         RAW_HAM_SAUSAGE = foodItem(registration, "raw_ham_sausage", 1, 0.3F);
         HAM_SAUSAGE = foodItem(registration, "ham_sausage", 3, 0.6F);
@@ -1045,6 +1072,9 @@ public final class HotPotContent {
         COOKED_IN_SOUP = registration.components().register(HotPot.id("cooked_in_soup"),
             DataComponentType.<String>builder().persistent(Codec.STRING)
                 .networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+        RED_BROTH_FILEFISH = registration.components().register(HotPot.id("red_broth_filefish"),
+            DataComponentType.<Boolean>builder().persistent(Codec.BOOL)
+                .networkSynchronized(ByteBufCodecs.BOOL).build());
         SOUP = registration.components().register(HotPot.id("soup"),
             DataComponentType.<String>builder().persistent(Codec.STRING)
                 .networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
@@ -1063,12 +1093,21 @@ public final class HotPotContent {
             Block like = iron ? Blocks.IRON_BLOCK
                 : BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(body + "_planks"));
             SauceStationBlock station = registration.blocks().registerFactory(HotPot.id(body + "_sauce_station"),
-                SauceStationBlock.settingsFor(like, iron), SauceStationBlock::new);
+                SauceStationBlock.settingsFor(like, iron), properties -> new SauceStationBlock(properties, SauceStationGeometry.Style.CABINET, like));
             SAUCE_STATIONS.add(station);
             SAUCE_STATION_ITEMS.add(registration.items().registerFactory(HotPot.id(body + "_sauce_station"),
                 properties -> new BlockItem(station, properties.useBlockDescriptionPrefix())));
         }
         SAUCE_STATION_TOP = registration.blocks().registerFactory(HotPot.id("sauce_station_top"), SauceStationTopBlock::new);
+        for (String body : bodies) {
+            boolean iron = body.equals("iron");
+            Block like = iron ? Blocks.IRON_BLOCK : BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(body + "_planks"));
+            Identifier id = HotPot.id(body + "_open_sauce_station");
+            SauceStationBlock station = registration.blocks().registerFactory(id, SauceStationBlock.settingsFor(like, iron),
+                properties -> new SauceStationBlock(properties, SauceStationGeometry.Style.OPEN, like));
+            OPEN_SAUCE_STATIONS.add(station);
+            OPEN_SAUCE_STATION_ITEMS.add(registration.items().registerFactory(id, properties -> new BlockItem(station, properties.useBlockDescriptionPrefix())));
+        }
         POT_CONTENTS = registration.components().register(HotPot.id("pot_contents"),
             DataComponentType.<CustomData>builder()
                 .persistent(CustomData.CODEC)
@@ -1081,12 +1120,16 @@ public final class HotPotContent {
         HOT_POT_SCREEN = registration.menus().register(HotPot.id("hot_pot"), HotPotScreenHandler::new);
         STOVE_SCREEN = registration.menus().register(HotPot.id("stove_fuel"), StoveScreenHandler::new);
         SAUCE_STATION_SCREEN = registration.menus().register(HotPot.id("sauce_station"), SauceStationScreenHandler::new);
+        SAUCE_STORAGE_SCREEN = registration.menus().register(HotPot.id("sauce_storage"), SauceStorageMenu::new);
         PLATE_HOLDER_BE = registration.blockEntities().register(HotPot.id("plates"), PlateHolderBlockEntity::new, PLATE_HOLDER);
         CUTTING_BOARD_BE = registration.blockEntities().register(HotPot.id("cutting_board"), CuttingBoardBlockEntity::new, CUTTING_BOARD);
         STONE_MILL_BE = registration.blockEntities().register(HotPot.id("stone_mill"), StoneMillBlockEntity::new, STONE_MILL);
         WOODEN_VAT_BE = registration.blockEntities().register(HotPot.id("wooden_vat"), WoodenVatBlockEntity::new, WOODEN_VAT);
+        List<Block> sauceStationSupports = new ArrayList<>(SAUCE_STATIONS);
+        sauceStationSupports.addAll(OPEN_SAUCE_STATIONS);
         SAUCE_STATION_BE = registration.blockEntities().register(HotPot.id("sauce_station"), SauceStationBlockEntity::new,
-            SAUCE_STATIONS.toArray(new Block[0]));
+            sauceStationSupports.toArray(Block[]::new));
+        // mryt233 改（2026-11-10，r147）：方块实体类型挂哪些锅也从 POT_ORDER 来（顺序照旧）
         HOT_POT_BE = registration.blockEntities().register(HotPot.id("hot_pot"), HotPotBlockEntity::new,
             POT_ORDER.stream().map(POT_BLOCKS::get).toArray(Block[]::new));
         STOVE_BE = registration.blockEntities().register(HotPot.id("stove"), StoveBlockEntity::new, STOVE, TALL_STOVE);

@@ -155,10 +155,12 @@ def check_materials(tex, models, namespace, cfg, baseline_path=BASELINE):
         issue(rel, "locked_base", "已验收底图缺失或 SHA-256 不符")
     for rel in retained_failures(tex, retained):
         issue(rel, "retained_pbr", "已验收保留副图缺失或 SHA-256 不符")
+    # mryt233 改：开发中的四张蟹图同样逐像素验证，不写入历史定稿基线。
+    flat.update({"item/crab", "item/cooked_crab", "item/crab_meat", "item/cooked_crab_meat"})
     for rel in sorted(flat ^ {path for path, preset in cfg["textures"].items() if preset == "flat_item_matte"}):
-        issue(rel, "matte_pbr", "95 组定稿与 PBR 预设分配不符")
+        issue(rel, "matte_pbr", "平面物品与 PBR 预设分配不符")
     for rel in sorted((flat | kept) ^ flat_model_layers(models, namespace)):
-        issue(rel, "matte_pbr", "95+7 清单与平面物品模型的实际图层不符")
+        issue(rel, "matte_pbr", "哑光及保留清单与平面物品模型的实际图层不符")
 
     for rel, kind in [(p, "matte_pbr") for p in sorted(flat)] + [(p, "liquid_pbr") for p in LIQUIDS] + [(p, "fire_pbr") for p in FIRE]:
         try:

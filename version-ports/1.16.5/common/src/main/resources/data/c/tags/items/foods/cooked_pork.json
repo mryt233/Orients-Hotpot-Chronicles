@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:boiled_crispy_pork",
+    "orients_hotpot_chronicles:cooked_cilantro_pork_meatball",
+    "orients_hotpot_chronicles:cooked_ham_sausage_slice",
+    "orients_hotpot_chronicles:cooked_pork_meatball",
+    "orients_hotpot_chronicles:crispy_pork",
+    "orients_hotpot_chronicles:ham_sausage",
+    "orients_hotpot_chronicles:ham_sausage_slice"
+  ]
+}

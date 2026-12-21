@@ -2,7 +2,10 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
 import com.google.gson.JsonParser;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
@@ -12,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -86,6 +90,75 @@ final class PrepRackRulesTest {
         var failed = java.util.concurrent.CompletableFuture.<Void>failedFuture(new IllegalStateException("bad pack"));
         assertTrue(RackRules.afterDataReload(failed, queue::add, () -> fail("must keep old rules")).isCompletedExceptionally());
         assertTrue(queue.isEmpty());
+    }
+
+    // mryt233 改：用与服务端相同的文件读取、编译和编码入口，不修改全局快照。
+    private static Resource rule(byte[] bytes) {
+        return new Resource(null, () -> new ByteArrayInputStream(bytes));
+    }
+
+    private static Resource paddedRule(int size) {
+        // BOM 占三个字节、一个字符，便于暴露按字符数扣减预算的错误。
+        byte[] json = "\uFEFF{\"category\":\"food\",\"max_stack\":9}".getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = java.util.Arrays.copyOf(json, size);
+        java.util.Arrays.fill(bytes, json.length, size, (byte) ' ');
+        return rule(bytes);
+    }
+
+    @Test void badInputKeepsWholeGenerationAndValidReplacementCanRecover() {
+        var previous = new RackRules.Generation(RackRules.compile(7, List.of(def("test:food",
+            "{\"category\":\"food\",\"max_stack\":4}")), i -> true, i -> List.of()));
+        var files = new LinkedHashMap<ResourceLocation, Resource>();
+        files.put(id("test:prep_rack_rules/food.json"), paddedRule(128));
+        var last = id("test:prep_rack_rules/last.json");
+        // 旧的替换式解码会把坏字节藏在注释内，JSON 解析不会报错。
+        var malformed = "/*x*/{\"category\":\"block\"}".getBytes(StandardCharsets.UTF_8);
+        malformed[2] = (byte) 0xff;
+        for (var bad : List.of(rule(malformed), paddedRule(8193), rule(new byte[]{'{'}),
+                new Resource(null, () -> { throw new java.io.IOException("broken stream"); }))) {
+            files.put(last, bad);
+            assertSame(previous, RackRules.loadOrKeep(previous, 8, () -> files));
+        }
+        files.remove(last);
+        var recovered = RackRules.loadOrKeep(previous, 8, () -> files);
+        assertEquals(8, recovered.snapshot.revision());
+        assertEquals(recovered.snapshot, RackRules.Snapshot.fromJson(recovered.wire));
+        assertEquals(9, recovered.snapshot.resolve(id("minecraft:bread"), RackRuleDef.Category.FOOD,
+            PrepRackBlock.Kind.DESKTOP).maxStack());
+    }
+
+    @Test void cumulativeBudgetCountsUtf8BytesAndProbesAtMostOneExtraByte() {
+        var empty = new RackRules.Generation(new RackRules.Snapshot(0, List.of(), Map.of(), Map.of()));
+        var files = new LinkedHashMap<ResourceLocation, Resource>();
+        for (int i = 0; i < 32; i++) files.put(id("test:prep_rack_rules/r" + i + ".json"), paddedRule(8192));
+        var full = RackRules.loadOrKeep(empty, 1, () -> files);
+        assertEquals(1, full.snapshot.revision());
+        files.put(id("test:prep_rack_rules/r31.json"), paddedRule(8190));
+        var probe = new ByteArrayInputStream(new byte[64]) {
+            boolean closed;
+            @Override public void close() { closed = true; }
+        };
+        files.put(id("test:prep_rack_rules/extra.json"), new Resource(null, () -> probe));
+        assertSame(full, RackRules.loadOrKeep(full, 2, () -> files));
+        assertEquals(64 - 3, probe.available());
+        assertTrue(probe.closed);
+    }
+
+    @Test void validSmallInputKeepsPreviousGenerationWhenExpandedWireIsTooLarge() {
+        // mryt233 改：单个小文件、物品 ID 长度和标签条数均合法，只有展开后的同步文本超限。
+        String json = "{\"tag\":\"#test:foods\",\"max_stack\":9}";
+        var files = Map.of(id("test:prep_rack_rules/food.json"), rule(json.getBytes(StandardCharsets.UTF_8)));
+        var empty = new RackRules.Generation(new RackRules.Snapshot(0, List.of(), Map.of(), Map.of()));
+        var previous = RackRules.loadOrKeep(empty, 1, () -> files, tag -> List.of(id("minecraft:bread")));
+        assertEquals(1, previous.snapshot.revision());
+        var items = new ArrayList<ResourceLocation>();
+        for (int i = 0; i < 3000; i++) items.add(id("test:" + "a".repeat(90) + i));
+        var expanded = RackRules.compile(2, List.of(def("test:food", json)), item -> true, tag -> items);
+        assertEquals(items.size(), expanded.byItem().size());
+        assertTrue(items.size() * 90 > RackRules.MAX_WIRE_BYTES);
+        assertThrows(IllegalArgumentException.class, expanded::toJson);
+        assertSame(previous, RackRules.loadOrKeep(previous, 2, () -> files, tag -> items));
+        assertEquals(previous.snapshot, RackRules.Snapshot.fromJson(previous.wire));
     }
 
     @Test void rejectInvalidSyntaxCountsAndIndices() {

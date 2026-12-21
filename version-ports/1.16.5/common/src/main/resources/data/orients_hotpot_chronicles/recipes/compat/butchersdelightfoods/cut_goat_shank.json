@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchersdelightfoods:goat_shank"
+  },
+  "result": "minecraft:mutton",
+  "hotpot:requires": {
+    "mods": [
+      "butchersdelightfoods"
+    ],
+    "items": [
+      "butchersdelightfoods:goat_shank"
+    ]
+  },
+  "count": 5
+}

@@ -1,3 +1,4 @@
+// mryt233 改：26.1 原生接口。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.mixin;
 
@@ -41,6 +42,7 @@ abstract class FoodConsumeMixin {
     private void orientsHotpot$consume(Level world, LivingEntity user, ItemStack stack,
                                        CallbackInfoReturnable<ItemStack> callback) {
         if (world.isClientSide() || !stack.has(DataComponents.FOOD)) { return; }
+        cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishPairing.apply(stack, user);
         List<String> dipped = stack.get(HotPotContent.DIPPED);   // mryt233 改（4E-1）：ID 列表
         if (dipped != null && !dipped.isEmpty()) { Seasoning.applyAll(dipped, user); }
         // mryt233 改（2026-11-05，r136a）：汤底风味加成。这道菜是在哪种汤里煮出来的，就补一份那种汤的

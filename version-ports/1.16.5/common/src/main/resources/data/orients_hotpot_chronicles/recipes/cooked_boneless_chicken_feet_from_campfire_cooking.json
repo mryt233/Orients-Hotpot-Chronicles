@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "ingredient": {
+    "item": "orients_hotpot_chronicles:boneless_chicken_feet"
+  },
+  "result": "orients_hotpot_chronicles:cooked_boneless_chicken_feet",
+  "experience": 0.35,
+  "cookingtime": 600
+}

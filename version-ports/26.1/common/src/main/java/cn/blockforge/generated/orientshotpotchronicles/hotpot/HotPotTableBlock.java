@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.1。
 // mryt233 改：26.1 原版 API（保留动态换材质方块实体与旧预设兼容构造）。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -228,8 +229,10 @@ public class HotPotTableBlock extends Block implements EntityBlock {
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
         ItemStack stack = new ItemStack(this instanceof TallHotPotTableBlock
             ? HotPotContent.TALL_HOTPOT_TABLE_ITEM : HotPotContent.HOTPOT_TABLE_ITEM);
-        if (world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be && be.materials().hasAny()) {
-            stack.set(HotPotContent.TABLE_MATERIALS, be.materials());
+        TableMaterialData snapshot = world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be
+            ? be.materials() : TableMaterialData.EMPTY;
+        if (snapshot.hasAny()) {
+            stack.set(HotPotContent.TABLE_MATERIALS, snapshot);
         } else if (this instanceof TableMaterials.LegacyTableFlag) {
             TableMaterials.Preset preset = TableMaterials.legacyPreset(this);
             if (preset != null) {

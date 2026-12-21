@@ -1,0 +1,14 @@
+// 作者：mryt233
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.architectury.dev/' }
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'orients-hotpot-1165'
+include 'common', 'fabric', 'forge'
+include 'framework:pure', 'framework:loader', 'framework:game', 'framework:client'

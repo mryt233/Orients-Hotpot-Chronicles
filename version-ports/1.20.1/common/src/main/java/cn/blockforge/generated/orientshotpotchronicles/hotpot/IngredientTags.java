@@ -15,12 +15,15 @@ import net.minecraft.world.item.ItemStack;
 public final class IngredientTags {
     public static final TagKey<Item> TOMATO = own("ingredients/tomato");
     public static final TagKey<Item> CHILI_PEPPER = own("ingredients/chili_pepper");
+    // mryt233 改：默认空表，只在数据包显式排除时限制葱花用途。
+    public static final TagKey<Item> NOT_SCALLION = own("not_scallion");
     public static final TagKey<Item> SCALLION = own("ingredients/scallion");
     public static final TagKey<Item> CILANTRO = own("ingredients/cilantro");
     public static final TagKey<Item> SOYBEAN = own("ingredients/soybean");
     public static final TagKey<Item> TOFU = own("ingredients/tofu");
     public static final TagKey<Item> LOTUS_ROOT = own("ingredients/lotus_root");
     public static final TagKey<Item> SHRIMP = own("ingredients/shrimp");
+    public static final TagKey<Item> CRAB = own("ingredients/crab");
     public static final TagKey<Item> ZHE_ER_GEN = own("ingredients/zhe_er_gen");
     public static final TagKey<Item> KNIVES = own("tools/knives");
 

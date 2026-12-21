@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "butchery:raw_chuck_steak"
+  },
+  "result": "butchery:raw_beef_mince",
+  "hotpot:requires": {
+    "mods": [
+      "butchery"
+    ],
+    "items": [
+      "butchery:raw_chuck_steak",
+      "butchery:raw_beef_mince"
+    ]
+  },
+  "count": 1
+}

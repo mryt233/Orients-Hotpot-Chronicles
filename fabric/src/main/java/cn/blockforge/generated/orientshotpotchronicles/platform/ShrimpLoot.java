@@ -2,7 +2,7 @@
 package cn.blockforge.generated.orientshotpotchronicles.platform;
 
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.ShrimpFishing;
-import cn.blockforge.generated.orientshotpotchronicles.hotpot.FilefishFishing;
+import cn.blockforge.generated.orientshotpotchronicles.mixin.LootTableAccessor;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 
 /** Fabric 原生 modifyPools 保留鱼池的条目、条件和每次仅掉一件的语义。 */
@@ -15,13 +15,12 @@ public final class ShrimpLoot {
         if (registered) return;
         registered = true;
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
-            if (source.isBuiltin() && key.location().equals(ShrimpFishing.FISHING_FISH)) {
-                // mryt233 改：保留虾入口，新鱼只加入同一次抽签的首鱼池。
-                boolean[] first = {true};
+            if (key.location().equals(ShrimpFishing.FISHING_FISH)) {
+                var plan = FishPoolAccess.inspect(((LootTableAccessor) builder.build()).hotpot$getPools());
+                if (plan.target() < 0) return;
+                int[] index = {0};
                 builder.modifyPools(pool -> {
-                    pool.add(ShrimpFishing.entry());
-                    if (first[0]) pool.add(new FilefishFishing.Builder());
-                    first[0] = false;
+                    if (index[0]++ == plan.target()) plan.append(pool::add);
                 });
             }
         });

@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.1 原版 API。
 package cn.blockforge.generated.orientshotpotchronicles.client;
 
@@ -7,8 +8,10 @@ import net.minecraft.ChatFormatting;
 import cn.blockforge.orient.framework.client.ClientNetwork;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.network.OpenSauceRestockPayload;
+import cn.blockforge.generated.orientshotpotchronicles.network.OpenSauceStoragePayload;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SauceStationBlockEntity;
 import cn.blockforge.generated.orientshotpotchronicles.hotpot.SeasoningDef;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -44,9 +47,26 @@ public class SauceOverviewScreen extends Screen {
     protected void init() {
         x = (width - W) / 2;
         y = (height - H) / 2;
-        addRenderableWidget(Button.builder(Component.translatable(HotPotBlockEntity.key("screen.sauce.restock")),
-                b -> ClientNetwork.send(new OpenSauceRestockPayload(pos)))
-            .bounds(x + W / 2 - 50, y + H - 26, 100, 20).build());
+        // mryt233 改：总览保持原位置，底部并排打开两个独立容器。
+        addOverviewButton(8, "screen.sauce.restock", b -> ClientNetwork.send(new OpenSauceRestockPayload(pos)));
+        addOverviewButton(90, "screen.sauce.storage", b -> ClientNetwork.send(new OpenSauceStoragePayload(pos)));
+    }
+
+    private void addOverviewButton(int offsetX, String key, Button.OnPress onPress) {
+        addRenderableWidget(new Button(x + offsetX, y + H - 26, 78, 20,
+                Component.translatable(HotPotBlockEntity.key(key)), onPress, java.util.function.Supplier::get) {
+            @Override
+            protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+                int max = getWidth() - 4;
+                extractDefaultSprite(g);
+                if (font.width(getMessage()) <= max) {
+                    extractDefaultLabel(g.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+                } else {
+                    fittedText(g, font, getMessage(), getX() + getWidth() / 2,
+                        getY() + (getHeight() - 9) / 2 + 1, max, active ? 0xFFFFFFFF : 0xFFA0A0A0, 0F);
+                }
+            }
+        });
     }
 
     private SauceStationBlockEntity station() {
@@ -116,9 +136,11 @@ public class SauceOverviewScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractBackground(g, mouseX, mouseY, delta);
         SauceStationScreen.panel(g, x, y, W, H);
-        // 标题 + 一道黄铜线（同灶台），下面一行提示
-        g.text(font, title, x + 12, y + 7, TITLE, true);
+        // mryt233 改：头部两行留同样的左右边距，不让长译名绘出边框。
+        int textWidth = W - 24;
+        fittedTextLeft(g, font, title, x + 12, y + 7, textWidth, TITLE);
         g.fill(x + 12, y + 17, x + W - 12, y + 18, BRASS_DARK);
-        g.text(font, Component.translatable(HotPotBlockEntity.key("screen.sauce.overview_hint")), x + 12, y + 20, SauceStationScreen.HINT, true);
+        fittedTextLeft(g, font, Component.translatable(HotPotBlockEntity.key("screen.sauce.overview_hint")),
+            x + 12, y + 20, textWidth, SauceStationScreen.HINT);
     }
 }

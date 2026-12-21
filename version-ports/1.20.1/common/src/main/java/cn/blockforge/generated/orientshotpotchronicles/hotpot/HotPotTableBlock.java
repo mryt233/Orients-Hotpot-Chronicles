@@ -257,15 +257,15 @@ public class HotPotTableBlock extends Block implements EntityBlock, ItemInteract
     public ItemStack getCloneItemStack(BlockGetter world, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this instanceof TallHotPotTableBlock
             ? HotPotContent.TALL_HOTPOT_TABLE_ITEM : HotPotContent.HOTPOT_TABLE_ITEM);
-        if (HotPotContent.TABLE_MATERIALS != null) {
-            if (world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be && be.materials().hasAny()) {
-                ItemData.set(stack, HotPotContent.TABLE_MATERIALS, be.materials());
-            } else if (this instanceof TableMaterials.LegacyTableFlag) {
-                TableMaterials.Preset preset = TableMaterials.legacyPreset(this);
-                if (preset != null) {
-                    ItemData.set(stack, HotPotContent.TABLE_MATERIALS,
-                        TableMaterialData.fromLegacyPreset(preset, this instanceof TallHotPotTableBlock));
-                }
+        TableMaterialData snapshot = world.getBlockEntity(pos) instanceof HotPotTableBlockEntity be
+            ? be.materials() : TableMaterialData.EMPTY;
+        if (snapshot.hasAny()) {
+            cn.blockforge.orient.framework.compat.ItemData.set(stack, HotPotContent.TABLE_MATERIALS, snapshot);
+        } else if (this instanceof TableMaterials.LegacyTableFlag) {
+            TableMaterials.Preset preset = TableMaterials.legacyPreset(this);
+            if (preset != null) {
+                cn.blockforge.orient.framework.compat.ItemData.set(stack, HotPotContent.TABLE_MATERIALS,
+                    TableMaterialData.fromLegacyPreset(preset, this instanceof TallHotPotTableBlock));
             }
         }
         return stack;

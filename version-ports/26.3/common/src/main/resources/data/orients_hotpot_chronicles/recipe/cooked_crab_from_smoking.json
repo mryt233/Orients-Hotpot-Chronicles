@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "orients_hotpot_chronicles:crab",
+  "result": {
+    "id": "orients_hotpot_chronicles:cooked_crab"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

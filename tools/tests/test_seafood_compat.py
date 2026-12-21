@@ -16,6 +16,37 @@ def get(path):
 
 
 class SeafoodCompatTest(unittest.TestCase):
+    def test_crab_cuts_only_whole_raw_crabs(self):
+        tag = {'tag': f'{MODID}:ingredients/crab'}
+        output = {'id': f'{MODID}:crab_meat', 'count': 1}
+        fd = get('recipe/compat/farmersdelight/cutting_crab')
+        kc = get('recipe/compat/kaleidoscope_cookery/chopping_crab')
+        stone = get('recipe/crab_meat_from_stonecutting')
+        self.assertIn('#' + tag['tag'], get('tags/item/cuttable')['values'])
+        self.assertNotIn(f'#{MODID}:ingredients/crab_meat', get('tags/item/cuttable')['values'])
+        for source, result in [(stone['ingredient'], stone['result']), (kc['ingredient'], kc['result']),
+                               (fd['ingredients'][0], fd['result'][0]['item'])]:
+            self.assertEqual((tag, output), (source, result))
+
+    def test_crab_boils_by_tag_but_preserves_external_furnace_recipes(self):
+        outward, inward = tag_values()
+        self.assertEqual(outward["crabs"], {"crab"})
+        self.assertIn({"id": "naturalist:crab_meat", "required": False}, inward["ingredients/crab_meat"])
+        self.assertNotIn("ecologics:crab_meat", str(inward))
+        for raw in ('crab', 'crab_meat'):
+            tag = f'{MODID}:ingredients/{raw}'
+            values = get(f'tags/item/ingredients/{raw}')['values']
+            self.assertEqual(values[0], f'{MODID}:{raw}')
+            self.assertTrue(all(not v['required'] and 'cooked' not in v['id'] for v in values[1:]))
+            self.assertIn('#' + tag, get('tags/item/ingredients/not_pounding_raw_fish')['values'])
+            pot = get('recipe/pot_boiling/' + raw)
+            self.assertEqual(pot['ingredient'], {'tag': tag})
+            self.assertEqual(pot['result'], {'id': f'{MODID}:cooked_{raw}'})
+            for suffix in ('', '_from_smoking', '_from_campfire_cooking'):
+                recipe = get('recipe/cooked_' + raw + suffix)
+                self.assertEqual(recipe['ingredient'], {'item': f'{MODID}:{raw}'})
+                self.assertEqual(recipe['result'], pot['result'])
+
     def test_both_external_boards_cut_same_raw_shrimp_tag(self):
         fd = get('recipe/compat/farmersdelight/cutting_shrimp')
         kc = get('recipe/compat/kaleidoscope_cookery/chopping_shrimp')

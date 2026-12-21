@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:cilantro",
+    {
+      "id": "#c:crops/cilantro",
+      "required": false
+    },
+    {
+      "id": "#c:crops/coriander",
+      "required": false
+    }
+  ]
+}

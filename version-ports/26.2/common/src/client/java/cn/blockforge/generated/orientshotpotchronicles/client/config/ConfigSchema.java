@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.2。
 // mryt233 改：26.2 移植同步。
 // 作者：mryt233
 package cn.blockforge.generated.orientshotpotchronicles.client.config;
@@ -74,6 +75,8 @@ public final class ConfigSchema {
         crops.add(field("crops.growth_rate", false, 0, 10, 0.1, Unit.MULTIPLIER,
             prop("crops_growth_rate"), "crops_growth_rate"));
         crops.add(toggle("crops.bonemeal_enabled", prop("crops_bonemeal_enabled"), "crops_bonemeal_enabled"));
+        crops.add(field(Config.WILD_CROP_DENSITY_KEY, false, 0, 4, 0.1, Unit.MULTIPLIER,
+            prop("wild_crop_density_multiplier"), "wild_crop_density_multiplier"));
         out.add(new Section(k("group.crops"), crops));
 
         List<Field> processing = new ArrayList<>();
@@ -125,6 +128,8 @@ public final class ConfigSchema {
         out.add(new Section(k("group.minigame"), minigame));
 
         List<Field> cooking = new ArrayList<>();
+        cooking.add(toggle("cooking.generic_food_enabled", prop("generic_food_enabled"), "generic_food_enabled"));
+        cooking.add(toggle("cooking.allow_resimmer", prop("allow_resimmer"), "allow_resimmer"));
         cooking.add(field("cooking.fallback_ticks", true, 1, 100000, 10, Unit.TICK,
             prop("fallback_ticks"), "fallback_ticks"));
         cooking.add(field("cooking.fallback_xp", false, 0, 100, 0.05, Unit.POINTS,
@@ -282,6 +287,12 @@ public final class ConfigSchema {
             prop("spicy_mouth_fire_ticks"), "spicy_mouth_fire_ticks"));
         spicy.add(field("spicy.mouth_fire_from_level", true, 1, 4, 1, Unit.LEVEL,
             prop("spicy_mouth_fire_from_level"), "spicy_mouth_fire_from_level"));
+        // mryt233 改：红汤绝配与鱼池权重均走现有服主权限及配置同步。
+        spicy.add(toggle(Config.FILEFISH_PAIRING_ENABLED, prop("filefish_pairing"), "filefish_pairing"));
+        spicy.add(field(Config.FILEFISH_PAIRING_TICKS, true, 0, 600, 20, Unit.TICK,
+            prop("filefish_regen_ticks"), "filefish_regen_ticks"));
+        spicy.add(field(Config.FILEFISH_PAIRING_LEVEL, true, 1, 2, 1, Unit.LEVEL,
+            prop("filefish_regen_level"), "filefish_regen_level"));
         out.add(new Section(k("group.spicy"), spicy));
 
         List<Field> loot = new ArrayList<>();
@@ -306,6 +317,10 @@ public final class ConfigSchema {
             false, 1, 0.05, "loot_looting_bonus", "loot_chicken_looting_bonus"));
         loot.add(lootField("loot.shrimp_fishing.weight", "shrimp",
             true, 1000, 5, "loot_shrimp_fishing_weight", "loot_shrimp_fishing_weight"));
+        loot.add(lootField(Config.CRAB_FISHING_WEIGHT, "crab",
+            true, 1000, 1, "loot_shrimp_fishing_weight", "loot_crab_fishing_weight"));
+        loot.add(lootField(Config.FILEFISH_FISHING_WEIGHT, "filefish",
+            true, 1000, 1, "loot_shrimp_fishing_weight", "loot_filefish_fishing_weight"));
         out.add(new Section(k("group.loot"), loot));
 
         sectionsCache = out;

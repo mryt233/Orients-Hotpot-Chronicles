@@ -102,7 +102,7 @@ final class CookingRecipeIndex {
 
     private record Ranked<T>(int ordinal, T entry) {}
 
-    private static final class Entries<T> {
+    static final class Entries<T> {
         private final Map<Item,List<Ranked<T>>> index = new IdentityHashMap<>();
         private final List<Ranked<T>> general = new ArrayList<>();
 
@@ -122,12 +122,17 @@ final class CookingRecipeIndex {
         boolean mayMatch(Item item) { return !general.isEmpty() || index.containsKey(item); }
 
         T first(Item item, Predicate<T> matches) {
+            return firstResult(item, entry -> matches.test(entry) ? entry : null);
+        }
+
+        <R> R firstResult(Item item, java.util.function.Function<T, R> match) {
             var exact = index.getOrDefault(item, List.of());
             int a=0, b=0;
             while (a<exact.size() || b<general.size()) {
                 T candidate = (b==general.size() || (a<exact.size() && exact.get(a).ordinal()<general.get(b).ordinal()))
                     ? exact.get(a++).entry() : general.get(b++).entry();
-                if (matches.test(candidate)) return candidate;
+                R result = match.apply(candidate);
+                if (result != null) return result;
             }
             return null;
         }

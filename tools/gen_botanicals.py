@@ -2,6 +2,8 @@
 
 用法：
     python mod/tools/gen_botanicals.py          # 生成 16x16 预览图版 tools/out/botanicals/sheet.png
+    python mod/tools/gen_botanicals.py --install-growth  # 只安装前三档和野生株的 36 张游戏贴图
+    python mod/tools/gen_botanicals.py --install-ripe  # 仅安装九张成熟株、更新教程图与预览板
     python mod/tools/gen_botanicals.py install  # 写入 common/ 与 neoforge/ 全部贴图、模型、方块状态、战利品表、世界生成、标签与配方
     python mod/tools/gen_botanicals.py --wild-worldgen-only --root <目录>  # 只在隔离目录生成九种野生植株 JSON
     python mod/tools/gen_botanicals.py --install-wild-worldgen  # 只刷新项目内对应 JSON 及生成物登记
@@ -12,6 +14,8 @@
 """
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import math
 import sys
@@ -276,29 +280,6 @@ def tex_orange_leaves(stage: int, style: str = ORANGE_LEAVES_STYLE) -> Image.Ima
     return im
 
 
-# ------------------------------------------------------------------ 作物与树苗公共原版苔绿调色板（mryt233 改）
-P_MOSS = {
-    "d": (38, 98, 36, 255),
-    "m": (48, 120, 44, 255),
-    "l": (76, 148, 44, 255),
-    "h": (92, 174, 52, 255),
-    "s": (64, 104, 40, 255),
-}
-P_CHIVE = {
-    "d": (38, 94, 42, 255),
-    "m": (52, 120, 48, 255),
-    "l": (76, 148, 52, 255),
-    "h": (94, 174, 60, 255),
-}
-P_FOREST = {
-    "d": (34, 92, 34, 255),
-    "m": (46, 118, 42, 255),
-    "l": (72, 146, 44, 255),
-    "h": (90, 172, 54, 255),
-    "s": (56, 94, 34, 255),
-}
-
-
 def _sprite(rows: list[str], pal: dict[str, tuple[int, int, int, int]]) -> Image.Image:
     assert len(rows) == 16 and all(len(r) == 16 for r in rows), "Invalid 16x16 sprite grid"
     im = blank()
@@ -347,382 +328,67 @@ def tex_orange_sapling() -> Image.Image:
     return _sprite(grid, pal)
 
 
-# ------------------------------------------------------------------ 9 种耕地作物 (stage 0..3) 与野生植物贴图（mryt233 重绘）
-def crop_scallion(stage: int) -> Image.Image:
-    pal = {
-        **P_CHIVE,
-        "i": (146, 156, 120, 255),
-        "w": (190, 196, 166, 255),
-        "W": (220, 224, 198, 255),
-        "q": (184, 194, 146, 255),
-        "f": (224, 230, 196, 255),
-        "F": (244, 246, 228, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "....h.....l.....", "....m..h..m..l..", "...d...m..d..m..", "...d..md.dm.d...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "..h.......h.....", "..l...h...l..h..", "...m..l..m...l..", "...m..m..m..m...",
-            "...d.dm..d.dm...", "..dd.dm.dm.dm...", "..dd.im.im.di...", "..ii.wi.wi.ii...",
-        ],
-        [
-            "................", "................", "................", "................",
-            ".h......h.....h.", "..l..h..l..h..l.", "..m..l..m..l.m..", "...m.m..m..m.m..",
-            "...d.m.dm..d.m..", "..dd.d.dm.dd.d..", "..dm.d.dm.dm.d..", "..dm.i.mi.dm.i..",
-            "..ii.w.wi.ii.w..", "..wi.w.Wi.wi.w..", "..Wi.W.wi.Wi.W..", "..wW.w.wi.wW.w..",
-        ],
-        [
-            "....FF....FF....", "...fFFq..fFFq...", ".h..qq..h.qq..h.", "..l.m..l..m..l..",
-            "..m.l..m..l..m..", "...m.m.d..m..m..", "..hd.m.m.dd.md..", "..md.d.d.dm.dd..",
-            "..md.d.d.dm.dm..", "..dd.i.m.ii.dm..", "..ii.w.i.wi.ii..", "..wi.w.w.Wi.wi..",
-            "..Wi.W.W.wi.Wi..", "..wW.W.w.Wi.wW..", "..ww.w.W.ww.ww..", "..iw.i.w.ii.iw..",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
+# mryt233 改：#259 成熟株与 #261 前三档、野生株都按定稿原字节生成。
+RIPE = MOD / "content/crops/ripe"
+GROWTH = MOD / "content/crops/growth"
 
 
-def crop_cilantro(stage: int) -> Image.Image:
-    pal = {
-        **P_MOSS,
-        "u": (214, 222, 198, 255),
-        "U": (244, 246, 232, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "....hl....hl....", "...lmd...lmd....", "....s..hl..s....", "...ds..ms.ds....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            ".......hl.......", "...hl..md..hl...", "..lmd..s..lmd...", "...md.lmd.md....",
-            "....s.dmd..s....", "..d.s..s..ds....", "..msd..s..sd....", "..dss..s..ss....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "....hl....hl....", "..hlmdh..lmdhl..", "..lmdml..mdmld..",
-            "...dmdd..dmdm...", "..hlms.hl.smhl..", "..lmds.md.smdl..", "...sdd.sd.dds...",
-            "..dss..sd..ssd..", "...ss..ss..ss...", "..dss..ds..ssd..", "..sss..ss..sss..",
-        ],
-        [
-            "................", "....Uu....Uu....", "...UuuU..UuuU...", "..h.ss.hl.ss.h..",
-            "..lmd..md..mdl..", "..dmd.hlmh.dmd..", "..hlm.lmdl.mlh..", "..lmd.ddmd.dml..",
-            "...mdh.sm.hdmd..", "..dmdm.sd.mmd...", "..smdd.ss.dmds..", "..ss.d.ss.d.ss..",
-            "..ss.s.sd.s.ss..", "..ds.s.ss.s.sd..", "..ss.s.ss.s.ss..", "..dd.s.ds.s.dd..",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
+def _verified_sources(folder: Path, entries: dict, names: list[str]) -> dict[str, bytes]:
+    """写入前校验整批 PNG 和 RGBA（含透明像素），不对定稿重新编码。"""
+    if set(entries) != set(names):
+        raise ValueError(f"作物清单与预期贴图不匹配：{folder.name}")
+    sources = {}
+    for name in names:
+        raw = (folder / f"{name}.png").read_bytes()
+        entry = entries[name]
+        with Image.open(io.BytesIO(raw)) as im:
+            if (im.format != "PNG" or im.mode != "RGBA" or im.size != (16, 16)
+                    or hashlib.sha256(raw).hexdigest() != entry["sha256"]
+                    or hashlib.sha256(im.tobytes()).hexdigest() != entry["rgba_sha256"]
+                    or {alpha for _, alpha in im.getchannel("A").getcolors()} != {0, 255}):
+                raise ValueError(f"作物与定稿不符：{name}")
+        sources[name] = raw
+    return sources
 
 
-def crop_soybean(stage: int) -> Image.Image:
-    pal = {
-        **P_MOSS,
-        "b": (222, 214, 228, 255),
-        "B": (246, 242, 250, 255),
-        "p": (146, 118, 48, 255),
-        "P": (188, 160, 70, 255),
-        "y": (218, 192, 96, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "...hl......hl...", "..lmd.....lmd...", "...sd......sd...", "...ss......ss...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", ".......hl.......",
-            "...hl..md..hl...", "..lmd..sd..md...", "...sd.lmd..sd...", "..dm..dss..md...",
-            "..ss...s...ss...", "..ss..ds...ss...", "..ds...s...ds...", "..ss...s...ss...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "....hl....hl....", "..hlmdhl..mdhl..", "..lmdmld.Bbmdd..", "...dmdd.lmd.s...",
-            "..Bbm.hl.dmdhl..", "..lmd.md.sm.md..", "...sd.sd.sd.sd..", "..dm..ss.dmd.s..",
-            "..ss..ds..ss.d..", "..ss..ss..ss....", "..ds..ss..ds....", "..ss..ds..ss....",
-        ],
-        [
-            "................", "................", "....hl....hl....", "..hlmdhl.lmdhl..",
-            "..mdmldm.mdmdd..", "..ddmdd..ddmd...", ".hl.s.yP..s.hl..", ".md.yPps.yP.md..",
-            ".dmdpPs..pPddm..", "..s.pP.yP.d.s...", "..d.s.yPps..d...", "..s.yP.pP.yP.s..",
-            "..s.pP..s.pP.s..", "..d..s..d..s.d..", "..s..d..s..s.s..", "..s..s..s..d.s..",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
+def ripe_sources() -> dict[str, bytes]:
+    manifest = json.loads((RIPE / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["stage"] != 3:
+        raise ValueError("成熟株清单的阶段应为 3")
+    return _verified_sources(RIPE, manifest["crops"], CROPS)
 
 
-def crop_garlic(stage: int) -> Image.Image:
-    pal = {
-        **P_CHIVE,
-        "c": (100, 162, 68, 255),
-        "t": (148, 122, 138, 255),
-        "v": (166, 118, 146, 255),
-        "g": (176, 170, 174, 255),
-        "G": (224, 218, 222, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "...h...h....h...", "...l...l....l...", "...m...m....m...", "..dm..dd...md...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", ".......h........",
-            "..h....l....h...", "..l...hm....l...", "..m...lm....m...", "..dm..md...md...",
-            "..dm..dd...dd...", "..dd..dm...dm...", "..dd..td...td...", "..tt..tt...tt...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "..h....h.....h..", "..l....l..h..l..", "..m..h.m..l..m..", "..dm.l.m..m..dm.",
-            "..dm.m.d..dm.dm.", "..dd.m.d..dd.dd.", "..dd.d.d..dd.dd.", "..td.d.t..td.td.",
-            "..tt.t.t..tt.tt.", "..vt.t.v..vt.vt.", "..gv.v.g..gv.gv.", "..gg.g.g..gg.gg.",
-        ],
-        [
-            ".......cc.......", "......c..h......", "..h...l..l...h..", "..l...m..m...l..",
-            "..m.h.m..m.h.m..", "..m.l.d..d.l.m..", "..d.m.d..d.m.d..", "..d.d.d..d.d.d..",
-            "..m.d.m..m.d.m..", "..d.d.d..d.d.d..", "..t.d.t..t.d.t..", "..t.t.t..t.t.t..",
-            "..vGv.t..vGv.t..", ".gGGv.Gg.gGGv.g.", ".gvGg.GG.gvGg.G.", ".tggt.gt.tggt.t.",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
+def growth_sources() -> dict[str, bytes]:
+    manifest = json.loads((GROWTH / "manifest.json").read_text(encoding="utf-8"))
+    names = [f"{crop}_stage{s}" for crop in CROPS for s in range(3)]
+    names.extend(f"wild_{crop}" for crop in CROPS)
+    return _verified_sources(GROWTH, manifest["textures"], names)
 
 
-def crop_tomato(stage: int) -> Image.Image:
-    pal = {
-        **P_FOREST,
-        "y": (222, 180, 46, 255),
-        "Y": (246, 218, 78, 255),
-        "u": (90, 148, 46, 255),
-        "r": (144, 24, 18, 255),
-        "R": (196, 42, 28, 255),
-        "o": (228, 84, 54, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "...hl......hl...", "..lmd.....lmd...", "...sd......sd...", "...ss......ss...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", ".......hl.......",
-            "...hl..md..hl...", "..lmd..sd..md...", "...sd.lmd..sd...", "..dm...s...md...",
-            "..ss..ds...ss...", "..ds...s...ds...", "..ss...s...ss...", "..ds...s...ds...",
-        ],
-        [
-            "................", "................", "................", ".....hl..hl.....",
-            "..hl.md..md.hl..", "..md.sd.hlmdmd..", "..sd.yY.mdd.sd..", "..dm.sd.s..yY...",
-            "..sd.lmdmd.sd...", "..ss..s.u.lmd...", "..ds.yY.s..sd...", "..ss..s.dm.ss...",
-            "..ds..s.ss.ds...", "..ss..s.ds.ss...", "..ss..s.ss.ss...", "..ds..s.ds.ds...",
-        ],
-        [
-            "....hl....hl....", "..hlmdhl..mdhl..", "..mdmldm.hlmdmd.", "..sd.dd..mdd.sd.",
-            "..dm.oR..dd.oR..", "..sd.Rr.hl..Rr..", "..ss.dd.md.ddd..", "..ds.hl.dd.hl...",
-            ".oR..md.oR.md...", ".Rr.dms.Rr..s...", ".dd..s..dd.oR...", "..s..d...s.Rr...",
-            "..d..s...d.dd...", "..s..d...s..s...", "..s..s...s..d...", "..d..s...d..s...",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
+def install_growth(icons: Path | None = None) -> None:
+    sources = growth_sources()
+    block = ASSETS / "textures/block"
+    block.mkdir(parents=True, exist_ok=True)
+    for name, raw in sources.items():
+        (block / f"{name}.png").write_bytes(raw)
+        if icons is not None and name.startswith("wild_"):
+            with Image.open(io.BytesIO(raw)) as im:
+                im.resize((32, 32), Image.NEAREST).save(icons / f"{MODID}__{name}.png")
 
 
-def crop_chili_pepper(stage: int) -> Image.Image:
-    pal = {
-        **P_FOREST,
-        "w": (226, 224, 214, 255),
-        "W": (248, 246, 238, 255),
-        "u": (78, 142, 46, 255),
-        "r": (140, 22, 18, 255),
-        "R": (190, 34, 24, 255),
-        "o": (224, 66, 44, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "....hl....hl....", "...lmd...lmd....", "....sd....sd....", "....ss....ss....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "....hl....hl....", "..hlmdhl..mdhl..", "..lmd.sd.lmd.s..", "...sd.dm..sd.d..",
-            "...ss.ds..ss.d..", "...ds..s..ds....", "...ss..s..ss....", "...ds..s..ds....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "...hl..hl..hl...", "..lmdh.md.lmdh..", "..dmd.Wws.dmd...",
-            "..sd.hlmd..sd...", "..dm.mdu.Wws.d..", "..ss..s.dm.ss...", "..ds..s.ds.ds...",
-            "..ss..s..s.ss...", "..ds..s..s.ds...", "..ss..s..s.ss...", "..dd..s..s.dd...",
-        ],
-        [
-            "................", "................", "................", "...hl..hl..hl...",
-            "..hlmd.mdhlmdh..", "..mdm..dmdmld...", "..dmd.oR..mdm...", "..s.d.Rr..s.oR..",
-            ".oR.s..r.oR.Rr..", ".Rr.s..d.Rr..r..", "..r.s..s..r..d..", "..s.d..s..s..s..",
-            "..d.s..d..d..s..", "..s.s..s..s..d..", "..s.d..s..s..s..", "..d.s..s..d..s..",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
-
-
-def crop_peanut(stage: int) -> Image.Image:
-    pal = {
-        **P_MOSS,
-        "y": (218, 174, 42, 255),
-        "Y": (246, 208, 68, 255),
-        "n": (136, 98, 48, 255),
-        "N": (180, 138, 72, 255),
-        "k": (212, 174, 102, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "..hl.......hl...", "..md..hl...md...", "..sd..sd...sd...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "...hl......hl...", "..lmd..hl..mdh..",
-            "..dmd.lmd..dmd..", "...s..dmd...s...", "..ds...s...ds...", "..ss...s...ss...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "..hl...hl...hl..",
-            ".lmdh..md..hmdl.", ".dmd.yYmd.yYdmd.", "..s.hldmd.hl.s..", ".hl.md.s..md.hl.",
-            ".md.sd.ds.sd.md.", ".ds..s.ss..s.ds.", "..s..s..s..s..s.", "..s..d..s..d..s.",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "..hl...hl...hl..", ".hlmdh.mdh.hmdl.", ".mdmld.mld.dmdd.",
-            ".dmd.hlmdhl.dmd.", "..s..mdmddm..s..", "..d..sd..sd..d..", "..s..ss..ss..s..",
-            ".kNn.ds..sd.kNn.", ".Nkn.kNn.kN.Nkn.", ".nNn.Nkn.Nn.nNn.", "..n..nNn.n...n..",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
-
-
-def crop_greens(stage: int) -> Image.Image:
-    pal = {
-        "d": (32, 92, 34, 255),
-        "m": (44, 120, 42, 255),
-        "l": (70, 148, 46, 255),
-        "h": (90, 174, 56, 255),
-        "s": (136, 162, 126, 255),
-        "S": (172, 196, 158, 255),
-        "w": (200, 218, 184, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "....hl....hl....", "....md....md....", "....sS....Ss....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "...hl..hl..hl...", "..lmd..md..mdl..",
-            "..dmd.lmdl.dmd..", "...sS.sSss.Ss...", "...wS..wS..Sw...", "...ss..ss..ss...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "...hl.hlhl.hl...",
-            "..lmd.mdmd.mdl..", ".hmld.lmdl.dlmh.", ".mdmd.dmdd.mdmd.", ".dmds.sSss.sdmd.",
-            "..sS..wSsw..Ss..", "..wS..wSSs..Sw..", "..ss..sSSs..ss..", "...s..ssss..s...",
-        ],
-        [
-            "................", "................", "................", "................",
-            "....hl.hl.hl....", "..hlmd.md.mdlh..", ".hlmdmdlmldmdlh.", ".mdmdd.dm.ddmdm.",
-            ".dmdm.hlmh.mdmd.", ".dsms.mdmd.smsd.", "..sSs.dmdd.sSs..", "..wSS.sSss.SSw..",
-            "..wSw.wSSw.wSw..", "..sSs.wSSs.sSs..", "...ss.sSSs.ss...", "...ss.ssss.ss...",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
-
-
-def crop_zhe_er_gen(stage: int) -> Image.Image:
-    pal = {
-        **P_FOREST,
-        "p": (102, 48, 70, 255),
-        "P": (136, 68, 94, 255),
-        "w": (222, 218, 206, 255),
-        "W": (246, 244, 234, 255),
-        "y": (216, 194, 68, 255),
-        "z": (164, 144, 106, 255),
-        "Z": (202, 180, 140, 255),
-    }
-    grids = [
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            "...hl......hl...", "..dmd.....dmd...", "...P.......P....", "...p.......p....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "................", "................", "................",
-            ".......hl.......", "...hl.dmd..hl...", "..dmd..P..dmd...", "...P..hlm..P....",
-            "...p..dmd..p....", "..dp...P...pd...", "...p...p...p....", "...p...p...p....",
-        ],
-        [
-            "................", "................", "................", "................",
-            "................", "....hl....hl....", "..hlmdh..hmdhl..", "..dmdmd..dmdmd..",
-            "...dmP.hl.Pmd...", "..hlP.dmd..Phl..", "..dmd..P..dmd...", "...P..pdp..P....",
-            "...p...P...p....", "..dp...p...pd...", "...p...p...p....", "...p...p...p....",
-        ],
-        [
-            "................", "...W......W.....", "..WyW....WyW....", "...w..W...w.....",
-            "..hl.WyW..hl.hl.", "..dmd.w..dmd.md.", "..mP..hl..P..dm.", "..hlm.dmd.hlm.P.",
-            "..dmd..P..dmd.p.", "...P..pdp..P..p.", "...p...P...p..p.", "..dp...p...p.dp.",
-            "...p...p...p..p.", "..zp...p..zp..p.", ".Zzz..Zzp.Zzz.p.", "..z...zz...z..p.",
-        ],
-    ]
-    return _sprite(grids[stage], pal)
-
-
-CROP_PAINTERS = {
-    "scallion": crop_scallion,
-    "cilantro": crop_cilantro,
-    "soybean": crop_soybean,
-    "garlic": crop_garlic,
-    "tomato": crop_tomato,
-    "chili_pepper": crop_chili_pepper,
-    "peanut": crop_peanut,
-    "greens": crop_greens,
-    "zhe_er_gen": crop_zhe_er_gen,
-}
-
-
-def tex_wild(crop_id: str) -> Image.Image:
-    """基于重绘 stage3 底层叠加自然错落的原版色野草簇。"""
-    im = CROP_PAINTERS[crop_id](3).copy()
-    px = im.load()
-    g_lo = (36, 90, 32, 255)
-    g_mid = (52, 114, 38, 255)
-    g_hi = (76, 142, 46, 255)
-    tufts = [
-        (0, 15, g_lo), (0, 14, g_mid), (1, 15, g_mid), (1, 13, g_hi),
-        (4, 15, g_lo), (4, 14, g_hi),
-        (10, 15, g_lo), (11, 15, g_mid), (11, 14, g_hi),
-        (14, 15, g_lo), (14, 14, g_mid), (15, 15, g_lo), (15, 13, g_hi),
-    ]
-    for tx, ty, col in tufts:
-        if px[tx, ty][3] == 0:
-            px[tx, ty] = col
-    return im
+def install_ripe() -> None:
+    sources = ripe_sources()
+    block = ASSETS / "textures/block"
+    block.mkdir(parents=True, exist_ok=True)
+    # 教程按 CROPS 顺序分三行，直接取定稿像素，不写物品图标。
+    board = Image.new("RGBA", (60, 60))
+    for i, (crop, raw) in enumerate(sources.items()):
+        (block / f"{crop}_stage3.png").write_bytes(raw)
+        with Image.open(io.BytesIO(raw)) as im:
+            board.paste(im, (i % 3 * 20 + 2, i // 3 * 20 + 2))
+    img = MOD / "tutorial/img"
+    img.mkdir(parents=True, exist_ok=True)
+    board.resize((480, 480), Image.NEAREST).save(img / "crops_ripe.png")
 
 
 def generate_assets(style: str = ORANGE_LEAVES_STYLE) -> dict[str, list[str]]:
@@ -812,9 +478,11 @@ def generate_assets(style: str = ORANGE_LEAVES_STYLE) -> dict[str, list[str]]:
 
     # 9 种耕地作物 & 野生植株
     age_to_stage = {0: 0, 1: 0, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 3}
+    install_growth(icons_dir)
+    install_ripe()
     for crop in CROPS:
         for stage in range(4):
-            save_png(f"block/{crop}_stage{stage}", CROP_PAINTERS[crop](stage))
+            summary["textures"].append(f"block/{crop}_stage{stage}")
             save_bm(f"{crop}_stage{stage}", {
                 "parent": "minecraft:block/crop",
                 "textures": {"crop": f"{MODID}:block/{crop}_stage{stage}"},
@@ -824,9 +492,7 @@ def generate_assets(style: str = ORANGE_LEAVES_STYLE) -> dict[str, list[str]]:
         })
 
         wild_id = f"wild_{crop}"
-        wild_im = tex_wild(crop)
-        save_png(f"block/{wild_id}", wild_im)
-        wild_im.resize((32, 32), Image.NEAREST).save(icons_dir / f"{MODID}__{wild_id}.png")
+        summary["textures"].append(f"block/{wild_id}")
         save_bm(wild_id, {"parent": "minecraft:block/cross", "textures": {"cross": f"{MODID}:block/{wild_id}"}})
         save_bs(wild_id, {"variants": {"": {"model": f"{MODID}:block/{wild_id}"}}})
         save_im(wild_id, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:block/{wild_id}"}})
@@ -1238,10 +904,13 @@ def sheet(style: str = ORANGE_LEAVES_STYLE) -> None:
         ("orange_sapling", tex_orange_sapling()),
     ]
     tiles += [(f"orange_leaves_s{s}", tex_orange_leaves(s, style)) for s in range(4)]
+    ripe = ripe_sources()
+    growth = growth_sources()
     for crop in CROPS:
-        for s in range(4):
-            tiles.append((f"{crop}_s{s}", CROP_PAINTERS[crop](s)))
-        tiles.append((f"wild_{crop}", tex_wild(crop)))
+        for s in range(3):
+            tiles.append((f"{crop}_s{s}", Image.open(io.BytesIO(growth[f"{crop}_stage{s}"]))))
+        tiles.append((f"{crop}_s3", Image.open(io.BytesIO(ripe[crop]))))
+        tiles.append((f"wild_{crop}", Image.open(io.BytesIO(growth[f"wild_{crop}"]))))
 
     cols = 10
     rows = (len(tiles) + cols - 1) // cols
@@ -1257,6 +926,15 @@ def sheet(style: str = ORANGE_LEAVES_STYLE) -> None:
 
 def main() -> int:
     args = sys.argv[1:]
+    if args == ["--install-growth"]:
+        start_session(MOD, RES)
+        install_growth()
+        return 0
+    if args == ["--install-ripe"]:
+        start_session(MOD, RES)
+        install_ripe()
+        sheet()
+        return 0
     if args == ["--install-wild-worldgen"]:
         start_session(MOD, RES)
         write_wild_worldgen(DATA, NEO_DATA)

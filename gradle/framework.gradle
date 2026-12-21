@@ -1,0 +1,119 @@
+// 作者：mryt233
+import groovy.json.JsonSlurper
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
+import java.security.MessageDigest
+
+// mryt233 改：Gradle 只消费本地锁定字节，不下载、不写缓存、不读旧 0.2.2 缓存。
+final sides = [fabric: 'intermediary', neoforge: 'official']
+final identity = ['mc_version', 'runtime_version', 'api_version', 'protocol_version']
+final fields = ['filename', 'mapping', 'size_bytes', 'sha256']
+final sha = { byte[] bytes -> MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() }
+// mryt233 改：与 fetch_framework 一致，先只做词法规范化，再逐级检查，不能先解析链接。
+// JDK 21 在 Windows 上会把目录联接标为 isOther，单查 isDirectory / isSymbolicLink 均不够。
+final projectPath = rootProject.projectDir.toPath().toAbsolutePath().normalize()
+final plain = { Path path, boolean directory ->
+    def attrs = Files.readAttributes(path, BasicFileAttributes, LinkOption.NOFOLLOW_LINKS)
+    if (attrs.isSymbolicLink() || attrs.isOther() || !(directory ? attrs.isDirectory() : attrs.isRegularFile())) {
+        throw new GradleException("拒绝重解析或非普通路径：${path}")
+    }
+}
+final checkDirectory = { Path directory, boolean optional ->
+    Path current = directory.root
+    try {
+        plain(current, true)
+        for (Path part : directory) {
+            current = current.resolve(part)
+            plain(current, true)
+        }
+    } catch (NoSuchFileException missing) {
+        if (optional) return false
+        throw new GradleException("缺少冻结前置目录：${current}", missing)
+    }
+    true
+}
+final readJson = { File path ->
+    plain(path.toPath(), false)
+    byte[] bytes = path.withInputStream { it.readNBytes(65537) }
+    if (bytes.length > 65536) throw new GradleException("冻结前置清单超限：${path}")
+    // mryt233 改：与本地取件脚本一样严格解码，不让坏字节被替换后混入清单。
+    String text
+    try {
+        text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (CharacterCodingException invalid) {
+        throw new GradleException("冻结前置清单不是有效的 UTF-8：${path}", invalid)
+    }
+    def result = new JsonSlurper().parseText(text)
+    if (!(result instanceof Map)) throw new GradleException("冻结前置清单不是 JSON 对象：${path}")
+    result
+}
+final lockPath = projectPath.resolve('gradle/framework-lock.json')
+checkDirectory(lockPath.parent, false)
+final lock = readJson(lockPath.toFile())
+if (lock.mc_version != rootProject.minecraft_version || !(lock.runtime_version ==~ /\d+\.\d+\.\d+/)
+        || !(lock.api_version instanceof String) || !(lock.protocol_version instanceof Integer)
+        || !(lock.artifacts instanceof Map) || lock.artifacts.keySet() != sides.keySet()) {
+    throw new GradleException('前置消费锁的版本或平台异常')
+}
+sides.each { platform, mapping ->
+    def entry = lock.artifacts[platform]
+    if (!(entry instanceof Map) || entry.filename != "orient_framework-${platform}-${lock.runtime_version}.jar"
+            || entry.mapping != mapping || !(entry.sha256 ==~ /[0-9a-f]{64}/)
+            || !(entry.size_bytes instanceof Integer) || entry.size_bytes <= 0 || entry.size_bytes > 16 * 1024 * 1024) {
+        throw new GradleException("前置消费锁制品信息异常：${platform}")
+    }
+}
+final bundleHash = sha(sides.keySet().collect { lock.artifacts[it].sha256 + '\n' }.join().getBytes('US-ASCII'))
+final resolveBundle = {
+    String override = providers.environmentVariable('ORIENT_FRAMEWORK_DIR').getOrNull()
+    if (override != null && override.isBlank()) throw new GradleException('ORIENT_FRAMEWORK_DIR 已显式设置但为空')
+    Path selected
+    if (override != null) {
+        selected = projectPath.resolve(override.strip()).normalize()
+        checkDirectory(selected, false)
+    } else {
+        selected = projectPath.parent.resolve("framework/dist/${lock.mc_version}/${lock.runtime_version}")
+        // 只有同级目录确实不存在才尝试缓存，祖先异常、无权限或缺件一律失败。
+        if (!checkDirectory(selected, true)) {
+            selected = projectPath.resolve(".gradle/orient-framework/sha256/${bundleHash}")
+            checkDirectory(selected, false)
+        }
+    }
+    File dir = selected.toFile()
+    File manifestFile = new File(dir, 'manifest.json')
+    def manifest = readJson(manifestFile)
+    if (manifest.immutable != true || manifest.protocol_version?.class != Integer || identity.any { manifest[it] != lock[it] }) {
+        throw new GradleException("冻结前置清单的版本或不可变标记不符：${manifestFile}")
+    }
+    if (!(manifest.artifacts instanceof Map) || manifest.artifacts.keySet() != sides.keySet()) {
+        throw new GradleException("冻结前置清单的平台集合不符：${manifestFile}")
+    }
+    // 双端都核验通过才允许返回任一 JAR，不从低优先级来源补件。
+    sides.keySet().collectEntries { platform ->
+        def entry = lock.artifacts[platform]
+        def declared = manifest.artifacts[platform]
+        if (!(declared instanceof Map) || declared.size_bytes?.class != Integer || fields.any { declared[it] != entry[it] }) {
+            throw new GradleException("冻结前置清单的文件名、映射、大小或 SHA-256 不符：${platform}")
+        }
+        File jar = new File(dir, entry.filename)
+        plain(jar.toPath(), false)
+        byte[] bytes = jar.withInputStream { it.readNBytes(entry.size_bytes + 1) }
+        if (bytes.length != entry.size_bytes) throw new GradleException("冻结前置大小不符：${jar}")
+        if (sha(bytes) != entry.sha256) throw new GradleException("冻结前置 SHA-256 不符：${jar}")
+        [(platform): jar]
+    }
+}
+def verified = null
+ext.frameworkJar = { String platform ->
+    if (!sides.containsKey(platform)) throw new GradleException("没有对应平台的冻结前置：${platform}")
+    if (verified == null) verified = resolveBundle()
+    File jar = verified[platform]
+    logger.lifecycle("[ORIENT-FROZEN] ${platform} ${lock.artifacts[platform].sha256} ${jar}")
+    jar
+}

@@ -173,7 +173,7 @@ public final class PlateHolderRenderer implements BlockEntityRenderer<PlateHolde
             // 菜的厚度垂直，两根筷尖插到菜的近侧边缘；整段跟随桌面竹筷的倾斜。
             matrices.translate(LENGTH / 16, (TIP_THICK / 2 + 1.4) / 16, 0);
             matrices.scale(0.175F, 0.175F, 0.175F);
-            itemRenderer.renderStatic(food, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
+            FoodBallRenderer.renderFood(itemRenderer, food, ItemDisplayContext.FIXED, light,
                 matrices, buffers, null, 0);
             matrices.popPose();
         }
@@ -181,23 +181,30 @@ public final class PlateHolderRenderer implements BlockEntityRenderer<PlateHolde
 
     private static void bambooBox(PoseStack matrices, VertexConsumer vc, int light,
                                    double x0, double x1, double thick, double z, float u) {
-        float a=(float)(x0/16), d=(float)(x1/16), b=0, f=(float)(thick/16);
-        float c=(float)((z-thick/2)/16), g=(float)((z+thick/2)/16);
-        PoseStack.Pose pose = matrices.last();
-        bambooQuad(vc, pose, light, u, 0, 0, -1, d,f,c, a,f,c, a,b,c, d,b,c);
-        bambooQuad(vc, pose, light, u, 0, 0, 1, a,f,g, d,f,g, d,b,g, a,b,g);
-        bambooQuad(vc, pose, light, u, -1, 0, 0, a,f,c, a,f,g, a,b,g, a,b,c);
-        bambooQuad(vc, pose, light, u, 1, 0, 0, d,f,g, d,f,c, d,b,c, d,b,g);
-        bambooQuad(vc, pose, light, u, 0, 1, 0, a,f,c, d,f,c, d,f,g, a,f,g);
-        bambooQuad(vc, pose, light, u, 0, -1, 0, a,b,g, d,b,g, d,b,c, a,b,c);
+        var pose = matrices.last();
+        UvWindow uv = bambooUv(u);
+        OutwardBoxFaces.emit((float) x0, 0F, (float) (z - thick / 2),
+            (float) x1, (float) thick, (float) (z + thick / 2),
+            (nx, ny, nz, w, h, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) -> {
+                bambooVertex(vc, pose, light, uv.u0(), uv.v0(), nx, ny, nz, ax, ay, az);
+                bambooVertex(vc, pose, light, uv.u0(), uv.v1(), nx, ny, nz, bx, by, bz);
+                bambooVertex(vc, pose, light, uv.u1(), uv.v1(), nx, ny, nz, cx, cy, cz);
+                bambooVertex(vc, pose, light, uv.u1(), uv.v0(), nx, ny, nz, dx, dy, dz);
+            });
     }
 
-    /** mryt233 改（1.20.1 适配）：1.20.1 的顶点接口是 {@code vertex(matrix,...)} + {@code endVertex()}。 */
-    private static void bambooQuad(VertexConsumer vc, PoseStack.Pose pose, int light,
-                                    float u, float nx, float ny, float nz, float... xyz) {
-        for (int i=0; i<12; i+=3) {
-            vc.vertex(pose.pose(), xyz[i], xyz[i+1], xyz[i+2]).color(255,255,255,255).uv(u,0.5F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(pose.normal(), nx, ny, nz).endVertex();
-        }
+    record UvWindow(float u0, float v0, float u1, float v1) { }
+
+    // mryt233 改：仍取竹柄/竹尖的原色带，不再把四角挤在一个 UV 点。
+    static UvWindow bambooUv(float center) {
+        float pad = 1F / 32F;
+        return new UvWindow(center - pad, .5F - pad, center + pad, .5F + pad);
     }
+
+    private static void bambooVertex(VertexConsumer vc, PoseStack.Pose pose, int light, float u, float v,
+                                     float nx, float ny, float nz, float x, float y, float z) {
+        vc.vertex(pose.pose(), x / 16F, y / 16F, z / 16F).color(255,255,255,255).uv(u,v)
+            .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(pose.normal(),nx,ny,nz).endVertex();
+    }
+
 }

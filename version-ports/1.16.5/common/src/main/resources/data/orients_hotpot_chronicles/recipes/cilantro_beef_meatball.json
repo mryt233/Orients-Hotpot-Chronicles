@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orients_hotpot_chronicles:beef_meatball"
+    },
+    {
+      "item": "orients_hotpot_chronicles:beef_meatball"
+    },
+    {
+      "tag": "orients_hotpot_chronicles:ingredients/cilantro"
+    }
+  ],
+  "result": {
+    "item": "orients_hotpot_chronicles:cilantro_beef_meatball",
+    "count": 2
+  }
+}

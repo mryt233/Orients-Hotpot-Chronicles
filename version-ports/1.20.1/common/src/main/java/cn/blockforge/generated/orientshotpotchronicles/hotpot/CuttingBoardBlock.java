@@ -1,4 +1,5 @@
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
+// mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
 // mryt233 改（2026-11-11）：第三批 3G 右键结果改走适配小包（意图 → 原版常量），逻辑不变。
@@ -70,14 +71,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 切出什么照切石机配方（用户：切石机也能切），所以以后加土豆片、藕片只要加一条切石机配方 + 放进物品标签
  * {@code cuttable}（能放上砧板的东西）。台面上放着的东西由 client/CuttingBoardRenderer 平躺着画出来。
  * 交互：拿能切的东西右键 = 放一个上去；拿菜刀右键 = 切（掉出切好的东西，菜刀掉 1 点耐久）；空手右键 = 拿回来。
- * 标签 {@code cut_piece_by_piece} 里的（土豆）一刀只掉 1 份，切满配方的份数才切完（用户：一个土豆切三下）；其他一刀切完。
+ * 标签 {@code cut_piece_by_piece} 里的（土豆）按份数切满后一次出齐（用户：一个土豆切三下）；其他一刀切完。
  * 作者：mryt233
  */
 public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline, ItemInteractionBlock {
     public static final TagKey<Item> CUTTABLE =
         TagKey.create(Registries.ITEM, HotPot.id("cuttable"));
     public static final TagKey<Item> KNIVES_TAG = IngredientTags.KNIVES;
-    /** 一刀一刀切的东西（用户：土豆切三下，每下掉一份）；不在这个标签里的一刀切完（肉卷）。 */
+    /** 多刀切配的食材（土豆切三下，末刀出片）；不在这个标签里的一刀切完（肉卷）。 */
     public static final TagKey<Item> CUT_PIECE_BY_PIECE =
         TagKey.create(Registries.ITEM, HotPot.id("cut_piece_by_piece"));
     /** 圆木墩：直径 12、高 3 像素（同 tools/gen_cutting.py 的模型）。 */
@@ -254,8 +255,9 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
             Map.entry(HotPotContent.COLD_TOFU, new ItemStack(HotPotContent.COLD_TOFU_CUBE, 3)),
             Map.entry(HotPotContent.HOT_TOFU, new ItemStack(HotPotContent.HOT_TOFU_CUBE, 3)),
             Map.entry(HotPotContent.SHRIMP, new ItemStack(HotPotContent.PEELED_SHRIMP, 1)),
+            Map.entry(HotPotContent.FILEFISH, new ItemStack(HotPotContent.PEELED_FILEFISH, 1)), // mryt233 改
             Map.entry(HotPotContent.HAM_SAUSAGE, new ItemStack(HotPotContent.HAM_SAUSAGE_SLICE, 3)),
-            // mryt233 改（2026-11-06，r137）：辣椒一刀切成 2 份小米辣；莲藕切 3 刀、每刀 1 片藕片（和土豆一样
+            // mryt233 改（2026-11-06，r137）：辣椒一刀切成 2 份小米辣；莲藕切 3 刀、末刀出 3 片藕片（和土豆一样
             // 记在 cut_piece_by_piece 标签里）；生鱿鱼一刀切成 3 份鱿鱼卷。
             Map.entry(HotPotContent.CHILI_PEPPER, new ItemStack(HotPotContent.MILLET_CHILI, 2)),
             Map.entry(HotPotContent.LOTUS_ROOT, new ItemStack(HotPotContent.LOTUS_ROOT_SLICE, 3)),
@@ -283,6 +285,7 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         new TagCut(IngredientTags.TOFU, () -> HotPotContent.COLD_TOFU_CUBE, 3),
         new TagCut(IngredientTags.LOTUS_ROOT, () -> HotPotContent.LOTUS_ROOT_SLICE, 3),
         new TagCut(IngredientTags.SHRIMP, () -> HotPotContent.PEELED_SHRIMP, 1),
+        new TagCut(IngredientTags.CRAB, () -> HotPotContent.CRAB_MEAT, 1),
         new TagCut(IngredientTags.ZHE_ER_GEN, () -> HotPotContent.ZHE_ER_GEN_SLICE, 3)
     );
 
@@ -296,40 +299,18 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         return ItemStack.EMPTY;
     }
 
-    // mryt233 改（2026-11-10）：只保留当前配方管理器的切配结果，换世界 / 重载不累积旧表。
-    private static RecipeManager cachedManager;
-    private static final Map<Item, ItemStack> CUT_CACHE = new HashMap<>();
-
-    public static synchronized void clearCache() {
-        cachedManager = null;
-        CUT_CACHE.clear();
-    }
+    public static void clearCache() { /* mryt233 改：不再按物品缓存切配结果。 */ }
 
     /** mryt233 改：精确刀 ID 由必选标签条目保留，外来刀无需专门登记。 */
     public static boolean isKnife(ItemStack stack) { return stack.is(KNIVES_TAG); }
 
-    /** 切配结果始终返回独立拷贝；客户端与集成服共用时整次查询持锁。 */
-    public static synchronized ItemStack cutResult(Level world, ItemStack stack) {
-        if (stack.isEmpty() || !stack.is(CUTTABLE)) {
-            return ItemStack.EMPTY;
-        }
-        var manager = world.getRecipeManager();
-        if (cachedManager != manager) {
-            CUT_CACHE.clear();
-            cachedManager = manager;
-        }
-        ItemStack cached = CUT_CACHE.get(stack.getItem());
-        if (cached != null) {
-            return cached.copy();
-        }
-        ItemStack result = manager
-            .getRecipeFor(RecipeType.STONECUTTING, new SimpleContainer(stack), world)
-            .map(entry -> entry.getResultItem(world.registryAccess()).copy())
-            .filter(output -> !output.is(HotPotContent.MILLET_CHILI) || IngredientTags.isChili(stack))
-            .orElseGet(() -> BuiltinCuts.of(stack));
-        CUT_CACHE.put(stack.getItem(), result.copy());
-        return result;
+    /** mryt233 改：同物不同组件不能共用自定义配方的结果。 */
+    public static ItemStack cutResult(Level world, ItemStack stack) {
+        if (stack.isEmpty() || !stack.is(CUTTABLE)) return ItemStack.EMPTY;
+        return HotPotRecipes.cut(world, stack);
     }
+
+    static ItemStack defaultCut(ItemStack stack) { return BuiltinCuts.of(stack); }
 
     enum KnifeGesture { NONE, STORE, OCCUPIED, TAKE }
 
@@ -383,6 +364,11 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
             if (handled.consumesAction()) return ItemInteractionResult.sidedSuccess(world.isClientSide);
             if (CuttingBoardBlockEntity.acceptsStoredKnife(stack)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
+        // mryt233 改：区块回调前或上次掉落被拒时，不能把旧进度接到新版末刀结算。
+        if (board.needsCutRefund() && (stack.is(HotPotContent.ROLLING_PIN) || isKnife(stack))) {
+            if (world instanceof ServerLevel level) refundCut(level, board);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
+        }
         if (stack.is(HotPotContent.ROLLING_PIN)) {
             return pound(stack, world, pos, player, hand, board);
         }
@@ -414,19 +400,16 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
             }
             if (!world.isClientSide) {
                 ItemStack cut = board.item();
-                if (cut.is(CUT_PIECE_BY_PIECE) && result.getCount() > 1) {
-                    int done = board.cuts() + 1;
-                    if (done >= result.getCount()) {
-                        board.setItem(ItemStack.EMPTY);
-                    } else {
-                        board.setCuts(done);
-                    }
-                    result.setCount(1);
-                } else {
-                    board.setItem(ItemStack.EMPTY);
+                // mryt233 改：切完前仍可取回整料，因此中间刀只推进切配进度，不能先掉片。
+                boolean finished = !cut.is(CUT_PIECE_BY_PIECE) || board.cuts() >= result.getCount() - 1;
+                if (finished) board.setItem(ItemStack.EMPTY);
+                else board.setCuts(board.cuts() + 1);
+                // mryt233 改：先提交切配，生成被拒时只补成品，不再碰回调可能换过的板和原料。
+                try {
+                    if (finished) dropOrRetain((ServerLevel) world, pos, result, true);
+                } finally {
+                    if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
                 }
-                Containers.dropItemStack(world, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, result);
-                if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
                 world.playSound((Player) null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.7F, 1.5F);
                 ItemParticleOption cutParticle = StoneMillBlockEntity.itemParticle(cut);
                 if (cutParticle != null) {
@@ -468,8 +451,8 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
                 board.setPounds(hits);
             }
             stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
-            world.playSound((Player) null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 0.7F);
-            world.playSound((Player) null, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.6F, 0.9F);
+            world.playSound(null, pos, HotPotSounds.BOARD_POUND, SoundSource.BLOCKS,
+                0.75F, HotPotSounds.pitch(world, 0.06F));
             ItemParticleOption meatParticle = StoneMillBlockEntity.itemParticle(meat);
             if (meatParticle != null) {
                 ((ServerLevel) world).sendParticles(meatParticle,
@@ -510,11 +493,7 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && world instanceof ServerLevel level && level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) {
-            board.removeContents(stack -> {
-                boolean accepted = false;
-                try { accepted = spawn(level, pos, stack); }
-                finally { if (!accepted) retain(level, pos, stack); }
-            });
+            board.removeContents(stack -> dropOrRetain(level, pos, stack, false));
         }
         super.onRemove(state, world, pos, newState, moved);
     }
@@ -539,6 +518,31 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         return isFlammable(state, world, pos, face) ? 5 : 0;
     }
 
+    // mryt233 改：一个成品栈只提交一个实体。保留独立原件，拒收或抛错后按原区块重试。
+    private static void dropOrRetain(ServerLevel level, BlockPos pos, ItemStack stack, boolean cutOutput) {
+        boolean accepted = false;
+        try {
+            accepted = cutOutput ? spawnCut(level, pos, stack) : spawn(level, pos, stack);
+        } finally {
+            if (!accepted) retain(level, pos, stack);
+        }
+    }
+
+    // mryt233 改：沿用原版 Containers.dropItemStack 的块内散落范围、抛速和即时拾取。
+    // 不用拆板的拾取延迟，也不让原版随机拆栈后丢弃每次生成的返回值。
+    private static boolean spawnCut(ServerLevel level, BlockPos pos, ItemStack stack) {
+        double width = net.minecraft.world.entity.EntityType.ITEM.getWidth();
+        double span = 1.0 - width;
+        var random = level.random;
+        var entity = new ItemEntity(level,
+            pos.getX() + random.nextDouble() * span + width / 2,
+            pos.getY() + random.nextDouble() * span,
+            pos.getZ() + random.nextDouble() * span + width / 2, stack.copy());
+        double spread = 0.05F * 2.297;
+        entity.setDeltaMovement(random.triangle(0, spread), random.triangle(0.2, spread), random.triangle(0, spread));
+        return level.addFreshEntity(entity);
+    }
+
     private static boolean spawn(ServerLevel level, BlockPos pos, ItemStack stack) {
         var entity = new ItemEntity(level, pos.getX() + .5, pos.getY() + TOP + .1, pos.getZ() + .5, stack.copy());
         entity.setDefaultPickUpDelay();
@@ -549,10 +553,23 @@ public class CuttingBoardBlock extends Block implements EntityBlock, PartOutline
         level.getDataStorage().computeIfAbsent(PendingDrops::load, PendingDrops::new, PendingDrops.KEY).keep(pos, stack.save(new CompoundTag()));
     }
 
+    private static void refundCut(ServerLevel level, CuttingBoardBlockEntity board) {
+        BlockPos pos = board.getBlockPos();
+        board.releasePart(false, stack -> spawn(level, pos, stack), stack -> retain(level, pos, stack));
+    }
+
     public static void recoverDrops(ServerLevel level, LevelChunk chunk) {
         var pending = level.getDataStorage().get(PendingDrops::load, PendingDrops.KEY);
         if (pending != null) pending.deliver(chunk.getPos().toLong(), (pos, tag) -> java.util.Optional.of(ItemStack.of(tag))
             .filter(stack -> !stack.isEmpty()).map(stack -> spawn(level, pos, stack)).orElse(false));
+
+        // mryt233 改：只遍历本区块的方块实体位置快照（含尚未实例化的存档），掉落回调可能拆板。
+        for (BlockPos pos : chunk.getBlockEntitiesPos()) {
+            if (chunk.getBlockState(pos).getBlock() instanceof CuttingBoardBlock
+                    && chunk.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board && board.needsCutRefund()) {
+                refundCut(level, board);
+            }
+        }
     }
 
     /** 拆板已提交但物品生成被拒绝时，按原维度与区块保存完整数据；不强加载区块。 */

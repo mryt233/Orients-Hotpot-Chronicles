@@ -3,11 +3,8 @@
   "placement": [
     {
       "type": "orients_hotpot_chronicles:wild_crop_config",
-      "crop": "cilantro"
-    },
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 18
+      "crop": "cilantro",
+      "base_chance": 52
     },
     {
       "type": "minecraft:in_square"

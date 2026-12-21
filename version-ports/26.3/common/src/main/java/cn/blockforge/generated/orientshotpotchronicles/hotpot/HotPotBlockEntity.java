@@ -1,3 +1,4 @@
+// mryt233 改：0.4.2-beta 适配 26.3。
 // mryt233 改：26.2 原版 API；第三批 3F/3G 拆分逻辑委派与存读档适配。
 package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 
@@ -34,6 +35,8 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
     public static final int SLOTS = 81;
     public static final int COOKED_WORD_BITS = 15;
     public static final int COOKED_WORDS = (SLOTS + COOKED_WORD_BITS - 1) / COOKED_WORD_BITS;
+    /** 0汤底 1燃料类型 2火态 3余燃比例 4..84熟度 85..90熟食位图 91..93其余汤底。 */
+    static final int PROP_FUEL = 1, PROP_FIRE_STATE = 2, PROP_BURN_PROGRESS = 3;
     public static final int PROP_EXTRA_BASES = 4 + SLOTS + COOKED_WORDS;
     public static final int PROP_COUNT = PROP_EXTRA_BASES + PotLayout.MAX_SIDES - 1;
 
@@ -42,7 +45,8 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
     final int[] spicyLevels = {0, 0, 0, 0};
 
     private float clientHeat = 0F;
-    private float prevClientHeat;
+    private float prevClientHeat = 0F;
+    /** 气泡累计相位（秒）：随热度连续累加，避免用「全局时间÷随热度变化的周期」造成相位跳变（2026-10-30）。 */
     private double bubbleSeconds;
     private double prevBubbleSeconds;
     public static final float BOB_OMEGA = 0.22F;
@@ -52,6 +56,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
     boolean needsVisualRepair = true;
     private boolean breakHandled = false;
     boolean syncPending = false;
+    boolean cookingTick; // mryt233 改：进度回调不能在同一个锅上再次启动烹饪刻。
 
     public HotPotBlockEntity(BlockPos blockPos, BlockState state) {
         this(HotPotContent.HOT_POT_BE, blockPos, state);
@@ -82,7 +87,13 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
         prevBubbleSeconds = bubbleSeconds;
         System.arraycopy(cycleAngle, 0, prevCycleAngle, 0, cycleAngle.length);
 
-        clientHeat = HotPotEffects.tick(this, level, blockPos, state, clientHeat);
+        // mryt233 改：手动停火不留沸腾尾声；正常降温仍沿用原表现。
+        StoveBlockEntity stove = stoveBelow();
+        if (stove != null && stove.manualOff()) {
+            prevClientHeat = clientHeat = 0F;
+        } else {
+            clientHeat = HotPotEffects.tick(this, level, blockPos, state, clientHeat);
+        }
         // 相位按「原始瞬时速度」积分：每 tick 增量 = (0.7 + 0.5*heat)/20；
         // 渲染端周期已去掉热度分母（见 BoilingEffects），两者相乘正好还原原来的速度，且连续不跳变
         bubbleSeconds += (1.0 / 20.0) * (0.7 + 0.5 * clientHeat);
@@ -329,6 +340,12 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
         HotPotFoodOps.grantTakeXp(this, player, slot, count);
     }
 
+    // mryt233 改：通知只使用本次取出的食物，不再访问可能被奖励改动的槽位。
+    void notifyTaken(Player player, ItemStack taken) {
+        HotPotCriterion.fire(player, "pot_cooked");
+        HotPotCookingRun.fireTakeCriteria(player, taken);
+    }
+
     public int countCookedForMinigame() {
         return HotPotFoodOps.countCooked(this);
     }
@@ -344,6 +361,11 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
 
     void recomputeCookTimes() {
         slots.recomputeCookTimes();
+    }
+
+    // mryt233 改：单纯的计时进度写盘，不伪装成库存变更重新扫描 81 格。
+    void markCookingProgress() {
+        super.setChanged();
     }
 
     @Override
@@ -469,13 +491,13 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
             return bits;
         }
         StoveBlockEntity stove = stoveBelow();
-        if (stove == null && heatSourceBelow()) {
-            return index == 1 ? FUEL_OPEN_FIRE : 1;
-        }
+        // mryt233 改：火态和有界比例各占一个短整型，不移位后续熟度及汤底字段。
+        boolean openFire = stove == null && heatSourceBelow();
         return switch (index) {
-            case 1 -> stove == null ? -1 : stove.fuelType();
-            case 2 -> stove == null ? 0 : stove.displayBurnTicks();
-            default -> stove == null ? 0 : stove.displayBurnTotal();
+            case PROP_FUEL -> openFire ? FUEL_OPEN_FIRE : stove == null ? -1 : stove.fuelType();
+            case PROP_FIRE_STATE -> openFire ? MenuFire.OPEN_FIRE : stove == null ? MenuFire.OFF : stove.menuFireState();
+            case PROP_BURN_PROGRESS -> stove == null ? 0 : stove.menuBurnProgress();
+            default -> 0;
         };
     }
 
@@ -582,7 +604,7 @@ public class HotPotBlockEntity extends SyncedBlockEntity implements Container {
 
     private static final String[] POT_DATA_KEYS = {"Soup", "SoupB", "SoupC", "SoupD", "Base", "BaseB", "BaseC", "BaseD",
         "Spicy", "SpicyB", "SpicyC", "SpicyD",   // mryt233 改（2026-11-05）：每边辣度档位也由 pot_contents 打包（r136a）
-        "Doneness", "DonenessFraction", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
+        "Doneness", "DonenessFraction", "CookDuration", "OvercookTotal", "Cooked", "Overcook", "SlotXp", "PendingXp", "Items"};
 
     public boolean hasPotContents() {
         return HotPotPack.hasPotContents(this);

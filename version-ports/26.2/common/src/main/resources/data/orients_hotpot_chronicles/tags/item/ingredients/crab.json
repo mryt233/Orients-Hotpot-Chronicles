@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "orients_hotpot_chronicles:crab",
+    {
+      "id": "#c:foods/raw_crab",
+      "required": false
+    },
+    {
+      "id": "#c:raw_crab",
+      "required": false
+    },
+    {
+      "id": "#c:crabs",
+      "required": false
+    },
+    {
+      "id": "croptopia:crab",
+      "required": false
+    }
+  ]
+}

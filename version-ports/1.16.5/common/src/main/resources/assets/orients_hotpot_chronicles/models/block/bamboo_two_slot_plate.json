@@ -1,0 +1,8 @@
+{
+  "parent": "orients_hotpot_chronicles:block/template/plate_two_slot_plate",
+  "textures": {
+    "plate": "orients_hotpot_chronicles:block/bamboo_plate_1165",
+    "rim": "orients_hotpot_chronicles:block/bamboo_plate_1165",
+    "particle": "orients_hotpot_chronicles:block/bamboo_plate_1165"
+  }
+}

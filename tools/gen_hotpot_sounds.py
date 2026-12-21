@@ -50,6 +50,15 @@ def import_recordings(delivery: Path):
         path.write_bytes(data)
 
 
+def sound_index():
+    result = {
+        event: {"subtitle": f"subtitles.{MODID}.{event}",
+                "sounds": [f"{MODID}:{track}" for track in tracks]}
+        for event, tracks in EVENT_TRACKS.items()
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--delivery", type=Path, help="只读定稿目录；省略时仅重生成索引")
@@ -57,11 +66,7 @@ def main():
     args = parser.parse_args()
     if args.delivery is not None:
         import_recordings(args.delivery)
-    write_json(ASSETS / "sounds.json", {
-        event: {"subtitle": f"subtitles.{MODID}.{event}",
-                "sounds": [f"{MODID}:{track}" for track in tracks]}
-        for event, tracks in EVENT_TRACKS.items()
-    })
+    write_json(ASSETS / "sounds.json", sound_index())
 
 
 if __name__ == "__main__":

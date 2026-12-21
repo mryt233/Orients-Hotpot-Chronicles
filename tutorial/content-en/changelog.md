@@ -2,16 +2,73 @@
 <!-- mryt233 改，2026-10-30：补齐 #30–#71 正式版记录；r130 单列开发版。 -->
 # Changelog
 
-This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide covers 0.4.2-beta.**
+This page is updated with each release, **newest first**. The Development Preview describes completed work that is not yet released. **Gameplay in this guide covers 0.4.3-beta.**
 
 :::tip
 **Maintenance note (players can skip this):** every game change gets a numbered entry in the unreleased section of `docs/移植同步清单.md`. The `<!--清单#N-->` markers in `preview.md` link to those entries. `python tools/build_tutorial.py` checks for omissions. At release time, move the preview into the release history and start a new preview.
 :::
 
-<!-- mryt233 改，2026-12-09：0.4.2-beta 收口，清单 #228～#255 并入 0.4.2-beta，再开一段空的预览。 -->
+<!-- mryt233 改：0.4.3-beta，清单 #256～292。 -->
 ## Development Preview {{dev}} {#unreleased}
 
-(No unreleased changes yet.)
+There is no new preview content yet. See the [Changelog · 0.4.3-beta](changelog.html#v043).
+
+## 0.4.3-beta{{since:0.4.3-beta}} {#v043}
+
+2026-12-20 · Minecraft 1.21.1 (Fabric / NeoForge) · Release Notes
+
+{{icons:crab,crab_meat,cooked_crab,cooked_crab_meat,lotus_root_slice,tomato}}
+
+- Added a reminder to the cutting page that half-cut ingredients from legacy saves drop once when the chunk first loads. <!--清单#296-->
+- When taking food from the pot screen, advancements check only the food you just took and do not count new ingredients added by the reward. <!--清单#295-->
+- When serving food with a bowl, the food is placed in your hand or inventory before triggering the serving and shrimp-cooking advancements. <!--清单#294-->
+- If a hopper cannot fit it, cooked food stays in the pot and keeps its cooking progress, overcooking progress, and XP. <!--清单#293-->
+- The guide uses the game's font. At GUI scale 3, Chinese characters have more even stroke weight; other screens are unchanged. <!--清单#292-->
+- Long Hotpot Guide titles wrap at phrase breaks so question marks don't sit alone on a line. <!--清单#291-->
+- Only the Simplified Chinese Hot Pot Guide has been updated so steps and amounts appear together, the chopping table header stays visible after turning a page, and the arrows at both ends of the bookmark bar are clearer. <!--清单#290-->
+
+{{icons:iron_kitchen_knife}}
+
+- Fixed the Iron Kitchen Knife blade facing the wrong way in first- and third-person views. The inventory icon and its planted position on the cutting board are unchanged. <!--清单#289-->
+
+{{icons:orange,soybean,peeled_filefish,cooked_peeled_filefish,raw_crispy_pork,crispy_pork,boiled_crispy_pork}}
+
+- Gave the Orange a single angled leaf and adjusted the inventory positions of Orange, Soybean, raw and cooked Peeled Filefish, and all three Crispy Pork items. <!--清单#288-->
+
+- Using chopsticks to pick food up from a plate, put it back on the plate, or dip it in sauce on the table—or using a bowl to scoop sauce from the sauce station—plays a sound whenever it succeeds.<!--清单#287-->
+- **Keeping Input in Multiplayer Settings**: When the host updates settings, the value you are typing for items shown per slot on prep racks is preserved. You can still edit incorrect input, and out-of-range values cannot be saved; confirming after clearing keeps the original value.<!--清单#286-->
+- **Cutting Board Output Redelivery**: After cutting an ingredient, if the output fails to spawn on the ground, the game records the undelivered output and retries when this area loads again. Outputs that have already dropped on the ground or been picked up will not be redelivered, and the ingredient will not be refunded at the same time.<!--清单#285-->
+- **Picking Food & Challenge Eating**: When picking food with chopsticks or eating cooked food in a minigame, that portion is removed from the pot before triggering advancement rewards. Even if the reward changes the ingredients in the pot at the same time, the same portion will not be taken twice, and newly added ingredients will not be overwritten.<!--清单#284-->
+- **No local paths in write-failure notices**: When saving from the settings screen or a mode command fails, a concise message asks you to close any program using the config file and check that it is writable instead of exposing raw exceptions or full local paths; corrupted-file backups still show only the backup filename, and failed writes never overwrite a valid config.<!--清单#283-->
+- **Highlight the first invalid setting on save**: When saving with invalid inputs, the bottom of the settings screen names the first setting that cannot be saved; fixing it moves on to the next one until all are valid and the notice disappears.<!--清单#282-->
+- **Red-highlighted number fields stay editable**: After entering an invalid value, click directly on the red text to keep editing your input without reopening the screen or losing other unsaved changes.<!--清单#281-->
+- **Full 10x crop growth checks**: Setting the crop growth multiplier to 10 now runs 10 growth attempts per random tick instead of 9, though a growth stage is still not guaranteed every attempt.<!--清单#280-->
+- **Legacy half-cut boards return whole ingredients**: After upgrading, when a chunk containing a legacy cutting board loads, any partially cut ingredient drops once as a whole item above the board without adding leftover slices or reclaiming previously taken ones; the board and planted knife remain, standard item despawn rules apply, and new half-cut progress can be resumed normally.<!--清单#279-->
+- **Knife slot moved right on JEI cutting pages**: Cutting pages now arrange left-to-right as "Input → Output → Knife", so knife tooltips no longer cover the output or count; on narrow screens with multiple candidate knives, the three slots pull closer together and cutting notes wrap across lines.<!--清单#278-->
+- **No duplicate XP for re-simmering unchanged food**: Reheating an already-simmered item in its original form (including moving it to another pot or broth) no longer grants cooking XP again; first-time cooking and recipes that convert into a different item still award XP as before.<!--清单#277-->
+- **Multi-cut recipes drop all slices on the final cut**: Ingredients requiring 3 cuts, such as potatoes and lotus root, now drop all slices at once on the final cut; you can retrieve the whole ingredient mid-way and restart from scratch when placed back; durability is still consumed per cut, while 1-cut recipes and rolling-pin pounding are unchanged.<!--清单#276-->
+- **Pot menu last-serving XP**: Taking the last cooked serving from the pot screen via normal click or hotbar number key now accumulates pot XP and serving progress properly; re-simmering still grants no duplicate XP.<!--清单#275-->
+- **Pot changes during overcook rewards**: If a reward callback removes the pot, clears broth, or puts out the fire, later slots stop advancing under the old heat, and synchronous recursion on the same pot is prevented.<!--清单#274-->
+- **Reload & session isolation**: Reloading loot tables reads server-side drop settings; after backing up a corrupted config file you can keep saving on the same screen; seated players locate nearby pots from their actual seat position; leaving a challenge, dying, or disconnecting no longer snaps you back to stale session state.<!--清单#273-->
+- **Kitchen container & stale-menu guards**: Bowls holding food are no longer treated as empty bowls; read-only output slots reject direct drink pouring; stoves no longer accept non-fuel via quick-merge; removing or replacing a pot invalidates open menus; challenge food that is actually eaten returns containers per its food component.<!--清单#272-->
+- **Overcook ordering & cooked lookup**: Overcooking now writes the result slot and updates timers before firing advancement callbacks so reward edits are not overwritten; regular recipes, counts, and timings are unchanged.<!--清单#271-->
+- **Broth rendering & overcook performance**: Multi-broth surfaces, idle simmer visuals, and overcook results stay unchanged while reducing temporary object allocations during rendering and server-side cooking.<!--清单#270-->
+- Kitchen sound effects continue to use the pot sounds from 0.4.2, while keeping the dedicated sounds for pounding with a rolling pin and clinking glasses.<!--清单#269-->
+- **Prep rack rules**: If a corrupted rule file is encountered during reload, the last valid placement rules remain active.<!--清单#268-->
+- **Sauce station ingredients**: Ingredients from other mods registered under matching common tags such as onions can also restock chopped scallion, judged by tag rather than item name.<!--清单#267-->
+- **Grass drop & XP config notes**: Run a loot-table reload after changing grass drops. Cooking XP is recorded when food finishes cooking and awarded when served. Only descriptions were updated; values remain unchanged.<!--清单#266-->
+- **Per-pot cooking XP tracking**: Serving with an empty bowl no longer guarantees 1 XP per bowl. Whether you use a bowl, chopsticks, or your bare hands, the pot keeps fractional XP until it can drop a whole point.<!--清单#265-->
+
+- **Cutting & chopstick targeting**: Cutting re-evaluates ingredients carrying special data, and old chopstick pickup positions are no longer reused after leaving the world.<!--清单#264-->
+- **Settings & in-progress work**: Base cook time changes apply starting with the next serving, while Stone Mills, Wooden Vats, and active challenges keep their progress. Remote gameplay settings are read-only, and failed config reloads keep the previous valid values.<!--清单#263-->
+- **Shrimp/crab fishing pool & simmering compatibility**: Fishing weights for shrimp, crab, and greenfin filefish apply on the next roll. Edible foods from other mods can simmer via matching recipes and be re-simmered to swap broths without granting extra XP.<!--清单#262-->
+- All nine crops have refreshed visuals for seedlings, sprouting leaves, late growth stages, and wild plants. Tomatoes with yellow blossoms are not ripe yet—wait until the fruit turns red.<!--清单#261-->
+- {{i:cooked_crab_meat}} has a brighter orange-red rim so it stands out clearly from raw crab meat.<!--清单#260-->
+- Updated the mature appearance of all nine farmland crops; planting rules, yields, and inventory ingredient icons remain unchanged.<!--清单#259-->
+- Added raw and cooked crab and crab meat, fishing, meat extraction, roasting, and hotpot simmering, plus compatibility with third-party raw whole crab and raw crab meat tags.<!--清单#258-->
+
+- Single-slot soup bowls and plated dishes from Kaleidoscope Cookery sit flush on both tall and low hotpot tables with unchanged eating controls. Fixed cakes and other small decorations floating under certain renderers.<!--清单#256-->
+- The main line synced the JEI compatibility fix for fish ball pounding recipe pages. Players on 1.20.1 should use the matching fix package instead of installing the 1.21.1 package.<!--清单#257-->
 
 ## 0.4.2-beta{{since:0.4.2-beta}} {#v042}
 

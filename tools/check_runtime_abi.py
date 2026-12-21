@@ -1,10 +1,6 @@
-"""前置 Runtime 二进制门禁（作者：mryt233）。在 mod/ 下先编译，再运行：
+"""作者：mryt233。火锅本体对同映射的锁定前置的静态 ABI 门禁。
 
-    python tools/check_runtime_abi.py [旧内容包.jar] [--classes 目录或jar ...]
-
-默认检查本地 1.21.1 NeoForge 0.3.2-alpha 和 0.4.0-beta 终包对当前编译产物的引用。
-内容包和 Runtime 必须使用相同映射。可用 --classes 补齐需要解析的外部父类。
-退出码：0 全部命中；1 有缺失或未验证；2 输入不可用。只验证静态符号，不证明运行时行为。
+缺框架、零调用、未知继承链均不算通过。--classes 只补外部父类，不代替冻结制品。
 """
 from __future__ import annotations
 
@@ -17,11 +13,10 @@ import zipfile
 from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
+from project_env import framework_bundle, jdk21
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = 'cn/blockforge/orient/framework/'
-DEFAULT_CLASSES = [ROOT / f'framework/{module}/build/classes/java/main'
-                   for module in ('pure', 'loader', 'game', 'client')] + [ROOT / 'neoforge/build/classes/java/main']
 DEFAULT_JARS = [ROOT / f'build/libs/lastest/per/1.21.1/{v}/orients_hotpot_chronicles-1.21.1-neoforge-{v}.jar'
                 for v in ('0.3.2-alpha', '0.4.0-beta')]
 PUBLIC, PRIVATE, PROTECTED, STATIC, INTERFACE, ABSTRACT = 1, 2, 4, 8, 0x200, 0x400
@@ -340,25 +335,38 @@ def read_classes_bytes(data):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('jar', nargs='?', type=Path)
-    parser.add_argument('--classes', nargs='+', type=Path, default=DEFAULT_CLASSES)
+    parser.add_argument('jars', nargs='*', type=Path)
+    parser.add_argument('--classes', nargs='+', type=Path, default=[])
+    parser.add_argument('--require-locked-inner', action='store_true')
     args = parser.parse_args(argv)
     try:
-        runtime = {}
+        # mryt233 改：锁定双端制品是唯一框架 ABI 输入，验证旧包也不读编译缓存。
+        bundles = framework_bundle(ROOT)
+        extra = {}
         for source in args.classes:
-            if not source.exists():
-                print(f'缺少类来源：{source.name}')
-                return 2
             for name, c in class_map(read_classes(source)).items():
-                runtime.setdefault(name, c)
-        jmod = Path(os.environ.get('JAVA_HOME', '')) / 'jmods/java.base.jmod'
-        if jmod.is_file() and 'java/lang/Object' not in runtime:
-            with zipfile.ZipFile(jmod) as z:
-                runtime['java/lang/Object'] = parse_class(z.read('classes/java/lang/Object.class'))
-        if not any(name.startswith(PREFIX) for name in runtime):
-            print('类来源没有编译好的框架。')
-            return 2
-        results = [inspect_jar(jar, runtime) for jar in ([args.jar] if args.jar else DEFAULT_JARS)]
+                if not name.startswith(PREFIX):extra.setdefault(name,c)
+        with zipfile.ZipFile(jdk21()/'jmods/java.base.jmod') as z:
+            extra['java/lang/Object'] = parse_class(z.read('classes/java/lang/Object.class'))
+        results = []
+        types_by_side = {}
+        for path in args.jars or DEFAULT_JARS:
+            with zipfile.ZipFile(path) as z:
+                paths = set(z.namelist())
+                fabric = 'fabric.mod.json' in paths
+                if fabric == ('META-INF/neoforge.mods.toml' in paths):raise ValueError(f'不能确定内容包加载器：{path}')
+                side = 'fabric' if fabric else 'neoforge'
+                source, data = bundles[side]
+                if args.require_locked_inner:
+                    key = 'META-INF/jars/'+source.name
+                    if {n for n in paths if n.endswith('.jar')}!={key} or z.read(key)!=data:
+                        raise ValueError(f'{path.name} 未精确内嵌锁定的前置')
+            if side not in types_by_side:
+                framework = class_map(read_classes_bytes(data))
+                if not framework:raise ValueError('锁定包没有框架类')
+                types_by_side[side] = {**extra, **framework}
+            print(f'{side} ABI 目标：{source.name}')
+            results.append(inspect_jar(path,types_by_side[side]))
         return 0 if all(results) else 1
     except (OSError, ValueError, IndexError, KeyError, struct.error, zipfile.BadZipFile) as e:
         print(f'未验证：无法读取二进制输入（{e}）')

@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
+from fetch_framework import bundle_bytes, load_lock, resolve_local
 
 ROOT = Path(__file__).resolve().parent.parent
 # mryt233 改：保留便携 JDK 的默认相对位置，不绑定任何账号或盘符。
@@ -27,9 +28,25 @@ def mod_version(root: Path = ROOT) -> str:
     return property_version("mod_version", root)
 
 
+# mryt233 改：不再从停用回退源码读版本；统一从双端消费锁取得。
+def framework_lock(root: Path = ROOT):
+    lock = load_lock(Path(root))
+    if property_version('minecraft_version',root) != lock['mc_version']:
+        raise ValueError('当前 MC 与冻结前置消费锁不同')
+    return lock
+
+
 def runtime_version(root: Path = ROOT) -> str:
-    source = root / "framework/loader/src/main/java/cn/blockforge/orient/framework/loader/ApiVersion.java"
-    match = re.search(r'\bRUNTIME\s*=\s*"([^"]+)"', source.read_text(encoding="utf-8"))
-    if not match:
-        raise ValueError("ApiVersion.java 里找不到 RUNTIME")
-    return match.group(1)
+    return framework_lock(root)['runtime_version']
+
+
+def framework_bundle(root: Path = ROOT):
+    lock = framework_lock(root)
+    return bundle_bytes(resolve_local(root, lock), lock)
+
+
+def jarjar_metadata(lock):
+    row = lock['artifacts']['neoforge']
+    return {'jars':[{'identifier':{'group':'cn.blockforge.orient','artifact':'orient_framework'},
+                     'version':{'range':row['dependency_range'],'artifactVersion':lock['runtime_version']},
+                     'path':'META-INF/jars/'+row['filename']}]}

@@ -115,8 +115,19 @@ class OptimizationBatch32Test {
         assertEquals(4, world.updates);
         assertEquals(WoodenVatBlockEntity.PROGRESS_SYNC_TICKS+1, vat.progress());
         vatTick(vat, world);
-        assertEquals(5, world.updates);
+        // mryt233 改：即使配方临时删除再恢复，新总时长也只对下一批生效。
+        assertEquals(4, world.updates);
+        assertEquals(120, vat.totalTicks());
+        assertTrue(vat.output().isEmpty());
+        for (int i = vat.progress(); i < 119; i++) vatTick(vat, world);
+        assertTrue(vat.output().isEmpty());
+        int beforeFinish = world.updates;
+        vatTick(vat, world);
+        assertEquals(beforeFinish + 1, world.updates);
         assertTrue(vat.output().is(Items.APPLE));
+        vat.loadAdditional(tag, world.registryAccess());
+        vatTick(vat, world);
+        assertEquals(WoodenVatBlockEntity.PROGRESS_SYNC_TICKS + 2, vat.totalTicks());
     }
 
     private static void vatTick(WoodenVatBlockEntity vat, Batch1ALevel world) {

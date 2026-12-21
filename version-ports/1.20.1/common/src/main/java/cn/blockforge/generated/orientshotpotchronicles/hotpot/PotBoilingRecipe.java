@@ -63,6 +63,8 @@ public final class PotBoilingRecipe implements Recipe<SimpleContainer> {
     public ItemStack result() { return result.copy(); }
     public Optional<Integer> cookTicks() { return cookTicks; }
     public Optional<Float> experience() { return experience; }
+    // mryt233 改：只读判定不分配副本。
+    boolean hasOvercookResult() { return !overcookResult.isEmpty(); }
     public ItemStack overcookResult() { return overcookResult.copy(); }
     public Optional<Integer> overcookTicks() { return overcookTicks; }
 

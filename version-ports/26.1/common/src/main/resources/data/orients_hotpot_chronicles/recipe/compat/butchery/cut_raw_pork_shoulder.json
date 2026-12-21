@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "butchery"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "butchery:raw_pork_shoulder"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "butchery"
+    },
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "butchery:raw_pork_shoulder"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "butchery:raw_pork_shoulder",
+  "result": {
+    "id": "orients_hotpot_chronicles:minced_pork",
+    "count": 1
+  }
+}

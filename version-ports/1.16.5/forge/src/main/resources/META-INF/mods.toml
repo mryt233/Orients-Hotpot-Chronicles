@@ -1,0 +1,51 @@
+# 作者：mryt233
+modLoader="javafml"
+loaderVersion="[36,37)"
+license="MIT; assets: CC BY-NC-SA 4.0"
+
+[[mods]]
+modId="orients_hotpot_chronicles"
+version="${version}"
+displayName="Orient's Hotpot Chronicles"
+authors="mryt233"
+
+[[mods]]
+modId="orient_framework"
+version="${framework_version}"
+displayName="Orient Framework"
+authors="mryt233"
+
+[[dependencies.orients_hotpot_chronicles]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.orients_hotpot_chronicles]]
+modId="forge"
+mandatory=true
+versionRange="[${forge_version},37)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.orients_hotpot_chronicles]]
+modId="orient_framework"
+mandatory=true
+versionRange="[${framework_version}]"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.orient_framework]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.orient_framework]]
+modId="forge"
+mandatory=true
+versionRange="[${forge_version},37)"
+ordering="NONE"
+side="BOTH"

@@ -2,6 +2,8 @@ package cn.blockforge.generated.orientshotpotchronicles.hotpot;
 // mryt233 改：批 2B 专属操作音效。
 
 // mryt233 改（2026-11-11）：限定类名改用 import，逻辑不变。
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
@@ -203,11 +206,16 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         return true;
     }
 
+    static boolean acceptsBowl(ItemStack stack) {
+        return stack.getItem() instanceof DippingSauceItem || (stack.is(Items.BOWL) && !HotPotBlock.isPlate(stack));
+    }
+
     /**
      * 拿碗 / 蘸料对着台上第 i 个小碗右键：往碗里加一份这个小碗里的调料。空碗变成一碗新的蘸料（9 口）；
      * 已经有这种的不重复加（用户：同一种一碗只能加一次）；加到吃了一半的碗里，剩余口数不变。
      */
     public void serve(Player player, InteractionHand hand, int i) {
+        if (i < 0 || i >= BOWLS || !acceptsBowl(player.getItemInHand(hand))) return;
         SeasoningDef s = kindDef(i);
         if (s == null || available(i) == 0) {
             player.displayClientMessage(Component.translatable(HotPotBlockEntity.key(
@@ -230,6 +238,9 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
             }
         } else {
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, DippingSauceItem.createWithId(SauceIds.fullId(s))));
+        }
+        if (level != null && !level.isClientSide) {
+            level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.6F, 1.4F);
         }
     }
 
@@ -300,7 +311,7 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
 
     private void writeRaw(StoreWriter w) {
         w.putItems(slots(raw));
-        w.putIntArray("Portions", portions);
+        w.putIntArray("Portions", portions.clone());
         // mryt233：固定九个字符串，旧 Kinds 留待读兼容至下个大版本。
         w.putStringList("KindIds", Arrays.asList(kindIds.clone()));
     }
@@ -345,7 +356,7 @@ public class SauceStationBlockEntity extends SyncedBlockEntity {
         List<String> ids = r.getStringList("KindIds");
         boolean hasIds = r.has("KindIds"), hasKinds = r.has("Kinds");
         for (int i = 0; i < BOWLS; i++) {
-            portions[i] = i < p.length ? p[i] : 0;
+            portions[i] = i < p.length ? Math.max(0, p[i]) : 0;
             if (hasIds) target[i] = i < ids.size() ? ids.get(i) : "";
             else if (hasKinds) target[i] = i < old.length ? SauceIds.legacyId(old[i]) : (portions[i] > 0 ? SauceIds.legacyId(i) : "");
             else target[i] = portions[i] > 0 ? SauceIds.legacyId(i) : "";

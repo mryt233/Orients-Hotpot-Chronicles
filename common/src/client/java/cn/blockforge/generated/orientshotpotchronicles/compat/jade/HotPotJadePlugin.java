@@ -401,7 +401,7 @@ public final class HotPotJadePlugin implements IWailaPlugin {
             } else if (!mill.input().isEmpty()) {
                 StoneMillRecipe r = cn.blockforge.generated.orientshotpotchronicles.hotpot.HotPotRecipes.stoneMill(
                     accessor.getLevel(), mill.input());
-                int goal = r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
+                int goal = mill.turnGoal() > 0 ? mill.turnGoal() : r != null ? r.effectiveTurns() : StoneMillRecipe.DEFAULT_TURNS;
                 tooltip.add(Component.translatable("text.orients_hotpot_chronicles.jade.stone_mill.progress",
                     mill.input().getHoverName(), mill.input().getCount(), mill.turns(), goal)
                     .withStyle(ChatFormatting.GOLD));

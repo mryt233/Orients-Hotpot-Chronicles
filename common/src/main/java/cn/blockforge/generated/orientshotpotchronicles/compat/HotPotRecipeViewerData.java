@@ -75,7 +75,7 @@ public final class HotPotRecipeViewerData {
      * @param input         放上砧板的食材
      * @param tool          切配用的工具（铁菜刀）
      * @param output        切出来的产物（数量就是一刀 / 切完的总份数）
-     * @param pieceByPiece  是否分刀切：true 表示每刀掉 1 份、切满 {@code output.getCount()} 刀才切完（土豆切 3 下）
+     * @param pieceByPiece  是否分刀切：true 表示切满 {@code output.getCount()} 刀再一次掉出全部产物（mryt233 改）
      */
     public record CuttingEntry(
         ResourceLocation id,
@@ -170,7 +170,7 @@ public final class HotPotRecipeViewerData {
         List<CuttingEntry> recipes = new ArrayList<>(14);
         recipes.add(cutting("beef", Items.BEEF, HotPotContent.FATTY_BEEF_ROLL, 3, false));
         recipes.add(cutting("mutton", Items.MUTTON, HotPotContent.MUTTON_ROLL, 3, false));
-        // 土豆一刀掉 1 份，切三刀才切完（物品标签 cut_piece_by_piece）
+        // 土豆切三刀才掉出全部切片（物品标签 cut_piece_by_piece）
         recipes.add(cutting("potato", Items.POTATO, HotPotContent.POTATO_SLICE, 3, true));
         recipes.add(cutting("porkchop", Items.PORKCHOP, HotPotContent.MINCED_PORK, 1, false));
         recipes.add(cutting("beef_loin", HotPotContent.BEEF_LOIN, HotPotContent.BEEF_LOIN_SLICE, 3, false));
@@ -178,7 +178,7 @@ public final class HotPotRecipeViewerData {
         recipes.add(cutting("hot_tofu", HotPotContent.HOT_TOFU, HotPotContent.HOT_TOFU_CUBE, 3, false));
         recipes.add(cutting("shrimp", HotPotContent.SHRIMP, HotPotContent.PEELED_SHRIMP, 1, false));
         recipes.add(cutting("ham_sausage", HotPotContent.HAM_SAUSAGE, HotPotContent.HAM_SAUSAGE_SLICE, 3, false));
-        // r137：辣椒一刀出 2 份小米辣；莲藕和土豆一样切 3 刀、每刀 1 片藕片；生鱿鱼一刀切成 3 份鱿鱼卷。
+        // r137：辣椒一刀出 2 份小米辣；莲藕和土豆一样切 3 刀、末刀出 3 片藕片；生鱿鱼一刀切成 3 份鱿鱼卷。
         recipes.add(cutting("chili_pepper", HotPotContent.CHILI_PEPPER, HotPotContent.MILLET_CHILI, 2, false));
         recipes.add(cutting("lotus_root", HotPotContent.LOTUS_ROOT, HotPotContent.LOTUS_ROOT_SLICE, 3, true));
         recipes.add(cutting("raw_squid", HotPotContent.RAW_SQUID, HotPotContent.SQUID_ROLL, 3, false));
