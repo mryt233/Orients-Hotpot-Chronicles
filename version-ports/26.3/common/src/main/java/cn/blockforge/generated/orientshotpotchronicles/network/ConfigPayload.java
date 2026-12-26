@@ -16,12 +16,12 @@ public record ConfigPayload(String json, List<RecipeHolder<?>> recipes) implemen
     public static final Type<ConfigPayload> ID = new Type<>(HotPot.id("config"));
     /** 同步的配置 JSON 最长字符数（配置文件本身上限 64KB，这里留足余量）。 */
     public static final int MAX_JSON = 262144;
-    private static final int MAX_RECIPES = 16384;
+    static final int MAX_RECIPES = 16384;
     private static final Set<net.minecraft.resources.Identifier> WARNED = ConcurrentHashMap.newKeySet();
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<RecipeHolder<?>>> LIST =
-        RecipeHolder.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_RECIPES));
+    // mryt233 改：发包格式不变。配方表须为该独立载荷的最后一项，见 RecipeSnapshotReader。
     private static final StreamCodec<RegistryFriendlyByteBuf, List<RecipeHolder<?>>> SAFE_LIST =
-        StreamCodec.of((buf, rows) -> writeRecipes(buf, rows, RecipeHolder.STREAM_CODEC), LIST::decode);
+        StreamCodec.of((buf, rows) -> writeRecipes(buf, rows, RecipeHolder.STREAM_CODEC),
+            buf -> RecipeSnapshotReader.read(buf, MAX_RECIPES));
     public static final StreamCodec<RegistryFriendlyByteBuf, ConfigPayload> CODEC = StreamCodec.composite(
         // 原版 STRING_UTF8 上限 32767 字符，配置文件允许保留未知键，写大了玩家进服会被踢；放宽到 256K（代码检查 W9，mryt233 2026-11-01）。
         // 长度前缀格式不变，只是上限，两端都是同一个模组版本。

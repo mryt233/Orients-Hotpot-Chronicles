@@ -28,20 +28,27 @@ public final class RecipeSync {
         if (server == null) {
             return List.of();
         }
-        return server.overworld().recipeAccess().getRecipes().stream()
-            .filter(holder -> {
-                Recipe<?> recipe = holder.value();
-                return recipe instanceof AbstractCookingRecipe
-                    || recipe instanceof StonecutterRecipe
-                    || recipe instanceof CraftingRecipe
-                    || recipe instanceof PotBoilingRecipe
-                    || recipe instanceof PoundingRecipe
-                    || recipe instanceof SoupBaseRecipe
-                    || recipe instanceof SeasoningRecipe
-                    || recipe instanceof StoneMillRecipe
-                    || recipe instanceof WoodenVatRecipe;
-            })
-            .toList();
+        return orderedSnapshot(server.overworld().recipeAccess().getRecipes());
+    }
+
+    // mryt233 改：优先发送六类厨具配方，避免工作台坏条截断后丢失汤底、蘸料等。
+    // 按配方种类稳定分组，保留数据包和第三方在每一类中的顺序。
+    static List<RecipeHolder<?>> orderedSnapshot(Collection<RecipeHolder<?>> all) {
+        var kitchen = new java.util.ArrayList<RecipeHolder<?>>();
+        var others = new java.util.ArrayList<RecipeHolder<?>>();
+        for (RecipeHolder<?> holder : all) {
+            Recipe<?> recipe = holder.value();
+            if (recipe instanceof PotBoilingRecipe || recipe instanceof PoundingRecipe
+                    || recipe instanceof SoupBaseRecipe || recipe instanceof SeasoningRecipe
+                    || recipe instanceof StoneMillRecipe || recipe instanceof WoodenVatRecipe) {
+                kitchen.add(holder);
+            } else if (recipe instanceof AbstractCookingRecipe || recipe instanceof StonecutterRecipe
+                    || recipe instanceof CraftingRecipe) {
+                others.add(holder);
+            }
+        }
+        kitchen.addAll(others);
+        return List.copyOf(kitchen);
     }
 
     /** 平台网络接收器在客户端主线程调用。 */

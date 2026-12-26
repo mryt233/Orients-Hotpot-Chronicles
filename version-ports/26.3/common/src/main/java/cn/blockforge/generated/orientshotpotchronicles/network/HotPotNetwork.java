@@ -11,6 +11,7 @@ import cn.blockforge.orient.framework.loader.Framework;
 import cn.blockforge.orient.framework.loader.ProtocolPolicy;
 import com.google.gson.JsonParser;
 import java.util.List;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -25,6 +26,8 @@ public final class HotPotNetwork {
             (payload, context) -> RackRules.acceptClient(payload.json()), ProtocolPolicy.OPTIONAL);
         network.registerS2C(ConfigPayload.ID, ConfigPayload.CODEC,
             (payload, context) -> acceptClient(payload), ProtocolPolicy.OPTIONAL);
+        network.registerS2C(FramedConfigPayload.ID, FramedConfigPayload.CODEC,
+            (payload, context) -> acceptClient(payload.snapshot()), ProtocolPolicy.OPTIONAL);
         network.registerC2S(ChopsticksAimPayload.ID, ChopsticksAimPayload.CODEC,
             (payload, context) -> payload.handle((ServerPlayer) context.player()), ProtocolPolicy.REQUIRED);
         network.registerC2S(OpenSauceRestockPayload.ID, OpenSauceRestockPayload.CODEC,
@@ -79,16 +82,25 @@ public final class HotPotNetwork {
 
     public static void sendConfig(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
-        Framework.platform().network().sendToPlayer(player,
-            new ConfigPayload(Config.clientSyncSnapshot().toString(),
+        sendSnapshot(player, new ConfigPayload(Config.clientSyncSnapshot().toString(),
                 server != null ? RecipeSync.snapshot(server) : List.of()));
+    }
+
+    // mryt233 改：登录和重载共用一次协商判断。按收件人选择，不能让整服跟随第一个玩家。
+    private static void sendSnapshot(ServerPlayer player, ConfigPayload snapshot) {
+        var network = Framework.platform().network();
+        network.sendToPlayer(player, selectPayload(snapshot, network.canSendTo(player, FramedConfigPayload.ID)));
+    }
+
+    static CustomPacketPayload selectPayload(ConfigPayload snapshot, boolean supportsFrames) {
+        return supportsFrames ? new FramedConfigPayload(snapshot) : snapshot;
     }
 
     public static void broadcast(MinecraftServer server) {
         if (server == null || server.getPlayerList() == null) return;
         ConfigPayload.resetWarnings(); // mryt233 改：重载后重新记录不兼容的配方。
         broadcastSnapshot(server.getPlayerList().getPlayers(), () -> RecipeSync.snapshot(server),
-            (player, packet) -> Framework.platform().network().sendToPlayer(player, packet));
+            HotPotNetwork::sendSnapshot);
     }
 
     static <T> void broadcastSnapshot(List<T> players,
